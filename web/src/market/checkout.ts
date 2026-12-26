@@ -1,6 +1,6 @@
 import {computed,ref,watch} from 'vue'
 import {actor,api,ApiError,busy,errorText,go,issue,show} from '../hub'
-import type {Campaign,Card,Item,Receipt} from './types'
+import type {PublicCampaign,Card,PublicItem,Receipt} from './types'
 
 // Only keep the quote and request ID while the result is uncertain. Replaying the exact
 // same request is safe even for ordinary tickets that may be purchased more than once.
@@ -13,7 +13,7 @@ type Quote = {
   campaignId?:number
 }
 type Result = {card:Card, replay:boolean}
-type Choice = {item:Item, campaign?:Campaign, quick:boolean}
+type Choice = {item:PublicItem, campaign?:PublicCampaign, quick:boolean}
 const storageKey = ()=>'ch-reference-open-payment-'+actor.value?.id
 const selection=ref<Choice|null>(null)
 const pending=ref<Quote|null>(null)
@@ -36,7 +36,7 @@ watch(actor,()=>{
   }catch { sessionStorage.removeItem(storageKey()) }
 },{immediate:true})
 
-export function checkout(item:Item,campaign?:Campaign,quick=false) {
+export function checkout(item:PublicItem,campaign?:PublicCampaign,quick=false) {
   if(!actor.value) return show('account')
   if(pending.value)return resume()
   selection.value={item,campaign,quick}

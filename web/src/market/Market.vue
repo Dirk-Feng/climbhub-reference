@@ -7,14 +7,14 @@ import QueryState from '../QueryState.vue'
 import CampaignClock from './CampaignClock.vue'
 import TicketArt from './TicketArt.vue'
 import {useNow} from './time'
-import {priceText,type Item,type Campaign,type Page,type TicketType} from './types'
+import {priceText,type PublicItem,type PublicCampaign,type Page,type TicketType} from './types'
 
 const now=useNow()
 const type=ref<TicketType|''>('')
 const current=ref(1),activityPage=ref(1)
 const {data:products,error,loading,reload}=useQuery([type,current],()=>
-  api<Page<Item>>('/public/products',null,{type:type.value,page:current.value,size:9}))
-const offers=useQuery(activityPage,()=>api<Page<Campaign>>('/public/campaigns',null,{page:activityPage.value,size:4}))
+  api<Page<PublicItem>>('/public/products',null,{type:type.value,page:current.value,size:9}))
+const offers=useQuery(activityPage,()=>api<Page<PublicCampaign>>('/public/campaigns',null,{page:activityPage.value,size:4}))
 function refresh(){
   reload()
   offers.reload()
@@ -93,8 +93,9 @@ onActivated(()=>{if(products.value||offers.data.value)refresh()})
 .campaign progress::-webkit-progress-value {background:var(--accent)}
 .promo-cta {display:inline-flex;align-items:center;background:var(--accent);color:var(--ink);border-radius:30px;font-weight:700;padding:9px 11px 9px 17px}
 .goods {grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(min-width:1061px){.promotions:has(>a:last-child:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}}
 .good {display:grid;grid-template-columns:35% minmax(0,1fr);align-items:center;gap:14px;padding:12px}
-.good svg.ticket-art {height:100%;max-height:114px;border-radius:11px;background:#f2f5f0}
+.good svg.ticket-art {height:auto;border-radius:11px;background:#f2f5f0}
 .good h3 {font-size:16px;margin:5px 0}
 .good p {font-size:13px;color:var(--muted)}
 .good:hover,.campaign:hover {box-shadow:0 5px 22px #172f2619}

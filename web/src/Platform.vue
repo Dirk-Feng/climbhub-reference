@@ -4,6 +4,7 @@ import {Plus,Search,RefreshCw,Building2,Store,ShieldCheck,Eye,EyeOff,KeyRound,Pe
 import {api,busy,dialog,disciplines,show,splitTags,submit,time,useQuery} from './hub'
 import Credentials from './Credentials.vue'
 import Modal from './Modal.vue'
+import Pager from './Pager.vue'
 import Overview from './Overview.vue'
 import PageHeading from './PageHeading.vue'
 import ProfileFields from './ProfileFields.vue'
@@ -17,7 +18,9 @@ const sub={
   reviews:'仅未隐藏且到店有效的反馈计入公开样本。',
   audit:'最近 100 条操作记录，按写入顺序倒序排列。'
 }
-const {data,loading,error,reload}=useQuery(()=>props.view,()=>api('/platform/'+(isShop?'orgs':props.view)))
+const reviewPage=ref(1)
+const {data,loading,error,reload}=useQuery(reviewPage,()=>api('/platform/'+(isShop?'orgs':props.view),null,
+  props.view==='reviews'?{page:reviewPage.value,size:25}:{}))
 const stores=computed(()=>isOrg||isShop?data.value?.flatMap(o=>o.shops.map(s=>({...s,org:o.name,active:o.active})))||[]:[])
 const q=ref('')
 const list=computed(()=>{
@@ -60,7 +63,7 @@ function execute() {
   <Overview v-if="(isOrg||isShop)&&data" :items="[['经营主体',data.length,Building2],['正常经营',data.filter(o=>o.active).length,ShieldCheck],['岩馆总数',stores.length,Store],['公开展示',stores.filter(s=>s.published).length,Eye]]"/>
   <section class="sheet flush">
     <div class="toolbar row spread">
-      <label class="search"><Search/><input v-model.trim="q" placeholder="搜索名称、编号或内容" type="search"></label>
+      <label class="search"><Search/><input v-model.trim="q" :placeholder="view==='reviews'?'在本页搜索评价或门店':'搜索名称、编号或内容'" type="search"></label>
       <button class="outline small" @click="reload"><RefreshCw/>刷新</button>
     </div>
     <QueryState :error="error" :loading="loading" :empty="!list.length?'暂无匹配记录':''" @retry="reload"/>
@@ -113,6 +116,7 @@ function execute() {
         </tr></tbody>
       </table>
     </div>
+    <Pager v-if="view==='reviews'" v-model:page="reviewPage" :size="25" :count="data?.length" :busy="loading"/>
   </section>
   <Credentials v-if="dialog==='credentials'" :account="focus.ownerId" :name="focus.username" @updated="reload"/>
   <Modal v-if="dialog==='shop'" :heading="focus.id?'更正岩馆资料':'新建岩馆'">

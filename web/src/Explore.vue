@@ -16,10 +16,10 @@ const {data:shops,error,reload,loading}=useQuery([filters,current],()=>api('/pub
 onActivated(()=>{if(shops.value) reload()})
 function apply(f) {current.value=1;filters.value={...f}; show('')}
 function edit() {draft.value={...filters.value};show('filters')}
-const count=computed(()=>Object.keys(filters.value).filter(k=>filters.value[k] && filters.value[k]!==defaults[k]).length)
+const count=computed(()=>Object.keys(filters.value).filter(k=>filters.value[k]!=='' && filters.value[k]!=null && filters.value[k]!==false && filters.value[k]!==defaults[k]).length)
 const at=computed(()=>filters.value.at||clock.value.now)
 const until=computed(()=>filters.value.until)
-const timing=computed(()=>({at:filters.value.at,until:until.value}))
+const timing=computed(()=>({at:filters.value.at,until:until.value,lat:filters.value.lat,lng:filters.value.lng}))
 const positions=computed(()=>{
   const points=[filters.value,...(shops.value||[])]
   // Relative local view. Keep a consistent scale on both axes.

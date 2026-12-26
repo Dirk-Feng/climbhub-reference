@@ -150,6 +150,7 @@ onActivated(()=>{if(latest.value)focusLast()})
 .live {color:var(--teal)}
 .prompt-area {gap:12px}
 .quick {overflow:auto;scrollbar-width:thin;padding-bottom:4px}
+.quick button {flex:none}
 .strategy {font-size:12px;width:auto;color:var(--muted);padding:4px;min-height:32px}
 .chat .jump {width:100%;padding:10px;text-align:left;white-space:normal;background:#f7faf6;border-radius:14px}
 .chat .jump span {flex:1}

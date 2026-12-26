@@ -3,8 +3,8 @@ import {computed,watch} from 'vue'
 import {Clock3, Zap} from '@lucide/vue'
 import {clock} from '../hub'
 import {countdown,instant} from './time'
-import {saleLabel, type Campaign} from './types'
-const {campaign,now}=defineProps<{campaign:Campaign,now:number}>()
+import {saleLabel, type PublicCampaign} from './types'
+const {campaign,now}=defineProps<{campaign:PublicCampaign,now:number}>()
 const emit=defineEmits<{expired:[]}>()
 const upcoming=computed(()=>campaign.status==='UPCOMING')
 const target=computed(()=>upcoming.value?campaign.start:campaign.end)

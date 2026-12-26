@@ -76,7 +76,7 @@ function save(){
     <form class="stack" @submit.prevent="save">
       <p v-if="sold" class="notice">已售 {{sold}} 张，活动票卡、开始时间、价格和限购已锁定。</p>
       <label>活动名称<input v-model.trim="form.title" required maxlength="64"></label>
-      <label>关联票卡<select v-model="form.productId" :disabled="!!form.id" required>
+      <label>关联票卡<select aria-label="关联票卡" v-model="form.productId" :disabled="!!form.id" required>
         <option :value="undefined" disabled>请选择在售票卡</option>
         <option v-for="p in data?.offers" :key="p.id" :value="p.id" :disabled="!p.enabled||p.hidden">{{p.name}} · {{priceText(p.price)}}</option>
       </select></label>

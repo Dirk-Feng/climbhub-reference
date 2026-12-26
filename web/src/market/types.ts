@@ -39,6 +39,9 @@ export interface Campaign {
   status:SaleStatus
   revenue:number
 }
+// The public shop catalogue never needs operational sales or revenue counters.
+export type PublicItem = Omit<Item,'sold'>
+export type PublicCampaign = Omit<Campaign,'product'|'sold'|'revenue'> & {product:PublicItem}
 export interface Eligibility {
   eligible:boolean
   status:SaleStatus|'LIMIT_REACHED'

@@ -102,7 +102,7 @@ function adjust(){
     <form class="stack" @submit.prevent="save">
       <label>票卡名称<input v-model.trim="form.name" required maxlength="64"></label>
       <div class="pair">
-        <label>类型<select v-model="form.type"><option v-for="(label,key) in typeName" :key="key" :value="key">{{label}}</option></select></label>
+        <label>类型<select aria-label="类型" v-model="form.type"><option v-for="(label,key) in typeName" :key="key" :value="key">{{label}}</option></select></label>
         <label>售价 (元)<input v-model.number="form.price" type="number" min="1" max="999999" required></label>
         <label>激活后有效天数<input v-model.number="form.days" type="number" min="1" max="3650" required></label>
         <label v-if="form.type==='COUNT'">可用次数<input v-model.number="form.uses" type="number" min="1" max="1000" required></label>

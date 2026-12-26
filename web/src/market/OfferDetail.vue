@@ -7,13 +7,13 @@ import CampaignClock from './CampaignClock.vue'
 import TicketArt from './TicketArt.vue'
 import {checkout,received,ready} from './checkout'
 import {useNow} from './time'
-import {priceText,saleLabel,type Item,type Campaign,type Eligibility} from './types'
+import {priceText,saleLabel,type PublicItem,type PublicCampaign,type Eligibility} from './types'
 
 const {id,promo}=defineProps<{id:number,promo:boolean}>()
 const now=useNow()
 const {data,loading,error,reload}=useQuery(actor,async()=>{
-  const campaign=promo?await api<Campaign>('/public/campaigns/'+id):null
-  const item=campaign?.product??await api<Item>('/public/products/'+id)
+  const campaign=promo?await api<PublicCampaign>('/public/campaigns/'+id):null
+  const item=campaign?.product??await api<PublicItem>('/public/products/'+id)
   const access=actor.value&&campaign?await api<Eligibility>('/campaigns/'+id+'/eligibility'):null
   return {campaign,item,access}
 })
@@ -59,13 +59,13 @@ watch([received,ready],()=>{if(received.value||ready.value)reload()})
         </div>
         <p v-else>{{item.remaining==null?'常售 · 不限量':'普通库存剩余 '+item.remaining+' 张'}}</p>
         <p>{{item.uses==null?'有效期内不限次':'共 '+item.uses+' 次'}} · 激活后 {{item.days}} 天<br>购卡后 30 天内首次核销激活，多店共享同一份权益。</p>
+        <button v-if="!actor" class="lime" @click="show('account')">登录查询购买资格</button>
+        <button v-else :disabled="!canBuy||loading" class="lime" @click="checkout(item,promoInfo??undefined)">{{canBuy?(promoInfo?'立即抢购':'模拟购买'):status}}</button>
         <h3>适用岩馆</h3>
         <a class="row spread" v-for="(name,i) in item.shopNames" :key="item.shopIds[i]" :href="'#shop/'+item.shopIds[i]">
           <span class="row"><Store/>{{name}}</span><ChevronRight/>
         </a>
         <p class="notice"><ShieldCheck/>以服务端确认时的价格、活动资格和库存为准。演示交易不产生实际扣款。</p>
-        <button v-if="!actor" class="lime" @click="show('account')">登录查询购买资格</button>
-        <button v-else :disabled="!canBuy||loading" class="lime" @click="checkout(item,promoInfo??undefined)">{{canBuy?(promoInfo?'立即抢购':'模拟购买'):status}}</button>
       </div>
     </article>
   </section>
