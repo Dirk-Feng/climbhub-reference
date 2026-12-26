@@ -7,22 +7,9 @@ import org.apache.ibatis.annotations.*;
 @Mapper
 interface CommerceStore {
     record Offer(long id, long shopId, String name, String type, int price, Integer uses, int days, boolean enabled, long revision) {}
-    record ShopRef(long id, String name) {}
 
     @Select("SELECT LAST_INSERT_ID()")
     long insertedId();
-
-    @Select("""
-        SELECT id,shop_id,name,type,price,uses,days,enabled,revision FROM products
-        WHERE shop_id=#{shopId} AND (enabled OR NOT #{onlyPublic}) ORDER BY id
-        """)
-    List<Offer> offers(long shopId, boolean onlyPublic);
-
-    @Select("""
-        SELECT s.id,s.name FROM product_scope ps JOIN shops s ON s.id=ps.shop_id
-        WHERE ps.product_id=#{productId} AND (s.published OR NOT #{onlyPublic}) ORDER BY s.id
-        """)
-    List<ShopRef> productShops(long productId, boolean onlyPublic);
 
     @Select("SELECT org_id FROM shops WHERE id=#{shopId}")
     Long shopOrg(long shopId);
@@ -48,20 +35,13 @@ interface CommerceStore {
     @Insert("INSERT INTO product_scope(product_id,shop_id) VALUES(#{id},#{shopId})")
     void addShop(long id, long shopId);
 
-    record Purchase(long id, long productId, int price) {}
+    record Purchase(long id, long productId, int price, Long campaignId) {}
 
-    @Select("SELECT id FROM accounts WHERE id=#{id} FOR UPDATE")
-    long lockBuyer(long id);
+    @Select("SELECT id FROM accounts WHERE id=#{id} AND enabled AND role='USER' FOR UPDATE")
+    Long lockBuyer(long id);
 
-    @Select("SELECT id,product_id,price FROM orders WHERE consumer_id=#{buyer} AND request_id=#{requestId}")
+    @Select("SELECT id,product_id,price,campaign_id FROM orders WHERE consumer_id=#{buyer} AND request_id=#{requestId}")
     Purchase purchase(long buyer, String requestId);
-
-    @Select("""
-        SELECT p.id,p.shop_id,p.name,p.type,p.price,p.uses,p.days,p.enabled,p.revision
-        FROM products p JOIN shops s ON p.shop_id=s.id JOIN orgs g ON s.org_id=g.id
-        WHERE p.id=#{id} AND p.enabled AND s.published AND g.active FOR SHARE
-        """)
-    Offer lockOfferForSale(long id);
 
     @Insert("""
         INSERT INTO members(org_id,consumer_id,joined_at) VALUES(#{org},#{buyer},#{now})
@@ -70,11 +50,13 @@ interface CommerceStore {
     void ensureMember(long org, long buyer, LocalDateTime now);
 
     @Insert("""
-        INSERT INTO orders(member_id,consumer_id,request_id,product_id,shop_id,name,type,price,uses,days,purchased_at)
-        VALUES(#{member},#{buyer},#{requestId},#{p.id},#{p.shopId},#{p.name},#{p.type},#{p.price},#{p.uses},
-               #{p.days},#{now})
+        INSERT INTO orders(member_id,consumer_id,request_id,product_id,shop_id,name,type,price,uses,days,purchased_at,
+                           campaign_id,campaign_title,quota_no,quota_limit)
+        VALUES(#{member},#{buyer},#{requestId},#{p.id},#{p.shopId},#{p.name},#{p.type},#{price},#{p.uses},
+               #{p.days},#{now},#{campaignId},#{title},#{slot},#{quota})
         """)
-    void issueOrder(long member, long buyer, String requestId, Offer p, LocalDateTime now);
+    void issueOrder(long member, long buyer, String requestId, CommerceCatalog.Product p, int price, LocalDateTime now,
+                    Long campaignId, String title, Integer slot, Integer quota);
 
     @Insert("INSERT INTO cards(order_id,remaining,activate_by) VALUES(#{orderId},#{uses},#{activateBy})")
     void issueCard(long orderId, Integer uses, LocalDateTime activateBy);
@@ -106,20 +88,17 @@ interface CommerceStore {
         FROM cards c JOIN orders o ON c.order_id=o.id JOIN shops s ON s.id=o.shop_id
         """;
 
-    @Select(BALANCES + " WHERE o.consumer_id=#{buyer} ORDER BY c.id DESC")
-    List<Balance> wallet(long buyer);
+    @Select(BALANCES + " WHERE o.consumer_id=#{buyer} ORDER BY o.id DESC LIMIT #{size} OFFSET #{offset}")
+    List<Balance> wallet(long buyer, int size, long offset);
+
+    @Select(BALANCES + " WHERE o.consumer_id=#{buyer} AND o.type='COUNT' AND c.remaining>0 ORDER BY o.id DESC")
+    List<Balance> passes(long buyer);
 
     @Select(BALANCES + " WHERE o.id=#{orderId}")
     Balance issued(long orderId);
 
-    @Select(BALANCES + " WHERE o.member_id=#{memberId} ORDER BY c.id DESC")
-    List<Balance> memberCards(long memberId);
-
-    @Select("""
-        SELECT s.id,s.name FROM card_scope cs JOIN shops s ON s.id=cs.shop_id JOIN orgs g ON g.id=s.org_id
-        WHERE cs.card_id=#{id} AND (NOT #{onlyPublic} OR (s.published AND g.active)) ORDER BY s.id
-        """)
-    List<ShopRef> cardShops(long id, boolean onlyPublic);
+    @Select("<script>" + BALANCES + " WHERE o.member_id IN " + CommerceCatalog.BATCH + " ORDER BY o.id DESC</script>")
+    List<Balance> memberCards(List<Long> ids);
 
     // An operator can inspect a same-organization card without necessarily being able to redeem it.
     @Select(BALANCES + """
@@ -135,28 +114,25 @@ interface CommerceStore {
         UPDATE cards SET activated_at=COALESCE(activated_at,#{now}),remaining=remaining-1
         WHERE id=#{id} AND (remaining IS NULL OR remaining>0)
         """)
-    void activateAndDebit(long id, LocalDateTime now);
+    int activateAndDebit(long id, LocalDateTime now);
 
     record Member(long id, String name) {}
 
     @Select("""
+        <script>
         SELECT m.id,a.name FROM members m JOIN accounts a ON a.id=m.consumer_id
-        WHERE m.org_id=#{org} AND (
-            LOCATE(#{q},a.name)>0 OR m.id=#{number} OR EXISTS (
-                SELECT 1 FROM orders o JOIN cards c ON c.order_id=o.id
-                WHERE o.member_id=m.id AND c.id=#{number}
-            )
-        ) ORDER BY m.id DESC LIMIT 50
+        WHERE m.org_id=#{org}
+        <choose>
+          <when test="number != null">
+             AND (m.id=#{number} OR m.id=(
+               SELECT o.member_id FROM cards c JOIN orders o ON o.id=c.order_id WHERE c.id=#{number}))
+          </when>
+          <when test="q.length() > 0">AND LOCATE(#{q},a.name)>0</when>
+        </choose>
+        ORDER BY m.id DESC LIMIT #{size} OFFSET #{offset}
+        </script>
         """)
-    List<Member> members(long org, String q, Long number);
-
-    record Sale(long id, long memberId, long cardId, long shopId, String name, int price, LocalDateTime purchasedAt) {}
-
-    @Select("""
-        SELECT o.id,o.member_id,c.id card_id,o.shop_id,o.name,o.price,o.purchased_at
-        FROM orders o JOIN cards c ON c.order_id=o.id WHERE o.shop_id=#{shop} ORDER BY o.id DESC
-        """)
-    List<Sale> sales(long shop);
+    List<Member> members(long org, String q, Long number, int size, long offset);
 
     record Visit(long id, long shopId, String shopName, long cardId, long memberId, String name,
                  LocalDateTime usedAt, boolean reversed, LocalDateTime reversedAt, String reason, boolean reviewed) {}
@@ -171,14 +147,20 @@ interface CommerceStore {
     @Select(VISITS + " WHERE v.id=#{id}")
     Visit visit(long id);
 
-    @Select(VISITS + " WHERE o.consumer_id=#{buyer} ORDER BY v.id DESC")
-    List<Visit> ownVisits(long buyer);
+    @Select(VISITS + " WHERE o.consumer_id=#{buyer} ORDER BY v.id DESC LIMIT #{size} OFFSET #{offset}")
+    List<Visit> ownVisits(long buyer, int size, long offset);
 
-    @Select(VISITS + " WHERE o.member_id=#{member} ORDER BY v.id DESC")
-    List<Visit> memberVisits(long member);
+    @Select("""
+        SELECT COUNT(*) FROM visits v JOIN cards c ON c.id=v.card_id JOIN orders o ON c.order_id=o.id
+        WHERE o.consumer_id=#{buyer}
+        """)
+    long visitCount(long buyer);
 
-    @Select(VISITS + " WHERE v.shop_id=#{shop} ORDER BY v.id DESC")
-    List<Visit> shopVisits(long shop);
+    @Select("<script>" + VISITS + " WHERE o.member_id IN " + CommerceCatalog.BATCH + " ORDER BY v.id DESC</script>")
+    List<Visit> memberVisits(List<Long> ids);
+
+    @Select(VISITS + " WHERE v.shop_id=#{shop} ORDER BY v.id DESC LIMIT #{size} OFFSET #{offset}")
+    List<Visit> shopVisits(long shop, int size, long offset);
 
     record Receipt(long id, long cardId, long shopId, long operatorId) {}
 

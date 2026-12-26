@@ -1,0 +1,115 @@
+package hub;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import static hub.Fault.*;
+
+/**
+ * Session digests and random thread IDs are distinct. A guest knows only a thread ID;
+ * a member must additionally own the exact login session on every read and update.
+ * No database transaction spans Python or a model call.
+ */
+@Service
+class GuideAccess {
+    record Turn(String conversationId, String key, long revision, JsonNode memory, String grant) {}
+    private record Summary(long revision, String summary) {}
+
+    private final Auth auth;
+    private final JdbcClient db;
+    private final JsonMapper json;
+    private final Commerce commerce;
+
+    GuideAccess(Auth auth, JdbcClient db, JsonMapper json, Commerce commerce) {
+        this.auth = auth;
+        this.db = db;
+        this.json = json;
+        this.commerce = commerce;
+    }
+
+    private String owner(String authorization, boolean required) {
+        if (!required && authorization == null) return null;
+        auth.require("USER");
+        return Auth.digest(auth.bearer());
+    }
+
+    @Transactional
+    public Turn begin(String conversationId, String authorization, boolean consent) {
+        var owner = owner(authorization, consent);
+        var id = conversationId == null ? Auth.secret(32) : required(conversationId, 64);
+        String key = Auth.digest(id);
+        if (conversationId == null) {
+            db.sql("DELETE FROM guide_threads WHERE expires_at <= UTC_TIMESTAMP(6) LIMIT 32").update();
+            db.sql("""
+                INSERT INTO guide_threads(digest,owner_digest,summary,expires_at)
+                VALUES (?, ?, JSON_OBJECT(), UTC_TIMESTAMP(6) + INTERVAL 20 MINUTE)
+                """).params(key, owner).update();
+        }
+        Summary previous = db.sql("""
+            SELECT revision, summary FROM guide_threads
+            WHERE digest=? AND owner_digest <=> ? AND expires_at>UTC_TIMESTAMP(6) FOR UPDATE
+            """).params(key, owner).query(Summary.class).optional().orElseThrow(GuideAccess::expired);
+        // Superseding a turn, including withdrawal of consent, invalidates any in-flight access.
+        db.sql("DELETE FROM guide_grants WHERE thread_digest=?").param(key).update();
+        db.sql("""
+            UPDATE guide_threads SET revision=revision+1, expires_at=UTC_TIMESTAMP(6)+INTERVAL 20 MINUTE
+            WHERE digest=?
+            """).param(key).update();
+        String grant = null;
+        if (consent) {
+            grant = Auth.secret(32);
+            db.sql("""
+                INSERT INTO guide_grants(digest,thread_digest,expires_at)
+                VALUES (?,?,UTC_TIMESTAMP(6)+INTERVAL 35 SECOND)
+                """).params(Auth.digest(grant), key).update();
+        }
+        return new Turn(id, key, previous.revision() + 1, json.readTree(previous.summary()), grant);
+    }
+
+    @Transactional
+    public void complete(Turn turn, JsonNode memory) {
+        String summary = json.writeValueAsString(memory);
+        check(memory != null && memory.isObject() && summary.length() <= 4096, "摘要无效");
+        // A stale result must never overwrite a new turn or be returned after logout.
+        int n = db.sql("""
+            UPDATE guide_threads h LEFT JOIN sessions s ON s.digest=h.owner_digest
+            SET h.summary=?,h.revision=h.revision+1
+            WHERE h.digest=? AND h.revision=? AND h.expires_at>UTC_TIMESTAMP(6)
+              AND (h.owner_digest IS NULL OR s.expires_at>UTC_TIMESTAMP())
+            """).params(summary,turn.key(),turn.revision()).update();
+        if (n != 1) throw expired();
+    }
+
+    public void release(Turn turn) {
+        if (turn.grant() != null)
+            db.sql("DELETE FROM guide_grants WHERE digest=?").param(Auth.digest(turn.grant())).update();
+    }
+
+    @Transactional
+    public void forget(String id, String authorization) {
+        if (db.sql("DELETE FROM guide_threads WHERE digest=? AND owner_digest <=> ?")
+            .params(Auth.digest(required(id,64)),owner(authorization,false)).update()!=1) throw expired();
+    }
+
+    @Transactional(readOnly=true, isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    public List<Commerce.Pass> cards(LocalDateTime at) {
+        long user = db.sql("""
+            SELECT a.id FROM guide_grants g
+              JOIN guide_threads h ON h.digest=g.thread_digest
+              JOIN sessions s ON s.digest=h.owner_digest
+              JOIN accounts a ON a.id=s.account_id
+            WHERE g.digest=? AND g.expires_at>UTC_TIMESTAMP(6) AND h.expires_at>UTC_TIMESTAMP(6)
+              AND s.expires_at>UTC_TIMESTAMP() AND a.enabled AND a.role='USER' AND NOT a.must_change
+            """).param(Auth.digest(auth.bearer())).query(Long.class).optional().orElseThrow(Auth::denied);
+        return commerce.eligible(user,at);
+    }
+
+    private static Fault expired() {
+        return new Fault(409, "对话已过期、被更新或身份已变化，请新建对话");
+    }
+}

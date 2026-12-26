@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 import org.apache.ibatis.annotations.*;
 import org.springframework.transaction.annotation.*;
+import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.*;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -38,18 +39,35 @@ interface CommerceFeedback {
     @Select(FEEDBACK + " WHERE w.id=#{id}")
     Feedback get(long id);
 
-    @Select(FEEDBACK + " WHERE v.shop_id=#{shop} AND NOT w.hidden AND r.visit_id IS NULL ORDER BY w.id DESC")
-    List<Feedback> visible(long shop);
+    @Select(FEEDBACK + """
+        WHERE v.shop_id=#{shop} AND NOT w.hidden AND r.visit_id IS NULL
+        ORDER BY w.id DESC LIMIT #{size} OFFSET #{offset}
+        """)
+    List<Feedback> visible(long shop, int size, long offset);
 
-    @Select(FEEDBACK + " ORDER BY w.id DESC")
-    List<Feedback> all();
+    record TagCount(String discipline, String level, String tag, int occurrences, int samples) {}
+
+    // Count reviews before expanding their tags, so a multi-tag review contributes only one sample.
+    @Select("""
+        WITH visible AS (
+            SELECT w.discipline, w.level, w.tags, COUNT(*) OVER (PARTITION BY w.discipline,w.level) samples
+            FROM reviews w JOIN visits v ON v.id=w.visit_id LEFT JOIN reversals r ON r.visit_id=v.id
+            WHERE v.shop_id=#{shop} AND NOT w.hidden AND r.visit_id IS NULL
+        )
+        SELECT discipline,level,t.tag,COUNT(*),MAX(samples) FROM visible
+        CROSS JOIN JSON_TABLE(tags, '$[*]' COLUMNS(tag VARCHAR(16) COLLATE utf8mb4_bin PATH '$')) AS t
+        GROUP BY discipline,level,t.tag ORDER BY discipline,level,t.tag
+        """)
+    List<TagCount> counts(long shop);
+
+    @Select(FEEDBACK + " ORDER BY w.id DESC LIMIT #{size} OFFSET #{offset}")
+    List<Feedback> all(int size, long offset);
 
     @Update("UPDATE reviews SET hidden=#{hidden} WHERE id=#{id}")
     void moderate(long id, boolean hidden);
 }
 
-@RestController
-@RequestMapping("/api")
+@Service
 class CommerceReviews {
     private final Auth auth;
     private final Timebox clock;
@@ -77,9 +95,8 @@ class CommerceReviews {
 
     record Submission(long visitId, String discipline, String level, List<String> tags, String text) {}
 
-    @PostMapping("/reviews")
     @Transactional
-    public Review submit(@RequestBody Submission in) {
+    public Review submit(Submission in) {
         long user = auth.require("USER").id();
         if (!"BOULDER".equals(in.discipline()) && !"ROPE".equals(in.discipline()))
             throw new Fault(400, "请选择抱石或难度攀岩");
@@ -104,40 +121,63 @@ class CommerceReviews {
 
     record Bucket(String discipline, String level) {}
 
-    @GetMapping("/shops/{shop}/reviews")
+    record Group(String discipline, String level, int samples, Map<String,Integer> tags) {}
+    record Summary(List<Group> groups, List<Review> reviews) {}
+
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    public Map<String,Object> publicReviews(@PathVariable long shop) {
+    public Summary publicReviews(long shop, Commerce.Window page) {
         auth.publicShop(shop);
-        var reviews = feedback.visible(shop).stream().map(r -> view(r, true)).toList();
-        var byLevel = new LinkedHashMap<Bucket,List<Review>>();
-        for (var r : reviews)
-            byLevel.computeIfAbsent(new Bucket(r.discipline(), r.level()), key -> new ArrayList<>()).add(r);
-        var groups = new ArrayList<Map<String,Object>>();
-        byLevel.forEach((bucket, sample) -> {
-            var counts = new LinkedHashMap<String,Integer>();
-            for (var r : sample) for (var tag : r.tags()) counts.merge(tag, 1, Integer::sum);
-            groups.add(Map.of("discipline", bucket.discipline(), "level", bucket.level(),
-                              "samples", sample.size(), "tags", counts));
-        });
-        return Map.of("groups", groups, "reviews", reviews);
+        var reviews = feedback.visible(shop, page.size(), page.offset()).stream().map(r -> view(r, true)).toList();
+        var groups = new LinkedHashMap<Bucket,Group>();
+        for (var row : feedback.counts(shop)) {
+            Group group = groups.computeIfAbsent(new Bucket(row.discipline(), row.level()), key ->
+                    new Group(key.discipline(), key.level(), row.samples(), new LinkedHashMap<>()));
+            group.tags().put(row.tag(), row.occurrences());
+        }
+        return new Summary(List.copyOf(groups.values()), reviews);
     }
 
-    @GetMapping("/platform/reviews")
-    public List<Review> platform() {
+    public List<Review> platform(Commerce.Window page) {
         auth.require("PLATFORM");
-        return feedback.all().stream().map(r -> view(r, false)).toList();
+        return feedback.all(page.size(), page.offset()).stream().map(r -> view(r, false)).toList();
     }
 
     record Moderation(Boolean hidden) {}
 
-    @PostMapping("/platform/reviews/{id}")
     @Transactional
-    public Review moderate(@PathVariable long id, @RequestBody Moderation change) {
+    public Review moderate(long id, Moderation change) {
         auth.require("PLATFORM");
         if (change.hidden() == null) throw new Fault(400, "需要指定隐藏状态");
         feedback.moderate(id, change.hidden());
         var result = view(feedback.get(id), false);
         auth.audit("MODERATE", "review=" + id + " hidden=" + change.hidden());
         return result;
+    }
+}
+
+@RestController
+@RequestMapping("/api")
+class CommerceReviewApi {
+    private final CommerceReviews service;
+    CommerceReviewApi(CommerceReviews service) { this.service = service; }
+
+    @PostMapping("/reviews")
+    CommerceReviews.Review submit(@RequestBody CommerceReviews.Submission body) { return service.submit(body); }
+
+    @GetMapping("/shops/{shop}/reviews")
+    CommerceReviews.Summary reviews(@PathVariable long shop, @RequestParam(defaultValue="1") int page,
+                                    @RequestParam(defaultValue="50") int size) {
+        return service.publicReviews(shop, new Commerce.Window(page, size));
+    }
+
+    @GetMapping("/platform/reviews")
+    List<CommerceReviews.Review> platform(@RequestParam(defaultValue="1") int page,
+                                          @RequestParam(defaultValue="50") int size) {
+        return service.platform(new Commerce.Window(page, size));
+    }
+
+    @PostMapping("/platform/reviews/{id}")
+    CommerceReviews.Review moderate(@PathVariable long id, @RequestBody CommerceReviews.Moderation body) {
+        return service.moderate(id, body);
     }
 }

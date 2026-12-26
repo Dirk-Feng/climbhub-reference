@@ -4,11 +4,9 @@ import java.time.LocalDateTime;
 import java.util.*;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.*;
 import static hub.Fault.*;
 
-@RestController
-@RequestMapping("/api")
+@org.springframework.stereotype.Service
 @Transactional
 class Governance {
     private final Auth auth;
@@ -31,7 +29,7 @@ class Governance {
     record Entry(String name) {}
     record Appointment(long staffId) {}
     record Named(long id,String name) {}
-    record AuditRow(long id,long actorId,String name,String action,String detail,LocalDateTime at) {}
+    record AuditRow(long id,long actorId,String name,String action,String detail,LocalDateTime at,String traceId) {}
 
     private static String username(String input) {
         check(input!=null && input.matches("[A-Za-z0-9_]{4,32}"),"登录名须为 4 至 32 位英文、数字或下划线");
@@ -59,28 +57,37 @@ class Governance {
         check(db.sql("SELECT active FROM orgs WHERE id=? FOR SHARE").param(orgId)
             .query(Boolean.class).optional().orElse(false),"经营主体不存在或已停用");
     }
-    private List<Store> stores(long orgId,Long shopId) {
+    private List<Store> stores(Long orgId,Long shopId) {
         return db.sql("""
             SELECT s.*,a.id account_id,a.username,a.enabled,p.name manager_name
             FROM shops s JOIN accounts a ON a.shop_id=s.id LEFT JOIN staff p ON s.manager_id=p.id
-            WHERE s.org_id=? AND (? IS NULL OR s.id=?) ORDER BY s.id
-            """).params(orgId,shopId,shopId).query((r,n)->new Store(
-                r.getLong("id"),orgId,r.getString("name"),r.getString("brand"),r.getString("city"),r.getString("address"),
+            WHERE (? IS NULL OR s.org_id=?) AND (? IS NULL OR s.id=?) ORDER BY s.id
+            """).params(orgId,orgId,shopId,shopId).query((r,n)->new Store(
+                r.getLong("id"),r.getLong("org_id"),r.getString("name"),r.getString("brand"),r.getString("city"),r.getString("address"),
                 r.getDouble("lat"),r.getDouble("lng"),r.getString("facilities").isBlank()?List.of():List.of(r.getString("facilities").split(",")),
                 r.getString("intro"),r.getString("notice"),r.getBoolean("published"),r.getLong("account_id"),r.getString("username"),
                 r.getBoolean("enabled"),r.getObject("manager_id",Long.class),r.getString("manager_name"))).list();
     }
 
-    @GetMapping("/platform/orgs")
+    record AccountView(long id,String name,String username,String role,Long orgId,Long shopId,
+                       boolean enabled,boolean mustChange,long sessions) {}
+    List<AccountView> accounts() {
+        auth.require("PLATFORM");
+        return db.sql("""
+            SELECT a.id,a.name,a.username,a.role,a.org_id,a.shop_id,a.enabled,a.must_change,COUNT(s.digest) sessions
+            FROM accounts a LEFT JOIN sessions s ON a.id=s.account_id AND s.expires_at>UTC_TIMESTAMP()
+            WHERE a.role!='USER' GROUP BY a.id ORDER BY a.id
+            """).query(AccountView.class).list();
+    }
     List<Organization> organizations() {
         auth.require("PLATFORM");
+        var shops=stores(null,null).stream().collect(java.util.stream.Collectors.groupingBy(Store::orgId));
         return db.sql("""
             SELECT o.*,a.id owner_id,a.username,a.enabled FROM orgs o JOIN accounts a ON a.owner_of=o.id ORDER BY o.id
             """).query((r,n)->new Organization(r.getLong("id"),r.getString("name"),r.getBoolean("active"),
-            r.getLong("owner_id"),r.getString("username"),r.getBoolean("enabled"),stores(r.getLong("id"),null))).list();
+            r.getLong("owner_id"),r.getString("username"),r.getBoolean("enabled"),shops.getOrDefault(r.getLong("id"),List.of()))).list();
     }
-    @PostMapping("/platform/orgs")
-    Map<String,Object> open(@RequestBody NewOrg in) {
+    Map<String,Object> open(NewOrg in) {
         auth.require("PLATFORM");
         db.sql("INSERT INTO orgs(name) VALUES(?)").param(required(in.name,80)).update();
         long id=inserted();
@@ -92,8 +99,7 @@ class Governance {
         auth.audit("主体开户","主体 #"+id+" 负责人 #"+owner);
         return Map.of("id",id,"username",in.username,"password",temp);
     }
-    @PostMapping("/platform/orgs/{id}/state")
-    Map<String,Boolean> state(@PathVariable long id,@RequestBody State in) {
+    Map<String,Boolean> state(long id,State in) {
         auth.require("PLATFORM");
         check(in.active!=null,"缺少主体状态");
         if (db.sql("UPDATE orgs SET active=? WHERE id=?").params(in.active,id).update()!=1)
@@ -106,8 +112,7 @@ class Governance {
         auth.audit(in.active?"恢复主体":"停用主体","主体 #"+id);
         return Map.of("ok",true);
     }
-    @PostMapping("/platform/shops")
-    Map<String,Long> register(@RequestBody NewShop in) {
+    Map<String,Long> register(NewShop in) {
         auth.require("PLATFORM");
         requireActive(in.orgId);
         coordinates(in.lat,in.lng);
@@ -119,8 +124,7 @@ class Governance {
         auth.audit("建立门店","主体 #"+in.orgId+" 门店 #"+id);
         return Map.of("id",id);
     }
-    @PostMapping("/platform/shops/{id}/profile")
-    Map<String,Boolean> correct(@PathVariable long id,@RequestBody Profile in) {
+    Map<String,Boolean> correct(long id,Profile in) {
         auth.require("PLATFORM");
         coordinates(in.lat,in.lng);
         if (db.sql("""
@@ -130,8 +134,7 @@ class Governance {
         auth.audit("更正门店公开资料","门店 #"+id);
         return Map.of("ok",true);
     }
-    @PostMapping("/platform/shops/{id}/publish")
-    Map<String,Boolean> publish(@PathVariable long id,@RequestBody Publish in) {
+    Map<String,Boolean> publish(long id,Publish in) {
         auth.require("PLATFORM");
         check(in.published!=null,"缺少上架状态");
         Long org=db.sql("SELECT org_id FROM shops WHERE id=?").param(id).query(Long.class)
@@ -141,48 +144,41 @@ class Governance {
         auth.audit(in.published?"门店上架":"门店下架","门店 #"+id);
         return Map.of("ok",true);
     }
-    @GetMapping("/platform/audit")
     List<AuditRow> audit() {
         auth.require("PLATFORM");
         return db.sql("""
-            SELECT t.id,t.actor_id,t.actor_name AS name,t.action,t.detail,t.at_time AS `at` FROM audit t
+            SELECT t.id,t.actor_id,t.actor_name AS name,t.action,t.detail,t.at_time AS `at`,t.trace_id FROM audit t
             ORDER BY t.id DESC LIMIT 100
             """).query(AuditRow.class).list();
     }
-    @GetMapping("/manage/shops")
     List<Store> managed() {
         var actor=auth.require("OWNER","SHOP");
         return stores(actor.orgId(),actor.shopId());
     }
-    @GetMapping("/manage/scope")
     List<Named> scope() {
         var actor=auth.require("OWNER","SHOP");
         return db.sql("SELECT id,name FROM shops WHERE org_id=? ORDER BY id")
             .param(actor.orgId()).query(Named.class).list();
     }
-    @PostMapping("/manage/shops/{id}/info")
-    Map<String,Boolean> edit(@PathVariable long id,@RequestBody Info in) {
+    Map<String,Boolean> edit(long id,Info in) {
         auth.shop(id);
         db.sql("UPDATE shops SET facilities=?,intro=?,notice=? WHERE id=?")
             .params(facilities(in.facilities),optional(in.intro,500),optional(in.notice,500),id).update();
         auth.audit("维护设施和公告","门店 #"+id);
         return Map.of("ok",true);
     }
-    @GetMapping("/manage/staff")
     List<Named> staff() {
         var actor=auth.require("OWNER");
         return db.sql("SELECT id,name FROM staff WHERE org_id=? ORDER BY id").param(actor.orgId()).query(Named.class).list();
     }
-    @PostMapping("/manage/staff")
-    Map<String,Long> hire(@RequestBody Entry entry) {
+    Map<String,Long> hire(Entry entry) {
         var actor=auth.require("OWNER");
         db.sql("INSERT INTO staff(org_id,name) VALUES(?,?)").params(actor.orgId(),required(entry.name,80)).update();
         long id=inserted();
         auth.audit("员工建档","员工 #"+id);
         return Map.of("id",id);
     }
-    @PostMapping("/manage/shops/{id}/appoint")
-    Map<String,Boolean> appoint(@PathVariable long id,@RequestBody Appointment in) {
+    Map<String,Boolean> appoint(long id,Appointment in) {
         Actor owner=auth.require("OWNER");
         auth.shop(id);
         String name=db.sql("SELECT name FROM staff WHERE org_id=? AND id=?").params(owner.orgId(),in.staffId)

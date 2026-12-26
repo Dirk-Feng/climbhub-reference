@@ -1,0 +1,83 @@
+package hub.security;
+
+import hub.Actor;
+import jakarta.servlet.*;
+import jakarta.servlet.http.*;
+import java.io.IOException;
+import java.util.*;
+import org.slf4j.*;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.*;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+@Configuration
+class AccessPolicy {
+    private static final Logger LOG=LoggerFactory.getLogger(AccessPolicy.class);
+    @Bean
+    SecurityFilterChain policy(HttpSecurity http,SessionDirectory sessions,@Value("${server.port}") String instance) {
+        // Bearer only. No browser credential cookies, form login, saved requests or generated user.
+        return http.csrf(c->c.disable()).requestCache(c->c.disable()).logout(c->c.disable())
+            .sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .addFilterBefore(new BearerFilter(sessions,instance),AnonymousAuthenticationFilter.class)
+            .authorizeHttpRequests(a->a
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                .requestMatchers("/api/public/**","/api/health","/api/login","/api/chat","/api/chat/**",
+                    "/api/guide/cards","/api/shops/*/products","/api/shops/*/reviews","/actuator/health").permitAll()
+                .requestMatchers("/api/me","/api/logout","/api/password").authenticated()
+                .requestMatchers("/api/accounts/*/reset").hasAnyRole("PLATFORM","OWNER")
+                .requestMatchers("/api/platform/**","/actuator/prometheus").hasRole("PLATFORM")
+                .requestMatchers("/api/manage/**","/api/merchant/**").hasAnyRole("SHOP","OWNER")
+                .requestMatchers("/api/wallet","/api/pay","/api/reviews","/api/orders/**","/api/campaigns/**",
+                    "/api/notifications/**").hasRole("USER")
+                .anyRequest().denyAll())
+            .exceptionHandling(e->e.authenticationEntryPoint((req,res,x)->reject(res,401,"登录已失效，请重新登录"))
+                .accessDeniedHandler((req,res,x)->reject(res,403,"权限不足或需要先更换临时密码")))
+            .build();
+    }
+
+    static void reject(HttpServletResponse response,int status,String reason) throws IOException {
+        response.setStatus(status);
+        response.setContentType("application/json;charset=UTF-8");
+        response.getWriter().write("{\"message\":\""+reason+"\",\"traceId\":\""+MDC.get("traceId")+"\"}");
+    }
+
+    static final class BearerFilter extends OncePerRequestFilter {
+        private final SessionDirectory sessions;
+        private final String instance;
+        BearerFilter(SessionDirectory sessions,String instance) {this.sessions=sessions;this.instance=instance;}
+
+        @Override protected void doFilterInternal(HttpServletRequest req,HttpServletResponse res,FilterChain chain)
+                throws IOException,ServletException {
+            String trace=UUID.randomUUID().toString();
+            res.setHeader("X-Request-Id",trace);
+            res.setHeader("X-Instance",instance);
+            long start=System.nanoTime();
+            try (var ignored=MDC.putCloseable("traceId",trace)) {
+                String header=req.getHeader("Authorization");
+                if (header!=null && header.startsWith("Bearer ") && !req.getRequestURI().equals("/api/guide/cards")) {
+                    sessions.find(header.substring(7),null).ifPresent(this::authenticate);
+                }
+                chain.doFilter(req,res);
+                if (!req.getMethod().equals("GET") || res.getStatus()>=400) {
+                    Object route=req.getAttribute("org.springframework.web.servlet.HandlerMapping.bestMatchingPattern");
+                    LOG.atInfo().addKeyValue("instance",instance).addKeyValue("status",res.getStatus())
+                       .addKeyValue("route",route==null?"denied":route.toString())
+                       .addKeyValue("ms",(System.nanoTime()-start)/1e6).log("http");
+                }
+            }
+        }
+        private void authenticate(Actor a) {
+            var roles=List.of(new SimpleGrantedAuthority(a.mustChange()?"ROLE_TEMP":"ROLE_"+a.role()));
+            var context=SecurityContextHolder.createEmptyContext();
+            context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(a,null,roles));
+            SecurityContextHolder.setContext(context);
+        }
+    }
+}

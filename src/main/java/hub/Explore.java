@@ -4,73 +4,97 @@ import java.time.*;
 import java.util.*;
 import org.springframework.transaction.annotation.*;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.stereotype.Service;
 import static hub.Schedule.*;
 import static hub.Fault.*;
+import static hub.Explore.*;
 
 @RestController
 @RequestMapping("/api/public/shops")
-@Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
 class Explore {
-    private final Venues venues;
-    private final Commerce commerce;
-    private final Timebox clock;
-    private final Auth auth;
-    Explore(Venues venues,Commerce commerce,Timebox clock,Auth auth) {
-        this.venues=venues;this.commerce=commerce;this.clock=clock;this.auth=auth;
-    }
+    private final Discovery discovery;
+    Explore(Discovery discovery) { this.discovery=discovery; }
+
     record Shop(long id,String name,String brand,String city,String address,double lat,double lng,
                 List<String> facilities,String intro,String notice,double distanceKm,String status,String reason,
-                List<String> hours,Integer minPrice,List<Map<String,Object>> products,List<WallView> walls) {}
-
+                List<String> hours,Integer minPrice,List<Commerce.Item> products,List<WallView> walls) {}
     record Filter(String city,LocalDateTime at,LocalDateTime until,Double lat,Double lng,Double km,
-                  String facility,Integer maxPrice,Boolean open,String sport) {}
-    private double distance(Venues.Place s,Filter f) {
-        double lat=f.lat==null?30.25:f.lat, lng=f.lng==null?120.16:f.lng;
-        check(Math.abs(lat)<=90 && Math.abs(lng)<=180,"坐标不正确");
-        double a=Math.pow(Math.sin(Math.toRadians(lat-s.lat())/2),2)
-            +Math.cos(Math.toRadians(lat))*Math.cos(Math.toRadians(s.lat()))*Math.pow(Math.sin(Math.toRadians(lng-s.lng())/2),2);
-        return 12742*Math.asin(Math.sqrt(Math.min(1,a)));
-    }
-    private List<Shop> search(Long id, Filter f) {
-        var now=clock.now();
-        var at=f.at==null?now:f.at;
-        var end=f.until==null?at.plusNanos(1):f.until;
-        check(end.isAfter(at) && !end.isAfter(at.plusDays(7)),"请提供 7 天内的有效时段");
-        List<Shop> results=new ArrayList<>();
-        for(var p:venues.places(id, f.city==null || f.city.isBlank()?null:f.city.strip())) {
-            var facilities=p.facilities().isBlank()?List.<String>of():List.of(p.facilities().split(","));
-            if (f.facility!=null && !f.facility.isBlank() && !facilities.containsAll(List.of(f.facility.split(",")))) continue;
-            double distance=distance(p,f);
-            if (f.km!=null && distance>f.km) continue;
-            var schedule=venues.schedule(p.id());
-            var plan=schedule.plan(at,end);
-            if (Boolean.TRUE.equals(f.open) && !"OPEN".equals(plan.status())) continue;
-            var walls=schedule.views(venues.walls(p.id()),at,end,now,plan);
-            if (f.sport!=null && !f.sport.isBlank() && walls.stream()
-                .noneMatch(w->w.sport().equals(f.sport) && w.status().equals("OPEN"))) continue;
-            var products=commerce.products(p.id());
-            Integer price=products.stream().filter(o->"SINGLE".equals(o.get("type")))
-                .map(o->(Integer)o.get("price")).min(Integer::compare).orElse(null);
-            if (f.maxPrice!=null && (price==null || price>f.maxPrice)) continue;
-            results.add(new Shop(p.id(),p.name(),p.brand(),p.city(),p.address(),p.lat(),p.lng(),facilities,
-                p.intro(),p.notice(),Math.round(distance*100)/100.0,plan.status(),plan.reason(),
-                schedule.day(at.toLocalDate()).hours(),price,products,walls));
-        }
-        return results.stream().sorted(Comparator.comparingDouble(Shop::distanceKm)).limit(50).toList();
-    }
+                  String facility,Integer maxPrice,Boolean open,String sport,Integer page,Integer size) {}
     @GetMapping
-    List<Shop> list(@ModelAttribute Filter filters) { return search(null,filters); }
+    List<Shop> list(@ModelAttribute Filter filters) { return discovery.search(null,filters); }
 
     @GetMapping("/{id}")
     Shop one(@PathVariable long id,@RequestParam(required=false) LocalDateTime at,
-             @RequestParam(required=false) LocalDateTime until) {
-        return search(id,new Filter(null,at,until,null,null,null,null,null,null,null))
+             @RequestParam(required=false) LocalDateTime until,@RequestParam(required=false) Double lat,
+             @RequestParam(required=false) Double lng) {
+        return discovery.search(id,new Filter(null,at,until,lat,lng,null,null,null,null,null,1,1))
             .stream().findFirst().orElseThrow(()->new Fault(404,"未找到公开岩馆"));
     }
     @GetMapping("/{id}/calendar")
     List<Day> month(@PathVariable long id,@RequestParam String month) {
+        return discovery.month(id,YearMonth.parse(month).atDay(1));
+    }
+}
+
+@Service
+@Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
+class Discovery {
+    private final Venues venues;
+    private final Commerce commerce;
+    private final VenueCache cache;
+    private final Timebox clock;
+    private final Auth auth;
+    Discovery(Venues venues,Commerce commerce,VenueCache cache,Timebox clock,Auth auth) {
+        this.venues=venues;this.commerce=commerce;this.cache=cache;this.clock=clock;this.auth=auth;
+    }
+    List<Shop> search(Long id,Filter f) {
+        var now=clock.now();
+        var at=f.at()==null?now:f.at();
+        var end=f.until()==null?at.plusNanos(1):f.until();
+        check(end.isAfter(at) && !end.isAfter(at.plusDays(7)),"请提供 7 天内的有效时段");
+        int size=f.size()==null?50:f.size(), page=f.page()==null?1:f.page();
+        check(size>0 && size<=100 && page>0,"每页 1–100 条，页码从 1 开始");
+        double lat=f.lat()==null?30.25:f.lat(), lng=f.lng()==null?120.16:f.lng();
+        check(Math.abs(lat)<=90 && Math.abs(lng)<=180 && (f.km()==null || f.km()>=0 && Double.isFinite(f.km())),"坐标或距离不正确");
+        String city=f.city()==null || f.city().isBlank()?null:f.city().strip();
+        List<String> tags=f.facility()==null || f.facility().isBlank()?List.of():List.of(f.facility().split(","));
+        check(tags.size()<=20,"最多 20 种设施");
+        boolean sport=f.sport()!=null && !f.sport().isBlank();
+        boolean temporal=Boolean.TRUE.equals(f.open()) || sport;
+        // Apply LIMIT/OFFSET directly for SQL-only filters. For dynamic time windows scan ordered
+        // batches and count only matches, so rejecting shops cannot leave a hole in the next page.
+        long skip=(long)(page-1)*size;
+        long offset=temporal?0:skip;
+        if (!temporal) skip=0;
+        int batch=temporal?100:size;
+        List<Shop> out=new ArrayList<>();
+        while (out.size()<size) {
+            var rows=venues.places(id,city,lat,lng,tags,f.maxPrice(),f.km(),batch,offset);
+            if(rows.isEmpty()) break;
+            var inputs=cache.read(rows);
+            var items=commerce.productsBatch(rows.stream().map(Venues.Place::id).toList());
+            for(var p:rows) {
+                var snapshot=inputs.get(p.id());
+                var schedule=snapshot.plan();
+                var plan=schedule.plan(at,end);
+                if (temporal && !"OPEN".equals(plan.status())) continue;
+                var walls=schedule.views(snapshot.walls(),at,end,now,plan);
+                if (sport && walls.stream().noneMatch(w->w.sport().equals(f.sport()) && w.status().equals("OPEN"))) continue;
+                if (skip>0) {skip--;continue;}
+                var products=items.getOrDefault(p.id(),List.of());
+                var facilities=p.facilities().isBlank()?List.<String>of():List.of(p.facilities().split(","));
+                out.add(new Shop(p.id(),p.name(),p.brand(),p.city(),p.address(),p.lat(),p.lng(),facilities,p.intro(),p.notice(),
+                    Math.round(p.km()*100)/100.0,plan.status(),plan.reason(),schedule.day(at.toLocalDate()).hours(),
+                    Commerce.minPrice(products),products,walls));
+                if (out.size()==size) break;
+            }
+            if(rows.size()<batch) break;
+            offset+=batch;
+        }
+        return out;
+    }
+    List<Day> month(long id,LocalDate start) {
         auth.publicShop(id);
-        var start=YearMonth.parse(month).atDay(1);
         var schedule=venues.schedule(id);
         return start.datesUntil(start.plusMonths(1)).map(schedule::day).toList();
     }

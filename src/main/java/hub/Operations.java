@@ -4,13 +4,11 @@ import java.time.*;
 import java.util.*;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.*;
 import static hub.Schedule.*;
 import static hub.Fault.*;
 
-@RestController
+@org.springframework.stereotype.Service
 @Transactional
-@RequestMapping("/api/manage/shops/{id}")
 class Operations {
     private final Auth auth;
     private final JdbcClient db;
@@ -20,8 +18,7 @@ class Operations {
     Operations(Auth auth,JdbcClient db,Venues venues,Timebox clock) {
         this.auth=auth; this.db=db; this.venues=venues; this.clock=clock;
     }
-    @GetMapping("/schedule")
-    Map<String,Object> schedule(@PathVariable long id) {
+    Map<String,Object> schedule(long id) {
         auth.shop(id);
         var s=venues.schedule(id);
         var at=clock.now();
@@ -33,10 +30,13 @@ class Operations {
     record EventEdit(Long wallId,LocalDateTime start,LocalDateTime end,String reason) {}
     record DateEdit(LocalDate date) {}
 
+    // Same transaction as the data: a delayed writer can only fill the old cache namespace.
+    private void changed(long shop) {
+        db.sql("UPDATE shops SET schedule_version=schedule_version+1 WHERE id=?").param(shop).update();
+    }
     private long inserted() { return db.sql("SELECT LAST_INSERT_ID()").query(Long.class).single(); }
 
-    @PostMapping("/walls")
-    Map<String,Long> wall(@PathVariable long id,@RequestBody WallEdit w) {
+    Map<String,Long> wall(long id,WallEdit w) {
         auth.shop(id);
         check("抱石".equals(w.sport) || "难度".equals(w.sport),"请选择抱石或难度");
         String name=required(w.name,80),style=required(w.style,160);
@@ -50,28 +50,25 @@ class Operations {
             if (db.sql("UPDATE walls SET name=?,sport=?,style=? WHERE id=? AND shop_id=?")
                 .params(name,w.sport,style,wallId,id).update()!=1) throw Auth.denied();
         }
-        auth.audit("维护墙区","门店 #"+id+" 墙区 #"+wallId);
+        changed(id); auth.audit("维护墙区","门店 #"+id+" 墙区 #"+wallId);
         return Map.of("id",wallId);
     }
-    @PostMapping("/rules")
-    Map<String,Boolean> set(@PathVariable long id,@RequestBody Rule r) {
+    Map<String,Boolean> set(long id,Rule r) {
         auth.shop(id);
         String key=r.key(),value=r.encode();
         db.sql("INSERT INTO schedule_rules VALUES(?,?,?) ON DUPLICATE KEY UPDATE hours=?")
             .params(id,key,value,value).update();
-        auth.audit("营业安排","门店 #"+id+" "+key+" "+value);
+        changed(id); auth.audit("营业安排","门店 #"+id+" "+key+" "+value);
         return Map.of("ok",true);
     }
-    @PostMapping("/rules/remove")
-    Map<String,Boolean> removeDate(@PathVariable long id,@RequestBody DateEdit d) {
+    Map<String,Boolean> removeDate(long id,DateEdit d) {
         auth.shop(id);
         check(d.date!=null,"请选择日期");
         db.sql("DELETE FROM schedule_rules WHERE shop_id=? AND rule_key=?").params(id,d.date.toString()).update();
-        auth.audit("撤销特殊日期","门店 #"+id+" "+d.date);
+        changed(id); auth.audit("撤销特殊日期","门店 #"+id+" "+d.date);
         return Map.of("ok",true);
     }
-    @PostMapping("/events")
-    Map<String,Long> event(@PathVariable long id,@RequestBody EventEdit e) {
+    Map<String,Long> event(long id,EventEdit e) {
         auth.shop(id);
         check(e.start!=null && e.end!=null && e.start.isBefore(e.end) && e.start.getNano()==0 && e.end.getNano()==0,
             "请填写有效起止时间，精确到秒");
@@ -79,15 +76,14 @@ class Operations {
         db.sql("INSERT INTO events(shop_id,wall_id,start_at,end_at,reason) VALUES(?,?,?,?,?)")
             .params(id,e.wallId,e.start,e.end,required(e.reason,160)).update();
         long eventId=inserted();
-        auth.audit(e.wallId==null?"临时闭馆":"安排换线","门店 #"+id+" 排期 #"+eventId);
+        changed(id); auth.audit(e.wallId==null?"临时闭馆":"安排换线","门店 #"+id+" 排期 #"+eventId);
         return Map.of("id",eventId);
     }
-    @PostMapping("/events/{event}/remove")
-    Map<String,Boolean> remove(@PathVariable long id,@PathVariable long event) {
+    Map<String,Boolean> remove(long id,long event) {
         auth.shop(id);
         if (db.sql("DELETE FROM events WHERE id=? AND shop_id=?").params(event,id).update()!=1)
             throw new Fault(404,"排期不存在");
-        auth.audit("取消排期","门店 #"+id+" 排期 #"+event);
+        changed(id); auth.audit("取消排期","门店 #"+id+" 排期 #"+event);
         return Map.of("ok",true);
     }
 }
