@@ -2,6 +2,7 @@ package hub;
 
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import hub.CommerceStore.Visit;
 import static hub.CommerceCheckout.checkRequest;
@@ -18,8 +19,18 @@ class CommerceRedeem {
         this.store = store;
     }
 
-    record ReceiptView(boolean replay, Visit visit) {}
-    record Redemption(long cardId, String requestId) {}
+    record ReceiptView(boolean replay, Visit visit, Integer remaining) {}
+    record Redemption(long cardId, String requestId, Long memberId, Long orderId) {}
+
+    // 同一快照读取撤销状态和当前余额。未查询到可能仍在处理，GET 绝不补写核销。
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public ReceiptView result(long shop, String request) {
+        var actor = auth.shop(shop);
+        checkRequest(request);
+        var visit = store.submitted(shop, actor.id(), request);
+        if (visit == null) throw new Fault(404, "暂未查到本人在本店的这笔核销");
+        return new ReceiptView(true, visit, store.remaining(visit.cardId()));
+    }
 
     @Transactional
     public ReceiptView verify(long shop, Redemption in) {
@@ -28,13 +39,16 @@ class CommerceRedeem {
         // Redemptions and reversals at all shops serialize on this same row, never on a local shop balance.
         var b = store.lockBalance(in.cardId(), actor.orgId());
         if (b == null) throw new Fault(404, "未找到本主体卡券");
+        if ((in.memberId() != null && in.memberId() != b.memberId()) ||
+                (in.orderId() != null && in.orderId() != b.orderId()))
+            throw new Fault(409, "会员或订单与卡券不一致，请重新核对");
         if (!store.allows(b.id(), shop)) throw new Fault(403, "该卡不适用于本店");
         var prior = store.receipts(b.id(), actor.id(), in.requestId());
         if (!prior.isEmpty()) {
             var receipt = prior.getFirst();
             if (receipt.cardId() != b.id() || receipt.shopId() != shop || receipt.operatorId() != actor.id())
                 throw new Fault(409, "核销编号已用于其他请求");
-            return new ReceiptView(true, store.visit(receipt.id()));
+            return new ReceiptView(true, store.visit(receipt.id()), b.remaining());
         }
 
         var now = clock.now();
@@ -51,7 +65,7 @@ class CommerceRedeem {
         long visit = store.insertedId();
         if (store.activateAndDebit(b.id(), now) != 1) throw new Fault(409, "余额变化，请核对");
         auth.audit("VERIFY", "shop=" + shop + " card=" + b.id() + " visit=" + visit);
-        return new ReceiptView(false, store.visit(visit));
+        return new ReceiptView(false, store.visit(visit), store.remaining(b.id()));
     }
 
     record Reversal(long visitId, String reason) {}

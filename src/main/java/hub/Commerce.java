@@ -170,11 +170,17 @@ class Commerce {
                 store.visitCount(buyer));
     }
 
-    public List<Customer> members(long shop, String q, Window w) {
+    enum SearchBy { ANY, MEMBER, CARD, NAME }
+
+    public List<Customer> members(long shop, String q, SearchBy by, Window w) {
         var actor = auth.shop(shop);
         String text = q.strip();
-        Long id = text.matches("[0-9]{1,18}") ? Long.valueOf(text) : null;
-        var members = store.members(actor.orgId(), text, id, w.size(), w.offset());
+        Long id = by != SearchBy.NAME && text.matches("[0-9]{1,18}") ? Long.valueOf(text) : null;
+        if (by == SearchBy.CARD || by == SearchBy.MEMBER)
+            Fault.check(id != null && id > 0, "请输入 1 至 18 位正整数编号");
+        // 会员与卡券是两个编号空间，未指定类型时保留双方命中，交给前台核对。
+        var members = store.members(actor.orgId(), text, by == SearchBy.CARD ? null : id,
+                by == SearchBy.MEMBER ? null : id, w.size(), w.offset());
         if (members.isEmpty()) return List.of();
         var ids = members.stream().map(Member::id).toList();
         var cards = cards(store.memberCards(ids)).stream().collect(Collectors.groupingBy(Card::memberId));

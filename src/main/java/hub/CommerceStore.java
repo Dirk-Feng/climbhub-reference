@@ -123,16 +123,20 @@ interface CommerceStore {
         SELECT m.id,a.name FROM members m JOIN accounts a ON a.id=m.consumer_id
         WHERE m.org_id=#{org}
         <choose>
-          <when test="number != null">
-             AND (m.id=#{number} OR m.id=(
-               SELECT o.member_id FROM cards c JOIN orders o ON o.id=c.order_id WHERE c.id=#{number}))
+          <when test="memberNumber != null or cardNumber != null">
+            <trim prefix="AND (" suffix=")" prefixOverrides="OR ">
+              <if test="memberNumber != null">OR m.id=#{memberNumber}</if>
+              <if test="cardNumber != null">OR m.id=(
+                SELECT o.member_id FROM cards c JOIN orders o ON o.id=c.order_id WHERE c.id=#{cardNumber})
+              </if>
+            </trim>
           </when>
           <when test="q.length() > 0">AND LOCATE(#{q},a.name)>0</when>
         </choose>
         ORDER BY m.id DESC LIMIT #{size} OFFSET #{offset}
         </script>
         """)
-    List<Member> members(long org, String q, Long number, int size, long offset);
+    List<Member> members(long org, String q, Long memberNumber, Long cardNumber, int size, long offset);
 
     record Visit(long id, long shopId, String shopName, long cardId, long memberId, String name,
                  LocalDateTime usedAt, boolean reversed, LocalDateTime reversedAt, String reason, boolean reviewed) {}
@@ -143,6 +147,12 @@ interface CommerceStore {
         FROM visits v JOIN cards c ON c.id=v.card_id JOIN orders o ON o.id=c.order_id JOIN shops s ON s.id=v.shop_id
         LEFT JOIN reversals r ON r.visit_id=v.id LEFT JOIN reviews w ON w.visit_id=v.id
         """;
+
+    @Select(VISITS + " WHERE v.shop_id=#{shop} AND v.operator_id=#{actor} AND v.request_id=#{request}")
+    Visit submitted(long shop, long actor, String request);
+
+    @Select("SELECT remaining FROM cards WHERE id=#{card}")
+    Integer remaining(long card);
 
     @Select(VISITS + " WHERE v.id=#{id}")
     Visit visit(long id);

@@ -79,8 +79,14 @@ class CommerceApi {
 
     @GetMapping("/merchant/{shop}/members")
     List<Customer> members(@PathVariable long shop, @RequestParam(defaultValue="") String q,
+                           @RequestParam(defaultValue="ANY") SearchBy by,
                            @RequestParam(defaultValue="1") int page, @RequestParam(defaultValue="50") int size) {
-        return catalog.members(shop, q, new Window(page, size));
+        return catalog.members(shop, q, by, new Window(page, size));
+    }
+
+    @GetMapping("/merchant/{shop}/verify/{request}")
+    CommerceRedeem.ReceiptView receipt(@PathVariable long shop, @PathVariable String request) {
+        return redeem.result(shop, request);
     }
 
     @PostMapping("/merchant/{shop}/verify")
