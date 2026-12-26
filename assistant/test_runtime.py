@@ -360,6 +360,48 @@ class Protocol(unittest.IsolatedAsyncioTestCase):
         self.assertEqual("limit", r["data"]["trace"]["status"])
         self.assertEqual(6, r["data"]["trace"]["rounds"])
 
+    async def test_provider_budget_and_usage(self):
+        def metered(item):
+            payload = item.json()
+            payload["usage"] = {"prompt_tokens": 45, "completion_tokens": 5, "total_tokens": 50,
+                                "private_field": SECRET}
+            return response(payload)
+
+        with patch.dict(os.environ, {"CLIMBHUB_MODEL_TOKEN_BUDGET": "100",
+                                     "CLIMBHUB_MODEL_MAX_COMPLETION": "350"}):
+            backend = Synthetic(metered(intent()), metered(native(calls=[tool("find_gyms")])))
+            trace = (await self.simulate(backend))["data"]["trace"]
+            self.assertEqual("limit", trace["status"])
+            self.assertEqual({"total_tokens": 100, "prompt_tokens": 90, "completion_tokens": 10},
+                             trace["usage"])
+            self.assertEqual(350, backend.payloads[0]["max_completion_tokens"])
+            self.assertEqual(["public/clock"], backend.hits)
+            missing = (await self.simulate(Synthetic(intent())))["data"]["trace"]
+            self.assertEqual("limit", missing["status"])
+            self.assertNotIn("usage", missing)
+        with patch.dict(os.environ, {"CLIMBHUB_MODEL_MAX_ROUNDS": "1"}):
+            trace = (await self.simulate(Synthetic(intent())))["data"]["trace"]
+            self.assertEqual(("limit", 1), (trace["status"], trace["rounds"]))
+        with patch.dict(os.environ, {"CLIMBHUB_MODEL_TIMEOUT_SECONDS": "0"}):
+            trace = (await self.simulate(Synthetic()))["data"]["trace"]
+            self.assertEqual("configuration", trace["status"])
+
+    async def test_withdraw_search_reset_and_explicit_renewal(self):
+        backend = Synthetic()
+        memory = {}
+        for statement, status, reads in [
+            ("杭州明天查我的次卡", "ok", 1), ("不要再查我的次卡", "clarify", 1),
+            ("清空找馆条件", "clarify", 1), ("杭州后天下午", "ok", 1),
+            ("我的次卡在哪用", "denied", 1), ("改到明天", "ok", 1),
+            ("再查我的次卡", "denied", 1), ("重新授权", "ok", 2),
+        ]:
+            with self.subTest(statement=statement):
+                result = await self.simulate(backend, Turn(message=statement, grant=SECRET, memory=memory),
+                                             provider=Offline())
+                self.assertEqual(status, result["data"]["trace"]["status"])
+                self.assertEqual(reads, backend.hits.count("guide/cards"))
+                memory = result["memory"]
+
     async def test_transient_failure_recovers(self):
         backend = Synthetic()
 

@@ -4,6 +4,7 @@ import asyncio
 import json
 import os
 import re
+from dataclasses import dataclass
 from urllib.parse import urlparse
 
 from pydantic import ValidationError
@@ -92,15 +93,50 @@ class Offline:
         return calls, None, {}
 
 
+@dataclass(frozen=True)
+class Limits:
+    """Only allow reducing the built-in safety limits. Invalid overrides fail closed."""
+    rounds: int
+    tools: int
+    timeout: int
+    completion: int
+    reported_tokens: int | None
+
+    @classmethod
+    def read(cls):
+        def limit(name, ceiling, fallback=None):
+            raw = os.getenv("CLIMBHUB_MODEL_" + name)
+            if raw is None:
+                return fallback
+            if not re.fullmatch(r"[1-9]\d{0,7}", raw) or int(raw) > ceiling:
+                raise Fault("configuration")
+            return int(raw)
+
+        return cls(
+            rounds=limit("MAX_ROUNDS", 6, 6),
+            tools=limit("MAX_CALLS", 8, 8),
+            timeout=limit("TIMEOUT_SECONDS", 15, 15),
+            completion=limit("MAX_COMPLETION", 900, 900),
+            reported_tokens=limit("TOKEN_BUDGET", 1000000),
+        )
+
+
 class Live:
     mode = "live"
 
-    def __init__(self, client):
+    def __init__(self, client, model=None):
         self.client = client
+        self.model = model
+        self.limits = None
+
+    def configure(self):
+        self.limits = Limits.read()
+        return self.limits
 
     async def request(self, messages, output, tools=None):
         url = os.getenv("CLIMBHUB_MODEL_URL", "https://api.openai.com/v1/chat/completions")
-        model = os.getenv("CLIMBHUB_MODEL_NAME")
+        model = self.model or os.getenv("CLIMBHUB_MODEL_NAME")
+        limits = self.limits or self.configure()
         key = os.getenv("CLIMBHUB_MODEL_KEY")
         address = urlparse(url)
         if address.scheme != "https" or not address.hostname or address.username or not key or not model:
@@ -110,7 +146,7 @@ class Live:
             "model": model,
             "store": False,
             "messages": messages,
-            "max_completion_tokens": 900,
+            "max_completion_tokens": limits.completion,
             "response_format": {
                 "type": "json_schema",
                 "json_schema": {"name": output.__name__, "strict": True, "schema": schema},
@@ -127,7 +163,7 @@ class Live:
                 headers={"Authorization": "Bearer " + key},
                 json=payload,
             ),
-            15,
+            limits.timeout,
         )
         choice = data["choices"][0]
         msg = choice["message"]
@@ -136,7 +172,7 @@ class Live:
         usage = {
             k: v
             for k, v in (data.get("usage") or {}).items()
-            if type(v) is int and k in ("prompt_tokens", "completion_tokens", "total_tokens")
+            if type(v) is int and v >= 0 and k in ("prompt_tokens", "completion_tokens", "total_tokens")
         }
         calls = msg.get("tool_calls") or []
         # Never copy model reasoning, free text or metadata into traces or subsequent requests.
@@ -172,7 +208,9 @@ class Live:
                 {
                     "role": "system",
                     "content": "本步骤只输出最新意图摘要。时间使用北京时间自然日，start 为日内分钟，minutes 为时长。"
-                    "未说明的字段不要猜测，填 null 或空列表。用户提出不能核实的硬条件时询问，不可忽略。",
+                    "未说明的字段不要猜测，填 null 或空列表。用户提出不能核实的硬条件时询问，不可忽略。"
+                    "只把明确要求的硬上限写入 budget，软偏好不能升级为硬限制。"
+                    "若要补充口碑、营业计划、优惠信息，在 preferences 里分别写 reviews、calendar、offers。",
                 }
             ],
             Understanding,
