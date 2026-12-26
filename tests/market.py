@@ -29,13 +29,16 @@ def business(lab):
     stock = f"/products/{pid}/stock"
     profile = f'/public/shops/{lab.shop}'
     assert api(profile)['minPrice'] == 60
-    assert api('/public/products?shopId=' + str(lab.shop))['items'] == [product]
+    listed = {key: value for key, value in product.items() if key != 'sold'}
+    assert api('/public/products?shopId=' + str(lab.shop))['items'] == [listed]
+    assert api(profile)['products'] == [listed]
     api('/public/products?size=101', status=400)
     api('/orders', token=lab.shopper, status=403)
     api('/platform/orders', token=first, status=403)
     api('/merchant/1/analytics', token=lab.shopper, status=403)
     api('/merchant/1' + stock, {'stock': 20, 'revision': 1}, lab.shopper, 403)
     api(lab.merchant + stock, {'stock': 20, 'revision': 1}, platform, 403)
+    lab.merch(stock, {'revision': product['revision']}, 400)
     lab.product = lab.merch(stock, {'stock': 1, 'revision': product['revision']})
     lab.merch(stock, {'stock': 3, 'revision': product['revision']}, 409)
     payment = dict(productId=pid, price=60, requestId=key(), revision=lab.product['revision'])
@@ -55,9 +58,16 @@ def business(lab):
     c = lab.campaign(stock=3)
     public = f"/public/campaigns/{c['id']}"
     path = f"/campaigns/{c['id']}/eligibility"
-    assert c['status'] == 'LIVE' and c == api(public)
+    public_view = {k:v for k,v in c.items() if k not in ('sold', 'revenue')}
+    public_view['product'] = {k:v for k,v in c['product'].items() if k != 'sold'}
+    assert c['status'] == 'LIVE' and public_view == api(public)
+    api(f'/platform/shops/{lab.shop}/publish', {'published':False}, platform)
+    assert lab.merch('/campaigns')[0]['status'] == 'DISABLED'
+    api(public, status=404)
+    api(buy_path(c), claim(c), first, 404)
+    api(f'/platform/shops/{lab.shop}/publish', {'published':True}, platform)
     assert api(path, token=first)['eligible']
-    assert api('/public/campaigns?shopId=' + str(lab.shop))['items'] == [c]
+    assert api('/public/campaigns?shopId=' + str(lab.shop))['items'] == [public_view]
     api(path, token=lab.shopper, status=403)
     api(buy_path(c), claim(c), platform, 403)
     api(buy_path(c), claim(c), None, 401)
@@ -70,7 +80,8 @@ def business(lab):
     assert api(path, token=first)['status'] == 'LIMIT_REACHED'
     expect(c, '限购', first)
     assert api(buy_path(c), data, first)['replay']
-    assert api(public)['revenue'] == 39
+    assert 'revenue' not in api(public)
+    assert lab.merch('/campaigns')[0]['revenue'] == 39
     check(reconcile(c['id']), 3, 1, 1)
     assert api('/orders?page=2&size=1', token=first)['items'][0]['id'] == ordinary
     assert api('/wallet?page=2&size=1', token=first)['cards'][0]['orderId'] == ordinary
@@ -119,6 +130,9 @@ def business(lab):
     expect(ended, '已结束', first)
     check(reconcile(upcoming['id']), 10, 0, 0)
     check(reconcile(ended['id']), 10, 0, 0)
+    lab.product = lab.merch(stock, {'stock': None, 'revision': lab.product['revision']})
+    assert lab.product['remaining'] is None and lab.product['sold'] == 1
+    assert 'sold' not in api(f'/public/products/{pid}')
     print('PASS 10:00 boundary accepts start=10:00, rejects end=10:00 or start=10:00:01')
 
 

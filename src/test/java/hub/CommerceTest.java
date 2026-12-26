@@ -1,6 +1,7 @@
 package hub;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import hub.CommerceCatalog.Promotion;
 import hub.CommerceStore.Balance;
@@ -30,6 +31,34 @@ class CommerceTest {
         assertEquals(now.plusDays(30), card.expiresAt());
         assertEquals("ACTIVE", card.status(now.plusDays(1)));
         assertEquals("EXPIRED", card.status(now.plusDays(30)));
+    }
+
+    @Test
+    void omittedStockDoesNotSilentlyRemoveAPreviousLimit() {
+        var json = tools.jackson.databind.json.JsonMapper.builder().build();
+        assertThrows(tools.jackson.core.JacksonException.class, () ->
+                json.readValue("{\"revision\":1}", CommerceManagement.Inventory.class));
+        assertNull(json.readValue("{\"stock\":null,\"revision\":1}", CommerceManagement.Inventory.class).stock());
+    }
+
+    @Test
+    void publicAndMerchantCatalogsKeepDifferentRevenueVisibility() {
+        var json = tools.jackson.databind.json.JsonMapper.builder().build();
+        var catalog = mock(CommerceCatalog.class);
+        var clock = mock(Timebox.class);
+        var commerce = new Commerce(null, catalog, null, null, clock);
+        var campaign = new Promotion(1, 2, "活动", 60, now, now.plusHours(2), 10, 9, 1, 1, true, false);
+        var product = new CommerceCatalog.Product(2, 1, "甲", "门票", "SINGLE", 70, 1, 1, true, 1, false, null, 80, true);
+        when(catalog.promotion(eq(1L), anyBoolean())).thenReturn(campaign);
+        when(catalog.forProducts(List.of(2L))).thenReturn(List.of(product));
+        when(clock.now()).thenReturn(now);
+        var open = json.valueToTree(commerce.campaign(1, true));
+        assertEquals(1, open.get("remaining").asInt());
+        assertFalse(open.has("sold") || open.has("revenue") || open.get("product").has("sold"));
+        var staff = json.valueToTree(commerce.campaign(1, false));
+        assertEquals(9, staff.get("sold").asInt());
+        assertEquals(540, staff.get("revenue").asInt());
+        assertEquals(80, staff.get("product").get("sold").asInt());
     }
 
     @Test

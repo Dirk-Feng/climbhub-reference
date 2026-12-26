@@ -1,19 +1,20 @@
 # ClimbHub Reference
 
-一套可本地操作的攀岩多商家演示。**全部主体、岩馆、用户、坐标和交易均为虚构，支付仅为模拟。** 使用 Java 21、Spring Boot 4、MyBatis、Flyway、MySQL 8.4、Vue 3 和 Python 标准库。默认助手用离线模型调度真实 Java 只读接口。无须模型密钥、地图服务或支付账户。
+本地运行的多商家攀岩参考系统。岩友找馆、咨询助手、抢票、收通知，商家在不同门店核销同一张卡，平台治理主体与内容。全部主体、坐标、权益、订单均为虚构，支付只模拟成功确认。项目由 AI 在独立参考仓库实现，用于演示、复现实验与源码学习。
 
-## 启动
+## 从零启动
 
-在 Linux 或 macOS 安装完整 JDK 21、Maven 3.9、Node.js 22.12+ 和 npm、Python 3.10+、Docker 与 Compose v2（支持 `--wait`）。先启动 Docker。Apple Silicon 可用原生 JDK 与 Docker Desktop，镜像未强制指定 x86。首次运行需要下载依赖。
+Linux 或 macOS 需要 JDK 21、Maven 3.9、Node.js 22.12+ 与 npm、Python 3.11/3.12（含 venv 和 pip）、curl、Docker 与支持 `--wait` 的 Compose v2。先运行 Docker Desktop 或 Docker Engine。首次下载依赖与 Caddy 2.10.2，需要访问 Maven Central、PyPI、npm、Docker Hub 和 GitHub Releases。Apple Silicon 选原生 arm64 工具链，建议为 Docker 分配 4 核、6 GB 以上。实测环境为 Linux x86_64，未实测 Mac。
 
 ```bash
+git clone --branch codex/independent-climbhub https://github.com/Dirk-Feng/climbhub-reference.git
+cd climbhub-reference
 ./demo doctor
 ./demo up
 ./demo status
-./demo down           # 停止应用及数据库，保留数据
 ```
 
-启动会编译应用，空库自动迁移并载入演示数据。仅监听本机，Java、Python、Web、MySQL 依次占用 18740–18743。独立 Compose 项目 `climbhub-reference`、数据卷 `climbhub-reference_reference-data`、数据库 `climbhub_reference`。端口冲突请先检查占用，日志在 `.run/{backend,assistant,frontend}.log`。本地密码仅限本机隔离演示，请勿公开部署。
+`up` 构建并启动双实例，空库自动执行 Flyway。已有本项目数据会保留并迁移。`./demo logs` 看最近日志，`./demo down` 停止进程和容器并保留卷。应用和数据库只监听本机。Java 仅在启动器下开启演示身份。请勿公开部署，演示密码没有生产用途。
 
 | 入口 | 初始演示身份 |
 |---|---|
@@ -23,22 +24,33 @@
 
 管理端点击演示账号填入初始密码 `Climb123!`。新开户或重置时只显示一次临时凭证，首次登录强制改密。各入口独立登录退出，可同时开三个标签页。
 
-## 十分钟体验
+## 先体验这三件事
 
-1. **建馆**　在平台新建主体，保存负责人凭证，点「建馆」。商家用新负责人登录改密，在「人员与授权」建档、任命、发放凭证。新店登录后可维护墙区、周模板和票卡。平台在「岩馆档案」上架。为复现找馆样例，建议体验馆填其他城市。
-2. **换线与助手**　岩友使用示例问题，首选甲「山序 · 云栖馆」。商家用 owner1 在甲「营业与换线」为晨光缓板安排默认的明天 14–18 点换线。岩友点「再查一次」，改荐乙「山序 · 江湾馆」。解除后再问恢复甲。user1 勾选只读授权，依次点击次卡和后天追问，均选乙。
-3. **模拟交易**　切换 user2，在甲购买 368 元双馆 5 次卡。商家「会员核销」按卡号查找并核销，票夹刷新后余 4 次，写评价。平台可隐藏、恢复。甲在「销售与到店」按流水撤销，余 5 次，评价失效，销售额不变。
-4. **跨店**　owner1 切乙核销同卡，甲记销售、乙记到店。切丙「野径 · 北岸馆」可查卡但不能用。用 shop4 登录丁「山序 · 远峰馆」，同品牌也查不到该主体的会员。
+1. 打开岩友端助手，采用示例问题。在甲馆给「晨光缓板」安排明天 14–18 点换线，再问一次。观察推荐从甲变为乙，展开轨迹核对依据。
+2. user2 在商城买双馆特惠票。看订单、票夹和异步站内通知。owner1 切到乙馆按卡号核销，评价后再撤销。销售记在甲，到店记在乙。
+3. 平台查看订单、审计和消息投递。用同品牌另一主体的 shop4 查询这张卡，验证主体隔离。完整路线见 [现场演示](DEMO_GUIDE.md)。
 
-默认北京时间固定在 2026-06-10 10:00，便于回放。可用 `CLIMB_TIME=live ./demo up` 或指定本地 ISO 时间。演示次卡按固定日期写入，换成实时钟后可能过期。
+业务时间默认固定在北京时间 2026-06-10 10:00。可通过 `CLIMB_TIME=live ./demo up` 切换实时时钟，届时种子活动和卡可能已经过期。会话、授权、缓存与重试一直使用真实时钟。常规体验使用离线模型模拟器，读取真实本地 Java API，无需密钥。经授权且自行配置后，`./demo live` 单独验证真实模型，可能产生费用。本次没有调用真实模型。
 
-## 重建与自动验收
+## 复现实验
 
-以下两个命令均会删除**本项目专用数据卷**。测试需系统 Chromium 或 `CHROMIUM_PATH`，也可先在 web 目录执行 `npm ci && npx playwright install chromium`。
+下列命令均须显式传 `--yes`，会删除 **此 Compose 项目专用 MySQL / Kafka 卷及缓存**，从空库重新启动。不要并行运行。完整测试需要系统 Chromium，可设 `CHROMIUM_PATH` 或先执行 `(cd web && npm ci && npx playwright install chromium)`。Testcontainers 还需要 Docker API 可访问。
 
 ```bash
-./demo test --yes     # 从空库构建，单测、助手、浏览器、权限和真实 MySQL 并发回归
-./demo reset --yes    # 清除测试记录并重新启动初始演示
+CAPTURE=1 ./demo test --yes  # Java、MockMvc、独立 MySQL、离线评测、Playwright、竞争与总账
+./demo concurrency --yes     # 限购、回滚、双实例跨店竞争、滚动重启
+./demo perf --yes            # SQL、抢购、消息、缓存与线程池
+./demo faults --yes          # 中断本项目 Redis、Kafka 与 Java 进程，验证恢复
+./demo eval --yes            # 离线规则、工具协议、多轮对照
+./demo reset --yes           # 恢复初始演示
 ```
 
-加 `CAPTURE=1` 运行测试可更新截图。助手回归会更新脱敏样本。单独运行方法和结果见 [进度与验收](PROGRESS.md)、[设计取舍](DESIGN.md)、[助手与真模型验证](assistant/README.md)、[通用接口](CONTRACT.md) 与 [交易接口](COMMERCE.md)。
+实验留存虚构订单供核对。实验后可用 `./demo up` 保留数据并退出故障注入模式。统一入口依赖当前 checkout 的 `.run`，不要同时从另一个目录启动同名 Compose 项目。端口冲突先检查 `./demo status`。
+
+## 工程入口
+
+Vue 3 / TypeScript / Vite 18742 → Caddy 18749 → Java 21 / Spring Boot 4 / Security / MyBatis 18740 与 18744。Python FastAPI / Pydantic / LangGraph 18741。Compose 管理 MySQL 8.4 18743、Redis 7.4 18745 与 Apache Kafka 3.9.1 18746。平台可访问 `/api/platform/metrics` 和直连 Java 或网关的 `/actuator/prometheus`，需平台 Bearer。
+
+- [架构和数据流](ARCHITECTURE.md) · [工程决策](ENGINEERING_DECISIONS.md) · [接口](CONTRACT.md) · [交易](COMMERCE.md) · [商城](MARKET.md)
+- [助手实现与模型接入](AGENT_DESIGN.md) · [性能与原始数据](PERFORMANCE.md) · [缺陷记录](BUG_AND_EXPERIMENT_LOG.md)
+- [面试学习](INTERVIEW_GUIDE.md) · [验收矩阵](ACCEPTANCE.md) · [进度](PROGRESS.md) · [浏览器证据](evidence/screens)

@@ -1,5 +1,6 @@
 package hub;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -36,7 +37,8 @@ class Commerce {
 
     record Item(long id, long revision, long shopId, String shopName, String name, String type,
                 int price, Integer uses, int days, List<Long> shopIds, List<String> shopNames,
-                boolean enabled, boolean hidden, Integer stock, int sold, Integer remaining) {
+                boolean enabled, boolean hidden, Integer stock,
+                @JsonInclude(JsonInclude.Include.NON_NULL) Integer sold, Integer remaining) {
         boolean available() { return enabled && !hidden && (remaining == null || remaining > 0); }
     }
 
@@ -54,7 +56,7 @@ class Commerce {
             return new Item(p.id(), p.revision(), p.shopId(), p.shopName(), p.name(), p.type(),
                     p.price(), p.uses(), p.days(), shops.stream().map(Scope::shopId).toList(),
                     shops.stream().map(Scope::name).toList(), p.enabled(), p.hidden(),
-                    p.stock(), p.sold(), p.stock() == null ? null : p.stock() - p.sold());
+                    p.stock(), open ? null : p.sold(), p.stock() == null ? null : p.stock() - p.sold());
         }).toList();
     }
 
@@ -86,21 +88,25 @@ class Commerce {
     }
 
     record Campaign(long id, long revision, long productId, Item product, long shopId, String title, int price,
-                    LocalDateTime start, LocalDateTime end, int stock, int sold, int remaining, int limitPerUser,
-                    boolean enabled, boolean hidden, String status, long revenue) {}
+                    LocalDateTime start, LocalDateTime end, int stock,
+                    @JsonInclude(JsonInclude.Include.NON_NULL) Integer sold, int remaining, int limitPerUser,
+                    boolean enabled, boolean hidden, String status,
+                    @JsonInclude(JsonInclude.Include.NON_NULL) Long revenue) {}
     record Eligibility(boolean eligible, String status, int bought, int limitPerUser) {}
 
     private List<Campaign> campaigns(List<Promotion> rows, boolean open) {
         if (rows.isEmpty()) return List.of();
         var ids = rows.stream().map(Promotion::productId).distinct().toList();
-        var items = items(catalog.forProducts(ids), open).stream().collect(Collectors.toMap(Item::id, p -> p));
+        var products = catalog.forProducts(ids);
+        var visible = products.stream().filter(Product::shopVisible).map(Product::id).collect(Collectors.toSet());
+        var items = items(products, open).stream().collect(Collectors.toMap(Item::id, p -> p));
         var now = clock.now();
         return rows.stream().map(c -> {
             Item p = items.get(c.productId());
-            String status = c.status(now, p.enabled() && !p.hidden() && c.price() <= p.price());
+            String status = c.status(now, visible.contains(p.id()) && p.enabled() && !p.hidden() && c.price() <= p.price());
             return new Campaign(c.id(), c.revision(), c.productId(), p, p.shopId(), c.title(), c.price(),
-                    c.start(), c.end(), c.stock(), c.sold(), c.stock()-c.sold(), c.limitPerUser(),
-                    c.enabled(), c.hidden(), status, (long)c.price()*c.sold());
+                    c.start(), c.end(), c.stock(), open ? null : c.sold(), c.stock()-c.sold(), c.limitPerUser(),
+                    c.enabled(), c.hidden(), status, open ? null : (long)c.price()*c.sold());
         }).toList();
     }
 

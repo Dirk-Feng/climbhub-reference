@@ -1,5 +1,6 @@
 package hub;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.LocalDateTime;
 import java.util.*;
 import org.springframework.stereotype.Service;
@@ -72,7 +73,7 @@ class CommerceManagement {
         return commerce.item(p.id(), false);
     }
 
-    record Inventory(Integer stock, long revision) {}
+    record Inventory(@JsonProperty(required=true) Integer stock, long revision) {}
 
     public Item stock(long shop, long id, Inventory change) {
         auth.shop(shop);
@@ -97,7 +98,7 @@ class CommerceManagement {
         check(in.limitPerUser() >= 1 && in.limitPerUser() <= 20, "限购需为 1 至 20 张");
         var p = catalog.lockProduct(in.productId(), shop);
         if (p == null) throw new Fault(404, "本店无此商品");
-        check(in.price() > 0 && (!in.enabled() || in.price() <= p.price()), "在售活动价不能超过商品原价");
+        check(in.price() > 0 && in.price() <= 999999 && (!in.enabled() || in.price() <= p.price()), "在售活动价不能超过商品原价");
         var offer = new Promotion(in.id() == null ? 0 : in.id(), p.id(), required(in.title(), 64), in.price(),
                 in.start(), in.end(), in.stock(), 0, in.limitPerUser(), 0, in.enabled(), false);
         long id;

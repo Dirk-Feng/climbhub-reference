@@ -8,7 +8,7 @@ import org.apache.ibatis.annotations.*;
 @Mapper
 interface CommerceCatalog {
     record Product(long id, long shopId, String shopName, String name, String type, int price, Integer uses,
-                   int days, boolean enabled, long revision, boolean hidden, Integer stock, int sold) {}
+                   int days, boolean enabled, long revision, boolean hidden, Integer stock, int sold, boolean shopVisible) {}
     record Scope(long ownerId, long shopId, String name) {}
     record Promotion(long id, long productId, String title, int price, LocalDateTime start, LocalDateTime end,
                      int stock, int sold, int limitPerUser, long revision, boolean enabled, boolean hidden) {
@@ -22,7 +22,7 @@ interface CommerceCatalog {
 
     String PRODUCTS = """
         SELECT p.id,p.shop_id,s.name shop_name,p.name,p.type,p.price,p.uses,p.days,p.enabled,p.revision,
-               p.hidden,p.stock,p.sold
+               p.hidden,p.stock,p.sold,(s.published AND g.active) shop_visible
         FROM products p JOIN shops s ON s.id=p.shop_id JOIN orgs g ON g.id=s.org_id
         """;
     String VISIBLE = " p.enabled AND NOT p.hidden AND s.published AND g.active ";
