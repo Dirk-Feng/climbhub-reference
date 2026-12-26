@@ -2,6 +2,10 @@
 
 本地运行的多商家攀岩参考系统。岩友找馆、咨询助手、抢票、收通知，商家在不同门店核销同一张卡，平台治理主体与内容。全部主体、坐标、权益、订单均为虚构，支付只模拟成功确认。项目由 AI 在独立参考仓库实现，用于演示、复现实验与源码学习。
 
+**第三轮交付** · [中文报告](ROUND3_DELIVERY.md) · [实测矩阵](ACCEPTANCE.md) · [三端截图](evidence/round3/screens) · [技术栈与源码](TECHNOLOGY.md) · [现场演示](DEMO_GUIDE.md)
+
+建议先从[前台断网恢复](evidence/round3/desk/after.json)、[下单提交前回滚](src/test/java/hub/CheckoutIT.java)或[助手的 116 例对照](AGENT_DESIGN.md#冻结的-116-个场景)挑一条路径，按测试进入源码。所有模型评测使用离线决策和本地业务接口，真实供应商尚未验证。
+
 ## 从零启动
 
 Linux 或 macOS 需要 JDK 21、Maven 3.9、Node.js 22.12+ 与 npm、Python 3.11/3.12（含 venv 和 pip）、curl、Docker 与支持 `--wait` 的 Compose v2。先运行 Docker Desktop 或 Docker Engine。首次下载依赖与 Caddy 2.10.2，需要访问 Maven Central、PyPI、npm、Docker Hub 和 GitHub Releases。Apple Silicon 选原生 arm64 工具链，建议为 Docker 分配 4 核、6 GB 以上。实测环境为 Linux x86_64，未实测 Mac。
@@ -45,7 +49,7 @@ CAPTURE=1 ./demo test --yes  # Java、MockMvc、独立 MySQL、离线评测、Pl
 ./demo reset --yes           # 恢复初始演示
 ```
 
-实验留存虚构订单供核对。实验后可用 `./demo up` 保留数据并退出故障注入模式。统一入口依赖当前 checkout 的 `.run`，不要同时从另一个目录启动同名 Compose 项目。端口冲突先检查 `./demo status`。
+实验留存虚构订单供核对。复跑会更新当前副本的评测、截图或实验记录，建议用独立克隆保存新结果。实验后可用 `./demo up` 保留数据并退出故障注入模式。统一入口依赖当前 checkout 的 `.run`，不要同时从另一个目录启动同名 Compose 项目。端口冲突先检查 `./demo status`。
 
 仓库提供 [自托管 Jenkins 流水线](Jenkinsfile)，要求专用、可重建的 Linux 节点。未连接远程执行器。Spring Boot 默认使用 JUnit Jupiter 6.0.3，也可用 `mvn -Djunit-jupiter.version=5.14.3 test` 在 JUnit 5 上复跑领域测试。
 
@@ -55,4 +59,4 @@ Vue 3 / TypeScript / Vite 18742 → Caddy 18749 → Java 21 / Spring Boot 4 / Se
 
 - [架构和数据流](ARCHITECTURE.md) · [工程决策](ENGINEERING_DECISIONS.md) · [接口](CONTRACT.md) · [交易](COMMERCE.md) · [商城](MARKET.md)
 - [助手实现与模型接入](AGENT_DESIGN.md) · [性能与原始数据](PERFORMANCE.md) · [缺陷记录](BUG_AND_EXPERIMENT_LOG.md)
-- [面试学习](INTERVIEW_GUIDE.md) · [验收矩阵](ACCEPTANCE.md) · [进度](PROGRESS.md) · [浏览器证据](evidence/screens)
+- [面试学习](INTERVIEW_GUIDE.md) · [验收矩阵](ACCEPTANCE.md) · [进度](PROGRESS.md) · [三端交互](WEB.md) · [第二轮截图](evidence/screens)

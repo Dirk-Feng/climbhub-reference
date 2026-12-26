@@ -1,5 +1,28 @@
 # 交付验收矩阵
 
+## 第三轮 · 2026-12-27
+
+在独立目录从 GitHub 克隆 `codex/independent-climbhub`，确认 `2fb13304704d54c88b7db4d99a01cd6fc6e21e61` 和干净工作区。Linux x86_64、OpenJDK 21.0.8、Python 3.12.14、Node 24.22.3、Compose 2.40.3。重新安装应用依赖、构建 jar 和 Web，从空卷启动。使用同机的依赖缓存与镜像。见[终端摘录](evidence/round3/verification/clean.txt)。
+
+`./demo doctor` 后执行 `TESTCONTAINERS_RYUK_DISABLED=true CAPTURE=1 ./demo test --yes`。该 Linux 环境的 Docker 使用 rootless 模式，两个测试类自行停止独立容器。常规 Docker Desktop 可保留 Testcontainers 默认清理方式。测试固定业务时钟和离线模式。所有 `--yes` 命令只在可丢弃的专用环境串行执行。
+
+| 范围 | 核验对象及证据 | 结果 |
+|---|---|---|
+| 构建、迁移、单元 | Maven、vue-tsc、Vite、[SecurityIT](src/test/java/hub/SecurityIT.java)、[CheckoutIT](src/test/java/hub/CheckoutIT.java) | Java 单元 11 项，真实 MySQL 4 + 4 项，无失败或跳过。空库至 V14，另建 V6 库升级至 V14，保留历史余额及日报，历史订单不补发通知 |
+| 本地交易 | [提交前异常](src/test/java/hub/CheckoutIT.java)、[外键异常](tests/market.py)、[跨店权益](tests/commerce.py) | 写入两事件后及写入前分别回滚。重试、重放、重复购买、历史售价与范围、乱序撤销、到期、评价失效通过 |
+| 助手 | [原集](evidence/round3/agent/original-after.json)、[两策略对照](evidence/round3/agent/metrics-after.json)、[撤权](evidence/round3/agent/consent.json)、[上下文](evidence/round3/agent/context.json) | Python 43 项，离线策略分别 63/63 + 53/53。13 步授权回放跨两个 JVM。真实 Java 查询，供应商协议仅用替身 |
+| 浏览器 | [全流程与截图](evidence/round3/screens/README.md)、[前台余额](evidence/round3/desk/after.json) | 390 × 844 手机、1366 × 860 和 1440 × 960 桌面。12 组业务步骤，另测 8 轮聊天、订单投递与 11 个前台检查点。主流程 228 次 200、活动隐藏后 1 次预期 404 |
+| 并发、缓存与监控 | [双节点脚本](tests/market.py)、[审计和回执](evidence/round3/verification/observed.json) | 100 请求售 10 份，50 次同请求只发 1 张卡，跨店末次返回 200、409。共享 Redis 门控和 TTL 重试通过。两个 Prometheus 端点可读，三笔浏览器订单关联审计与双事件 |
+| 总账与持久化 | [核对 SQL](tests/reconcile.py)、[停机前摘要](evidence/round3/verification/persistence.json) | 36 单、36 张卡、22 条到店、12 条撤销、70 条事件、70 份回执、35 条通知。含一笔早于 Outbox 的历史订单。先后滚动重启两台 Java，随后停止应用与三个中间件再启动，12 张表按主键排序的行数与摘要全部一致 |
+| 隔离实验 | 在 `e628ef4` 分别运行 [perf](evidence/round3/verification/perf.txt) 和 [faults](evidence/round3/verification/faults.txt) | 各自重建数据。性能组 453 单、904 回执，故障组 19 单、36 回执。Redis 中断、Kafka 补发、两处强退、重复投递及 DEAD 重放均对账通过 |
+| 复位 | [服务、入口与种子](evidence/round3/verification/reset.txt) | 验收副本停止，主目录运行 `./demo reset --yes`，两台 Java、网关、助手、前端和三个中间件就绪。三个 Web 入口均 200，2 主体、4 门店、1 历史订单、1 张卡、无到店或未清理会话 |
+
+`test` 调用了 `eval`、`concurrency` 的核心流程，本次没有再以这两个短命令单独清库重跑。未接入外部模型、远程 Jenkins，也未实测 Apple Silicon 或真实手机。复跑方法和边界见[交付报告](ROUND3_DELIVERY.md)。以下保留上一轮验收，当时的版本号、总账和截图只适用于该轮。
+
+---
+
+# 第二轮历史验收
+
 2026-12-26，北京时间。范围限 Dirk-Feng/climbhub-reference 的 codex/independent-climbhub，原 [PR #1](https://github.com/Dirk-Feng/climbhub-reference/pull/1)。第一轮对照为 `174c950`，核心实验为 `c4eef96`，故障复跑为 `120e14a`。整栈干净验证版本为 `4a98c23`。实验的服务和驱动摘要见 JSON，后续修改见 [进度](PROGRESS.md)。独立的三种命令会各自重建演示库，不能用不同命令的订单号做关联。
 
 全新目录从 GitHub 单分支克隆 `4a98c23`，工作区初始干净，运行 `TESTCONTAINERS_RYUK_DISABLED=true CAPTURE=1 ./demo test --yes`，退出码 0。Java 单元 9 项、独立真实 MySQL 4 项、Python 31 项，均无失败。12 组端到端断言，记录 229 个 API 响应，其中 228 个成功，1 个为治理隐藏后预期 404。滚动重启后总账含 34 笔订单、34 张卡、16 条到店、11 条撤销、66 条事件、66 条回执、33 条通知。历史演示订单 1 早于投递机制。

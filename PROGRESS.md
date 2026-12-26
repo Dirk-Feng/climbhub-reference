@@ -7,11 +7,14 @@
 3. `1075d4d` 冻结评测。`43b0de2` 增加交易验证。独立 MySQL 运行 `mvn -Dtest=CheckoutIT test` 四项通过。验证 V6 旧库升级、提交前两条事件已存在时抛业务异常、重试与重放，补测跨日三次核销的两种撤销顺序及次卡与时间卡到期边界。原有外键失败测试发生在 Outbox 之前，保留并修正其输出说明。
 4. [旧版核销复现](evidence/round3/desk/before.json) 验证换人选错编号和回包丢失后重复扣减，`5b68cce` 以操作员、门店、会员、卡和请求号恢复，`CAPTURE=1 python3 tests/desk.py` 已在 Chromium + 两节点通过 [11 个检查点](evidence/round3/desk/after.json)，包括两个请求同时等锁。
 5. `6495ebe` 改进授权、数量识别、取消与更正，独立预跑 116 例两种策略均通过，13 步跨节点授权通过。`475f5c2` 合并同版本缓存回源、事件排序索引、订单关联查询、UTC 时延和重复日报实验。所有重建命令限可丢弃的本项目专用环境，必须串行。
-
 6. `e628ef4` 整合浏览器和统一入口，独立副本运行 `./demo perf --yes`，双节点、真实 MySQL、Redis、Kafka 对账 453 笔订单、904 条回执。旧版 / 新版 24 并发过期时 SQL 中位数为 24 / 3，P95 略升。20 万条事件排序由扫描全表降到反向读取 100 行，见 [性能](PERFORMANCE.md)。同一副本另行重建后 `./demo faults --yes` 通过，[19 单与 36 条回执](evidence/round3/verification/faults.txt)对账通过。
 7. `84f61fd`、`479ca43` 配置模型预算、协议替身和批量比较，`2ddc3f7` 完善商品、营业日历、票夹和前端权限。新增商品门店批量写入、缓存异常后重试、全栈持久化检查、口语跟进探针。主目录 `mvn test` 11 项通过。
 8. 在 GitHub 独立克隆 `2fb1330`，`./demo doctor` 通过。执行 `CAPTURE=1 ./demo test --yes`，11 项单元、8 项真实 MySQL、43 项 Python 通过。两套策略均[116/116](evidence/round3/agent/metrics-after.json)，对照四个脚本的摘要相同。
-9. `6cfaf88` 归档独立故障实验。[浏览器记录](evidence/round3/screens/README.md)中三端旅程、订单联查、11 个前台检查点及两节点 Prometheus 关联通过。下一步完成整栈重启核对、归档总账及复位。
+9. `6cfaf88` 归档独立故障实验。[浏览器记录](evidence/round3/screens/README.md)中三端旅程、订单联查、11 个前台检查点及两节点 Prometheus 关联通过。
+10. `cf22646` 归档同口径评测和三端截图。干净副本[最终退出 0](evidence/round3/verification/clean.txt)，36 笔订单、70 条事件与回执完成对账。两次滚动重启后再执行整栈停启，[12 张表](evidence/round3/verification/persistence.json)按主键排序的摘要一致。
+11. 停止验收副本。主目录 `./demo reset --yes` 和 `./demo status` 通过，[三端 200、服务健康及种子计数](evidence/round3/verification/reset.txt)。当前可直接开展[现场演示](DEMO_GUIDE.md)。从全新环境可运行 `./demo doctor`、`./demo up`，其余重建命令见[复测说明](ROUND3_DELIVERY.md#13-mac-启动与复测)。
+
+**交接结论** · 第三轮本地验收完成，原 PR #1 保持打开。代码验收后仅提交证据与文档。当前最新提交见 `git log -1 --oneline` 及 PR 顶部。未验证真实供应商、Mac M3、真机与远程 Jenkins。后续可按[验收矩阵](ACCEPTANCE.md)在 Mac 上复核，另采集未参与开发的对话做人审。
 
 ---
 

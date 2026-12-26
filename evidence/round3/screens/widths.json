@@ -1,0 +1,392 @@
+[
+  {
+    "hash": "",
+    "width": 320,
+    "actual": 320,
+    "broken": []
+  },
+  {
+    "hash": "",
+    "width": 360,
+    "actual": 360,
+    "broken": []
+  },
+  {
+    "hash": "",
+    "width": 390,
+    "actual": 390,
+    "broken": []
+  },
+  {
+    "hash": "",
+    "width": 501,
+    "actual": 501,
+    "broken": []
+  },
+  {
+    "hash": "",
+    "width": 601,
+    "actual": 601,
+    "broken": []
+  },
+  {
+    "hash": "",
+    "width": 760,
+    "actual": 760,
+    "broken": []
+  },
+  {
+    "hash": "",
+    "width": 761,
+    "actual": 761,
+    "broken": []
+  },
+  {
+    "hash": "",
+    "width": 808,
+    "actual": 808,
+    "broken": []
+  },
+  {
+    "hash": "",
+    "width": 935,
+    "actual": 935,
+    "broken": []
+  },
+  {
+    "hash": "",
+    "width": 1024,
+    "actual": 1024,
+    "broken": []
+  },
+  {
+    "hash": "",
+    "width": 1080,
+    "actual": 1080,
+    "broken": []
+  },
+  {
+    "hash": "",
+    "width": 1100,
+    "actual": 1100,
+    "broken": []
+  },
+  {
+    "hash": "",
+    "width": 1366,
+    "actual": 1366,
+    "broken": []
+  },
+  {
+    "hash": "#shop/1",
+    "width": 320,
+    "actual": 320,
+    "broken": []
+  },
+  {
+    "hash": "#shop/1",
+    "width": 360,
+    "actual": 360,
+    "broken": []
+  },
+  {
+    "hash": "#shop/1",
+    "width": 390,
+    "actual": 390,
+    "broken": []
+  },
+  {
+    "hash": "#shop/1",
+    "width": 501,
+    "actual": 501,
+    "broken": []
+  },
+  {
+    "hash": "#shop/1",
+    "width": 601,
+    "actual": 601,
+    "broken": []
+  },
+  {
+    "hash": "#shop/1",
+    "width": 760,
+    "actual": 760,
+    "broken": []
+  },
+  {
+    "hash": "#shop/1",
+    "width": 761,
+    "actual": 761,
+    "broken": []
+  },
+  {
+    "hash": "#shop/1",
+    "width": 808,
+    "actual": 808,
+    "broken": []
+  },
+  {
+    "hash": "#shop/1",
+    "width": 935,
+    "actual": 935,
+    "broken": []
+  },
+  {
+    "hash": "#shop/1",
+    "width": 1024,
+    "actual": 1024,
+    "broken": []
+  },
+  {
+    "hash": "#shop/1",
+    "width": 1080,
+    "actual": 1080,
+    "broken": []
+  },
+  {
+    "hash": "#shop/1",
+    "width": 1100,
+    "actual": 1100,
+    "broken": []
+  },
+  {
+    "hash": "#shop/1",
+    "width": 1366,
+    "actual": 1366,
+    "broken": []
+  },
+  {
+    "hash": "#market",
+    "width": 320,
+    "actual": 320,
+    "broken": []
+  },
+  {
+    "hash": "#market",
+    "width": 360,
+    "actual": 360,
+    "broken": []
+  },
+  {
+    "hash": "#market",
+    "width": 390,
+    "actual": 390,
+    "broken": []
+  },
+  {
+    "hash": "#market",
+    "width": 501,
+    "actual": 501,
+    "broken": []
+  },
+  {
+    "hash": "#market",
+    "width": 601,
+    "actual": 601,
+    "broken": []
+  },
+  {
+    "hash": "#market",
+    "width": 760,
+    "actual": 760,
+    "broken": []
+  },
+  {
+    "hash": "#market",
+    "width": 761,
+    "actual": 761,
+    "broken": []
+  },
+  {
+    "hash": "#market",
+    "width": 808,
+    "actual": 808,
+    "broken": []
+  },
+  {
+    "hash": "#market",
+    "width": 935,
+    "actual": 935,
+    "broken": []
+  },
+  {
+    "hash": "#market",
+    "width": 1024,
+    "actual": 1024,
+    "broken": []
+  },
+  {
+    "hash": "#market",
+    "width": 1080,
+    "actual": 1080,
+    "broken": []
+  },
+  {
+    "hash": "#market",
+    "width": 1100,
+    "actual": 1100,
+    "broken": []
+  },
+  {
+    "hash": "#market",
+    "width": 1366,
+    "actual": 1366,
+    "broken": []
+  },
+  {
+    "hash": "#campaign/1",
+    "width": 320,
+    "actual": 320,
+    "broken": []
+  },
+  {
+    "hash": "#campaign/1",
+    "width": 360,
+    "actual": 360,
+    "broken": []
+  },
+  {
+    "hash": "#campaign/1",
+    "width": 390,
+    "actual": 390,
+    "broken": []
+  },
+  {
+    "hash": "#campaign/1",
+    "width": 501,
+    "actual": 501,
+    "broken": []
+  },
+  {
+    "hash": "#campaign/1",
+    "width": 601,
+    "actual": 601,
+    "broken": []
+  },
+  {
+    "hash": "#campaign/1",
+    "width": 760,
+    "actual": 760,
+    "broken": []
+  },
+  {
+    "hash": "#campaign/1",
+    "width": 761,
+    "actual": 761,
+    "broken": []
+  },
+  {
+    "hash": "#campaign/1",
+    "width": 808,
+    "actual": 808,
+    "broken": []
+  },
+  {
+    "hash": "#campaign/1",
+    "width": 935,
+    "actual": 935,
+    "broken": []
+  },
+  {
+    "hash": "#campaign/1",
+    "width": 1024,
+    "actual": 1024,
+    "broken": []
+  },
+  {
+    "hash": "#campaign/1",
+    "width": 1080,
+    "actual": 1080,
+    "broken": []
+  },
+  {
+    "hash": "#campaign/1",
+    "width": 1100,
+    "actual": 1100,
+    "broken": []
+  },
+  {
+    "hash": "#campaign/1",
+    "width": 1366,
+    "actual": 1366,
+    "broken": []
+  },
+  {
+    "hash": "#chat",
+    "width": 320,
+    "actual": 320,
+    "broken": []
+  },
+  {
+    "hash": "#chat",
+    "width": 360,
+    "actual": 360,
+    "broken": []
+  },
+  {
+    "hash": "#chat",
+    "width": 390,
+    "actual": 390,
+    "broken": []
+  },
+  {
+    "hash": "#chat",
+    "width": 501,
+    "actual": 501,
+    "broken": []
+  },
+  {
+    "hash": "#chat",
+    "width": 601,
+    "actual": 601,
+    "broken": []
+  },
+  {
+    "hash": "#chat",
+    "width": 760,
+    "actual": 760,
+    "broken": []
+  },
+  {
+    "hash": "#chat",
+    "width": 761,
+    "actual": 761,
+    "broken": []
+  },
+  {
+    "hash": "#chat",
+    "width": 808,
+    "actual": 808,
+    "broken": []
+  },
+  {
+    "hash": "#chat",
+    "width": 935,
+    "actual": 935,
+    "broken": []
+  },
+  {
+    "hash": "#chat",
+    "width": 1024,
+    "actual": 1024,
+    "broken": []
+  },
+  {
+    "hash": "#chat",
+    "width": 1080,
+    "actual": 1080,
+    "broken": []
+  },
+  {
+    "hash": "#chat",
+    "width": 1100,
+    "actual": 1100,
+    "broken": []
+  },
+  {
+    "hash": "#chat",
+    "width": 1366,
+    "actual": 1366,
+    "broken": []
+  }
+]
