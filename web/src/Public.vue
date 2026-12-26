@@ -37,7 +37,7 @@ const loginAs=username=>submit(()=>login({username}))
     <main class="wrap">
       <KeepAlive>
         <Explore v-if="!page || (!shopId && !tabs.some(t=>t[0]===page))" @visit="visit"/>
-        <Chat v-else-if="page==='chat'" :key="actor?.id||'visitor'" @visit="visit"/>
+        <Chat v-else-if="page==='chat'" @visit="visit"/>
       </KeepAlive>
       <Detail v-if="shopId" :key="shopId" :id="shopId" :from="from" :timing="timing"/>
       <WalletView v-if="page==='wallet'"/>

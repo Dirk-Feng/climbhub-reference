@@ -1,5 +1,5 @@
 <script setup>
-import {nextTick,ref} from 'vue'
+import {nextTick,ref,watch} from 'vue'
 import {ArrowUp,ArrowUpRight,Sparkles,RotateCcw,ShieldCheck} from 'lucide-vue-next'
 import {actor,api,show} from './hub'
 import GymArt from './GymArt.vue'
@@ -8,6 +8,7 @@ defineEmits(['visit'])
 const sample='我在杭州，抱石 V3，明天下午想练静态平衡，预算 100 元以内，最近换过线更好。只推荐一家。'
 const follow=['如果只去我现有次卡能用的馆呢？','那改到后天同一时间呢？']
 const thread=ref([]), consent=ref(false), draft=ref(''), waiting=ref(false), bottom=ref()
+watch(actor,(next,prev)=>{if(prev&&next?.id!==prev.id){thread.value=[];consent.value=false;draft.value=''}})
 async function send(message) {
   if(waiting.value||!message.trim())return
   const history=thread.value.filter(t=>!t.error).slice(-6).map(t=>t.question)
@@ -39,7 +40,7 @@ async function send(message) {
       <div class="answer sheet stack" v-if="turn.reply">
         <small><Sparkles/>{{turn.reply.mode==='offline'?'离线模拟模型':'在线模型'}} · 只读查询</small>
         <div class="pre">{{turn.reply.answer}}</div>
-        <button v-if="turn.reply.shopId" class="jump outline" @click="$emit('visit',turn.reply.shopId)">
+        <button v-if="turn.reply.shopId" class="jump outline" @click="$emit('visit',turn.reply.shopId,{at:turn.reply.trace?.at,until:turn.reply.trace?.until})">
           <GymArt :id="turn.reply.shopId"/>查看推荐岩馆详情<ArrowUpRight/>
         </button>
         <details v-if="turn.reply.trace?.calls"><summary>工具调用 {{turn.reply.trace.calls.length}} 次 · {{turn.reply.trace.ms}} ms</summary>

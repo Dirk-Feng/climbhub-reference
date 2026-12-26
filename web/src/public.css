@@ -14,7 +14,7 @@
 .public main.wrap { min-height:calc(100dvh - 176px); padding-top:28px; }
 .public footer { padding:35px 0; text-align:center; font-size:12px; color:var(--muted); }
 .hero {
-  background:linear-gradient(90deg,#152a23 44%,transparent 65%),url(/send.svg) right center/auto 114% no-repeat,#152a23;
+  background:linear-gradient(90deg,#152a23 44%,transparent 65%),url(/send.svg) right center/auto 100% no-repeat,#152a23;
   border-radius:24px; padding:42px 5%; color:white; display:flex; flex-direction:column; align-items:flex-start;
 }
 .eyebrow { font-size:11px; letter-spacing:2px; font-weight:700; color:var(--bright); display:flex; align-items:center; gap:8px; }
