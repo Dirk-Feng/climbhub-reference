@@ -3,9 +3,10 @@ import json
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlencode
-from urllib.request import Request, urlopen
+from urllib.request import ProxyHandler, Request, build_opener
 
 
+urlopen = build_opener(ProxyHandler({})).open
 API = "http://127.0.0.1:18740/api/"
 ROOT = Path(__file__).parent
 QUESTION = "我在杭州，抱石 V3，明天下午想练静态平衡，预算 100 元以内，最近换过线更好。只推荐一家。"
@@ -32,6 +33,8 @@ def request(path, data=None, token=None, *, reject=()):
 
 def probe(label, message, expected, token=None, history=(), consent=False, status="ok"):
     result = request("chat", {"message": message, "consent": consent, "history": history}, token)
+    # A guest conversation ID grants access to the summary. Never persist it in evidence.
+    result.pop("conversationId", None)
     trace = result["trace"]
     assert result["mode"] == "offline", "Use default offline model only"
     assert trace["status"] == status, (label, trace["status"])

@@ -16,6 +16,15 @@ const sessionKey = 'ch-reference-' + area
 let token = sessionStorage.getItem(sessionKey)
 export const actor = ref<Actor|null>(null)
 export const clock = ref<Clock>({now:'', fixed:true})
+// Record the initial response before the user opens the lazy-loaded shop. Measuring
+// from component mount would lose all elapsed time between sign-in and shopping.
+let synchronizedAt = performance.now()
+export const elapsed = () => clock.value.fixed ? 0 : performance.now() - synchronizedAt
+async function syncClock() {
+  const reading = await api<Clock>('/public/clock')
+  synchronizedAt = performance.now()
+  clock.value = reading
+}
 export const time = (iso?:string|null) => iso?.replace('T', ' ').slice(0, 16)
 export const roles = {USER:'岩友',OWNER:'主体负责人',SHOP:'门店管理',PLATFORM:'平台管理员'}
 export const states = {
@@ -50,15 +59,14 @@ export const errorText = (e:unknown) => e instanceof Error ? e.message : '服务
 type Params = Record<string, string | number | boolean | null | undefined>
 
 // Keep the credential in one module. Both JSON and streaming requests share expiry handling.
-export async function request(path:string, body?:object|null, query:Params={}, signal?:AbortSignal) {
+export async function request(path:string, body?:object|null, query:Params={}, signal?:AbortSignal, sent=token) {
   const qs = new URLSearchParams()
   for(const [k,v] of Object.entries(query)){
     if(v !== '' && v != null && v !== false) qs.set(k,String(v))
   }
   const headers = new Headers()
-  if (token) headers.set('Authorization','Bearer ' + token)
+  if (sent) headers.set('Authorization','Bearer ' + sent)
   if (body) headers.set('Content-Type','application/json')
-  const sent = token
   try {
     const res = await fetch('/api' + path + (qs.size ? '?' + qs : ''), {
       method:body ? 'POST' : 'GET', headers, body:body ? JSON.stringify(body) : undefined,
@@ -90,7 +98,11 @@ export async function api<T>(path:string, body?:object|null, query:Params={}):Pr
 export async function login(fields:{username:string,password?:string}) {
   const result = await api<{token:string,actor:Actor}>('/login', fields)
   const expected = {public:['USER'],merchant:['SHOP','OWNER'],platform:['PLATFORM']}
-  if(!expected[area].includes(result.actor.role)) throw new Error('账号与当前入口不匹配')
+  if(!expected[area].includes(result.actor.role)) {
+    // A valid password on the wrong portal may already have created a server session.
+    await request('/logout',{}, {}, AbortSignal.timeout(5000),result.token).catch(()=>undefined)
+    throw new Error('账号与当前入口不匹配')
+  }
   sessionStorage.setItem(sessionKey, result.token)
   token = result.token
   actor.value = result.actor
@@ -104,7 +116,11 @@ export async function logout() {
 }
 
 export async function start() {
-  clock.value = await api<Clock>('/public/clock')
+  await syncClock()
+  if(!clock.value.fixed) {
+    // There is a single clock for this page, even when Market is kept alive underneath a detail.
+    setInterval(()=>{if(!document.hidden)syncClock().catch(()=>undefined)},60000)
+  }
   if(token) actor.value = await api<Actor>('/me')
 }
 

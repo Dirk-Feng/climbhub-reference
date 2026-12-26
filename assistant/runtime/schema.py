@@ -1,9 +1,18 @@
 """Trust boundaries. Durable state deliberately has no arbitrary message, token or fact field."""
+
+import re
 from datetime import date, datetime, time, timedelta
 from typing import Annotated, Literal
 from uuid import uuid4
 
-from pydantic import BaseModel, ConfigDict, Field, SecretStr, StringConstraints, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    SecretStr,
+    StringConstraints,
+    field_validator,
+)
 
 
 class Strict(BaseModel):
@@ -12,7 +21,9 @@ class Strict(BaseModel):
 
 Message = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
 Identifier = Annotated[int, Field(strict=True, gt=0)]
-Facility = Literal["停车场", "淋浴", "租鞋", "储物柜", "咖啡", "空调", "饮水机", "更衣室", "洗手间", "餐饮"]
+Facility = Literal[
+    "停车场", "淋浴", "租鞋", "储物柜", "咖啡", "空调", "饮水机", "更衣室", "洗手间", "餐饮"
+]
 Sport = Literal["抱石", "难度"]
 Interest = Literal["recent", "balance", "cheap", "near", "reviews", "offers", "calendar"]
 Grade = Annotated[str, StringConstraints(pattern=r"^(V\d{1,2}|5\.\d{1,2}[A-D]?)$")]
@@ -46,8 +57,10 @@ class Plan(Strict):
         if not self.day:
             return {}
         start = datetime.combine(self.day, time.min) + timedelta(minutes=self.start)
-        return {"at": start.isoformat(timespec="minutes"),
-                "until": (start + timedelta(minutes=self.minutes)).isoformat(timespec="minutes")}
+        return {
+            "at": start.isoformat(timespec="minutes"),
+            "until": (start + timedelta(minutes=self.minutes)).isoformat(timespec="minutes"),
+        }
 
     @property
     def hints(self):
@@ -62,9 +75,18 @@ class Plan(Strict):
             values.append("仅本人可用次卡")
         if self.avoid_overhang:
             values.append("避开大仰角")
-        labels = {"balance":"静态平衡", "recent":"近期换线", "cheap":"低价优先", "near":"近距离",
-                  "reviews":"岩友反馈", "calendar":"营业排期", "offers":"在售票卡与活动"}
-        values.extend("偏好 · " + v for v in [*(labels[k] for k in self.preferences), *self.prefer_facilities])
+        labels = {
+            "balance": "静态平衡",
+            "recent": "近期换线",
+            "cheap": "低价优先",
+            "near": "近距离",
+            "reviews": "岩友反馈",
+            "calendar": "营业排期",
+            "offers": "在售票卡与活动",
+        }
+        values.extend(
+            "偏好 · " + v for v in [*(labels[k] for k in self.preferences), *self.prefer_facilities]
+        )
         return [s for s in values if s]
 
 
@@ -74,6 +96,7 @@ class Memory(Strict):
     selected: Identifier | None = None
     wall: Identifier | None = None
     turns: int = Field(0, ge=0)
+    revoked: bool = False
 
 
 class Turn(Strict):
@@ -82,14 +105,15 @@ class Turn(Strict):
     grant: SecretStr | None = None
     memory: Memory = Field(default_factory=Memory)
     strategy: Literal["dynamic", "full"] = "dynamic"
-    traceId: Annotated[str, StringConstraints(pattern=r"^[a-zA-Z0-9._-]{1,96}$")] = Field(
-        default_factory=lambda: uuid4().hex)
+    traceId: Annotated[
+        str,
+        StringConstraints(pattern=r"^[a-f0-9]{8}-?[a-f0-9]{4}-?[a-f0-9]{4}-?[a-f0-9]{4}-?[a-f0-9]{12}$"),
+    ] = Field(default_factory=lambda: uuid4().hex)
 
     @field_validator("grant")
     @classmethod
     def check_grant(cls, value):
         if value is not None:
-            import re
             if not re.fullmatch("[a-zA-Z0-9_-]{32,128}", value.get_secret_value()):
                 raise ValueError("invalid capability")
         return value
@@ -97,6 +121,7 @@ class Turn(Strict):
 
 class Understanding(Strict):
     """A model can add constraints or request clarification. Confirmed constraints cannot disappear."""
+
     intent: Literal["search", "compare", "clarify", "refuse"]
     city: City | None
     day: date | None
@@ -112,11 +137,24 @@ class Understanding(Strict):
     missing: Literal["city", "time", "origin", "scope", "unknown"] | None
 
 
-Fact = Literal["venue", "time", "price", "access", "reset", "facilities", "feedback", "schedule", "market", "comparison", "limits"]
+Fact = Literal[
+    "venue",
+    "time",
+    "price",
+    "access",
+    "reset",
+    "facilities",
+    "feedback",
+    "schedule",
+    "market",
+    "comparison",
+    "limits",
+]
 
 
 class Proposal(Strict):
     """The live model may order evidence and write linked prose; no free-form factual claims."""
+
     decision: Literal["recommend", "clarify", "none"]
     shopId: int | None
     wording: str

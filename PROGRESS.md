@@ -11,6 +11,8 @@
 - [ ] M6 压测 A/B/C/D、故障、JUC、并发、可观测、CI
 - [ ] M7 独立审查、干净构建、验收矩阵、技术决策与面试资产、更新原 PR
 
+`c4eef96` 空库运行 `./demo perf --yes` 成功。A/B/C/D 和 JUC 原始结果已落盘，453 笔订单、453 张卡、904 事件与回执、452 条通知，含 V4 一笔历史订单。首次开发视口演练通过，`542c4ba` 记录整条浏览器脚本。已复查真模型协议、授权、错误信封、凭证脱敏和公开字段。下一步全量故障与独立 checkout 重跑。
+
 `21e551e` 三端与 `0313e60` 实验驱动已推送。V12 真实故障已跑，Kafka 停机、两处进程强退、重复、无效信封和失败重放均恢复。Redis 停机、并发换线、价格、撤销授权已跑。Testcontainers 4 项通过。Playwright 通过开发端口完成全新主体流程，下一步 `./demo perf --yes`、`./demo faults --yes` 和独立目录 `CAPTURE=1 ./demo test --yes`。旧报告保留作历史，最终状态以 ACCEPTANCE 为准。
 
 `ee49db9` Java 核心、`42bc162` Agent 与统一入口已推送，Vue 类型化构建通过。已跑 `python3 tests/market.py`、重启双节点后 `--restart-check`、跨店竞争和 100/200 并发 C 首测。真实 MySQL Testcontainers + MockMvc 3 项通过。Agent 首轮回归与 63 例双策略离线评测已跑。实验 A 独立数据库生成 10 万订单，5 组查询等价。接下来运行隔离故障注入、冷/热缓存与消息对照，重跑干净验收。

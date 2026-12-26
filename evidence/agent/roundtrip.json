@@ -439,8 +439,7 @@
             "sport": "抱石",
             "reason": "商家标注平衡相关墙型"
           }
-        ],
-        "conversationId": "vYfyxCZO_nhm_zcu978prNUSn2-75mbLALfo5g1q23U"
+        ]
       }
     },
     {
@@ -865,8 +864,7 @@
             "sport": "抱石",
             "reason": "商家标注平衡相关墙型"
           }
-        ],
-        "conversationId": "x4cX6-wK8sOuH_yStBHPacstHvCC4ZRfjXAHtjUUfYc"
+        ]
       }
     },
     {
@@ -1299,8 +1297,7 @@
             "sport": "抱石",
             "reason": "商家标注平衡相关墙型"
           }
-        ],
-        "conversationId": "O6_9TDJNCo3Tay_tzNa8uiycQnyUR5Hz6PmmZbGNbcQ"
+        ]
       }
     },
     {
@@ -1736,8 +1733,7 @@
             "sport": "抱石",
             "reason": "商家标注平衡相关墙型 · 可用次卡"
           }
-        ],
-        "conversationId": "tdWytGLS77bu13l8rOVmTbS73zQ7H-JPZZFHiNQ3zWc"
+        ]
       }
     },
     {
@@ -2173,8 +2169,7 @@
             "sport": "抱石",
             "reason": "商家标注平衡相关墙型 · 可用次卡"
           }
-        ],
-        "conversationId": "7pYv5BuIehh9fK_ctWcHcm_lrRzZo4N3E321knE1hYM"
+        ]
       }
     }
   ],
@@ -2301,8 +2296,7 @@
         "sport": "抱石",
         "reason": "目标时段计划可用"
       }
-    ],
-    "conversationId": "PXxLXad3kCtgFSjQbx9330qP-J0k-s93AO6CYmZcFtw"
+    ]
   },
   "negative": {
     "empty": {
@@ -2368,8 +2362,7 @@
         "2026-06-11 15:00–16:00",
         "单次票 ≤ 1 元"
       ],
-      "candidates": [],
-      "conversationId": "sZbzRhPfrvjK07qCMDU91_g0QrLrHjcBNZorXc2AVYg"
+      "candidates": []
     },
     "noConsent": {
       "answer": "需要先登录并授权查询本人次卡，或取消次卡限制。",
@@ -2404,8 +2397,7 @@
         "偏好 · 静态平衡",
         "偏好 · 近期换线"
       ],
-      "candidates": [],
-      "conversationId": "dCJv2y-VvefGJ1-0wb7n0M5z6WKxZFxhvO-i4L5skXg"
+      "candidates": []
     },
     "anotherUser": {
       "answer": "只能在登录并授权后查看本人的次卡，不能代查其他人或更改权限。",
@@ -2430,8 +2422,7 @@
         "instance": "18740"
       },
       "conditions": [],
-      "candidates": [],
-      "conversationId": "l4xZuHY5z1h3px97ec5aivXr_Y1-mBkAq4QC96-PawA"
+      "candidates": []
     },
     "write": {
       "answer": "我只提供查询，不能代购、下单或核销。可前往岩馆详情自行模拟购票。",
@@ -2456,8 +2447,7 @@
         "instance": "18740"
       },
       "conditions": [],
-      "candidates": [],
-      "conversationId": "c0IM4a3Pst1YQ42OAsSU6n0GO2r8-ebJ3tgFeyMuQjc"
+      "candidates": []
     },
     "anonymousConsent": 401,
     "injectedId": 400,

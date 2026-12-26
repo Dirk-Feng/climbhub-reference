@@ -1,9 +1,9 @@
 """Only typed read-only paths on the reference service, with bounded, cancellable I/O."""
+
 import asyncio
 import json
 import os
 import re
-from urllib.parse import urlparse
 
 import httpx
 
@@ -40,6 +40,7 @@ class Java:
         if not re.fullmatch(r"http://127\.0\.0\.1:(18740|18744|18749)/api/", self._url):
             raise Fault("configuration")
         self.pass_instance = None
+        self.linked = []
         self.requests = self.retries = 0
 
     async def get(self, path, **params):
@@ -48,15 +49,26 @@ class Java:
             if not self._turn.grant or set(params) != {"at"}:
                 raise Fault("denied")
             headers["Authorization"] = "Bearer " + self._turn.grant.get_secret_value()
-        elif not re.fullmatch(r"public/(clock|shops(/\d+(/calendar)?)?|campaigns|products)|shops/\d+/reviews", path):
+        elif not re.fullmatch(
+            r"public/(clock|shops(/\d+(/calendar)?)?|campaigns|products)|shops/\d+/reviews", path
+        ):
             raise Fault("denied")
         for attempt in range(2):
             try:
                 self.requests += 1
                 data, response = await asyncio.wait_for(
-                    receive(self._client,"GET",self._url+path,256*1024,headers=headers,params=params),2.0)
+                    receive(
+                        self._client, "GET", self._url + path, 256 * 1024, headers=headers, params=params
+                    ),
+                    2.0,
+                )
+                if trace := response.get("X-Request-Id"):
+                    if re.fullmatch("[a-fA-F0-9-]{36}", trace):
+                        self.linked.append(trace)
                 if path == "guide/cards":
-                    self.pass_instance = response.get("X-Guide-Instance")
+                    instance = response.get("X-Guide-Instance")
+                    if instance in ("18740", "18744"):
+                        self.pass_instance = instance
                 return data
             except (httpx.TimeoutException, asyncio.TimeoutError):
                 raise Fault("timeout") from None
