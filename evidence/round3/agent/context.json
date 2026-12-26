@@ -11,24 +11,52 @@
   },
   "question": "杭州明天下午抱石，想听听大家怎么说",
   "optionalTool": {
-    "dynamic": {
-      "shop": 1,
-      "evidenceForFeedback": false,
-      "schemaBytes": 1059,
-      "tools": [
-        "find_gyms",
-        "confirm_gym"
-      ]
+    "normal": {
+      "dynamic": {
+        "input": "杭州明天下午抱石，想听听大家怎么说",
+        "shop": 1,
+        "evidenceForFeedback": true,
+        "schemaBytes": 1783,
+        "tools": [
+          "find_gyms",
+          "peer_samples",
+          "confirm_gym"
+        ]
+      },
+      "full": {
+        "input": "杭州明天下午抱石，想听听大家怎么说",
+        "shop": 1,
+        "evidenceForFeedback": true,
+        "schemaBytes": 5271,
+        "tools": [
+          "find_gyms",
+          "peer_samples",
+          "confirm_gym"
+        ]
+      }
     },
-    "full": {
-      "shop": 1,
-      "evidenceForFeedback": true,
-      "schemaBytes": 5271,
-      "tools": [
-        "find_gyms",
-        "confirm_gym",
-        "peer_samples"
-      ]
+    "omittedCue": {
+      "dynamic": {
+        "input": "杭州明天下午抱石",
+        "shop": 1,
+        "evidenceForFeedback": false,
+        "schemaBytes": 1059,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ]
+      },
+      "full": {
+        "input": "杭州明天下午抱石",
+        "shop": 1,
+        "evidenceForFeedback": true,
+        "schemaBytes": 5271,
+        "tools": [
+          "find_gyms",
+          "confirm_gym",
+          "peer_samples"
+        ]
+      }
     }
   },
   "history": {

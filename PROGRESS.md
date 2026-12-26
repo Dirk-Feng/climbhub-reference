@@ -10,7 +10,8 @@
 
 6. `e628ef4` 整合浏览器和统一入口，独立副本运行 `./demo perf --yes`，双节点、真实 MySQL、Redis、Kafka 对账 453 笔订单、904 条回执。旧版 / 新版 24 并发过期时 SQL 中位数为 24 / 3，P95 略升。20 万条事件排序由扫描全表降到反向读取 100 行，见 [性能](PERFORMANCE.md)。同一副本另行重建后 `./demo faults --yes` 通过，[19 单与 36 条回执](evidence/round3/verification/faults.txt)对账通过。
 7. `84f61fd`、`479ca43` 配置模型预算、协议替身和批量比较，`2ddc3f7` 完善商品、营业日历、票夹和前端权限。新增商品门店批量写入、缓存异常后重试、全栈持久化检查、口语跟进探针。主目录 `mvn test` 11 项通过。
-8. 在 GitHub 独立克隆 `2fb1330`，`./demo doctor` 通过。正在执行 `CAPTURE=1 ./demo test --yes`，之后归档证据，复位并检查服务。
+8. 在 GitHub 独立克隆 `2fb1330`，`./demo doctor` 通过。执行 `CAPTURE=1 ./demo test --yes`，11 项单元、8 项真实 MySQL、43 项 Python 通过。两套策略均[116/116](evidence/round3/agent/metrics-after.json)，对照四个脚本的摘要相同。
+9. `6cfaf88` 归档独立故障实验。[浏览器记录](evidence/round3/screens/README.md)中三端旅程、订单联查、11 个前台检查点及两节点 Prometheus 关联通过。下一步完成整栈重启核对、归档总账及复位。
 
 ---
 
