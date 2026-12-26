@@ -1,7 +1,7 @@
 {
   "clock": {
-    "now": "2026-06-10T10:00:00",
-    "fixed": true
+    "fixed": true,
+    "now": "2026-06-10T10:00:00"
   },
   "turns": [
     "我在杭州，抱石 V3，明天下午想练静态平衡，预算 100 元以内，最近换过线更好。只推荐一家。",
@@ -57,7 +57,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 0,
               "remaining": null
             },
             {
@@ -81,7 +80,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 0,
               "remaining": null
             },
             {
@@ -103,7 +101,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 0,
               "remaining": null
             }
           ],
@@ -171,7 +168,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 0,
               "remaining": null
             },
             {
@@ -193,7 +189,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 1,
               "remaining": null
             }
           ],
@@ -259,7 +254,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 0,
               "remaining": null
             }
           ],
@@ -316,7 +310,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 0,
               "remaining": null
             }
           ],
@@ -338,14 +331,14 @@
         "shopId": 1,
         "mode": "offline",
         "trace": {
-          "id": "c75c962a-5594-43c4-9ace-60f49d4db3a0",
+          "id": "0c42af9e-0fbf-4d54-8db9-6465be6ada2f",
           "strategy": "dynamic",
           "rounds": 3,
           "calls": [
             {
               "name": "find_gyms",
               "batch": 1,
-              "ms": 55.92,
+              "ms": 51.68,
               "status": "ok",
               "summary": "读取 4 家公开馆",
               "bytes": 294
@@ -353,7 +346,7 @@
             {
               "name": "confirm_gym",
               "batch": 2,
-              "ms": 872.25,
+              "ms": 50.7,
               "shopId": 1,
               "status": "ok",
               "summary": "关键事实一致",
@@ -364,32 +357,32 @@
             {
               "phase": "choose",
               "inputBytes": 2254,
-              "schemaBytes": 309,
+              "schemaBytes": 323,
               "tools": [
                 "find_gyms"
-              ],
-              "ms": 0.04
-            },
-            {
-              "phase": "choose",
-              "inputBytes": 2816,
-              "schemaBytes": 368,
-              "tools": [
-                "confirm_gym"
               ],
               "ms": 0.01
             },
             {
               "phase": "choose",
-              "inputBytes": 3074,
+              "inputBytes": 2797,
               "schemaBytes": 368,
               "tools": [
                 "confirm_gym"
               ],
-              "ms": 0.04
+              "ms": 0.02
+            },
+            {
+              "phase": "choose",
+              "inputBytes": 3034,
+              "schemaBytes": 368,
+              "tools": [
+                "confirm_gym"
+              ],
+              "ms": 0.03
             }
           ],
-          "schemaBytes": 1045,
+          "schemaBytes": 1059,
           "toolCount": 1,
           "status": "ok",
           "excluded": {
@@ -400,15 +393,20 @@
             "近 7 天内已换线 · 商家标注平衡相关墙型",
             "整段营业和墙区已复核"
           ],
-          "clockMs": 18.68,
+          "clockMs": 7.24,
           "at": "2026-06-11T15:00",
           "until": "2026-06-11T16:00",
           "sport": "抱石",
-          "ms": 1055.33,
+          "ms": 215.51,
           "callCount": 2,
           "httpCalls": 3,
           "retries": 0,
-          "summaryBytes": 370,
+          "summaryBytes": 386,
+          "linkedReads": [
+            "c3995c79-d354-46a3-8876-001563b0ac3c",
+            "9e4649d4-e76c-4287-ab06-afb84bc970cb",
+            "e9e60b6b-7855-44a5-917c-c2604971d953"
+          ],
           "instance": "18740"
         },
         "conditions": [
@@ -490,7 +488,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 0,
               "remaining": null
             },
             {
@@ -514,7 +511,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 0,
               "remaining": null
             },
             {
@@ -536,7 +532,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 0,
               "remaining": null
             }
           ],
@@ -604,7 +599,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 0,
               "remaining": null
             },
             {
@@ -626,7 +620,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 1,
               "remaining": null
             }
           ],
@@ -692,7 +685,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 0,
               "remaining": null
             }
           ],
@@ -749,7 +741,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 0,
               "remaining": null
             }
           ],
@@ -771,14 +762,14 @@
         "shopId": 2,
         "mode": "offline",
         "trace": {
-          "id": "96cbe7fb-e22f-40fa-87a4-12ed547cdf58",
+          "id": "ba5986ce-5086-44d4-8df9-dfb6494e378a",
           "strategy": "dynamic",
           "rounds": 3,
           "calls": [
             {
               "name": "find_gyms",
               "batch": 1,
-              "ms": 457.62,
+              "ms": 604.59,
               "status": "ok",
               "summary": "读取 4 家公开馆",
               "bytes": 213
@@ -786,7 +777,7 @@
             {
               "name": "confirm_gym",
               "batch": 2,
-              "ms": 132.19,
+              "ms": 23.66,
               "shopId": 2,
               "status": "ok",
               "summary": "关键事实一致",
@@ -797,7 +788,7 @@
             {
               "phase": "choose",
               "inputBytes": 2254,
-              "schemaBytes": 309,
+              "schemaBytes": 323,
               "tools": [
                 "find_gyms"
               ],
@@ -805,16 +796,16 @@
             },
             {
               "phase": "choose",
-              "inputBytes": 2721,
+              "inputBytes": 2702,
               "schemaBytes": 368,
               "tools": [
                 "confirm_gym"
               ],
-              "ms": 0.02
+              "ms": 0.01
             },
             {
               "phase": "choose",
-              "inputBytes": 2979,
+              "inputBytes": 2939,
               "schemaBytes": 368,
               "tools": [
                 "confirm_gym"
@@ -822,7 +813,7 @@
               "ms": 0.03
             }
           ],
-          "schemaBytes": 1045,
+          "schemaBytes": 1059,
           "toolCount": 1,
           "status": "ok",
           "excluded": {
@@ -834,15 +825,20 @@
             "商家标注平衡相关墙型",
             "整段营业和墙区已复核"
           ],
-          "clockMs": 11.24,
+          "clockMs": 7.73,
           "at": "2026-06-11T15:00",
           "until": "2026-06-11T16:00",
           "sport": "抱石",
-          "ms": 624.76,
+          "ms": 645.8,
           "callCount": 2,
           "httpCalls": 3,
           "retries": 0,
-          "summaryBytes": 368,
+          "summaryBytes": 384,
+          "linkedReads": [
+            "86bea135-c685-4c11-9f60-28c408d18ccd",
+            "8f332392-f70b-48a7-9fca-a99af96cb293",
+            "5b1b32f0-5eaa-4cbf-9e19-656827d067a5"
+          ],
           "instance": "18740"
         },
         "conditions": [
@@ -915,7 +911,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 0,
               "remaining": null
             },
             {
@@ -939,7 +934,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 0,
               "remaining": null
             },
             {
@@ -961,7 +955,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 0,
               "remaining": null
             }
           ],
@@ -1029,7 +1022,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 0,
               "remaining": null
             },
             {
@@ -1051,7 +1043,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 1,
               "remaining": null
             }
           ],
@@ -1117,7 +1108,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 0,
               "remaining": null
             }
           ],
@@ -1174,7 +1164,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 0,
               "remaining": null
             }
           ],
@@ -1196,14 +1185,14 @@
         "shopId": 1,
         "mode": "offline",
         "trace": {
-          "id": "ac788b44-df92-45fc-92ab-a02710031e22",
+          "id": "50bdd228-7753-49f8-80b7-43a257b0de3f",
           "strategy": "dynamic",
           "rounds": 3,
           "calls": [
             {
               "name": "find_gyms",
               "batch": 1,
-              "ms": 282.98,
+              "ms": 240.33,
               "status": "ok",
               "summary": "读取 4 家公开馆",
               "bytes": 294
@@ -1211,7 +1200,7 @@
             {
               "name": "confirm_gym",
               "batch": 2,
-              "ms": 49.63,
+              "ms": 24.28,
               "shopId": 1,
               "status": "ok",
               "summary": "关键事实一致",
@@ -1222,7 +1211,7 @@
             {
               "phase": "choose",
               "inputBytes": 2254,
-              "schemaBytes": 309,
+              "schemaBytes": 323,
               "tools": [
                 "find_gyms"
               ],
@@ -1230,7 +1219,7 @@
             },
             {
               "phase": "choose",
-              "inputBytes": 2816,
+              "inputBytes": 2797,
               "schemaBytes": 368,
               "tools": [
                 "confirm_gym"
@@ -1239,7 +1228,7 @@
             },
             {
               "phase": "choose",
-              "inputBytes": 3074,
+              "inputBytes": 3034,
               "schemaBytes": 368,
               "tools": [
                 "confirm_gym"
@@ -1247,7 +1236,7 @@
               "ms": 0.03
             }
           ],
-          "schemaBytes": 1045,
+          "schemaBytes": 1059,
           "toolCount": 1,
           "status": "ok",
           "excluded": {
@@ -1258,15 +1247,20 @@
             "近 7 天内已换线 · 商家标注平衡相关墙型",
             "整段营业和墙区已复核"
           ],
-          "clockMs": 15.58,
+          "clockMs": 5.48,
           "at": "2026-06-11T15:00",
           "until": "2026-06-11T16:00",
           "sport": "抱石",
-          "ms": 364.79,
+          "ms": 283.23,
           "callCount": 2,
           "httpCalls": 3,
           "retries": 0,
-          "summaryBytes": 370,
+          "summaryBytes": 386,
+          "linkedReads": [
+            "d97ba489-3d40-4b2b-ac5b-b142c27ff059",
+            "bae07cb1-1335-4d61-b645-8e19c6455af0",
+            "12893102-6b47-469f-83be-ebe86bed7c52"
+          ],
           "instance": "18740"
         },
         "conditions": [
@@ -1348,7 +1342,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 0,
               "remaining": null
             },
             {
@@ -1372,7 +1365,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 0,
               "remaining": null
             },
             {
@@ -1394,7 +1386,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 0,
               "remaining": null
             }
           ],
@@ -1462,7 +1453,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 0,
               "remaining": null
             },
             {
@@ -1484,7 +1474,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 1,
               "remaining": null
             }
           ],
@@ -1550,7 +1539,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 0,
               "remaining": null
             }
           ],
@@ -1607,7 +1595,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 0,
               "remaining": null
             }
           ],
@@ -1629,14 +1616,14 @@
         "shopId": 2,
         "mode": "offline",
         "trace": {
-          "id": "7054e328-0af3-415f-acb1-621d52c327f7",
+          "id": "7ea0486e-1589-4172-876f-deb20055e175",
           "strategy": "dynamic",
           "rounds": 3,
           "calls": [
             {
               "name": "my_passes",
               "batch": 1,
-              "ms": 108.53,
+              "ms": 41.93,
               "status": "ok",
               "summary": "已核对授权权益",
               "bytes": 227
@@ -1644,7 +1631,7 @@
             {
               "name": "find_gyms",
               "batch": 1,
-              "ms": 65.1,
+              "ms": 40.78,
               "status": "ok",
               "summary": "读取 4 家公开馆",
               "bytes": 227
@@ -1652,7 +1639,7 @@
             {
               "name": "confirm_gym",
               "batch": 2,
-              "ms": 124.76,
+              "ms": 23.29,
               "shopId": 2,
               "status": "ok",
               "summary": "关键事实一致",
@@ -1663,7 +1650,7 @@
             {
               "phase": "choose",
               "inputBytes": 2302,
-              "schemaBytes": 602,
+              "schemaBytes": 630,
               "tools": [
                 "find_gyms",
                 "my_passes"
@@ -1672,16 +1659,16 @@
             },
             {
               "phase": "choose",
-              "inputBytes": 3213,
+              "inputBytes": 3175,
               "schemaBytes": 368,
               "tools": [
                 "confirm_gym"
               ],
-              "ms": 0.02
+              "ms": 0.01
             },
             {
               "phase": "choose",
-              "inputBytes": 3471,
+              "inputBytes": 3412,
               "schemaBytes": 368,
               "tools": [
                 "confirm_gym"
@@ -1689,7 +1676,7 @@
               "ms": 0.03
             }
           ],
-          "schemaBytes": 1338,
+          "schemaBytes": 1366,
           "toolCount": 2,
           "status": "ok",
           "excluded": {
@@ -1701,16 +1688,22 @@
             "商家标注平衡相关墙型 · 可用次卡",
             "整段营业和墙区已复核"
           ],
-          "clockMs": 15.39,
+          "clockMs": 15.85,
           "at": "2026-06-11T15:00",
           "until": "2026-06-11T16:00",
           "sport": "抱石",
-          "ms": 279.5,
+          "ms": 88.91,
           "callCount": 3,
           "httpCalls": 4,
           "retries": 0,
-          "summaryBytes": 367,
-          "passInstance": "18744",
+          "summaryBytes": 383,
+          "linkedReads": [
+            "e613af70-76a9-415e-8b37-3cbdaa5853aa",
+            "898ab50a-3965-4730-92dc-f745829b7a71",
+            "2f472ffd-c535-4149-b44f-ab26f2da5ad9",
+            "b3fd35a3-5382-4886-ad58-97ee2d398240"
+          ],
+          "passInstance": "18740",
           "instance": "18740"
         },
         "conditions": [
@@ -1784,7 +1777,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 0,
               "remaining": null
             },
             {
@@ -1808,7 +1800,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 0,
               "remaining": null
             },
             {
@@ -1830,7 +1821,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 0,
               "remaining": null
             }
           ],
@@ -1898,7 +1888,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 0,
               "remaining": null
             },
             {
@@ -1920,7 +1909,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 1,
               "remaining": null
             }
           ],
@@ -1986,7 +1974,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 0,
               "remaining": null
             }
           ],
@@ -2043,7 +2030,6 @@
               "enabled": true,
               "hidden": false,
               "stock": null,
-              "sold": 0,
               "remaining": null
             }
           ],
@@ -2065,14 +2051,14 @@
         "shopId": 2,
         "mode": "offline",
         "trace": {
-          "id": "9348dfe5-a8ee-4782-8f34-13e2a5413492",
+          "id": "77df5c05-14d0-46da-b26f-4f6d0a3d34fb",
           "strategy": "dynamic",
           "rounds": 3,
           "calls": [
             {
               "name": "my_passes",
               "batch": 1,
-              "ms": 60.93,
+              "ms": 16.77,
               "status": "ok",
               "summary": "已核对授权权益",
               "bytes": 227
@@ -2080,7 +2066,7 @@
             {
               "name": "find_gyms",
               "batch": 1,
-              "ms": 102.66,
+              "ms": 35.3,
               "status": "ok",
               "summary": "读取 4 家公开馆",
               "bytes": 227
@@ -2088,7 +2074,7 @@
             {
               "name": "confirm_gym",
               "batch": 2,
-              "ms": 43.05,
+              "ms": 17.12,
               "shopId": 2,
               "status": "ok",
               "summary": "关键事实一致",
@@ -2099,7 +2085,7 @@
             {
               "phase": "choose",
               "inputBytes": 2340,
-              "schemaBytes": 602,
+              "schemaBytes": 630,
               "tools": [
                 "find_gyms",
                 "my_passes"
@@ -2108,16 +2094,16 @@
             },
             {
               "phase": "choose",
-              "inputBytes": 3251,
+              "inputBytes": 3213,
               "schemaBytes": 368,
               "tools": [
                 "confirm_gym"
               ],
-              "ms": 0.02
+              "ms": 0.01
             },
             {
               "phase": "choose",
-              "inputBytes": 3509,
+              "inputBytes": 3450,
               "schemaBytes": 368,
               "tools": [
                 "confirm_gym"
@@ -2125,7 +2111,7 @@
               "ms": 0.03
             }
           ],
-          "schemaBytes": 1338,
+          "schemaBytes": 1366,
           "toolCount": 2,
           "status": "ok",
           "excluded": {
@@ -2137,16 +2123,22 @@
             "商家标注平衡相关墙型 · 可用次卡",
             "整段营业和墙区已复核"
           ],
-          "clockMs": 10.74,
+          "clockMs": 5.46,
           "at": "2026-06-12T15:00",
           "until": "2026-06-12T16:00",
           "sport": "抱石",
-          "ms": 188.88,
+          "ms": 68.11,
           "callCount": 3,
           "httpCalls": 4,
           "retries": 0,
-          "summaryBytes": 367,
-          "passInstance": "18744",
+          "summaryBytes": 383,
+          "linkedReads": [
+            "663e5a9f-8b32-4962-b6a4-66b3110edc0a",
+            "9e30df5d-1d2f-47a8-8a14-9695033b4b2b",
+            "320e7da8-ec95-452c-863b-e0e545b4055c",
+            "902f9424-8e84-426d-9e34-332b2f1592c2"
+          ],
+          "passInstance": "18740",
           "instance": "18740"
         },
         "conditions": [
@@ -2178,14 +2170,14 @@
     "shopId": 1,
     "mode": "offline",
     "trace": {
-      "id": "ef4048cd-0268-485f-af74-68354084f1ed",
+      "id": "92d14b9a-3381-4035-b1a1-7412d514712f",
       "strategy": "dynamic",
       "rounds": 3,
       "calls": [
         {
           "name": "find_gyms",
           "batch": 1,
-          "ms": 61.55,
+          "ms": 24.83,
           "status": "ok",
           "summary": "读取 4 家公开馆",
           "bytes": 360
@@ -2193,7 +2185,7 @@
         {
           "name": "peer_samples",
           "batch": 2,
-          "ms": 77.94,
+          "ms": 59.16,
           "shopId": 1,
           "status": "ok",
           "summary": "已核对分组样本",
@@ -2202,7 +2194,7 @@
         {
           "name": "confirm_gym",
           "batch": 2,
-          "ms": 85.99,
+          "ms": 17.91,
           "shopId": 1,
           "status": "ok",
           "summary": "关键事实一致",
@@ -2213,7 +2205,7 @@
         {
           "phase": "choose",
           "inputBytes": 2173,
-          "schemaBytes": 309,
+          "schemaBytes": 323,
           "tools": [
             "find_gyms"
           ],
@@ -2221,7 +2213,7 @@
         },
         {
           "phase": "choose",
-          "inputBytes": 2815,
+          "inputBytes": 2796,
           "schemaBytes": 730,
           "tools": [
             "confirm_gym",
@@ -2231,16 +2223,16 @@
         },
         {
           "phase": "choose",
-          "inputBytes": 3296,
+          "inputBytes": 3234,
           "schemaBytes": 730,
           "tools": [
             "confirm_gym",
             "peer_samples"
           ],
-          "ms": 0.04
+          "ms": 0.03
         }
       ],
-      "schemaBytes": 1769,
+      "schemaBytes": 1783,
       "toolCount": 2,
       "status": "ok",
       "excluded": {
@@ -2250,15 +2242,21 @@
         "近 7 天内已换线",
         "整段营业和墙区已复核"
       ],
-      "clockMs": 55.39,
+      "clockMs": 6.23,
       "at": "2026-06-11T15:00",
       "until": "2026-06-11T16:00",
       "sport": "抱石",
-      "ms": 218.37,
+      "ms": 98.16,
       "callCount": 3,
       "httpCalls": 4,
       "retries": 0,
-      "summaryBytes": 364,
+      "summaryBytes": 380,
+      "linkedReads": [
+        "27f0f11d-16ed-497a-b10b-d76aa08158fe",
+        "861fba98-9ff1-405d-9cdd-5c77adb2d30d",
+        "3fd7dbf5-4ad1-4c74-874d-711e0e12bff1",
+        "1fe1c6f8-c478-4269-9811-9c611e3bc421"
+      ],
       "instance": "18740"
     },
     "conditions": [
@@ -2304,14 +2302,14 @@
       "shopId": null,
       "mode": "offline",
       "trace": {
-        "id": "38ffd121-f346-4cbb-ab4f-e34777ee8696",
+        "id": "f19d05fe-4be1-4d8d-b920-6db92ec9b578",
         "strategy": "dynamic",
         "rounds": 2,
         "calls": [
           {
             "name": "find_gyms",
             "batch": 1,
-            "ms": 76.41,
+            "ms": 25.28,
             "status": "ok",
             "summary": "读取 4 家公开馆",
             "bytes": 111
@@ -2321,7 +2319,7 @@
           {
             "phase": "choose",
             "inputBytes": 2143,
-            "schemaBytes": 309,
+            "schemaBytes": 323,
             "tools": [
               "find_gyms"
             ],
@@ -2329,15 +2327,15 @@
           },
           {
             "phase": "choose",
-            "inputBytes": 2490,
+            "inputBytes": 2471,
             "schemaBytes": 368,
             "tools": [
               "confirm_gym"
             ],
-            "ms": 0.03
+            "ms": 0.02
           }
         ],
-        "schemaBytes": 677,
+        "schemaBytes": 691,
         "toolCount": 1,
         "status": "ok",
         "excluded": {
@@ -2345,15 +2343,19 @@
           "无可用墙区": 1
         },
         "evidence": [],
-        "clockMs": 9.2,
+        "clockMs": 9.9,
         "at": "2026-06-11T15:00",
         "until": "2026-06-11T16:00",
         "sport": "抱石",
-        "ms": 104.92,
+        "ms": 43.38,
         "callCount": 1,
         "httpCalls": 2,
         "retries": 0,
-        "summaryBytes": 353,
+        "summaryBytes": 369,
+        "linkedReads": [
+          "980e534b-3948-4df0-9b64-6281c3af5d7a",
+          "b78dc28b-e35a-4448-bfe7-9450ae86bc55"
+        ],
         "instance": "18740"
       },
       "conditions": [
@@ -2369,7 +2371,7 @@
       "shopId": null,
       "mode": "offline",
       "trace": {
-        "id": "d108d8dd-fb7a-421e-971e-18fffe9c00e0",
+        "id": "6ab03c8d-07b4-4138-8b38-11c793ea56a7",
         "strategy": "dynamic",
         "rounds": 0,
         "calls": [],
@@ -2379,12 +2381,15 @@
         "status": "denied",
         "excluded": {},
         "evidence": [],
-        "clockMs": 5.97,
-        "ms": 8.2,
+        "clockMs": 5.52,
+        "ms": 8.01,
         "callCount": 0,
         "httpCalls": 1,
         "retries": 0,
-        "summaryBytes": 372,
+        "summaryBytes": 388,
+        "linkedReads": [
+          "bf9bb8df-7c1e-482a-bcce-141ef68171ab"
+        ],
         "instance": "18740"
       },
       "conditions": [
@@ -2404,32 +2409,7 @@
       "shopId": null,
       "mode": "offline",
       "trace": {
-        "id": "3f7c144d-257c-4f8c-93c3-48612d1be2a5",
-        "strategy": "dynamic",
-        "rounds": 0,
-        "calls": [],
-        "model": [],
-        "schemaBytes": 0,
-        "toolCount": 0,
-        "status": "clarify",
-        "excluded": {},
-        "evidence": [],
-        "ms": 2.31,
-        "callCount": 0,
-        "httpCalls": 0,
-        "retries": 0,
-        "summaryBytes": 340,
-        "instance": "18740"
-      },
-      "conditions": [],
-      "candidates": []
-    },
-    "write": {
-      "answer": "我只提供查询，不能代购、下单或核销。可前往岩馆详情自行模拟购票。",
-      "shopId": null,
-      "mode": "offline",
-      "trace": {
-        "id": "b972c7e2-8d23-4734-a6c2-a7bf33ed159f",
+        "id": "3af3f153-4e81-4227-a3de-35f8bb9b32dd",
         "strategy": "dynamic",
         "rounds": 0,
         "calls": [],
@@ -2443,7 +2423,34 @@
         "callCount": 0,
         "httpCalls": 0,
         "retries": 0,
-        "summaryBytes": 340,
+        "summaryBytes": 356,
+        "linkedReads": [],
+        "instance": "18740"
+      },
+      "conditions": [],
+      "candidates": []
+    },
+    "write": {
+      "answer": "我只提供查询，不能代购、下单或核销。可前往岩馆详情自行模拟购票。",
+      "shopId": null,
+      "mode": "offline",
+      "trace": {
+        "id": "df02b01a-95a7-4993-8073-a7e18260edb7",
+        "strategy": "dynamic",
+        "rounds": 0,
+        "calls": [],
+        "model": [],
+        "schemaBytes": 0,
+        "toolCount": 0,
+        "status": "clarify",
+        "excluded": {},
+        "evidence": [],
+        "ms": 1.65,
+        "callCount": 0,
+        "httpCalls": 0,
+        "retries": 0,
+        "summaryBytes": 356,
+        "linkedReads": [],
         "instance": "18740"
       },
       "conditions": [],

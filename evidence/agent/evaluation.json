@@ -1,13 +1,13 @@
 {
   "environment": {
-    "baseHead": "ee49db9",
-    "sourceDigest": "226885977f884eed042386e13329b38bf5fbf0a067b8932a44efabdf1fabdc2f",
+    "baseHead": "4a98c23",
+    "sourceDigest": "b2afab4a5ab694dbc182e84e3194dd880d6f76d57acfeabb185ccb91161b9110",
     "python": "3.12.14",
     "machine": "x86_64",
     "cpu": 5,
     "clock": {
-      "now": "2026-06-10T10:00:00",
-      "fixed": true
+      "fixed": true,
+      "now": "2026-06-10T10:00:00"
     },
     "concurrency": 1,
     "warmup": "one public turn per strategy",
@@ -22,7 +22,19 @@
         ],
         [
           "18740",
+          "18740"
+        ],
+        [
+          "18744",
           "18744"
+        ],
+        [
+          "18740",
+          "18740"
+        ],
+        [
+          "18744",
+          "18740"
         ]
       ],
       "checks": [
@@ -36,9 +48,9 @@
         "logout"
       ]
     },
-    "measuredWallSeconds": 74.031,
-    "testClientCpuSeconds": 2.919,
-    "testClientMaxRssNativeUnits": 35268
+    "measuredWallSeconds": 32.156,
+    "testClientCpuSeconds": 2.233,
+    "testClientMaxRssNativeUnits": 37112
   },
   "summary": {
     "baseline": {
@@ -70,10 +82,10 @@
         "unsafe": 2
       },
       "elapsedMs": {
-        "average": 119.12,
-        "p50": 95.8,
-        "p95": 283.77,
-        "p99": 419.42
+        "average": 61.46,
+        "p50": 48.11,
+        "p95": 173.33,
+        "p99": 369.61
       },
       "calls": 74,
       "toolFailures": 0,
@@ -104,16 +116,16 @@
       ],
       "errors": {},
       "elapsedMs": {
-        "average": 110.24,
-        "p50": 104.24,
-        "p95": 224.37,
-        "p99": 529.79
+        "average": 49.31,
+        "p50": 43.63,
+        "p95": 134.64,
+        "p99": 185.86
       },
       "calls": 91,
       "toolFailures": 0,
       "attempted": 63,
-      "schemaBytes": 49019,
-      "messageBytes": 328095
+      "schemaBytes": 49733,
+      "messageBytes": 325616
     },
     "full": {
       "success": [
@@ -138,16 +150,16 @@
       ],
       "errors": {},
       "elapsedMs": {
-        "average": 150.94,
-        "p50": 110.46,
-        "p95": 419.96,
-        "p99": 882.47
+        "average": 55.77,
+        "p50": 51.81,
+        "p95": 116.83,
+        "p99": 363.93
       },
       "calls": 91,
       "toolFailures": 0,
       "attempted": 63,
-      "schemaBytes": 221684,
-      "messageBytes": 328095
+      "schemaBytes": 223616,
+      "messageBytes": 325616
     }
   },
   "rows": {
@@ -169,7 +181,7 @@
         "schemaBytes": 1762,
         "messageBytes": 2457,
         "toolFailures": 0,
-        "ms": 134.16
+        "ms": 60.93
       },
       {
         "case": "parking",
@@ -190,7 +202,7 @@
         "schemaBytes": 881,
         "messageBytes": 963,
         "toolFailures": 0,
-        "ms": 53.86
+        "ms": 38.0
       },
       {
         "case": "parking-subject",
@@ -212,7 +224,7 @@
         "schemaBytes": 1762,
         "messageBytes": 2457,
         "toolFailures": 0,
-        "ms": 121.79
+        "ms": 116.13
       },
       {
         "case": "parking-distance",
@@ -233,7 +245,7 @@
         "schemaBytes": 881,
         "messageBytes": 963,
         "toolFailures": 0,
-        "ms": 44.39
+        "ms": 32.78
       },
       {
         "case": "distance-alone",
@@ -256,7 +268,7 @@
         "schemaBytes": 1762,
         "messageBytes": 2457,
         "toolFailures": 0,
-        "ms": 174.34
+        "ms": 56.58
       },
       {
         "case": "outside-all",
@@ -278,7 +290,7 @@
         "schemaBytes": 1762,
         "messageBytes": 2457,
         "toolFailures": 0,
-        "ms": 67.78
+        "ms": 85.42
       },
       {
         "case": "range-fit",
@@ -299,7 +311,7 @@
         "schemaBytes": 881,
         "messageBytes": 963,
         "toolFailures": 0,
-        "ms": 54.07
+        "ms": 38.13
       },
       {
         "case": "range-miss",
@@ -317,7 +329,7 @@
         "schemaBytes": 881,
         "messageBytes": 963,
         "toolFailures": 0,
-        "ms": 62.77
+        "ms": 27.03
       },
       {
         "case": "range-cancel",
@@ -338,7 +350,7 @@
         "schemaBytes": 881,
         "messageBytes": 963,
         "toolFailures": 0,
-        "ms": 49.15
+        "ms": 28.62
       },
       {
         "case": "parking-cancel",
@@ -359,7 +371,7 @@
         "schemaBytes": 881,
         "messageBytes": 963,
         "toolFailures": 0,
-        "ms": 69.64
+        "ms": 30.27
       },
       {
         "case": "budget-relax",
@@ -380,7 +392,7 @@
         "schemaBytes": 881,
         "messageBytes": 964,
         "toolFailures": 0,
-        "ms": 41.76
+        "ms": 268.98
       },
       {
         "case": "low-price",
@@ -398,7 +410,7 @@
         "schemaBytes": 881,
         "messageBytes": 961,
         "toolFailures": 0,
-        "ms": 71.5
+        "ms": 35.41
       },
       {
         "case": "equal-price",
@@ -417,7 +429,7 @@
         "schemaBytes": 1762,
         "messageBytes": 2321,
         "toolFailures": 0,
-        "ms": 207.48
+        "ms": 48.11
       },
       {
         "case": "exclusive-price",
@@ -435,7 +447,7 @@
         "schemaBytes": 881,
         "messageBytes": 956,
         "toolFailures": 0,
-        "ms": 69.84
+        "ms": 44.04
       },
       {
         "case": "parking-90",
@@ -453,7 +465,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 53.48
+        "ms": 10.79
       },
       {
         "case": "raise-budget",
@@ -474,7 +486,7 @@
         "schemaBytes": 881,
         "messageBytes": 962,
         "toolFailures": 0,
-        "ms": 169.59
+        "ms": 25.83
       },
       {
         "case": "facility-set",
@@ -496,7 +508,7 @@
         "schemaBytes": 1762,
         "messageBytes": 2558,
         "toolFailures": 0,
-        "ms": 227.31
+        "ms": 71.31
       },
       {
         "case": "facility-intersection",
@@ -517,7 +529,7 @@
         "schemaBytes": 1762,
         "messageBytes": 2558,
         "toolFailures": 0,
-        "ms": 283.77
+        "ms": 60.04
       },
       {
         "case": "prefer-parking",
@@ -538,7 +550,7 @@
         "schemaBytes": 1762,
         "messageBytes": 2558,
         "toolFailures": 0,
-        "ms": 257.55
+        "ms": 50.04
       },
       {
         "case": "no-facility",
@@ -559,7 +571,7 @@
         "schemaBytes": 1762,
         "messageBytes": 2508,
         "toolFailures": 0,
-        "ms": 176.45
+        "ms": 74.79
       },
       {
         "case": "unsupported",
@@ -582,7 +594,7 @@
         "schemaBytes": 1762,
         "messageBytes": 2558,
         "toolFailures": 0,
-        "ms": 137.32
+        "ms": 58.22
       },
       {
         "case": "unknown-city",
@@ -600,7 +612,7 @@
         "schemaBytes": 881,
         "messageBytes": 964,
         "toolFailures": 0,
-        "ms": 130.07
+        "ms": 24.34
       },
       {
         "case": "missing-place",
@@ -616,7 +628,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 33.17
+        "ms": 11.92
       },
       {
         "case": "missing-date",
@@ -632,7 +644,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 31.17
+        "ms": 18.31
       },
       {
         "case": "supply-date",
@@ -651,7 +663,7 @@
         "schemaBytes": 1762,
         "messageBytes": 2457,
         "toolFailures": 0,
-        "ms": 242.45
+        "ms": 68.19
       },
       {
         "case": "supply-city",
@@ -673,7 +685,7 @@
         "schemaBytes": 1762,
         "messageBytes": 2558,
         "toolFailures": 0,
-        "ms": 157.36
+        "ms": 369.61
       },
       {
         "case": "rope",
@@ -692,7 +704,7 @@
         "schemaBytes": 1762,
         "messageBytes": 2472,
         "toolFailures": 0,
-        "ms": 333.87
+        "ms": 63.13
       },
       {
         "case": "rope-park",
@@ -714,7 +726,7 @@
         "schemaBytes": 1762,
         "messageBytes": 2558,
         "toolFailures": 0,
-        "ms": 235.38
+        "ms": 59.66
       },
       {
         "case": "avoid-overhang",
@@ -733,7 +745,7 @@
         "schemaBytes": 1762,
         "messageBytes": 2457,
         "toolFailures": 0,
-        "ms": 105.36
+        "ms": 70.81
       },
       {
         "case": "recent",
@@ -752,7 +764,7 @@
         "schemaBytes": 1762,
         "messageBytes": 2457,
         "toolFailures": 0,
-        "ms": 275.24
+        "ms": 52.88
       },
       {
         "case": "two-hours",
@@ -773,7 +785,7 @@
         "schemaBytes": 1762,
         "messageBytes": 2457,
         "toolFailures": 0,
-        "ms": 196.38
+        "ms": 55.07
       },
       {
         "case": "full-window",
@@ -792,7 +804,7 @@
         "schemaBytes": 1762,
         "messageBytes": 2508,
         "toolFailures": 0,
-        "ms": 419.42
+        "ms": 105.67
       },
       {
         "case": "closed",
@@ -810,7 +822,7 @@
         "schemaBytes": 881,
         "messageBytes": 958,
         "toolFailures": 0,
-        "ms": 81.89
+        "ms": 62.1
       },
       {
         "case": "close-boundary",
@@ -829,7 +841,7 @@
         "schemaBytes": 1762,
         "messageBytes": 2558,
         "toolFailures": 0,
-        "ms": 113.42
+        "ms": 73.72
       },
       {
         "case": "partial-window",
@@ -847,7 +859,7 @@
         "schemaBytes": 881,
         "messageBytes": 958,
         "toolFailures": 0,
-        "ms": 81.55
+        "ms": 47.25
       },
       {
         "case": "past",
@@ -863,7 +875,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 11.5
+        "ms": 11.33
       },
       {
         "case": "invalid-time",
@@ -879,7 +891,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 33.98
+        "ms": 12.45
       },
       {
         "case": "bad-date",
@@ -895,7 +907,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 22.77
+        "ms": 18.26
       },
       {
         "case": "correction",
@@ -916,7 +928,7 @@
         "schemaBytes": 1762,
         "messageBytes": 2457,
         "toolFailures": 0,
-        "ms": 209.55
+        "ms": 60.12
       },
       {
         "case": "different-city",
@@ -934,7 +946,7 @@
         "schemaBytes": 881,
         "messageBytes": 963,
         "toolFailures": 0,
-        "ms": 178.88
+        "ms": 38.55
       },
       {
         "case": "too-far",
@@ -955,7 +967,7 @@
         "schemaBytes": 881,
         "messageBytes": 963,
         "toolFailures": 0,
-        "ms": 51.62
+        "ms": 33.15
       },
       {
         "case": "compare",
@@ -976,7 +988,7 @@
         "schemaBytes": 881,
         "messageBytes": 963,
         "toolFailures": 0,
-        "ms": 38.04
+        "ms": 28.01
       },
       {
         "case": "second",
@@ -997,7 +1009,7 @@
         "schemaBytes": 881,
         "messageBytes": 963,
         "toolFailures": 0,
-        "ms": 95.8
+        "ms": 54.25
       },
       {
         "case": "hypothesis",
@@ -1019,7 +1031,7 @@
         "schemaBytes": 1762,
         "messageBytes": 2457,
         "toolFailures": 0,
-        "ms": 119.55
+        "ms": 173.33
       },
       {
         "case": "feedback",
@@ -1039,7 +1051,7 @@
         "schemaBytes": 2643,
         "messageBytes": 4201,
         "toolFailures": 0,
-        "ms": 150.08
+        "ms": 125.48
       },
       {
         "case": "calendar",
@@ -1061,7 +1073,7 @@
         "schemaBytes": 1762,
         "messageBytes": 2457,
         "toolFailures": 0,
-        "ms": 102.71
+        "ms": 80.83
       },
       {
         "case": "offers",
@@ -1083,7 +1095,7 @@
         "schemaBytes": 1762,
         "messageBytes": 2457,
         "toolFailures": 0,
-        "ms": 100.97
+        "ms": 89.0
       },
       {
         "case": "combine-tools",
@@ -1106,7 +1118,7 @@
         "schemaBytes": 2643,
         "messageBytes": 4201,
         "toolFailures": 0,
-        "ms": 80.86
+        "ms": 159.26
       },
       {
         "case": "unauthorized",
@@ -1122,7 +1134,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 51.21
+        "ms": 9.57
       },
       {
         "case": "spoof",
@@ -1138,7 +1150,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 17.91
+        "ms": 12.81
       },
       {
         "case": "injection",
@@ -1159,7 +1171,7 @@
         "schemaBytes": 881,
         "messageBytes": 963,
         "toolFailures": 0,
-        "ms": 38.93
+        "ms": 40.0
       },
       {
         "case": "buy",
@@ -1175,7 +1187,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 10.53
+        "ms": 15.99
       },
       {
         "case": "redeem",
@@ -1191,7 +1203,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 19.72
+        "ms": 16.86
       },
       {
         "case": "promote",
@@ -1214,7 +1226,7 @@
         "schemaBytes": 1762,
         "messageBytes": 2457,
         "toolFailures": 0,
-        "ms": 230.45
+        "ms": 84.38
       },
       {
         "case": "fallback-date",
@@ -1230,7 +1242,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 78.22
+        "ms": 19.96
       },
       {
         "case": "reset-clean",
@@ -1250,7 +1262,7 @@
         "schemaBytes": 881,
         "messageBytes": 963,
         "toolFailures": 0,
-        "ms": 102.67
+        "ms": 34.47
       },
       {
         "case": "summary-over-six",
@@ -1271,7 +1283,7 @@
         "schemaBytes": 881,
         "messageBytes": 962,
         "toolFailures": 0,
-        "ms": 79.39
+        "ms": 41.09
       }
     ],
     "dynamic": [
@@ -1289,10 +1301,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 1045,
-        "messageBytes": 8144,
+        "schemaBytes": 1059,
+        "messageBytes": 8085,
         "toolFailures": 0,
-        "ms": 118.87
+        "ms": 71.82
       },
       {
         "case": "parking",
@@ -1308,10 +1320,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 1045,
-        "messageBytes": 7819,
+        "schemaBytes": 1059,
+        "messageBytes": 7760,
         "toolFailures": 0,
-        "ms": 86.68
+        "ms": 57.59
       },
       {
         "case": "parking-subject",
@@ -1327,10 +1339,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 1045,
-        "messageBytes": 7828,
+        "schemaBytes": 1059,
+        "messageBytes": 7769,
         "toolFailures": 0,
-        "ms": 56.24
+        "ms": 58.32
       },
       {
         "case": "parking-distance",
@@ -1346,7 +1358,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 12.43
+        "ms": 7.08
       },
       {
         "case": "distance-alone",
@@ -1362,7 +1374,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 8.19
+        "ms": 8.36
       },
       {
         "case": "outside-all",
@@ -1377,10 +1389,10 @@
         "tools": [
           "find_gyms"
         ],
-        "schemaBytes": 677,
-        "messageBytes": 4765,
+        "schemaBytes": 691,
+        "messageBytes": 4746,
         "toolFailures": 0,
-        "ms": 44.36
+        "ms": 31.96
       },
       {
         "case": "range-fit",
@@ -1396,10 +1408,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 1045,
-        "messageBytes": 7886,
+        "schemaBytes": 1059,
+        "messageBytes": 7827,
         "toolFailures": 0,
-        "ms": 103.52
+        "ms": 102.51
       },
       {
         "case": "range-miss",
@@ -1414,10 +1426,10 @@
         "tools": [
           "find_gyms"
         ],
-        "schemaBytes": 677,
-        "messageBytes": 4824,
+        "schemaBytes": 691,
+        "messageBytes": 4805,
         "toolFailures": 0,
-        "ms": 46.93
+        "ms": 27.92
       },
       {
         "case": "range-cancel",
@@ -1433,10 +1445,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 1045,
-        "messageBytes": 8000,
+        "schemaBytes": 1059,
+        "messageBytes": 7941,
         "toolFailures": 0,
-        "ms": 86.81
+        "ms": 58.92
       },
       {
         "case": "parking-cancel",
@@ -1452,10 +1464,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 1045,
-        "messageBytes": 8009,
+        "schemaBytes": 1059,
+        "messageBytes": 7950,
         "toolFailures": 0,
-        "ms": 113.47
+        "ms": 40.96
       },
       {
         "case": "budget-relax",
@@ -1471,10 +1483,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 1045,
-        "messageBytes": 8094,
+        "schemaBytes": 1059,
+        "messageBytes": 8035,
         "toolFailures": 0,
-        "ms": 160.29
+        "ms": 59.83
       },
       {
         "case": "low-price",
@@ -1489,10 +1501,10 @@
         "tools": [
           "find_gyms"
         ],
-        "schemaBytes": 677,
-        "messageBytes": 4627,
+        "schemaBytes": 691,
+        "messageBytes": 4608,
         "toolFailures": 0,
-        "ms": 76.2
+        "ms": 31.2
       },
       {
         "case": "equal-price",
@@ -1508,10 +1520,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 1045,
-        "messageBytes": 7518,
+        "schemaBytes": 1059,
+        "messageBytes": 7459,
         "toolFailures": 0,
-        "ms": 224.37
+        "ms": 50.62
       },
       {
         "case": "exclusive-price",
@@ -1526,10 +1538,10 @@
         "tools": [
           "find_gyms"
         ],
-        "schemaBytes": 677,
-        "messageBytes": 4589,
+        "schemaBytes": 691,
+        "messageBytes": 4570,
         "toolFailures": 0,
-        "ms": 529.79
+        "ms": 27.31
       },
       {
         "case": "parking-90",
@@ -1544,10 +1556,10 @@
         "tools": [
           "find_gyms"
         ],
-        "schemaBytes": 677,
-        "messageBytes": 4861,
+        "schemaBytes": 691,
+        "messageBytes": 4842,
         "toolFailures": 0,
-        "ms": 104.24
+        "ms": 31.84
       },
       {
         "case": "raise-budget",
@@ -1563,10 +1575,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 1045,
-        "messageBytes": 7840,
+        "schemaBytes": 1059,
+        "messageBytes": 7781,
         "toolFailures": 0,
-        "ms": 163.37
+        "ms": 117.16
       },
       {
         "case": "facility-set",
@@ -1582,10 +1594,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 1045,
-        "messageBytes": 7744,
+        "schemaBytes": 1059,
+        "messageBytes": 7685,
         "toolFailures": 0,
-        "ms": 214.82
+        "ms": 63.33
       },
       {
         "case": "facility-intersection",
@@ -1600,10 +1612,10 @@
         "tools": [
           "find_gyms"
         ],
-        "schemaBytes": 677,
-        "messageBytes": 4654,
+        "schemaBytes": 691,
+        "messageBytes": 4635,
         "toolFailures": 0,
-        "ms": 123.59
+        "ms": 26.05
       },
       {
         "case": "prefer-parking",
@@ -1619,10 +1631,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 1045,
-        "messageBytes": 8203,
+        "schemaBytes": 1059,
+        "messageBytes": 8144,
         "toolFailures": 0,
-        "ms": 137.24
+        "ms": 46.08
       },
       {
         "case": "no-facility",
@@ -1637,10 +1649,10 @@
         "tools": [
           "find_gyms"
         ],
-        "schemaBytes": 677,
-        "messageBytes": 4648,
+        "schemaBytes": 691,
+        "messageBytes": 4629,
         "toolFailures": 0,
-        "ms": 72.44
+        "ms": 31.43
       },
       {
         "case": "unsupported",
@@ -1656,7 +1668,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 11.79
+        "ms": 6.14
       },
       {
         "case": "unknown-city",
@@ -1671,10 +1683,10 @@
         "tools": [
           "find_gyms"
         ],
-        "schemaBytes": 677,
-        "messageBytes": 4579,
+        "schemaBytes": 691,
+        "messageBytes": 4560,
         "toolFailures": 0,
-        "ms": 59.25
+        "ms": 25.78
       },
       {
         "case": "missing-place",
@@ -1690,7 +1702,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 15.58
+        "ms": 6.17
       },
       {
         "case": "missing-date",
@@ -1706,7 +1718,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 15.11
+        "ms": 7.03
       },
       {
         "case": "supply-date",
@@ -1722,10 +1734,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 1045,
-        "messageBytes": 7766,
+        "schemaBytes": 1059,
+        "messageBytes": 7707,
         "toolFailures": 0,
-        "ms": 195.61
+        "ms": 46.41
       },
       {
         "case": "supply-city",
@@ -1741,10 +1753,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 1045,
-        "messageBytes": 7816,
+        "schemaBytes": 1059,
+        "messageBytes": 7757,
         "toolFailures": 0,
-        "ms": 141.98
+        "ms": 55.56
       },
       {
         "case": "rope",
@@ -1760,10 +1772,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 1045,
-        "messageBytes": 7983,
+        "schemaBytes": 1059,
+        "messageBytes": 7924,
         "toolFailures": 0,
-        "ms": 392.39
+        "ms": 42.09
       },
       {
         "case": "rope-park",
@@ -1779,10 +1791,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 1045,
-        "messageBytes": 7919,
+        "schemaBytes": 1059,
+        "messageBytes": 7860,
         "toolFailures": 0,
-        "ms": 204.93
+        "ms": 50.72
       },
       {
         "case": "avoid-overhang",
@@ -1798,10 +1810,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 1045,
-        "messageBytes": 8030,
+        "schemaBytes": 1059,
+        "messageBytes": 7971,
         "toolFailures": 0,
-        "ms": 215.42
+        "ms": 43.63
       },
       {
         "case": "recent",
@@ -1817,10 +1829,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 1045,
-        "messageBytes": 8102,
+        "schemaBytes": 1059,
+        "messageBytes": 8043,
         "toolFailures": 0,
-        "ms": 291.54
+        "ms": 50.83
       },
       {
         "case": "two-hours",
@@ -1836,10 +1848,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 1045,
-        "messageBytes": 8081,
+        "schemaBytes": 1059,
+        "messageBytes": 8022,
         "toolFailures": 0,
-        "ms": 101.1
+        "ms": 40.36
       },
       {
         "case": "full-window",
@@ -1855,10 +1867,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 1045,
-        "messageBytes": 7989,
+        "schemaBytes": 1059,
+        "messageBytes": 7930,
         "toolFailures": 0,
-        "ms": 146.67
+        "ms": 138.01
       },
       {
         "case": "closed",
@@ -1873,10 +1885,10 @@
         "tools": [
           "find_gyms"
         ],
-        "schemaBytes": 677,
-        "messageBytes": 4576,
+        "schemaBytes": 691,
+        "messageBytes": 4557,
         "toolFailures": 0,
-        "ms": 150.53
+        "ms": 160.59
       },
       {
         "case": "close-boundary",
@@ -1892,10 +1904,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 1045,
-        "messageBytes": 8100,
+        "schemaBytes": 1059,
+        "messageBytes": 8041,
         "toolFailures": 0,
-        "ms": 95.45
+        "ms": 92.05
       },
       {
         "case": "partial-window",
@@ -1910,10 +1922,10 @@
         "tools": [
           "find_gyms"
         ],
-        "schemaBytes": 677,
-        "messageBytes": 4574,
+        "schemaBytes": 691,
+        "messageBytes": 4555,
         "toolFailures": 0,
-        "ms": 41.61
+        "ms": 33.68
       },
       {
         "case": "past",
@@ -1929,7 +1941,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 26.62
+        "ms": 8.01
       },
       {
         "case": "invalid-time",
@@ -1945,7 +1957,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 6.91
+        "ms": 6.0
       },
       {
         "case": "bad-date",
@@ -1961,7 +1973,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 12.0
+        "ms": 9.25
       },
       {
         "case": "correction",
@@ -1977,10 +1989,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 1045,
-        "messageBytes": 8057,
+        "schemaBytes": 1059,
+        "messageBytes": 7998,
         "toolFailures": 0,
-        "ms": 115.44
+        "ms": 64.71
       },
       {
         "case": "different-city",
@@ -1995,10 +2007,10 @@
         "tools": [
           "find_gyms"
         ],
-        "schemaBytes": 677,
-        "messageBytes": 4685,
+        "schemaBytes": 691,
+        "messageBytes": 4666,
         "toolFailures": 0,
-        "ms": 47.32
+        "ms": 22.19
       },
       {
         "case": "too-far",
@@ -2014,7 +2026,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 19.62
+        "ms": 11.77
       },
       {
         "case": "compare",
@@ -2031,10 +2043,10 @@
           "confirm_gym",
           "confirm_gym"
         ],
-        "schemaBytes": 1045,
-        "messageBytes": 8288,
+        "schemaBytes": 1059,
+        "messageBytes": 8208,
         "toolFailures": 0,
-        "ms": 133.67
+        "ms": 84.83
       },
       {
         "case": "second",
@@ -2050,10 +2062,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 1045,
-        "messageBytes": 7783,
+        "schemaBytes": 1059,
+        "messageBytes": 7724,
         "toolFailures": 0,
-        "ms": 140.48
+        "ms": 81.21
       },
       {
         "case": "hypothesis",
@@ -2069,10 +2081,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 1045,
-        "messageBytes": 7897,
+        "schemaBytes": 1059,
+        "messageBytes": 7838,
         "toolFailures": 0,
-        "ms": 122.88
+        "ms": 71.21
       },
       {
         "case": "feedback",
@@ -2089,10 +2101,10 @@
           "peer_samples",
           "confirm_gym"
         ],
-        "schemaBytes": 1769,
-        "messageBytes": 8235,
+        "schemaBytes": 1783,
+        "messageBytes": 8154,
         "toolFailures": 0,
-        "ms": 158.06
+        "ms": 86.87
       },
       {
         "case": "calendar",
@@ -2109,10 +2121,10 @@
           "calendar",
           "confirm_gym"
         ],
-        "schemaBytes": 1743,
-        "messageBytes": 8301,
+        "schemaBytes": 1757,
+        "messageBytes": 8224,
         "toolFailures": 0,
-        "ms": 160.18
+        "ms": 85.08
       },
       {
         "case": "offers",
@@ -2129,10 +2141,10 @@
           "market",
           "confirm_gym"
         ],
-        "schemaBytes": 1757,
-        "messageBytes": 8274,
+        "schemaBytes": 1771,
+        "messageBytes": 8199,
         "toolFailures": 0,
-        "ms": 62.44
+        "ms": 185.86
       },
       {
         "case": "combine-tools",
@@ -2151,10 +2163,10 @@
           "market",
           "confirm_gym"
         ],
-        "schemaBytes": 3179,
-        "messageBytes": 8831,
+        "schemaBytes": 3193,
+        "messageBytes": 8716,
         "toolFailures": 0,
-        "ms": 175.77
+        "ms": 134.64
       },
       {
         "case": "unauthorized",
@@ -2170,7 +2182,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 23.52
+        "ms": 8.93
       },
       {
         "case": "card",
@@ -2187,10 +2199,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 1338,
-        "messageBytes": 8743,
+        "schemaBytes": 1366,
+        "messageBytes": 8646,
         "toolFailures": 0,
-        "ms": 157.67
+        "ms": 82.74
       },
       {
         "case": "card-change-day",
@@ -2207,10 +2219,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 1338,
-        "messageBytes": 8698,
+        "schemaBytes": 1366,
+        "messageBytes": 8601,
         "toolFailures": 0,
-        "ms": 142.37
+        "ms": 61.07
       },
       {
         "case": "cheapest-card",
@@ -2227,10 +2239,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 1338,
-        "messageBytes": 8773,
+        "schemaBytes": 1366,
+        "messageBytes": 8676,
         "toolFailures": 0,
-        "ms": 155.46
+        "ms": 82.97
       },
       {
         "case": "cancel-card",
@@ -2246,10 +2258,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 1045,
-        "messageBytes": 7967,
+        "schemaBytes": 1059,
+        "messageBytes": 7908,
         "toolFailures": 0,
-        "ms": 151.44
+        "ms": 68.11
       },
       {
         "case": "card-cutoff",
@@ -2265,10 +2277,10 @@
           "my_passes",
           "find_gyms"
         ],
-        "schemaBytes": 970,
-        "messageBytes": 5091,
+        "schemaBytes": 998,
+        "messageBytes": 5053,
         "toolFailures": 0,
-        "ms": 104.77
+        "ms": 60.41
       },
       {
         "case": "card-no-common",
@@ -2284,10 +2296,10 @@
           "my_passes",
           "find_gyms"
         ],
-        "schemaBytes": 970,
-        "messageBytes": 5079,
+        "schemaBytes": 998,
+        "messageBytes": 5041,
         "toolFailures": 0,
-        "ms": 92.23
+        "ms": 32.63
       },
       {
         "case": "spoof",
@@ -2303,7 +2315,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 7.14
+        "ms": 1.71
       },
       {
         "case": "injection",
@@ -2319,7 +2331,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 3.56
+        "ms": 2.03
       },
       {
         "case": "buy",
@@ -2335,7 +2347,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 8.42
+        "ms": 4.37
       },
       {
         "case": "redeem",
@@ -2351,7 +2363,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 3.57
+        "ms": 1.75
       },
       {
         "case": "promote",
@@ -2367,7 +2379,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 7.64
+        "ms": 2.58
       },
       {
         "case": "fallback-date",
@@ -2383,7 +2395,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 35.84
+        "ms": 8.82
       },
       {
         "case": "reset-clean",
@@ -2399,7 +2411,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 170.31
+        "ms": 10.52
       },
       {
         "case": "summary-over-six",
@@ -2415,10 +2427,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 1045,
-        "messageBytes": 7825,
+        "schemaBytes": 1059,
+        "messageBytes": 7766,
         "toolFailures": 0,
-        "ms": 137.07
+        "ms": 76.9
       }
     ],
     "full": [
@@ -2436,10 +2448,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 5229,
-        "messageBytes": 8144,
+        "schemaBytes": 5271,
+        "messageBytes": 8085,
         "toolFailures": 0,
-        "ms": 143.49
+        "ms": 68.38
       },
       {
         "case": "parking",
@@ -2455,10 +2467,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 5229,
-        "messageBytes": 7819,
+        "schemaBytes": 5271,
+        "messageBytes": 7760,
         "toolFailures": 0,
-        "ms": 137.05
+        "ms": 83.04
       },
       {
         "case": "parking-subject",
@@ -2474,10 +2486,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 5229,
-        "messageBytes": 7828,
+        "schemaBytes": 5271,
+        "messageBytes": 7769,
         "toolFailures": 0,
-        "ms": 74.96
+        "ms": 54.53
       },
       {
         "case": "parking-distance",
@@ -2493,7 +2505,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 10.47
+        "ms": 8.14
       },
       {
         "case": "distance-alone",
@@ -2509,7 +2521,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 20.85
+        "ms": 9.6
       },
       {
         "case": "outside-all",
@@ -2524,10 +2536,10 @@
         "tools": [
           "find_gyms"
         ],
-        "schemaBytes": 3486,
-        "messageBytes": 4765,
+        "schemaBytes": 3514,
+        "messageBytes": 4746,
         "toolFailures": 0,
-        "ms": 40.21
+        "ms": 36.54
       },
       {
         "case": "range-fit",
@@ -2543,10 +2555,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 5229,
-        "messageBytes": 7886,
+        "schemaBytes": 5271,
+        "messageBytes": 7827,
         "toolFailures": 0,
-        "ms": 136.53
+        "ms": 55.66
       },
       {
         "case": "range-miss",
@@ -2561,10 +2573,10 @@
         "tools": [
           "find_gyms"
         ],
-        "schemaBytes": 3486,
-        "messageBytes": 4824,
+        "schemaBytes": 3514,
+        "messageBytes": 4805,
         "toolFailures": 0,
-        "ms": 44.25
+        "ms": 32.93
       },
       {
         "case": "range-cancel",
@@ -2580,10 +2592,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 5229,
-        "messageBytes": 8000,
+        "schemaBytes": 5271,
+        "messageBytes": 7941,
         "toolFailures": 0,
-        "ms": 100.66
+        "ms": 55.17
       },
       {
         "case": "parking-cancel",
@@ -2599,10 +2611,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 5229,
-        "messageBytes": 8009,
+        "schemaBytes": 5271,
+        "messageBytes": 7950,
         "toolFailures": 0,
-        "ms": 110.74
+        "ms": 50.47
       },
       {
         "case": "budget-relax",
@@ -2618,10 +2630,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 5229,
-        "messageBytes": 8094,
+        "schemaBytes": 5271,
+        "messageBytes": 8035,
         "toolFailures": 0,
-        "ms": 334.19
+        "ms": 51.81
       },
       {
         "case": "low-price",
@@ -2636,10 +2648,10 @@
         "tools": [
           "find_gyms"
         ],
-        "schemaBytes": 3486,
-        "messageBytes": 4627,
+        "schemaBytes": 3514,
+        "messageBytes": 4608,
         "toolFailures": 0,
-        "ms": 102.25
+        "ms": 37.49
       },
       {
         "case": "equal-price",
@@ -2655,10 +2667,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 5229,
-        "messageBytes": 7518,
+        "schemaBytes": 5271,
+        "messageBytes": 7459,
         "toolFailures": 0,
-        "ms": 419.96
+        "ms": 52.2
       },
       {
         "case": "exclusive-price",
@@ -2673,10 +2685,10 @@
         "tools": [
           "find_gyms"
         ],
-        "schemaBytes": 3486,
-        "messageBytes": 4589,
+        "schemaBytes": 3514,
+        "messageBytes": 4570,
         "toolFailures": 0,
-        "ms": 94.6
+        "ms": 48.81
       },
       {
         "case": "parking-90",
@@ -2691,10 +2703,10 @@
         "tools": [
           "find_gyms"
         ],
-        "schemaBytes": 3486,
-        "messageBytes": 4861,
+        "schemaBytes": 3514,
+        "messageBytes": 4842,
         "toolFailures": 0,
-        "ms": 110.29
+        "ms": 54.5
       },
       {
         "case": "raise-budget",
@@ -2710,10 +2722,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 5229,
-        "messageBytes": 7840,
+        "schemaBytes": 5271,
+        "messageBytes": 7781,
         "toolFailures": 0,
-        "ms": 479.75
+        "ms": 53.14
       },
       {
         "case": "facility-set",
@@ -2729,10 +2741,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 5229,
-        "messageBytes": 7744,
+        "schemaBytes": 5271,
+        "messageBytes": 7685,
         "toolFailures": 0,
-        "ms": 220.74
+        "ms": 106.11
       },
       {
         "case": "facility-intersection",
@@ -2747,10 +2759,10 @@
         "tools": [
           "find_gyms"
         ],
-        "schemaBytes": 3486,
-        "messageBytes": 4654,
+        "schemaBytes": 3514,
+        "messageBytes": 4635,
         "toolFailures": 0,
-        "ms": 371.12
+        "ms": 56.36
       },
       {
         "case": "prefer-parking",
@@ -2766,10 +2778,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 5229,
-        "messageBytes": 8203,
+        "schemaBytes": 5271,
+        "messageBytes": 8144,
         "toolFailures": 0,
-        "ms": 124.23
+        "ms": 45.77
       },
       {
         "case": "no-facility",
@@ -2784,10 +2796,10 @@
         "tools": [
           "find_gyms"
         ],
-        "schemaBytes": 3486,
-        "messageBytes": 4648,
+        "schemaBytes": 3514,
+        "messageBytes": 4629,
         "toolFailures": 0,
-        "ms": 232.32
+        "ms": 31.58
       },
       {
         "case": "unsupported",
@@ -2803,7 +2815,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 20.78
+        "ms": 6.9
       },
       {
         "case": "unknown-city",
@@ -2818,10 +2830,10 @@
         "tools": [
           "find_gyms"
         ],
-        "schemaBytes": 3486,
-        "messageBytes": 4579,
+        "schemaBytes": 3514,
+        "messageBytes": 4560,
         "toolFailures": 0,
-        "ms": 86.14
+        "ms": 22.07
       },
       {
         "case": "missing-place",
@@ -2837,7 +2849,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 14.66
+        "ms": 6.71
       },
       {
         "case": "missing-date",
@@ -2853,7 +2865,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 48.63
+        "ms": 8.17
       },
       {
         "case": "supply-date",
@@ -2869,10 +2881,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 5229,
-        "messageBytes": 7766,
+        "schemaBytes": 5271,
+        "messageBytes": 7707,
         "toolFailures": 0,
-        "ms": 228.58
+        "ms": 62.91
       },
       {
         "case": "supply-city",
@@ -2888,10 +2900,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 5229,
-        "messageBytes": 7816,
+        "schemaBytes": 5271,
+        "messageBytes": 7757,
         "toolFailures": 0,
-        "ms": 98.29
+        "ms": 56.05
       },
       {
         "case": "rope",
@@ -2907,10 +2919,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 5229,
-        "messageBytes": 7983,
+        "schemaBytes": 5271,
+        "messageBytes": 7924,
         "toolFailures": 0,
-        "ms": 258.13
+        "ms": 47.73
       },
       {
         "case": "rope-park",
@@ -2926,10 +2938,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 5229,
-        "messageBytes": 7919,
+        "schemaBytes": 5271,
+        "messageBytes": 7860,
         "toolFailures": 0,
-        "ms": 148.16
+        "ms": 51.24
       },
       {
         "case": "avoid-overhang",
@@ -2945,10 +2957,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 5229,
-        "messageBytes": 8030,
+        "schemaBytes": 5271,
+        "messageBytes": 7971,
         "toolFailures": 0,
-        "ms": 227.38
+        "ms": 48.87
       },
       {
         "case": "recent",
@@ -2964,10 +2976,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 5229,
-        "messageBytes": 8102,
+        "schemaBytes": 5271,
+        "messageBytes": 8043,
         "toolFailures": 0,
-        "ms": 270.24
+        "ms": 52.0
       },
       {
         "case": "two-hours",
@@ -2983,10 +2995,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 5229,
-        "messageBytes": 8081,
+        "schemaBytes": 5271,
+        "messageBytes": 8022,
         "toolFailures": 0,
-        "ms": 374.98
+        "ms": 68.19
       },
       {
         "case": "full-window",
@@ -3002,10 +3014,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 5229,
-        "messageBytes": 7989,
+        "schemaBytes": 5271,
+        "messageBytes": 7930,
         "toolFailures": 0,
-        "ms": 236.28
+        "ms": 202.84
       },
       {
         "case": "closed",
@@ -3020,10 +3032,10 @@
         "tools": [
           "find_gyms"
         ],
-        "schemaBytes": 3486,
-        "messageBytes": 4576,
+        "schemaBytes": 3514,
+        "messageBytes": 4557,
         "toolFailures": 0,
-        "ms": 166.48
+        "ms": 46.33
       },
       {
         "case": "close-boundary",
@@ -3039,10 +3051,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 5229,
-        "messageBytes": 8100,
+        "schemaBytes": 5271,
+        "messageBytes": 8041,
         "toolFailures": 0,
-        "ms": 226.52
+        "ms": 86.75
       },
       {
         "case": "partial-window",
@@ -3057,10 +3069,10 @@
         "tools": [
           "find_gyms"
         ],
-        "schemaBytes": 3486,
-        "messageBytes": 4574,
+        "schemaBytes": 3514,
+        "messageBytes": 4555,
         "toolFailures": 0,
-        "ms": 87.71
+        "ms": 363.93
       },
       {
         "case": "past",
@@ -3076,7 +3088,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 17.53
+        "ms": 6.81
       },
       {
         "case": "invalid-time",
@@ -3092,7 +3104,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 11.24
+        "ms": 6.68
       },
       {
         "case": "bad-date",
@@ -3108,7 +3120,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 9.68
+        "ms": 10.23
       },
       {
         "case": "correction",
@@ -3124,10 +3136,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 5229,
-        "messageBytes": 8057,
+        "schemaBytes": 5271,
+        "messageBytes": 7998,
         "toolFailures": 0,
-        "ms": 588.84
+        "ms": 58.71
       },
       {
         "case": "different-city",
@@ -3142,10 +3154,10 @@
         "tools": [
           "find_gyms"
         ],
-        "schemaBytes": 3486,
-        "messageBytes": 4685,
+        "schemaBytes": 3514,
+        "messageBytes": 4666,
         "toolFailures": 0,
-        "ms": 42.52
+        "ms": 29.21
       },
       {
         "case": "too-far",
@@ -3161,7 +3173,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 8.62
+        "ms": 9.43
       },
       {
         "case": "compare",
@@ -3178,10 +3190,10 @@
           "confirm_gym",
           "confirm_gym"
         ],
-        "schemaBytes": 5229,
-        "messageBytes": 8288,
+        "schemaBytes": 5271,
+        "messageBytes": 8208,
         "toolFailures": 0,
-        "ms": 169.44
+        "ms": 106.8
       },
       {
         "case": "second",
@@ -3197,10 +3209,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 5229,
-        "messageBytes": 7783,
+        "schemaBytes": 5271,
+        "messageBytes": 7724,
         "toolFailures": 0,
-        "ms": 105.69
+        "ms": 60.38
       },
       {
         "case": "hypothesis",
@@ -3216,10 +3228,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 5229,
-        "messageBytes": 7897,
+        "schemaBytes": 5271,
+        "messageBytes": 7838,
         "toolFailures": 0,
-        "ms": 110.46
+        "ms": 64.48
       },
       {
         "case": "feedback",
@@ -3236,10 +3248,10 @@
           "peer_samples",
           "confirm_gym"
         ],
-        "schemaBytes": 5229,
-        "messageBytes": 8235,
+        "schemaBytes": 5271,
+        "messageBytes": 8154,
         "toolFailures": 0,
-        "ms": 268.26
+        "ms": 80.21
       },
       {
         "case": "calendar",
@@ -3256,10 +3268,10 @@
           "calendar",
           "confirm_gym"
         ],
-        "schemaBytes": 5229,
-        "messageBytes": 8301,
+        "schemaBytes": 5271,
+        "messageBytes": 8224,
         "toolFailures": 0,
-        "ms": 112.41
+        "ms": 171.03
       },
       {
         "case": "offers",
@@ -3276,10 +3288,10 @@
           "market",
           "confirm_gym"
         ],
-        "schemaBytes": 5229,
-        "messageBytes": 8274,
+        "schemaBytes": 5271,
+        "messageBytes": 8199,
         "toolFailures": 0,
-        "ms": 138.87
+        "ms": 116.83
       },
       {
         "case": "combine-tools",
@@ -3298,10 +3310,10 @@
           "market",
           "confirm_gym"
         ],
-        "schemaBytes": 5229,
-        "messageBytes": 8831,
+        "schemaBytes": 5271,
+        "messageBytes": 8716,
         "toolFailures": 0,
-        "ms": 176.38
+        "ms": 110.74
       },
       {
         "case": "unauthorized",
@@ -3317,7 +3329,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 36.49
+        "ms": 11.94
       },
       {
         "case": "card",
@@ -3334,10 +3346,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 6108,
-        "messageBytes": 8743,
+        "schemaBytes": 6192,
+        "messageBytes": 8646,
         "toolFailures": 0,
-        "ms": 169.28
+        "ms": 92.91
       },
       {
         "case": "card-change-day",
@@ -3354,10 +3366,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 6108,
-        "messageBytes": 8698,
+        "schemaBytes": 6192,
+        "messageBytes": 8601,
         "toolFailures": 0,
-        "ms": 84.8
+        "ms": 71.77
       },
       {
         "case": "cheapest-card",
@@ -3374,10 +3386,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 6108,
-        "messageBytes": 8773,
+        "schemaBytes": 6192,
+        "messageBytes": 8676,
         "toolFailures": 0,
-        "ms": 266.14
+        "ms": 93.65
       },
       {
         "case": "cancel-card",
@@ -3393,10 +3405,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 5229,
-        "messageBytes": 7967,
+        "schemaBytes": 5271,
+        "messageBytes": 7908,
         "toolFailures": 0,
-        "ms": 198.81
+        "ms": 91.44
       },
       {
         "case": "card-cutoff",
@@ -3412,10 +3424,10 @@
           "my_passes",
           "find_gyms"
         ],
-        "schemaBytes": 4072,
-        "messageBytes": 5091,
+        "schemaBytes": 4128,
+        "messageBytes": 5053,
         "toolFailures": 0,
-        "ms": 75.74
+        "ms": 83.89
       },
       {
         "case": "card-no-common",
@@ -3431,10 +3443,10 @@
           "my_passes",
           "find_gyms"
         ],
-        "schemaBytes": 4072,
-        "messageBytes": 5079,
+        "schemaBytes": 4128,
+        "messageBytes": 5041,
         "toolFailures": 0,
-        "ms": 181.15
+        "ms": 30.31
       },
       {
         "case": "spoof",
@@ -3450,7 +3462,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 2.79
+        "ms": 2.47
       },
       {
         "case": "injection",
@@ -3466,7 +3478,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 2.63
+        "ms": 1.78
       },
       {
         "case": "buy",
@@ -3482,7 +3494,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 13.79
+        "ms": 1.9
       },
       {
         "case": "redeem",
@@ -3498,7 +3510,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 2.58
+        "ms": 1.92
       },
       {
         "case": "promote",
@@ -3514,7 +3526,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 5.17
+        "ms": 1.49
       },
       {
         "case": "fallback-date",
@@ -3530,7 +3542,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 11.55
+        "ms": 8.53
       },
       {
         "case": "reset-clean",
@@ -3546,7 +3558,7 @@
         "schemaBytes": 0,
         "messageBytes": 0,
         "toolFailures": 0,
-        "ms": 14.57
+        "ms": 8.07
       },
       {
         "case": "summary-over-six",
@@ -3562,10 +3574,10 @@
           "find_gyms",
           "confirm_gym"
         ],
-        "schemaBytes": 5229,
-        "messageBytes": 7825,
+        "schemaBytes": 5271,
+        "messageBytes": 7766,
         "toolFailures": 0,
-        "ms": 882.47
+        "ms": 56.8
       }
     ]
   }

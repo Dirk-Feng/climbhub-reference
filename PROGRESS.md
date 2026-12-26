@@ -1,33 +1,48 @@
 # 第二轮进度与恢复入口
 
-唯一项目 Dirk-Feng/climbhub-reference，保留 `174c950` 为首轮性能、授权和助手基线。沿用 `codex/independent-climbhub` 与 [PR #1](https://github.com/Dirk-Feng/climbhub-reference/pull/1)，不合并。以下按实施依赖记录。
+仓库 Dirk-Feng/climbhub-reference，分支 `codex/independent-climbhub`，[原 PR #1](https://github.com/Dirk-Feng/climbhub-reference/pull/1)。保留第一轮 `174c950` 与全部历史，main 的基线为 `0218006`。没有合并、强制推送或向其他项目写入。最终代码检查点为 `4a98c23`，之后的提交只更新文档和实测证据。最新 Git 标识可用 `git log -1 --oneline` 核对，避免自引用。
 
-- [x] M0 已核实本地、远端任务分支、打开的 PR 均为 174c950，工作区干净。基线 ./demo status 三端可用。查阅 12 个主类、V1–6 和首轮测试。复现停车条件误识别与一公里限制丢失，见 evidence/agent/baseline-174c950.json。
-- [ ] M1 安全过滤器、登录节流、模块重构、索引与批量分页
-- [ ] M2 Redis/Redisson 跨进程重建、双实例与故障边界
-- [ ] M3 商城、库存、限购、Lua、发卡、Kafka 双链路、通知和重放
-- [ ] M4 现代助手、会话、流式、动态工具、评测与安全
-- [ ] M5 三端产品、全新主体跨端流程和视觉实测
-- [ ] M6 压测 A/B/C/D、故障、JUC、并发、可观测、CI
-- [ ] M7 独立审查、干净构建、验收矩阵、技术决策与面试资产、更新原 PR
+## 完整清单
 
-`5731fe5` 冷启动首次找馆触发 2 秒上限，保留失败轨迹。原配置不变重试已通过 12 组真实浏览器操作，另核对浏览器订单与 Prometheus、审计、消费回执的关联。启动器增加真实找馆就绪检查，下一步重新干净克隆跑全套。JUnit Jupiter 5.14.3 独立 9 项单测通过。
+- [x] M0 核对本地、远端、PR、首轮 12 个主类和 V1–6。冻结 [助手缺陷回放](evidence/agent/baseline-174c950.json)。
+- [x] M1 控制器与服务拆分、Spring Security、会话撤销、角色与主体、MyBatis 批量与 SQL 分页。
+- [x] M2 Redis 版本缓存、Redisson 跨进程回源、共享会话、Caddy 双节点与可用性。
+- [x] M3 商城、配额、限购、Lua、同步发卡、双事件、回执、通知、日报与失败重放。
+- [x] M4 Agent 研究、运行时、动态工具、只读授权、多轮摘要、结构输出、流式、安全与离线评测。真实供应商未调用。
+- [x] M5 三端浏览器操作、全新主体两家店、核销撤销、评价治理、支付回包丢失恢复、手机与桌面证据。
+- [x] M6 JUnit、MockMvc、Testcontainers、Python、Playwright、真实竞争、压测、故障、监控、可执行自托管 CI 入口。
+- [x] M7 独立代码审查、冷启动修复、干净克隆、[验收矩阵](ACCEPTANCE.md)、面试材料、更新原 PR。
 
-`120e14a` 复跑完整故障命令通过。首次从 GitHub 新 clone 运行 `CAPTURE=1 ./demo test --yes`，Java/Vue 构建后、助手启动前快进至 `9e30799`。9 项单测、4 项 Testcontainers、31 项 Python 及 63 例双策略通过。新主体尚未上架时旧浏览器断言错误期待 LIVE，实际 DISABLED。改为先明确门店未公开，再检查上架之后相同活动 LIVE，保持其余断言。下一步从包含这一变更的提交重新 clone，全套回跑。
+## 本轮关键提交及验证顺序
 
-`c4eef96` 空库运行 `./demo perf --yes` 成功。A/B/C/D 和 JUC 原始结果已落盘，453 笔订单、453 张卡、904 事件与回执、452 条通知，含 V4 一笔历史订单。首次开发视口演练通过，`542c4ba` 记录整条浏览器脚本。已复查真模型协议、授权、错误信封、凭证脱敏和公开字段。下一步全量故障与独立 checkout 重跑。
+| 提交 | 交付与核验 |
+|---|---|
+| f43847e | 复现停车与距离问题，隔离中间件和 Caddy |
+| ee49db9 | 登录与权限、查询批量化、配额交易、消息和投影 |
+| 42bc162 | 可控状态图、FastAPI、模型适配、评测 |
+| 21e551e | 三端接入商城、治理、消息和轨迹 |
+| 0313e60 | 真实 SQL 数据生成、坏信封隔离、进程退出脚本 |
+| c4eef96 / 542c4ba | `./demo perf --yes`，A、B、C、D、JUC，453 笔支付、453 张卡、904 个事件、904 条回执。全过程见 [实测](PERFORMANCE.md) |
+| 120e14a | `./demo faults --yes`，停机、强退、毒消息和恢复，19 笔订单和 36 条回执核对。V4 种子早于消息机制 |
+| 9e30799 | 数量追问与单位修复，独立目录发现未上架活动的旧状态断言失效 |
+| 5731fe5 | 先断言未公开，再上架验证 LIVE 和真实交易。冷启动首次业务请求超时，重试端到端及重启通过。JUnit 5.14.3 单独跑 9 项通过 |
+| 4a98c23 | 真实查询就绪检查、跨浏览器审计与消息指标取证。全新 GitHub 克隆运行 `CAPTURE=1 ./demo test --yes` |
 
-`21e551e` 三端与 `0313e60` 实验驱动已推送。V12 真实故障已跑，Kafka 停机、两处进程强退、重复、无效信封和失败重放均恢复。Redis 停机、并发换线、价格、撤销授权已跑。Testcontainers 4 项通过。Playwright 通过开发端口完成全新主体流程，下一步 `./demo perf --yes`、`./demo faults --yes` 和独立目录 `CAPTURE=1 ./demo test --yes`。旧报告保留作历史，最终状态以 ACCEPTANCE 为准。
+## 当前核验与重跑
 
-`ee49db9` Java 核心、`42bc162` Agent 与统一入口已推送，Vue 类型化构建通过。已跑 `python3 tests/market.py`、重启双节点后 `--restart-check`、跨店竞争和 100/200 并发 C 首测。真实 MySQL Testcontainers + MockMvc 3 项通过。Agent 首轮回归与 63 例双策略离线评测已跑。实验 A 独立数据库生成 10 万订单，5 组查询等价。接下来运行隔离故障注入、冷/热缓存与消息对照，重跑干净验收。
+独立 checkout 未借用原工作区的源码、构建产物、虚拟环境、node_modules 或 Caddy。共用 Linux 宿主机、Docker 镜像缓存、系统工具链与包缓存。云端 Maven 外部代理与 JDK 路径由本机工具环境提供。Testcontainers 用 `TESTCONTAINERS_RYUK_DISABLED=true`，测试显式停止自己的 MySQL。未使用 H2、模拟数据库或模拟消息中间件替代验收。
 
-在 `f43847e` 后已实现 M1–M3 主链路及多实例只读授权，M4/M5 并行联调中。`mvn package` 7 项测试通过。空库 V8 第一次报列级 CHECK 跨列，移到表级修复。V1–11 全量迁移成功，双 JVM 已从同库启动，18749 网关、18741 离线助手健康。实测公开列表、详情、平台指标、事件面板、商户日报和本人收件箱。下一步先跑评测和交易竞争，补完整故障、压测与干净环境复跑。入口 `source .run/env && ./demo up`。
+- [干净命令记录](evidence/verification/clean.txt) 与 [两次早期失败](evidence/verification/initial-failures.txt)。默认 Jupiter 6 的 9 项 Java 单测、4 项独立真实 MySQL、31 项 Python、63 例离线双策略、12 组浏览器操作、SQL 核对及重启结果可逐项复查。最后核对 34 笔订单、34 张卡、16 条到店、11 条撤销、66 条事件、66 条回执和 33 条通知。
+- [原始观测](evidence/verification/observed.json) 和 [浏览器 HTTP 记录](evidence/screens/browser.json) 可用相同 trace 对照请求与订单。首轮版本的截图和样本可在历史提交查看。
+- 在本机按 [README](README.md) 执行 `./demo doctor`、`./demo up`、`./demo status`。在本工作区使用忽略目录中的工具时，先 `source .run/env`。完整演示见 [路线](DEMO_GUIDE.md)。
+- 后续可单独运行 `./demo eval --yes`、`./demo concurrency --yes`、`./demo perf --yes`、`./demo faults --yes`。这些命令各自清空本参考项目专用卷，不能同时运行。
 
-已执行 `docker compose up -d --wait redis kafka`，真实 Redis 7.4 与 Kafka 3.9.1 就绪。首次 Kafka 卷挂载目录不可写，改到镜像内归属 appuser 的路径后可用。Caddy 2.10.2 通过上游 SHA512 校验及配置检查。当前环境使用仓库忽略目录的 JDK/Maven，可先 `source .run/env`。下一步在该分支继续 M1–M5 联调，暂未完成整体回归，不调用任何收费模型。
+未实测真实模型、Mac、真机或远程 CI。无付费授权、真实支付或生产部署。已知局限包括单机单副本、工具和候选上限、有限的中文理解、热点超时多次回源及访问深页的额外成本。详见 [缺陷与实验记录](BUG_AND_EXPERIMENT_LOG.md)。下方第一轮记录为历史，对当前状态和命令请以上文、README 与验收矩阵为准。
 
 ---
 
-# ClimbHub Reference 进度与交接
+# 第一轮历史记录
+
 
 仅记录本参考仓库。基线 `0218006`，任务分支 `codex/independent-climbhub`，目标 `main`。[PR #1](https://github.com/Dirk-Feng/climbhub-reference/pull/1) 已创建，交付时处于打开、未合并状态。分步提交与实际验证如下。
 

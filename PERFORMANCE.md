@@ -2,9 +2,9 @@
 
 ## 怎么复现
 
-在一次性参考环境运行 `./demo perf --yes`。先另存想保留的证据和数据，此命令重建本项目卷并覆盖同名 JSON。故障另跑 `./demo faults --yes`。原始文件位于 [evidence/performance](evidence/performance)，每组有版本、资源、试次、逐请求耗时、成功率和错误分布。比较对象是可核对的业务结果。不要用这些短时数据估算线上容量。
+在一次性参考环境运行 `./demo perf --yes`。先另存想保留的证据和数据，此命令重建本项目卷并覆盖同名 JSON。故障另跑 `./demo faults --yes`。原始文件位于 [evidence/performance](evidence/performance)，[命令摘要](evidence/verification/performance.txt)保留启动与最终对账。每组有版本、资源、试次、逐请求耗时、成功率和错误分布。比较对象是可核对的业务结果。不要用这些短时数据估算线上容量。
 
-2026-12-26 在 Linux x86_64、AMD EPYC 9V74、可见 5 个逻辑 CPU、cgroup 配额 4 核和 16 GiB 的单台工作机实测。两个 JDK 21.0.8 进程分别限制 3 个活动处理器和 512 MiB Java 堆，Hikari 各 16 条连接。MySQL 8.4.13、Redis 7.4、Kafka 3.9.1 均在同机容器，Caddy 2.10.2 轮询。Python 3.12.14 闭环客户端本机发 HTTP，每次新建连接。A 用长连接 PyMySQL。C 为线程屏障同时发起的突发流量。版本 A/B/C/D 为 `c4eef96`，JUC 记录 `542c4ba`，其间改变 Web 和文档，服务及实验源码摘要一致。首测 C 另存。数据按三次试验各自计算最近秩分位数，再取三次中位数。表内时间单位 ms，QPS 是每秒完成的请求或查询操作，包含业务拒绝。
+2026-12-26 在 Linux x86_64、AMD EPYC 9V74、可见 5 个逻辑 CPU、cgroup 配额 4 核和 16 GiB 的单台工作机实测。两个 JDK 21.0.8 进程分别限制 3 个活动处理器和 512 MiB Java 堆，Hikari 各 16 条连接。MySQL 8.4.13、Redis 7.4、Kafka 3.9.1 均在同机容器，Caddy 2.10.2 轮询。Python 3.12.14 闭环客户端本机发 HTTP，每次新建连接。A 用长连接 PyMySQL。C 为线程屏障同时发起的突发流量。版本 A/B/C/D 为 `c4eef96`，JUC 记录 `542c4ba`，其间改变 Web 和文档，服务及实验源码摘要一致。首测 C 另存。后续 4a98c23 启动器增加一次就绪查询，正式压测仍单独预热，未将早先结果改标为新提交。数据按三次试验各自计算最近秩分位数，再取三次中位数。表内时间单位 ms，QPS 是每秒完成的请求或查询操作，包含业务拒绝。
 
 | 正式样本 | 操作数 | 计时区间合计 s | 同期 cgroup CPU 秒 | 试次结束采样最高 GiB |
 |---|---:|---:|---:|---:|

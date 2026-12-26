@@ -1,0 +1,163 @@
+# Isolated checkout via git clone --branch codex/independent-climbhub --single-branch
+$ TESTCONTAINERS_RYUK_DISABLED=true CAPTURE=1 ./demo test --yes
+Linux / project Compose volumes rebuilt / independent MySQL from Testcontainers.
+Selected stdout only. Long dependency output and generated test tokens excluded. Exit code 0.
+HEAD 4a98c231661693567eb365d2d933d6473fb1639d
+## codex/independent-climbhub...origin/codex/independent-climbhub
+Python 3.12.14 · .
+java openjdk version "21.0.8" 2025-07-15 LTS
+javac javac 21.0.8
+mvn Apache Maven 3.9.11 (3e54c93a704957b63ee3494413a2b544fd3d825b)
+node v24.22.3
+npm 11.19.1
+docker Docker Compose version v2.40.3
+docker 29.9.2
+Chromium /usr/bin/chromium
++ docker compose -f ./compose.yaml -p climbhub-reference down --volumes
+Python 3.12.14 · .
+java openjdk version "21.0.8" 2025-07-15 LTS
+javac javac 21.0.8
+mvn Apache Maven 3.9.11 (3e54c93a704957b63ee3494413a2b544fd3d825b)
+node v24.22.3
+npm 11.19.1
+docker Docker Compose version v2.40.3
+docker 29.9.2
+Chromium /usr/bin/chromium
++ docker compose -f ./compose.yaml -p climbhub-reference up -d --wait
++ python3 infra/caddy.py
++ python3 -m venv ./.run/venv
++ ./.run/venv/bin/python -m pip install --disable-pip-version-check -q -r assistant/requirements.txt
++ mvn -B -ntp clean package
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.099 s -- in hub.ScheduleTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.916 s -- in hub.CommerceTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-12-26T23:30:02+08:00
++ npm ci --no-audit --no-fund
++ npm run build
+✓ 2312 modules transformed.
+✓ built in 3.15s
+backend 公开查询就绪 1.143s
+backend2 公开查询就绪 0.715s
+backend OK
+backend2 OK
+gateway OK
+assistant OK
+frontend OK
+db healthy
+redis healthy
+kafka healthy
++ mvn -B -ntp -Dtest=SecurityIT test
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 35.18 s -- in hub.SecurityIT
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-12-26T23:31:23+08:00
+backend OK
+backend2 OK
+gateway OK
+assistant OK
+frontend OK
+db healthy
+redis healthy
+kafka healthy
++ ./.run/venv/bin/python -m unittest discover -s assistant -v
+test_ask_or_refuse (test_guide.Intent.test_ask_or_refuse) ... ok
+test_context_and_replacement (test_guide.Intent.test_context_and_replacement) ... ok
+test_independent_periods_and_budget (test_guide.Intent.test_independent_periods_and_budget) ... ok
+test_arbitrary_tool_cannot_run_or_leak (test_guide.Safety.test_arbitrary_tool_cannot_run_or_leak) ... ok
+test_changed_price_unknown_hours_and_malformed_data (test_guide.Safety.test_changed_price_unknown_hours_and_malformed_data) ... ok
+test_deadline_even_when_socket_timeout_is_ignored (test_guide.Safety.test_deadline_even_when_socket_timeout_is_ignored) ... ok
+test_duplicate_never_executes_and_bad_json_is_bounded (test_guide.Safety.test_duplicate_never_executes_and_bad_json_is_bounded) ... ok
+test_exhausted_and_expired_pass_fail_closed (test_guide.Safety.test_exhausted_and_expired_pass_fail_closed) ... ok
+test_live_protocol_without_network (test_guide.Safety.test_live_protocol_without_network) ... ok
+test_no_consent_or_extra_identity (test_guide.Safety.test_no_consent_or_extra_identity) ... ok
+test_real_socket_timeout (test_guide.Safety.test_real_socket_timeout) ... ok
+test_transport_keeps_grant_scoped (test_guide.Safety.test_transport_keeps_grant_scoped) ... ok
+test_transport_timeout_and_size (test_guide.Safety.test_transport_timeout_and_size) ... ok
+test_distance_needs_reference (test_regression.Conditions.test_distance_needs_reference) ... ok
+test_numeric_edits_preserve_city_and_reference (test_regression.Conditions.test_numeric_edits_preserve_city_and_reference) ... ok
+test_parking_addition_does_not_change_city (test_regression.Conditions.test_parking_addition_does_not_change_city) ... ok
+test_invalid_body_does_not_echo_credentials (test_runtime.InternalEndpoint.test_invalid_body_does_not_echo_credentials) ... ok
+test_bounded_retry_and_result_limit (test_runtime.Protocol.test_bounded_retry_and_result_limit) ... ok
+test_consent_withdrawal_survives_history (test_runtime.Protocol.test_consent_withdrawal_survives_history) ... ok
+test_context_budget_stops_before_planning (test_runtime.Protocol.test_context_budget_stops_before_planning) ... ok
+test_corrected_arguments_without_repeating_io (test_runtime.Protocol.test_corrected_arguments_without_repeating_io) ... ok
+test_early_cancel_tool_and_whole_turn_deadline (test_runtime.Protocol.test_early_cancel_tool_and_whole_turn_deadline) ... ok
+test_late_change_after_provider_response_blocks_recommendation (test_runtime.Protocol.test_late_change_after_provider_response_blocks_recommendation) ... ok
+test_malformed_provider_and_unconfirmed_venue (test_runtime.Protocol.test_malformed_provider_and_unconfirmed_venue) ... ok
+test_model_selects_non_default_and_unsafe_prose_falls_back (test_runtime.Protocol.test_model_selects_non_default_and_unsafe_prose_falls_back) ... ok
+test_native_tool_schema_concurrency_privacy_and_output (test_runtime.Protocol.test_native_tool_schema_concurrency_privacy_and_output) ... ok
+test_stale_evidence_cannot_be_reused (test_runtime.Protocol.test_stale_evidence_cannot_be_reused) ... ok
+test_tool_and_turn_budgets (test_runtime.Protocol.test_tool_and_turn_budgets) ... ok
+test_transient_failure_recovers (test_runtime.Protocol.test_transient_failure_recovers) ... ok
+test_unknown_and_unconsented_tool_rejected (test_runtime.Protocol.test_unknown_and_unconsented_tool_rejected) ... ok
+test_untrusted_calendar_and_market_values_cannot_reach_provider (test_runtime.Protocol.test_untrusted_calendar_and_market_values_cannot_reach_provider) ... ok
+Ran 31 tests in 0.892s
+OK
++ ./.run/venv/bin/python -m assistant smoke
++ ./.run/venv/bin/python evidence/agent/regression.py
+PASS · seeded Java + MySQL / Python offline model. No remote model call.
++ ./.run/venv/bin/python evidence/agent/evaluate.py
++ python3 tests/visibility.py
+PASS unpublished locations absent from public/authorized recommendations, shared catalog and new sales
++ npm run e2e
+✓ 移动端按价格找馆、位置图、墙区与月历
+✓ 新对话切换全量工具，追加停车场改选乙，再追加一公里要求时先澄清出发点，切回原对话
+✓ 真实商家页面变更换线，离线模型 + Java 查询依次返回甲、乙、甲，授权和改期后为乙，可直达详情
+✓ 岩友 02 模拟购卡、甲核销、评价治理、销售与到店、原店撤销恢复余额并失去评价资格
+✓ 乙店共用余额、丙店只读、丁店不可见
+✓ 平台开户建馆、负责人改密、员工建档、店长任命授权、店长改密、门店维护墙区、时段、票卡与平台审计
+✓ 新业务双店独立排期、店长创建跨店次卡、分配普通和活动库存，平台逐店上架并核对账号和品牌
+✓ 按新城市查找已营业门店、从详情购卡，核对订单、权益到账和异步消息已读
+✓ 新业务由第二家门店核销、评价、平台隐藏与恢复、原店撤销，验证该店零销售及评价失效
+✓ 新活动抢购成功并达到限购，已售活动锁定定价、增补库存，销售店累计两单 248 元、零核销，异步日报一致
+✓ 普通票最后一张成功后主动阻断浏览器回包，重载并查回原订单，核对售罄及三笔销售合计 397 元
+✓ 平台核对交易和双事件消费，查看统计和异常，隐藏与恢复新商品及活动，消费者刷新可见性一致，逐店下架
++ python3 tests/schedule.py
+PASS shop/owner/platform/user isolation, targeted reset, [start,end), overlapping closure, restoration
++ python3 tests/governance.py
+PASS separate staff / appointment / grant, same shop account, revocation, forced change, historical audit name
+PASS unknown schedule, partial closure, split shift, overnight spill, special date replaces carry, announcement ignored
+PASS suspension removes visibility and logins, hierarchical recovery does not publish, secrets absent from audit
++ python3 tests/commerce.py
+Testing commerce via HTTP on MySQL 8.4.13
+PASS FK failure during final scope write → unchanged member/order/card/scope counts: ['0', '0', '0', '0']
+PASS concurrent payment confirmation → one order/card, second purchase → same member, different card
+PASS last credit card=7 shop1/2 HTTP=[200, 409] winner=1 visit=4 replay=true DB(remaining, effective, total)=(0, 1, 1)
+PASS original shop reverses once, original request stays reversed, other shop concurrent retry replays
+PASS frozen order/scope, shop3 read-only, shop4 isolated, reversal recomputes activation, sales Δ(167,0) net visits Δ(0,0)
+PASS time card, own visit only, sample/tag counts, hide/restore, reversal invalidates review and eligibility
+PASS activation deadline is exclusive, expired request leaves no visit
+PASS concurrent reversal restores once, review/reversal race retains no visible feedback
+PASS business hours do not gate sale or verification
+PASS same-price change of scope and uses rejects stale web checkout and update
++ python3 tests/market.py
+PASS ordinary stock of one, quote revision, sold-out search freshness, role and order isolation
+PASS independent campaign pool, eligibility, spoof rejection, SQL pagination, ledger & reporting
+PASS platform hides product or campaign independently, blocks new claims, preserves replay
+PASS 10:00 boundary accepts start=10:00, rejects end=10:00 or start=10:00:01
+PASS injected late FK error rolled back stock, payment, card and outbox; other JVM retried, then replayed
+PASS limit=2 allows exactly 2 of 12 requests; MySQL refuses excess slot and retroactive limit update
+PASS different-users 2 JVMs 100 requests 724 ms {'sold_out': 90, 'issued': 10} MySQL {'stock': 10, 'sold': 10, 'remaining': 0, 'orders': 10, 'buyers': 10, 'cards': 10, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 20, 'missingScope': 0, 'duplicateBuyers': 0}
+PASS per-user 2 JVMs 50 requests 616 ms {'quota': 49, 'issued': 1} MySQL {'stock': 20, 'sold': 1, 'remaining': 19, 'orders': 1, 'buyers': 1, 'cards': 1, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 2, 'missingScope': 0, 'duplicateBuyers': 0}
+PASS replay 2 JVMs 50 requests 390 ms {'replay': 49, 'issued': 1} MySQL {'stock': 20, 'sold': 1, 'remaining': 19, 'orders': 1, 'buyers': 1, 'cards': 1, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 2, 'missingScope': 0, 'duplicateBuyers': 0}
+PASS shared Redis Lua gate 299+2 → 1 issued, 1 throttled, committed replay allowed, TTL retry succeeded
+PASS cross-store last credit 18740/18744 HTTP [409, 200] winner replay on opposite JVM, original shop reversal, losing shop retries → DB (remaining,valid,total) (0, 1, 2)
+PASS last-unit 2 JVMs 2 requests 48 ms {'issued': 1, 'sold_out': 1} MySQL {'stock': 1, 'sold': 1, 'remaining': 0, 'orders': 1, 'buyers': 1, 'cards': 1, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 2, 'missingScope': 0, 'duplicateBuyers': 0}
++ python3 evidence/verification/observe.py
+PASS two local Prometheus exports and browser → audit → sale_events → receipts, including lost response
+backend2 公开查询就绪 0.890s
+backend 公开查询就绪 0.772s
++ python3 tests/market.py --restart-check
+PASS durable checkpoint across both JVMs {'campaign': 14, 'order': 36} {'stock': 1, 'sold': 1, 'remaining': 0, 'orders': 1, 'buyers': 1, 'cards': 1, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 2, 'missingScope': 0, 'duplicateBuyers': 0}
++ python3 tests/reconcile.py
+PASS order/card/member
+PASS debit/reversal
+PASS ordinary stock
+PASS campaign stock
+PASS buyer quota
+PASS outbox/receipt
+PASS notifications
+PASS projection
+reconciled {'orders': 34, 'cards': 34, 'visits': 16, 'reversals': 11, 'sale_events': 66, 'event_receipts': 66, 'notices': 33}
+PASS · 端到端验收已完成。测试会留下业务记录，使用 ./demo reset --yes 恢复初始演示。
