@@ -20,8 +20,9 @@ def api(path, data=None, token=None, status=200):
         r=exc
     with r:
         result=json.load(r)
-        assert r.status == status, (path, r.status, status, result.get('message') if isinstance(result,dict) else '')
-        return result
+        multiple = isinstance(status, tuple)
+        assert r.status in (status if multiple else (status,)), (path, r.status, status, result.get('message') if isinstance(result,dict) else '')
+        return (r.status, result) if multiple else result
 
 def login(username,password='Climb123!'):
     return api('/login',{'username':username,'password':password})['token']
