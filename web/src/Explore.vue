@@ -69,7 +69,7 @@ const choices=computed(()=>[
       <span role="status">本页 {{shops?.length??0}} 家 · {{time(at)}} · 由近到远</span>
       <button class="icon" aria-label="刷新岩馆" @click="reload"><RefreshCw/></button>
     </div>
-    <QueryState :loading="loading" :error="error" :empty="!shops?.length?'没有符合条件的岩馆，试试调整筛选':''" @retry="reload"/>
+    <QueryState :loading="loading&&!shops" :error="error" :empty="!shops?.length?'没有符合条件的岩馆，试试调整筛选':''" @retry="reload"/>
     <div v-if="shops?.length" :class="{'map-view':map}">
       <VenueMap v-if="map" :origin="filters" :shops="shops" @visit="visit"/>
       <div class="venues" :class="{compact:map}">

@@ -41,7 +41,9 @@ const {data,loading,error,reload}=useQuery([actor,current,()=>id],async()=>{
         {{data.receipt.card.activatedAt?'有效至':'激活截止'}} {{time(data.receipt.card.expiresAt)}}
       </p>
       <a href="#wallet" class="button lime"><Wallet/>查看票夹与使用记录</a>
+      <a href="#visits" class="button outline">到店记录与评价<ChevronRight/></a>
     </article>
+    <a v-if="data?.page&&!data.page.items.length" href="#market" class="button lime"><Ticket/>去商城选票</a>
     <a class="order sheet row" v-for="o in data?.page?.items" :key="o.id" :href="'#order/'+o.id">
       <TicketArt :type="o.type"/>
       <div>

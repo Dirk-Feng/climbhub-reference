@@ -23,14 +23,14 @@ const {data,loading,error,reload}=useQuery(actor,async()=>{
       <div v-if="data" class="row stats">
         <a href="#wallet"><b>{{data.cardCount}}</b>票卡</a>
         <a href="#orders"><b>{{data.orders}}</b>订单</a>
-        <a href="#wallet"><b>{{data.visitCount}}</b>到店流水</a>
+        <a href="#visits"><b>{{data.visitCount}}</b>到店流水</a>
       </div>
     </article>
     <QueryState :loading="loading" :error="error" @retry="reload"/>
     <div class="sheet links">
       <a href="#wallet"><Wallet/>我的票夹<ChevronRight/></a>
       <a href="#orders"><Receipt/>订单与模拟支付<ChevronRight/></a>
-      <a href="#wallet"><History/>到店记录与评价<ChevronRight/></a>
+      <a href="#visits"><History/>到店记录与评价<ChevronRight/></a>
       <a href="#messages"><Bell/>消息中心<ChevronRight/></a>
     </div>
     <button class="outline" @click="logout"><LogOut/>退出登录</button>

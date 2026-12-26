@@ -69,9 +69,23 @@ async function discovery(){
   await p.locator('.venue').click()
   await p.getByText(/2026-06-11 14:00 至 2026-06-11 17:00/).first().waitFor()
   await snap(p,'detail')
+  const [day]=await Promise.all([
+    p.waitForResponse(r=>new URL(r.url()).pathname==='/api/public/shops/2'),
+    p.getByRole('button',{name:/^2026-06-12 计划开放/}).click()
+  ])
+  assert.equal(day.status(),200)
+  assert.equal(new URL(day.url()).searchParams.get('until'),'2026-06-12T17:00')
+  await p.getByText(/2026-06-12 14:00 至 2026-06-12 17:00/).waitFor()
+  await p.locator('.calendar').evaluate(el=>el.scrollIntoView({block:'start'}))
+  await snap(p,'calendar')
   await nav(p,'票卡商城')
   await p.locator('.good').first().waitFor()
   await snap(p,'market')
+  await click(p,'下一个活动')
+  await p.locator('.controls small').filter({hasText:/2 \/ /}).waitFor()
+  await click(p,'次数卡')
+  await p.locator('.good').first().waitFor()
+  assert.ok((await p.locator('.good p').allTextContents()).every(t=>/^\d+ 次 ·/.test(t)))
   await p.close()
 }
 async function guide(){
@@ -135,6 +149,13 @@ async function guide(){
   await p.locator('.suggest').click()
   await p.locator('.jump').first().waitFor()
   await snap(p,'assistant')
+  await nav(p,'我的')
+  await p.getByText('到店记录与评价').click()
+  await p.getByRole('heading',{name:'到店与评价'}).waitFor()
+  await p.getByText(/全部票卡 ·/).click()
+  await p.locator('.pass progress').first().waitFor()
+  await p.setViewportSize(mobile)
+  await snap(p,'passes')
   await p.locator('.profile').click()
   await click(p,'退出登录')
   await p.locator('.venue').first().waitFor()
@@ -160,6 +181,9 @@ async function platform(){
   await p.locator('a[href="#transactions/shop/1"]').waitFor()
   assert.equal(await p.locator('a[href="#transactions/shop/4"]').count(),0)
   await snap(p,'platform')
+  await p.getByRole('link',{name:'shop1',exact:true}).click()
+  await p.locator('tbody tr').filter({hasText:'shop1'}).waitFor()
+  assert.equal(await p.locator('tbody tr').count(),1)
   const [response]=await Promise.all([
     p.waitForResponse(r=>new URL(r.url()).pathname==='/api/platform/orders'),
     nav(p,'模拟交易')

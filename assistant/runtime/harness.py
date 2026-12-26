@@ -132,7 +132,9 @@ class Harness:
         if self.trace["rounds"] >= self.round_limit:
             raise Fault("limit")
         schema = size(tools) if tools else 0
-        inputs = size(self.messages)
+        sent = (self.provider.interpretation_input(self.messages)
+                if understanding and isinstance(self.provider, Live) else self.messages)
+        inputs = size(sent)
         if schema + inputs > MAX_CONTEXT:
             raise Fault("limit")
         self.trace["toolCount"] = max(self.trace["toolCount"], len(tools))
@@ -175,6 +177,10 @@ class Harness:
             self.batch, self.proposal = await self._decision(definitions(self.exposed))
         except Fault as exc:
             if str(exc) == "bad_output":
+                # Malformed proposals may lose their usage report. Never issue another
+                # request with an unknown balance under an explicit token budget.
+                if self.token_budget is not None and "tokens" not in self.trace["model"][-1]:
+                    raise Fault("limit") from None
                 return self.repair()
             raise
         if not self.batch:

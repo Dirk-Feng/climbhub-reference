@@ -5,7 +5,7 @@ export const area = first === 'platform' || first === 'merchant' ? first : 'publ
 export const title = {public:'攀岩找馆', merchant:'商家工作台', platform:'平台治理'}[area]
 export const page = ref(location.hash.slice(1))
 
-const publicPages = ['', 'chat', 'wallet', 'market', 'account', 'orders', 'messages'] as const
+const publicPages = ['', 'chat', 'wallet', 'visits', 'market', 'account', 'orders', 'messages'] as const
 type Tab = typeof publicPages[number]
 type Detail = 'shop' | 'product' | 'campaign' | 'order'
 type Route = {name: Tab, id?: undefined} | {name: Detail, id:number}
@@ -26,7 +26,7 @@ const links:Record<string, string[]> = {
 }
 export const platformRoute = computed(() => {
   const [view, scope, raw, ...rest] = page.value.split('/')
-  if (!rest.length && links[view]?.includes?.(scope) && /^[1-9]\d*$/.test(raw) && Number.isSafeInteger(+raw)) {
+  if (!rest.length && Object.hasOwn(links,view) && links[view].includes(scope) && /^[1-9]\d*$/.test(raw) && Number.isSafeInteger(+raw)) {
     return {view, scope, id:+raw}
   }
   return {view:page.value}

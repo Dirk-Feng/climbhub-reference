@@ -30,13 +30,14 @@ def redact(value):
 
 
 def briefing(turn, now):
-    # Real models see the redacted original natural language, not a regex-generated paraphrase.
+    # A reset starts at turn one. Do not reintroduce earlier questions via the UI history.
+    recent = min(2, turn.memory.turns or 2)
     return json.dumps(
         {
             "北京时间": now.isoformat(timespec="minutes"),
             "已确认条件": turn.memory.plan.model_dump(mode="json"),
             "上次候选编号": turn.memory.previous,
-            "最近提问": [redact(t) for t in turn.history[-2:]],
+            "最近提问": [redact(t) for t in turn.history[-recent:]],
             "新问题": redact(turn.message),
         },
         ensure_ascii=False,
@@ -154,17 +155,23 @@ class Live:
         }
         if tools:
             payload.update(tools=tools, tool_choice="auto", parallel_tool_calls=True)
-        data, _ = await asyncio.wait_for(
-            receive(
-                self.client,
-                "POST",
-                url,
-                64 * 1024,
-                headers={"Authorization": "Bearer " + key},
-                json=payload,
-            ),
-            limits.timeout,
-        )
+        try:
+            data, _ = await asyncio.wait_for(
+                receive(
+                    self.client,
+                    "POST",
+                    url,
+                    64 * 1024,
+                    headers={"Authorization": "Bearer " + key},
+                    json=payload,
+                ),
+                limits.timeout,
+            )
+        except Fault as exc:
+            # Failed provider authentication is unrelated to the user's pass consent.
+            if str(exc) == "denied":
+                raise Fault("configuration") from None
+            raise
         choice = data["choices"][0]
         msg = choice["message"]
         if msg.get("refusal") or choice.get("finish_reason") in ("length", "content_filter"):
@@ -201,20 +208,18 @@ class Live:
         except ValidationError:
             raise Fault("bad_output") from None
 
+    @staticmethod
+    def interpretation_input(messages):
+        return messages + [{
+            "role": "system",
+            "content": "本步骤只输出最新意图摘要。时间使用北京时间自然日，start 为日内分钟，minutes 为时长。"
+            "未说明的字段不要猜测，填 null 或空列表。用户提出不能核实的硬条件时询问，不可忽略。"
+            "只把明确要求的硬上限写入 budget，软偏好不能升级为硬限制。"
+            "若要补充口碑、营业计划、优惠信息，在 preferences 里分别写 reviews、calendar、offers。",
+        }]
+
     async def understand(self, messages):
-        return await self.request(
-            messages
-            + [
-                {
-                    "role": "system",
-                    "content": "本步骤只输出最新意图摘要。时间使用北京时间自然日，start 为日内分钟，minutes 为时长。"
-                    "未说明的字段不要猜测，填 null 或空列表。用户提出不能核实的硬条件时询问，不可忽略。"
-                    "只把明确要求的硬上限写入 budget，软偏好不能升级为硬限制。"
-                    "若要补充口碑、营业计划、优惠信息，在 preferences 里分别写 reviews、calendar、offers。",
-                }
-            ],
-            Understanding,
-        )
+        return await self.request(self.interpretation_input(messages), Understanding)
 
     async def choose(self, messages, definitions, evidence):
         return await self.request(messages, Proposal, definitions)

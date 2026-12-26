@@ -25,6 +25,7 @@ const tabs=[
 const active=computed(()=>{
   const name=route.value.name
   if(name==='shop')return ''
+  if(name==='visits')return 'wallet'
   if(name==='campaign'||name==='product')return 'market'
   return ['order','orders','messages'].includes(name)?'account':name
 })
@@ -68,7 +69,7 @@ const loginAs=(username:string)=>submit(()=>login({username}))
       </KeepAlive>
       <Detail v-if="route.name==='shop'" :key="page" :id="route.id" :from="from" :timing="timing"/>
       <OfferDetail v-else-if="route.name==='product'||route.name==='campaign'" :key="page" :id="route.id" :promo="route.name==='campaign'"/>
-      <WalletView v-else-if="route.name==='wallet'"/>
+      <WalletView v-else-if="route.name==='wallet'||route.name==='visits'" :key="page" :visits-only="route.name==='visits'"/>
       <template v-else-if="['messages','account','orders','order'].includes(route.name)">
         <section v-if="!actor" class="narrow sheet stack">
           <h2>登录岩友账号</h2><p>使用模拟身份，查看专属票卡、订单和站内消息。</p>

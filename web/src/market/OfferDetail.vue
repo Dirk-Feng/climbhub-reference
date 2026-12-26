@@ -40,7 +40,7 @@ watch([received,ready],()=>{if(received.value||ready.value)reload()})
         <div>
           <small>{{typeName[item.type]}} · {{item.shopName}}</small>
           <h1>{{promoInfo?.title||item.name}}</h1>
-          <b class="price">{{priceText(promoInfo?.price??item.price)}}</b>
+            <b class="price">{{priceText(promoInfo?.price??item.price)}}</b>
           <del v-if="promoInfo&&promoInfo.price<item.price">{{priceText(item.price)}}</del>
         </div>
       </div>
@@ -58,7 +58,12 @@ watch([received,ready],()=>{if(received.value||ready.value)reload()})
           <p v-if="access" class="qualification">已购 {{access.bought}} 张 · {{access.eligible?'符合抢购资格':access.status==='LIMIT_REACHED'?'已达限购，无法重复购买':'当前不符合资格'}}</p>
         </div>
         <p v-else>{{item.remaining==null?'常售 · 不限量':'普通库存剩余 '+item.remaining+' 张'}}</p>
-        <p>{{item.uses==null?'有效期内不限次':'共 '+item.uses+' 次'}} · 激活后 {{item.days}} 天<br>购卡后 30 天内首次核销激活，多店共享同一份权益。</p>
+        <div class="benefits">
+          <div><b>{{item.uses==null?'不限次':item.uses+' 次'}}</b>可用次数</div>
+          <div><b>{{item.days}} 天</b>激活后有效</div>
+          <div><b>{{item.shopIds.length}} 家</b>适用岩馆</div>
+        </div>
+        <p>购卡后 30 天内首次核销激活，多店共享同一份权益。</p>
         <button v-if="!actor" class="lime" @click="show('account')">登录查询购买资格</button>
         <button v-else :disabled="!canBuy||loading" class="lime" @click="checkout(item,promoInfo??undefined)">{{canBuy?(promoInfo?'立即抢购':'模拟购买'):status}}</button>
         <h3>适用岩馆</h3>
@@ -78,5 +83,7 @@ watch([received,ready],()=>{if(received.value||ready.value)reload()})
 del {margin-left:10px;color:var(--muted)}
 .promo-strip {background:#123e34;padding:14px 22px;color:var(--bright)}
 .qualification {padding:12px 15px;border-radius:10px;background:#f1f8ec}
+.benefits {display:flex;justify-content:space-around;text-align:center;padding-block:12px;border-block:1px solid var(--line);font-size:12px;color:var(--muted)}
+.benefits b {display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 @media(max-width:660px){.offer-head h1{font-size:18px}.offer-head{padding:15px;gap:12px}.price{font-size:22px}.promo-strip{padding:12px}}
 </style>

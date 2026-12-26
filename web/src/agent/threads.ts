@@ -57,7 +57,7 @@ export function useThreads(){
     if(!enabled)thread.revoked=true
   }
   function switchTo(key:string){
-    if(waiting.value)return
+    if(waiting.value||key===selected.value)return
     if(active.value.consent)setConsent(false)
     selected.value=key
     draft.value=''

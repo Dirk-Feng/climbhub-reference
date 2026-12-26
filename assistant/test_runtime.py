@@ -381,6 +381,18 @@ class Protocol(unittest.IsolatedAsyncioTestCase):
         self.assertIn("有效评价", data["answer"])
         self.assertNotIn("guide/cards", backend.hits)
 
+    async def test_live_history_boundary_and_model_credentials(self):
+        from assistant.runtime.io import size
+
+        backend = Synthetic(httpx.Response(401))
+        turn = Turn(message="杭州明天下午", memory={"turns": 1},
+                    history=["杭州今晚要咖啡", "清空条件"])
+        trace = (await self.simulate(backend, turn))["data"]["trace"]
+        self.assertEqual("configuration", trace["status"])
+        messages = backend.payloads[0]["messages"]
+        self.assertNotIn("咖啡", str(messages))
+        self.assertEqual(trace["model"][0]["inputBytes"], size(messages))
+
     async def test_provider_budget_and_usage(self):
         def metered(item):
             payload = item.json()
@@ -400,6 +412,9 @@ class Protocol(unittest.IsolatedAsyncioTestCase):
             missing = (await self.simulate(Synthetic(intent())))["data"]["trace"]
             self.assertEqual("limit", missing["status"])
             self.assertNotIn("usage", missing)
+            malformed = Synthetic(metered(intent()), native({"unverified": True}))
+            trace = (await self.simulate(malformed))["data"]["trace"]
+            self.assertEqual(("limit", 2), (trace["status"], len(malformed.payloads)))
         with patch.dict(os.environ, {"CLIMBHUB_MODEL_MAX_ROUNDS": "1"}):
             trace = (await self.simulate(Synthetic(intent())))["data"]["trace"]
             self.assertEqual(("limit", 1), (trace["status"], trace["rounds"]))

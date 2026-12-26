@@ -2,7 +2,7 @@
 import {computed} from 'vue'
 import {BadgeCheck,LoaderCircle,ShieldCheck,Wallet} from '@lucide/vue'
 import Modal from '../Modal.vue'
-import {busy,dialog,show} from '../hub'
+import {actor,busy,dialog,show,typeName} from '../hub'
 import {checking,choice,pay,openQuote,queryResult,ready,received} from './checkout'
 import {priceText} from './types'
 
@@ -39,7 +39,13 @@ const heading=computed(()=>received.value?'权益已到账':ready.value?'未完�
       <template v-else-if="choice">
         <div class="row spread"><h3>{{choice.item.name}}</h3><b class="price">{{price}}</b></div>
         <p v-if="choice.campaign">{{choice.campaign.title}} · 每人限购 {{choice.campaign.limitPerUser}} 张</p>
-        <p>适用 {{choice.item.shopNames.join('、')}}<br>购买后 30 天内首次核销激活，有效期 {{choice.item.days}} 天。</p>
+        <dl class="quote">
+          <dt>岩友</dt><dd>{{actor?.name}}</dd>
+          <dt>销售店</dt><dd>{{choice.item.shopName}}</dd>
+          <dt>适用门店</dt><dd>{{choice.item.shopNames.join('、')}}</dd>
+          <dt>权益</dt><dd>{{typeName[choice.item.type]}} · {{choice.item.uses==null?'不限次':'共 '+choice.item.uses+' 次'}}</dd>
+        </dl>
+        <p>购买后 30 天内首次核销激活，有效期 {{choice.item.days}} 天。多店可用的票卡共用权益。</p>
         <p class="notice"><ShieldCheck/>仅模拟交易，无真实扣款。{{choice.campaign?'提交后以实际库存和资格校验结果为准。':'重复购买会生成新的票卡。'}}</p>
         <button :disabled="busy" @click="pay">确认模拟支付 {{price}}</button>
       </template>
@@ -50,4 +56,7 @@ const heading=computed(()=>received.value?'权益已到账':ready.value?'未完�
 <style scoped>
 .receipt {padding:20px 10px;background:#f1f8ec;border-radius:15px;text-align:center}
 .receipt svg {width:50px;height:50px;color:var(--teal);margin-bottom:10px}
+.quote {display:grid;grid-template-columns:auto 1fr;gap:10px;margin:0;background:var(--paper);padding:16px;border-radius:12px;font-size:14px}
+.quote dt {color:var(--muted)}
+.quote dd {margin:0;text-align:right;overflow-wrap:anywhere;font-weight:600}
 </style>
