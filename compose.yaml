@@ -1,0 +1,21 @@
+name: climbhub-reference
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      TZ: Asia/Shanghai
+      MYSQL_DATABASE: climbhub_reference
+      MYSQL_USER: reference_app
+      MYSQL_PASSWORD: ref-local-only
+      MYSQL_ROOT_PASSWORD: ref-root-local
+    ports:
+      - "127.0.0.1:18743:3306"
+    volumes:
+      - reference-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysql -u$$MYSQL_USER -p$$MYSQL_PASSWORD -D $$MYSQL_DATABASE -e 'SELECT 1'"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+volumes:
+  reference-data:

@@ -1,0 +1,7 @@
+.run/
+target/
+node_modules/
+__pycache__/
+*.pyc
+.env
+web/dist/
