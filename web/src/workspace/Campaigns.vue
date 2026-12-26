@@ -14,6 +14,13 @@ const {data,loading,error,reload}=useQuery(()=>shopId,async()=>{
   const [promos,offers]=await Promise.all([api<Campaign[]>(path),api<Item[]>(base+'/products')])
   return {promos,offers}
 })
+function statusLabel(c:Campaign) {
+  if(c.hidden || c.product.hidden) return '平台隐藏'
+  if(c.status!=='DISABLED' || !c.enabled) return saleLabel[c.status]
+  if(!c.product.enabled) return '商品已下架'
+  if(c.price>c.product.price) return '需调整活动价'
+  return '门店未公开'
+}
 interface Form {
   id?:number
   revision?:number
@@ -65,7 +72,7 @@ function save(){
           <td>{{priceText(a.price)}}<small>限 {{a.limitPerUser}} 张 / 人</small></td>
           <td><b>{{a.sold}}</b> / {{a.stock}}<progress :max="a.stock" :value="a.sold"/></td>
           <td>{{priceText(a.revenue)}}</td>
-          <td><span class="badge" :class="{OPEN:a.status==='LIVE',RESET:a.status==='UPCOMING'}">{{a.hidden||a.product.hidden?'平台隐藏':saleLabel[a.status]}}</span></td>
+          <td><span class="badge" :class="{OPEN:a.status==='LIVE',RESET:a.status==='UPCOMING'}">{{statusLabel(a)}}</span></td>
           <td><button class="outline small" @click="edit(a)"><PenLine/>编辑</button></td>
         </tr></tbody>
       </table>
