@@ -62,7 +62,8 @@ def forbidden(text):
 
 
 def normalized(text):
-    text = text.replace("个小时", "小时")
+    # In "2千米", 千 belongs to the unit and must not be converted to another digit.
+    text = re.sub(r"(?<=\d)千米", "公里", text.replace("个小时", "小时"))
     text = re.sub(CHINESE_NUM + r"(?=点|时(?!间)|公里|千米|米|元|块|到|至|小时)", _number, text)
     return re.sub(r"(?<=最多)" + CHINESE_NUM + r"|(?<=预算)" + CHINESE_NUM, _number, text)
 
@@ -90,7 +91,17 @@ def _update(plan, message, now):
         if re.search("上家|上一家|刚才那家|那家|它|首选馆", text):
             plan.reference = 1
     place = CITY.search(text)
-    if place and not NOT_PLACE.search(place[1]):
+    # On a follow-up, the bare phrase preceding a quantity is often an edit verb
+    # ("放宽到三公里"). Only an explicit location cue may override the prior city here.
+    quantitative_edit = bool(
+        plan.city
+        and place
+        and re.match(
+            r"\s*\d+(?:\.\d+)?\s*(?:km|公里|千米|米|元|块|小时|分钟)", text[place.end(1) :], re.I
+        )
+        and not re.match("我在|我现在在|位置在|人在|目前在|换到|改到|城市|想去|明天去|在", text)
+    )
+    if place and not quantitative_edit and not NOT_PLACE.search(place[1]):
         if plan.city != place[1]:
             plan.origin = None
         plan.city = place[1]

@@ -1,17 +1,17 @@
 {
   "meta": {
-    "version": "0313e60d90b661742a32dc8a4164e275ec69bdef",
-    "sha256": "66cbf67b16c68e689f340f7c74dbde037ed533c63f6b63a2b0c0a0bc7dffb1ee",
+    "version": "120e14aa40287799ff97506f500997879a470494",
+    "sha256": "89d01ab65d14140cfbd5461ad3d33dcb6b7477d4d46b7e1a6298dc75a1af7296",
     "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
     "python": "3.12.14",
-    "at": "2026-12-26T15:07:15.586771+00:00",
+    "at": "2026-12-26T15:18:38.392484+00:00",
     "host_cpus": 5,
     "cgroup_cpu": "400000 100000",
     "cgroup_memory": "17179869184",
     "java": "2 x JDK21 -Xmx512m -XX:ActiveProcessorCount=3",
     "mysql": "8.4.13"
   },
-  "shop": 12,
+  "shop": 6,
   "fields": [
     "id",
     "kind",
@@ -24,179 +24,179 @@
   ],
   "healthy": [
     [
-      490,
+      4,
       "NOTICE",
       "DONE",
       1,
       "",
       1,
       "18740",
-      "6e1f5efa-f3af-4e22-85e1-656d3c53b2ab"
+      "8b2d410e-ee39-41b4-bd53-6e6a8d0b6404"
     ],
     [
-      491,
+      5,
       "REPORT",
       "DONE",
       1,
       "",
       1,
-      "18740",
-      "6e1f5efa-f3af-4e22-85e1-656d3c53b2ab"
+      "18744",
+      "8b2d410e-ee39-41b4-bd53-6e6a8d0b6404"
     ]
   ],
   "outage": {
-    "order": 167,
+    "order": 4,
     "during": [
       [
-        493,
+        7,
         "NOTICE",
         "PENDING",
         1,
         "BROKER_UNAVAILABLE",
         0,
         null,
-        "60e7df90-4bf8-4d51-8b26-0c3fc1888706"
+        "7e8a0358-8455-4694-9cdd-2cbe7d28f0e9"
       ],
       [
-        494,
+        8,
         "REPORT",
         "PENDING",
         1,
-        "BROKER_UNAVAILABLE",
+        "",
         0,
         null,
-        "60e7df90-4bf8-4d51-8b26-0c3fc1888706"
+        "7e8a0358-8455-4694-9cdd-2cbe7d28f0e9"
       ]
     ],
     "after": [
       [
-        493,
+        7,
         "NOTICE",
         "DONE",
         3,
         "",
         1,
-        "18740",
-        "60e7df90-4bf8-4d51-8b26-0c3fc1888706"
+        "18744",
+        "7e8a0358-8455-4694-9cdd-2cbe7d28f0e9"
       ],
       [
-        494,
+        8,
         "REPORT",
         "DONE",
-        3,
+        2,
         "",
         1,
-        "18740",
-        "60e7df90-4bf8-4d51-8b26-0c3fc1888706"
+        "18744",
+        "7e8a0358-8455-4694-9cdd-2cbe7d28f0e9"
       ]
     ]
   },
   "BEFORE_SEND": {
-    "order": 168,
+    "order": 5,
     "during": [
       [
-        496,
+        10,
         "NOTICE",
         "PENDING",
         1,
         "",
         0,
         null,
-        "735f628e-7d17-4932-b3be-043fea044a4c"
+        "abfc6d08-cef6-4dcb-ac6d-79b3e3dc4a14"
       ],
       [
-        497,
+        11,
         "REPORT",
         "PENDING",
         1,
         "",
         0,
         null,
-        "735f628e-7d17-4932-b3be-043fea044a4c"
+        "abfc6d08-cef6-4dcb-ac6d-79b3e3dc4a14"
       ]
     ],
-    "killed": 18740,
-    "barrierEvent": 496,
+    "killed": 18744,
+    "barrierEvent": 11,
     "proxyAfterKill": [
       [
-        18744,
+        18740,
         200
       ],
       [
-        18744,
+        18740,
         200
       ],
       [
-        18744,
+        18740,
         200
       ],
       [
-        18744,
+        18740,
         200
       ],
       [
-        18744,
+        18740,
         200
       ],
       [
-        18744,
+        18740,
         200
       ]
     ],
     "after": [
       [
-        496,
+        10,
         "NOTICE",
         "DONE",
-        2,
+        1,
         "",
         1,
-        "18744",
-        "735f628e-7d17-4932-b3be-043fea044a4c"
+        "18740",
+        "abfc6d08-cef6-4dcb-ac6d-79b3e3dc4a14"
       ],
       [
-        497,
+        11,
         "REPORT",
         "DONE",
         2,
         "",
         1,
         "18744",
-        "735f628e-7d17-4932-b3be-043fea044a4c"
+        "abfc6d08-cef6-4dcb-ac6d-79b3e3dc4a14"
       ]
     ]
   },
   "offsetRedelivery": {
     "node": "18740",
-    "event": 499,
+    "event": 13,
     "duplicate": true
   },
   "BEFORE_ACK": {
-    "order": 169,
+    "order": 6,
     "during": [
       [
-        499,
+        13,
         "NOTICE",
         "DONE",
         1,
         "",
         1,
         "18744",
-        "116e9205-d96b-4d3b-834c-c51e585f0d63"
+        "af0da720-5dc5-4333-9959-4a7d05aa9c43"
       ],
       [
-        500,
+        14,
         "REPORT",
-        "SENT",
+        "DONE",
         1,
         "",
-        0,
-        null,
-        "116e9205-d96b-4d3b-834c-c51e585f0d63"
+        1,
+        "18744",
+        "af0da720-5dc5-4333-9959-4a7d05aa9c43"
       ]
     ],
     "killed": 18744,
-    "barrierEvent": 499,
+    "barrierEvent": 13,
     "proxyAfterKill": [
       [
         18740,
@@ -225,24 +225,24 @@
     ],
     "after": [
       [
-        499,
+        13,
         "NOTICE",
         "DONE",
         1,
         "",
         1,
         "18744",
-        "116e9205-d96b-4d3b-834c-c51e585f0d63"
+        "af0da720-5dc5-4333-9959-4a7d05aa9c43"
       ],
       [
-        500,
+        14,
         "REPORT",
         "DONE",
         1,
         "",
         1,
-        "18740",
-        "116e9205-d96b-4d3b-834c-c51e585f0d63"
+        "18744",
+        "af0da720-5dc5-4333-9959-4a7d05aa9c43"
       ]
     ]
   },
@@ -251,79 +251,79 @@
     "current": 2.0,
     "after": [
       [
-        499,
+        13,
         "NOTICE",
         "DONE",
         1,
         "",
         1,
         "18744",
-        "116e9205-d96b-4d3b-834c-c51e585f0d63"
+        "af0da720-5dc5-4333-9959-4a7d05aa9c43"
       ],
       [
-        500,
+        14,
         "REPORT",
         "DONE",
         1,
         "",
         1,
-        "18740",
-        "116e9205-d96b-4d3b-834c-c51e585f0d63"
+        "18744",
+        "af0da720-5dc5-4333-9959-4a7d05aa9c43"
       ]
     ]
   },
   "quarantine": [
     [
       "climbhub-reference.notice.v1",
-      2,
-      37,
+      3,
+      1,
       "INVALID_ENVELOPE"
     ]
   ],
   "poison": {
-    "order": 170,
+    "order": 7,
     "during": [
       [
-        502,
+        16,
         "NOTICE",
         "DEAD",
         1,
         "CONSUMER_RETRIES_EXHAUSTED",
         0,
         null,
-        "111ddc01-1a4f-4cf2-9479-74464abb1a31"
+        "8165af71-42bc-4466-bc65-6dbe3fa0a53c"
       ],
       [
-        503,
+        17,
         "REPORT",
         "DONE",
         1,
         "",
         1,
         "18744",
-        "111ddc01-1a4f-4cf2-9479-74464abb1a31"
+        "8165af71-42bc-4466-bc65-6dbe3fa0a53c"
       ]
     ],
     "after": [
       [
-        502,
+        16,
         "NOTICE",
         "DONE",
         2,
         "",
         1,
-        "18740",
-        "111ddc01-1a4f-4cf2-9479-74464abb1a31"
+        "18744",
+        "8165af71-42bc-4466-bc65-6dbe3fa0a53c"
       ],
       [
-        503,
+        17,
         "REPORT",
         "DONE",
         1,
         "",
         1,
         "18744",
-        "111ddc01-1a4f-4cf2-9479-74464abb1a31"
+        "8165af71-42bc-4466-bc65-6dbe3fa0a53c"
       ]
     ]
   },
@@ -340,19 +340,14 @@
       9
     ],
     [
-      "18740",
+      "18744",
       "REPORT",
-      3
+      17
     ],
     [
       "18744",
       "NOTICE",
       8
-    ],
-    [
-      "18744",
-      "REPORT",
-      14
     ]
   ]
 }

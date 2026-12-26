@@ -1,6 +1,6 @@
 # 交易接口
 
-均以 /api 开头，JSON，Bearer token。时间北京时间 ISO 本地时间。金额整元。ID 为数字。**样例中的字符串取值以字段定义为准**。
+分页查询、库存与活动字段参见 [商城增量契约](MARKET.md)。均以 /api 开头，JSON，Bearer token。时间北京时间 ISO 本地时间。金额整元。ID 为数字。**样例中的字符串取值以字段定义为准**。
 
 - 公开 GET /api/shops/{shopId}/products → Product[]，销售店在售产品。商家 GET /api/merchant/{shopId}/products → 全部 Product[] 含停售。
 - 商家 POST /api/merchant/{shopId}/products → Product，Body 同 Product，新增省略 id，更新带 id。范围必须含销售店、同主体。单次票 uses=1，次卡 1~1000，时间卡 uses=null，days=激活后有效天数 1~3650，首次须在购买后30天内激活。价格 1~999999。

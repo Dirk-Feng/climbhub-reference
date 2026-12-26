@@ -1,3 +1,5 @@
+> 本文保留第一轮 174c950 的设计背景。当前版本请看 [架构](ARCHITECTURE.md)、[决策](ENGINEERING_DECISIONS.md) 与 [Agent 设计](AGENT_DESIGN.md)。
+
 # 设计取舍与边界
 
 单体 Java 应用按经营身份、找馆排期、消费权益和评价组织。MyBatis 映射排期、馆、交易与反馈，Spring JdbcClient 处理账号和档案，二者共用 Spring 数据源和事务。Vue 通过同源 /api 进入。Python 只接触找馆所需的只读数据。
