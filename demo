@@ -62,8 +62,8 @@ def doctor():
     print('Chromium', os.getenv('CHROMIUM_PATH') or shutil.which('chromium') or '端到端测试需在 web 下运行 npx playwright install chromium')
 
 
-def get(port, path):
-    with LOCAL.open(f'http://127.0.0.1:{port}{path}', timeout=3) as response:
+def get(port, path, timeout=3):
+    with LOCAL.open(f'http://127.0.0.1:{port}{path}', timeout=timeout) as response:
         return response.read()
 
 
@@ -151,6 +151,14 @@ def start(name):
         if p.poll() is not None:
             break
         if healthy(name):
+            if name.startswith('backend'):
+                # The SQL ping alone does not initialize MyBatis mappings, Redis or JSON serializers.
+                # Boot readiness must include a real public query before the guide's bounded first read.
+                begin=time.monotonic()
+                page=json.loads(get(SERVICES[name][0],'/api/public/shops?size=5',timeout=20))
+                if not isinstance(page,list):
+                    raise SystemExit(name+' 公开查询未就绪')
+                print(f'{name} 公开查询就绪 {time.monotonic()-begin:.3f}s',flush=True)
             return
         time.sleep(.5)
     raise SystemExit(f'{name} 未就绪，请检查 {log}')
@@ -195,8 +203,10 @@ def verify_offline():
     run(PYTHON,'evidence/agent/evaluate.py')
 
 
-def concurrency():
+def concurrency(capture=False):
     run(sys.executable,'tests/market.py')
+    if capture:
+        run(sys.executable,'evidence/verification/observe.py')
     for name in ('backend2','backend'):
         stop([name])
         start(name)
@@ -210,7 +220,7 @@ def verify():
     run('npm','run','e2e',cwd=WEB)
     for script in ('tests/schedule.py','tests/governance.py','tests/commerce.py'):
         run(sys.executable,script)
-    concurrency()
+    concurrency(capture=os.getenv('CAPTURE')=='1')
     run(sys.executable,'tests/reconcile.py')
     print('PASS · 端到端验收已完成。测试会留下业务记录，使用 ./demo reset --yes 恢复初始演示。')
 

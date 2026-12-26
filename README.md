@@ -47,6 +47,8 @@ CAPTURE=1 ./demo test --yes  # Java、MockMvc、独立 MySQL、离线评测、Pl
 
 实验留存虚构订单供核对。实验后可用 `./demo up` 保留数据并退出故障注入模式。统一入口依赖当前 checkout 的 `.run`，不要同时从另一个目录启动同名 Compose 项目。端口冲突先检查 `./demo status`。
 
+仓库提供 [自托管 Jenkins 流水线](Jenkinsfile)，要求专用、可重建的 Linux 节点。未连接远程执行器。Spring Boot 默认使用 JUnit Jupiter 6.0.3，也可用 `mvn -Djunit-jupiter.version=5.14.3 test` 在 JUnit 5 上复跑领域测试。
+
 ## 工程入口
 
 Vue 3 / TypeScript / Vite 18742 → Caddy 18749 → Java 21 / Spring Boot 4 / Security / MyBatis 18740 与 18744。Python FastAPI / Pydantic / LangGraph 18741。Compose 管理 MySQL 8.4 18743、Redis 7.4 18745 与 Apache Kafka 3.9.1 18746。平台可访问 `/api/platform/metrics` 和直连 Java 或网关的 `/actuator/prometheus`，需平台 Bearer。

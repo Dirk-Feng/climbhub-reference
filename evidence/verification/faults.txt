@@ -1,0 +1,33 @@
+$ ./demo faults --yes
+start HEAD 120e14a
+selected stdout, full samples in evidence/performance/
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.138 s -- in hub.ScheduleTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.974 s -- in hub.CommerceTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-12-26T23:17:46+08:00
+backend OK
+backend2 OK
+gateway OK
+assistant OK
+frontend OK
+db healthy
+redis healthy
+kafka healthy
++ ./.run/venv/bin/python experiments/coherence.py
+PASS shared login, cache invalidation, concurrent refresh, Redis outage, stock/replay and organization revocation
++ ./.run/venv/bin/python experiments/faults.py
+PASS broker outage and durable retry
+PASS BEFORE_SEND
+PASS BEFORE_ACK
+PASS duplicate, malformed, DEAD, replay, ownership, projection reconciliation
+PASS order/card/member
+PASS debit/reversal
+PASS ordinary stock
+PASS campaign stock
+PASS buyer quota
+PASS outbox/receipt
+PASS notifications
+PASS projection
+reconciled {'orders': 19, 'cards': 19, 'visits': 0, 'reversals': 0, 'sale_events': 36, 'event_receipts': 36, 'notices': 18}
+已完成隔离实验，结果位于 evidence/performance。请用 ./demo up 退出实验模式。
