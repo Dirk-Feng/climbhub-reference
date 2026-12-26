@@ -11,3 +11,5 @@
 - 接下来优先验证商家平台界面、统一脚本、清库重跑、独立审查和交付说明。未联系任何付费模型。
 
 - 第 3 轮治理与对账对应 59ac8b7。商家和平台桌面入口已接入，web 下 npm run build 成功。已检查 390px、1320px 找馆页。下一步跑 Playwright 全链路与统一启动脚本，复核建议时段及临时凭证交互。
+
+- 94c4c2f 对应三端。助手约束识别、工具选择、反馈分组与受限读取已复测。python3 -m unittest discover -s assistant -v 通过 12 项。python3 evidence/agent/regression.py 在真实业务系统上复现推荐变化与拒绝场景，证据保存在 evidence/agent/roundtrip.json。脚本中的商家操作只在测试客户端执行。下一步统一从空库复跑。

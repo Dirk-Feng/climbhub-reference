@@ -1,9 +1,11 @@
 """Network boundary. Only GETs to this project's local Java API can carry a grant."""
+from http.client import HTTPException
 import json
+import re
 from time import monotonic
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 BASE = "http://127.0.0.1:18740/api/"
 MAX_BYTES = 128 * 1024
@@ -22,12 +24,14 @@ def encode(data):
     return json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
 
 
-def fetch(request, deadline):
+def fetch(request, deadline, *, local=False):
     left = deadline - monotonic()
     if left <= 0:
         raise Failure("timeout")
     try:
-        with build_opener(NoRedirect).open(request, timeout=left) as response:
+        # Do not let a system-wide HTTP proxy receive a loopback capability.
+        opener = build_opener(NoRedirect, ProxyHandler({})) if local else build_opener(NoRedirect)
+        with opener.open(request, timeout=left) as response:
             raw = response.read(MAX_BYTES + 1)
         if monotonic() > deadline:
             raise Failure("timeout")
@@ -40,7 +44,7 @@ def fetch(request, deadline):
         raise Failure("timeout") from None
     except URLError as error:
         raise Failure("timeout" if isinstance(error.reason, TimeoutError) else "offline") from None
-    except (ValueError, OSError, RecursionError):
+    except (ValueError, OSError, HTTPException, RecursionError):
         raise Failure("bad_data") from None
 
 
@@ -54,7 +58,7 @@ class Java:
             if not self._grant:
                 raise Failure("denied")
             headers["Authorization"] = "Bearer " + self._grant
-        elif not path.startswith("public/"):
+        elif not re.fullmatch(r"public/(?:clock|shops(?:/\d+)?)|shops/\d+/reviews", path):
             raise Failure("denied")
         url = BASE + path + ("?" + urlencode(params) if params else "")
-        return fetch(Request(url, headers=headers), min(deadline, monotonic() + 2))
+        return fetch(Request(url, headers=headers), min(deadline, monotonic() + 2), local=True)

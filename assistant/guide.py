@@ -54,7 +54,7 @@ def _invoke(facts, trace, seen, function):
         result = facts.read(name, args)
         if _size(result) > MAX_RETURN:
             raise Failure("too_large")
-        if name == "confirm_gym":
+        if name in ("confirm_gym", "peer_samples"):
             entry["shopId"] = args["id"]
         elif name == "find_gyms":
             entry["publicCount"] = len(facts.shops)
@@ -102,7 +102,7 @@ def _loop(model, facts, trace):
                              "tool_call_id": call["id"], "content": content})
         _check(facts.deadline)
         if facts.shops is not None and (not facts.plan.card or facts.passes is not None):
-            if not facts.candidates or facts.candidates[0][0]["id"] in facts.confirmed:
+            if facts.ready():
                 return facts.render()
     raise Failure("limit")
 

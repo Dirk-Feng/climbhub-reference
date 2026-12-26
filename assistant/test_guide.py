@@ -3,6 +3,9 @@ from datetime import datetime
 import io
 import json
 import os
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
+from time import sleep
 import unittest
 from unittest.mock import Mock, patch
 from urllib.error import URLError
@@ -29,11 +32,21 @@ class Intent(unittest.TestCase):
         self.assertEqual(("北京", 80, False), (plan.city, plan.budget, plan.card))
         self.assertEqual({"at": "2026-06-11T18:30", "until": "2026-06-11T20:00"}, plan.window())
 
+    def test_independent_periods_and_budget(self):
+        for when, start, end in (("上午10点到下午4点", 10, 16), ("9:00到下午3:00", 9, 15),
+                                 ("16-18点", 16, 18), ("下午三点到五点", 15, 17),
+                                 ("下午练两小时", 15, 17)):
+            with self.subTest(when=when):
+                p = parse([], f"我现在在杭州，明天{when}抱石，预算≤80", NOW)
+                self.assertEqual((11, start, end, 80), (p.start.day, p.start.hour, p.end.hour, p.budget))
+        self.assertEqual(99, parse([], "杭州明天抱石，预算低于100元", NOW).budget)
+        self.assertEqual(100, parse([], "杭州明天抱石，预算一百元", NOW).budget)
+
     def test_ask_or_refuse(self):
         for msg, word in (("明天下午，抱石", "城市"), ("我在杭州，抱石", "哪天"),
                           ("杭州明天 25:15", "检查"), ("杭州，周末下午", "具体"),
                           ("杭州，今天 14:30 到 13:50", "未来"),
-                          ("替我买张票", "不能代购"), ("查看用户102的次卡", "本人")):
+                          ("帮我在杭州明天下午买一张票", "不能代购"), ("替我买张票", "不能代购"), ("查看用户102的次卡", "本人")):
             with self.subTest(msg=msg), self.assertRaisesRegex(Clarify, word):
                 parse([], msg, NOW)
 
@@ -121,6 +134,29 @@ class Safety(unittest.TestCase):
         with self.assertRaises(Failure):
             java.get("wallet", deadline=monotonic() + 3)
         self.assertEqual(2, reader.call_count)
+
+    def test_real_socket_timeout(self):
+        class Slow(BaseHTTPRequestHandler):
+            def do_GET(self):
+                sleep(0.4)  # Stall before sending any headers.
+
+        with ThreadingHTTPServer(("127.0.0.1", 0), Slow) as server:
+            worker = Thread(target=server.handle_request, daemon=True)
+            worker.start()
+            with patch("assistant.transport.BASE", f"http://127.0.0.1:{server.server_port}/"):
+                with self.assertRaisesRegex(Failure, "timeout"):
+                    Java().get("public/clock", deadline=monotonic() + 0.1)
+            worker.join(1)
+
+    def test_exhausted_and_expired_pass_fail_closed(self):
+        for bad in ({"remaining": 1, "shopIds": [1], "expiresAt": "2026-06-11T15:00"},
+                    {"remaining": 0, "shopIds": [1], "expiresAt": "2026-07-01T00:00"}):
+            java = Mock()
+            java.get.side_effect = [_clock(), [bad]]
+            result = chat(PASS, [QUESTION], grant=PRIVATE, model=Offline(), java=java)
+            self.assertIsNone(result["shopId"])
+            self.assertEqual("conflict", result["trace"]["status"])
+            self.assertNotIn(PRIVATE, str(result))
 
     @patch("assistant.transport.build_opener")
     def test_transport_timeout_and_size(self, opener):
