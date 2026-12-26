@@ -41,9 +41,9 @@ def exercise(lab,cur):
         return seen
     def duplicate():
         return sum(m['eventsDuplicate'] for m in metrics(operator).values())
-    def produce(payload):
+    def produce(payload,kind='notice',copies=1):
         compose('exec','-T','kafka','/opt/kafka/bin/kafka-console-producer.sh',
-                '--bootstrap-server','kafka:29092','--topic','climbhub-reference.notice.v1',stdin=str(payload)+'\n')
+                '--bootstrap-server','kafka:29092','--topic',f'climbhub-reference.{kind}.v1',stdin=(str(payload)+'\n')*copies)
     operator=login('platform')
     data=dict(meta=metadata(),shop=lab.shop,fields=['id','kind','status','attempts','failure','receipts','node','trace'])
     off()
@@ -92,6 +92,30 @@ def exercise(lab,cur):
         produce(event)
         wait(lambda:duplicate()>original)
         data['duplicate']=dict(initial=original,current=duplicate(),after=done(order))
+        # 重投同一 REPORT 到真实 broker，核对具体事件号的重复日志、回执与营业额。
+        report_id=next(r[0] for r in states(order) if r[1]=='REPORT')
+        def snapshot():
+            return dict(events=states(order),sales=query(
+                'SELECT sales_day,n,amount FROM daily_sales WHERE shop_id=%s ORDER BY sales_day',lab.shop),
+                notifications=value('SELECT COUNT(*) FROM notices WHERE order_id=%s',order))
+        def duplicate_log():
+            hits=[]
+            for name in instances.values():
+                with open('.run/'+name+'.log') as log:
+                    for line in log:
+                        if 'project-sale' in line:
+                            row=json.loads(line)
+                            if row.get('event')==report_id and row.get('duplicate') and row.get('kind')=='REPORT':
+                                hits.append(row['instance'])
+            return hits
+        before=snapshot()
+        seen=len(duplicate_log())
+        produce(report_id,'report',3)
+        wait(lambda:len(duplicate_log())>=seen+3,25)
+        after=snapshot()
+        assert before==after and before['notifications']==1
+        data['reportDuplicate']=dict(event=report_id,observed=duplicate_log()[seen:],before=before,after=after)
+        print('PASS repeated REPORT x3 without extra revenue or receipts',flush=True)
         rejected=value('SELECT COUNT(*) FROM message_rejections')
         produce('invalid-envelope')
         wait(lambda:value('SELECT COUNT(*) FROM message_rejections')>rejected,25)
@@ -123,6 +147,11 @@ def exercise(lab,cur):
         totals=query('SELECT COUNT(*),SUM(price) FROM orders WHERE shop_id=%s',lab.shop)[0]
         assert (report['orders'],report['amount'])==totals
         data['report']=report
+        data['latencyMs']=query('''SELECT e.order_id,e.kind,
+            TIMESTAMPDIFF(MICROSECOND,e.enqueued_at,r.received_at)/1000
+            FROM sale_events e JOIN event_receipts r ON r.event_id=e.id
+            JOIN orders o ON e.order_id=o.id WHERE o.shop_id=%s ORDER BY e.id''',lab.shop)
+        assert len(data['latencyMs'])==2*totals[0] and all(r[2]>=0 for r in data['latencyMs'])
         data['receiptsByNode']=query('''SELECT r.instance,e.kind,COUNT(*) FROM event_receipts r
           JOIN sale_events e ON r.event_id=e.id JOIN orders o ON o.id=e.order_id
           WHERE o.shop_id=%s GROUP BY r.instance,e.kind''',lab.shop)

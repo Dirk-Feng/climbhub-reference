@@ -40,3 +40,11 @@ INSERT INTO events SELECT n,1+(n-1)%1000,1+(n-1)%1000,
   TIMESTAMPADD(DAY,n DIV 1000,'2026-01-01 10:00'),TIMESTAMPADD(DAY,n DIV 1000,'2026-01-01 12:00'),'换线'
   FROM seq WHERE n<=20000;
 ANALYZE TABLE orders,visits,shops,events,schedule_rules;
+-- 两类事件共 200,000 行，保留少量失败与发送中状态。只用于排序实验，绝不交给真实消费者。
+CREATE TABLE sale_events LIKE climbhub_reference.sale_events;
+INSERT INTO sale_events(order_id,kind,routing_key,trace_id,created_at,status,retry_at)
+SELECT o.id,t.kind,IF(t.kind='REPORT',o.shop_id,o.consumer_id),CONCAT('sample-',o.id),
+       o.purchased_at,CASE WHEN o.id%5003=0 THEN 'DEAD' WHEN o.id%7=0 THEN 'SENT' ELSE 'DONE' END,
+       o.purchased_at
+FROM orders o CROSS JOIN (SELECT 'NOTICE' AS kind UNION ALL SELECT 'REPORT') t;
+ANALYZE TABLE sale_events;

@@ -1,0 +1,632 @@
+{
+  "meta": {
+    "version": "archive",
+    "sha256": "ae67a146408ca6baf62ac0887cea5b7d9ae0a27930b2809c817fc7526c9fed64",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.14",
+    "at": "2026-12-26T16:20:47.447927+00:00",
+    "host_cpus": 5,
+    "cgroup_cpu": "400000 100000",
+    "cgroup_memory": "17179869184",
+    "java": "2 x JDK21 -Xmx512m -XX:ActiveProcessorCount=3",
+    "mysql": "8.4.13"
+  },
+  "path": "/public/shops/1",
+  "key": "chref:demo:plan:v1:1:1",
+  "warmup": 32,
+  "trials": [
+    {
+      "kind": "expiry",
+      "stats": {
+        "workers": 24,
+        "requests": 24,
+        "seconds": 0.92637,
+        "qps": 25.91,
+        "outcomes": {
+          "ok": 24
+        },
+        "success": 1.0,
+        "ms": [
+          646.154,
+          872.248,
+          890.615,
+          858.175,
+          640.383,
+          640.63,
+          862.989,
+          900.047,
+          884.798,
+          846.724,
+          905.835,
+          870.978,
+          861.345,
+          913.761,
+          801.794,
+          637.555,
+          635.481,
+          874.586,
+          873.8,
+          857.07,
+          640.881,
+          843.856,
+          853.883,
+          872.921
+        ],
+        "usage": [
+          {
+            "cgroup_usec": 540513785,
+            "memory_bytes": 12278661120
+          },
+          {
+            "cgroup_usec": 544217505,
+            "memory_bytes": 12331118592
+          }
+        ],
+        "p50": 858.175,
+        "p95": 905.835,
+        "p99": 913.761
+      },
+      "nodes": {
+        "18744": 12,
+        "18740": 12
+      },
+      "counters": {
+        "cacheHits": 4.0,
+        "cacheMisses": 20.0,
+        "cacheBypass": 17.0,
+        "venueQueries": 54.0,
+        "eventsSent": 0.0,
+        "eventsApplied": 0.0,
+        "eventsDuplicate": 0.0,
+        "sqlActive": 0.0,
+        "sqlIdle": 0.0,
+        "requests": 28
+      }
+    },
+    {
+      "kind": "expiry",
+      "stats": {
+        "workers": 24,
+        "requests": 24,
+        "seconds": 0.23439,
+        "qps": 102.39,
+        "outcomes": {
+          "ok": 24
+        },
+        "success": 1.0,
+        "ms": [
+          151.598,
+          185.988,
+          211.472,
+          214.038,
+          144.103,
+          95.998,
+          193.365,
+          85.669,
+          205.363,
+          158.768,
+          121.24,
+          103.712,
+          190.888,
+          206.048,
+          116.463,
+          199.308,
+          225.101,
+          168.826,
+          103.917,
+          177.152,
+          197.352,
+          129.162,
+          127.437,
+          159.879
+        ],
+        "usage": [
+          {
+            "cgroup_usec": 544379302,
+            "memory_bytes": 12330864640
+          },
+          {
+            "cgroup_usec": 545116287,
+            "memory_bytes": 12333838336
+          }
+        ],
+        "p50": 159.879,
+        "p95": 214.038,
+        "p99": 225.101
+      },
+      "nodes": {
+        "18744": 12,
+        "18740": 12
+      },
+      "counters": {
+        "cacheHits": 1.0,
+        "cacheMisses": 23.0,
+        "cacheBypass": 4.0,
+        "venueQueries": 15.0,
+        "eventsSent": 0.0,
+        "eventsApplied": 0.0,
+        "eventsDuplicate": 0.0,
+        "sqlActive": 0.0,
+        "sqlIdle": 0.0,
+        "requests": 26
+      }
+    },
+    {
+      "kind": "expiry",
+      "stats": {
+        "workers": 24,
+        "requests": 24,
+        "seconds": 0.23938,
+        "qps": 100.26,
+        "outcomes": {
+          "ok": 24
+        },
+        "success": 1.0,
+        "ms": [
+          227.522,
+          215.563,
+          227.285,
+          228.39,
+          158.237,
+          125.505,
+          212.604,
+          141.775,
+          216.317,
+          211.978,
+          155.247,
+          118.3,
+          128.859,
+          167.716,
+          220.262,
+          196.955,
+          135.482,
+          187.093,
+          146.907,
+          119.875,
+          194.976,
+          225.164,
+          162.119,
+          220.025
+        ],
+        "usage": [
+          {
+            "cgroup_usec": 545171915,
+            "memory_bytes": 12333285376
+          },
+          {
+            "cgroup_usec": 545983286,
+            "memory_bytes": 12336029696
+          }
+        ],
+        "p50": 187.093,
+        "p95": 227.522,
+        "p99": 228.39
+      },
+      "nodes": {
+        "18740": 12,
+        "18744": 12
+      },
+      "counters": {
+        "cacheHits": 0.0,
+        "cacheMisses": 24.0,
+        "cacheBypass": 8.0,
+        "venueQueries": 27.0,
+        "eventsSent": 0.0,
+        "eventsApplied": 0.0,
+        "eventsDuplicate": 0.0,
+        "sqlActive": 0.0,
+        "sqlIdle": 0.0,
+        "requests": 26
+      }
+    },
+    {
+      "kind": "expiry",
+      "stats": {
+        "workers": 24,
+        "requests": 24,
+        "seconds": 0.22573,
+        "qps": 106.32,
+        "outcomes": {
+          "ok": 24
+        },
+        "success": 1.0,
+        "ms": [
+          93.744,
+          177.295,
+          142.044,
+          114.065,
+          209.699,
+          195.855,
+          208.066,
+          208.577,
+          201.966,
+          205.653,
+          191.411,
+          123.792,
+          69.782,
+          200.706,
+          187.465,
+          100.639,
+          206.965,
+          154.903,
+          84.523,
+          117.516,
+          64.998,
+          133.31,
+          144.618,
+          205.028
+        ],
+        "usage": [
+          {
+            "cgroup_usec": 546104376,
+            "memory_bytes": 12336013312
+          },
+          {
+            "cgroup_usec": 546906372,
+            "memory_bytes": 12336656384
+          }
+        ],
+        "p50": 154.903,
+        "p95": 208.577,
+        "p99": 209.699
+      },
+      "nodes": {
+        "18740": 12,
+        "18744": 12
+      },
+      "counters": {
+        "cacheHits": 0.0,
+        "cacheMisses": 24.0,
+        "cacheBypass": 6.0,
+        "venueQueries": 21.0,
+        "eventsSent": 0.0,
+        "eventsApplied": 0.0,
+        "eventsDuplicate": 0.0,
+        "sqlActive": -1.0,
+        "sqlIdle": 6.0,
+        "requests": 28
+      }
+    },
+    {
+      "kind": "expiry",
+      "stats": {
+        "workers": 24,
+        "requests": 24,
+        "seconds": 0.24447,
+        "qps": 98.17,
+        "outcomes": {
+          "ok": 24
+        },
+        "success": 1.0,
+        "ms": [
+          189.937,
+          230.926,
+          226.702,
+          223.347,
+          91.494,
+          229.214,
+          180.006,
+          225.857,
+          223.807,
+          199.162,
+          232.415,
+          227.86,
+          220.217,
+          229.445,
+          225.298,
+          220.619,
+          220.721,
+          222.852,
+          228.857,
+          228.01,
+          223.984,
+          173.862,
+          227.194,
+          227.45
+        ],
+        "usage": [
+          {
+            "cgroup_usec": 547302557,
+            "memory_bytes": 12337958912
+          },
+          {
+            "cgroup_usec": 548217806,
+            "memory_bytes": 12350529536
+          }
+        ],
+        "p50": 223.984,
+        "p95": 230.926,
+        "p99": 232.415
+      },
+      "nodes": {
+        "18740": 12,
+        "18744": 12
+      },
+      "counters": {
+        "cacheHits": 0.0,
+        "cacheMisses": 24.0,
+        "cacheBypass": 17.0,
+        "venueQueries": 54.0,
+        "eventsSent": 0.0,
+        "eventsApplied": 0.0,
+        "eventsDuplicate": 0.0,
+        "sqlActive": 0.0,
+        "sqlIdle": 0.0,
+        "requests": 26
+      }
+    },
+    {
+      "kind": "expiry",
+      "stats": {
+        "workers": 24,
+        "requests": 24,
+        "seconds": 0.2354,
+        "qps": 101.95,
+        "outcomes": {
+          "ok": 24
+        },
+        "success": 1.0,
+        "ms": [
+          212.526,
+          106.426,
+          203.439,
+          216.73,
+          115.248,
+          158.855,
+          75.523,
+          193.531,
+          203.809,
+          182.979,
+          168.875,
+          111.952,
+          146.707,
+          213.497,
+          89.449,
+          200.354,
+          147.069,
+          97.008,
+          120.284,
+          213.138,
+          200.652,
+          94.072,
+          201.762,
+          140.003
+        ],
+        "usage": [
+          {
+            "cgroup_usec": 548491975,
+            "memory_bytes": 12330786816
+          },
+          {
+            "cgroup_usec": 549291547,
+            "memory_bytes": 12330885120
+          }
+        ],
+        "p50": 158.855,
+        "p95": 213.497,
+        "p99": 216.73
+      },
+      "nodes": {
+        "18744": 12,
+        "18740": 12
+      },
+      "counters": {
+        "cacheHits": 0.0,
+        "cacheMisses": 24.0,
+        "cacheBypass": 7.0,
+        "venueQueries": 24.0,
+        "eventsSent": 0.0,
+        "eventsApplied": 0.0,
+        "eventsDuplicate": 0.0,
+        "sqlActive": 0.0,
+        "sqlIdle": 0.0,
+        "requests": 26
+      }
+    },
+    {
+      "kind": "expiry",
+      "stats": {
+        "workers": 24,
+        "requests": 24,
+        "seconds": 0.23128,
+        "qps": 103.77,
+        "outcomes": {
+          "ok": 24
+        },
+        "success": 1.0,
+        "ms": [
+          116.795,
+          87.507,
+          104.755,
+          167.046,
+          223.134,
+          158.521,
+          113.471,
+          163.869,
+          97.401,
+          211.857,
+          216.712,
+          191.607,
+          178.374,
+          140.974,
+          220.339,
+          219.077,
+          221.903,
+          126.528,
+          217.621,
+          130.213,
+          208.243,
+          210.024,
+          181.235,
+          218.706
+        ],
+        "usage": [
+          {
+            "cgroup_usec": 549390330,
+            "memory_bytes": 12330885120
+          },
+          {
+            "cgroup_usec": 550160328,
+            "memory_bytes": 12331282432
+          }
+        ],
+        "p50": 178.374,
+        "p95": 221.903,
+        "p99": 223.134
+      },
+      "nodes": {
+        "18744": 12,
+        "18740": 12
+      },
+      "counters": {
+        "cacheHits": 0.0,
+        "cacheMisses": 24.0,
+        "cacheBypass": 8.0,
+        "venueQueries": 27.0,
+        "eventsSent": 0.0,
+        "eventsApplied": 0.0,
+        "eventsDuplicate": 0.0,
+        "sqlActive": 0.0,
+        "sqlIdle": 0.0,
+        "requests": 26
+      }
+    },
+    {
+      "kind": "expiry",
+      "stats": {
+        "workers": 24,
+        "requests": 24,
+        "seconds": 0.22651,
+        "qps": 105.96,
+        "outcomes": {
+          "ok": 24
+        },
+        "success": 1.0,
+        "ms": [
+          145.86,
+          155.628,
+          149.852,
+          211.096,
+          153.22,
+          157.346,
+          212.013,
+          98.886,
+          88.654,
+          209.962,
+          171.779,
+          213.523,
+          189.113,
+          212.399,
+          211.216,
+          154.464,
+          174.919,
+          172.247,
+          207.649,
+          210.104,
+          73.061,
+          108.828,
+          122.031,
+          88.731
+        ],
+        "usage": [
+          {
+            "cgroup_usec": 550295880,
+            "memory_bytes": 12331307008
+          },
+          {
+            "cgroup_usec": 551107872,
+            "memory_bytes": 12331757568
+          }
+        ],
+        "p50": 157.346,
+        "p95": 212.399,
+        "p99": 213.523
+      },
+      "nodes": {
+        "18744": 12,
+        "18740": 12
+      },
+      "counters": {
+        "cacheHits": 0.0,
+        "cacheMisses": 24.0,
+        "cacheBypass": 6.0,
+        "venueQueries": 21.0,
+        "eventsSent": 0.0,
+        "eventsApplied": 0.0,
+        "eventsDuplicate": 0.0,
+        "sqlActive": 0.0,
+        "sqlIdle": 0.0,
+        "requests": 28
+      }
+    },
+    {
+      "kind": "expiry",
+      "stats": {
+        "workers": 24,
+        "requests": 24,
+        "seconds": 0.20124,
+        "qps": 119.26,
+        "outcomes": {
+          "ok": 24
+        },
+        "success": 1.0,
+        "ms": [
+          103.778,
+          129.717,
+          89.247,
+          83.845,
+          186.66,
+          118.77,
+          178.943,
+          159.291,
+          64.945,
+          75.999,
+          60.83,
+          117.047,
+          75.38,
+          130.148,
+          178.076,
+          192.735,
+          99.385,
+          135.375,
+          88.588,
+          172.737,
+          184.835,
+          141.718,
+          152.895,
+          186.484
+        ],
+        "usage": [
+          {
+            "cgroup_usec": 551208481,
+            "memory_bytes": 12331737088
+          },
+          {
+            "cgroup_usec": 551848270,
+            "memory_bytes": 12332609536
+          }
+        ],
+        "p50": 129.717,
+        "p95": 186.66,
+        "p99": 192.735
+      },
+      "nodes": {
+        "18744": 12,
+        "18740": 12
+      },
+      "counters": {
+        "cacheHits": 0.0,
+        "cacheMisses": 24.0,
+        "cacheBypass": 2.0,
+        "venueQueries": 9.0,
+        "eventsSent": 0.0,
+        "eventsApplied": 0.0,
+        "eventsDuplicate": 0.0,
+        "sqlActive": 0.0,
+        "sqlIdle": 0.0,
+        "requests": 26
+      }
+    }
+  ],
+  "bodySha256": "64474eb51da498297b1321ee03187086ed4b99a09a4f20f70f15b3f002c17ead"
+}

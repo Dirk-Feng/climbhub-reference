@@ -32,6 +32,11 @@ class RedisCoordination {
 @Service
 class VenueCache {
     record Snapshot(List<Rule> rules,List<Event> changes,List<Wall> walls) {
+        Snapshot {
+            rules=List.copyOf(rules);
+            changes=List.copyOf(changes);
+            walls=List.copyOf(walls);
+        }
         Schedule plan() { return new Schedule(rules,changes); }
     }
     private final StringRedisTemplate redis;
@@ -42,6 +47,7 @@ class VenueCache {
     private final String namespace;
     private final boolean enabled;
     private volatile long retryAt;
+    private final ConcurrentMap<String,CompletableFuture<Snapshot>> inFlight=new ConcurrentHashMap<>();
 
     VenueCache(StringRedisTemplate redis,RedissonClient locks,JsonMapper json,Venues venues,MeterRegistry meters,
                @Value("${climb.cache.enabled:true}") boolean enabled,
@@ -50,8 +56,7 @@ class VenueCache {
         this.namespace="chref:"+namespace+":plan:v1:";this.enabled=enabled;
     }
     private Snapshot decode(String payload) {
-        var s=Objects.requireNonNull(json.readValue(payload,Snapshot.class));
-        return new Snapshot(List.copyOf(s.rules()),List.copyOf(s.changes()),List.copyOf(s.walls()));
+        return Objects.requireNonNull(json.readValue(payload,Snapshot.class));
     }
     private String key(Place p){ return namespace+p.id()+":"+p.scheduleVersion(); }
     private void count(String label,int n){ meters.counter("climb.cache","outcome",label).increment(n); }
@@ -75,40 +80,80 @@ class VenueCache {
         count("hit",result.size());
         if (missing.isEmpty()) return result;
         count("miss",missing.size());
-        RLock held=null;
+        if (missing.size()==1) {
+            Place p=missing.getFirst();
+            result.put(p.id(),one(p));
+        } else result.putAll(fill(missing));
+        return result;
+    }
+
+    // 每个版本每台 JVM 只让一个请求争抢 Redisson 锁。等待者不占用额外线程池，
+    // 也不共享登录身份、JDBC 连接、价格或某一时刻的营业结论。
+    private Snapshot one(Place p) {
+        String k=key(p);
+        var mine=new CompletableFuture<Snapshot>();
+        var leader=inFlight.putIfAbsent(k,mine);
         try {
-            // Single hot detail rebuilds coalesce across JVMs. A list does one batch, never N locks.
-            if (missing.size()==1) {
-                String k=key(missing.getFirst());
-                var lock=locks.getLock(k+":fill");
-                if (!lock.tryLock(150,3000,TimeUnit.MILLISECONDS)) return fallback(places);
-                held=lock;
-                String value=redis.opsForValue().get(k);
-                if (value!=null) {
-                    try { result.put(missing.getFirst().id(),decode(value)); }
-                    catch (RuntimeException bad) { outage();return fallback(places); }
-                    count("coalesced",1);
-                    return result;
+            if (leader!=null) {
+                try {
+                    var shared=leader.get(200,TimeUnit.MILLISECONDS);
+                    count("shared",1);
+                    return shared;
+                } catch (TimeoutException | ExecutionException | CancellationException e) {
+                    // 请求已持有自己的读事务，不能无限等待另一连接。
+                    return fallback(List.of(p)).get(p.id());
                 }
             }
-            var loaded=load(missing);
-            result.putAll(loaded);
+            var snapshot=rebuild(p,k);
+            mine.complete(snapshot);
+            return snapshot;
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            throw new Fault(503,"查询已取消");
+        } finally {
+            if (leader==null) {
+                if (!mine.isDone()) mine.cancel(false);
+                inFlight.remove(k,mine);
+            }
+        }
+    }
+
+    private Snapshot rebuild(Place p,String k) throws InterruptedException {
+        var rows=List.of(p);
+        RLock held=null;
+        try {
+            try {
+                var lock=locks.getLock(k+":fill");
+                if (lock.tryLock(150,3000,TimeUnit.MILLISECONDS)) held=lock;
+                // 超时也再读一次，另一节点可能已经写回，不必排队串行拿锁。
+                String value=redis.opsForValue().get(k);
+                if (value!=null) {
+                    count("coalesced",1);
+                    return decode(value);
+                }
+            } catch (RuntimeException ex) {
+                outage();
+                return fallback(rows).get(p.id());
+            }
+            return (held==null ? fallback(rows) : fill(rows)).get(p.id());
+        } finally {
+            if (held!=null) try { held.unlock(); } catch (RuntimeException ex) {outage();}
+        }
+    }
+
+    private Map<Long,Snapshot> fill(List<Place> missing) {
+        var loaded=load(missing);
+        try {
             redis.executePipelined((org.springframework.data.redis.core.RedisCallback<Object>) connection->{
                 for (var p:missing) connection.stringCommands().setEx(
                     key(p).getBytes(java.nio.charset.StandardCharsets.UTF_8),
                     ThreadLocalRandom.current().nextLong(150,241),json.writeValueAsBytes(loaded.get(p.id())));
                 return null;
             });
-        } catch (InterruptedException ex) {
-            Thread.currentThread().interrupt(); throw new Fault(503,"查询已取消");
-        } catch (org.springframework.dao.DataAccessException | org.redisson.client.RedisException ex) {
-            outage();
-            if (result.size()!=places.size()) return fallback(places);
-        } finally {
-            if (held!=null) try { held.unlock(); } catch (RuntimeException ex) {outage();}
-        }
-        return result;
+        } catch (org.springframework.dao.DataAccessException ex) { outage(); }
+        return loaded;
     }
+
     private Map<Long,Snapshot> fallback(List<Place> rows) {count("bypass",rows.size());return load(rows);}
     private Map<Long,Snapshot> load(List<Place> rows) {
         var ids=rows.stream().map(Place::id).toList();

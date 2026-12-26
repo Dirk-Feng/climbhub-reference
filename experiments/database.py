@@ -5,7 +5,7 @@ import math
 from bench import ROOT,connect,db,metadata,run,save
 
 schema='climbhub_reference_perf'
-tables='shops accounts schedule_rules walls events products members orders cards visits reviews'.split()
+tables='shops accounts schedule_rules walls events products members orders cards visits reviews sale_events'.split()
 columns='shop_id,id,wall_id,start_at,end_at,reason'
 distance='12742*ASIN(SQRT(LEAST(1,POW(SIN(RADIANS(s.lat-30.25)/2),2)+COS(RADIANS(30.25))*COS(RADIANS(s.lat))*POW(SIN(RADIANS(s.lng-120.16)/2),2))))'
 where="FROM shops s JOIN orgs o ON s.org_id=o.id WHERE s.published AND o.active AND s.city='测试城1'"
@@ -17,6 +17,11 @@ def closest(rows):
     return [r[0] for r in sorted(rows,key=rank)[:20]]
 
 def cases():
+    events = """SELECT id,order_id,trace_id,kind,status,attempts,failure AS error,created_at
+                FROM sale_events {} ORDER BY {} DESC,id DESC LIMIT 100"""
+    yield 'event-priority', (
+        [events.format("IGNORE INDEX(ix_event_priority)", "status='DEAD'")], list), (
+        [events.format("", "needs_replay")], list)
     ids=','.join(map(str,range(1,51)))
     yield 'events-50',(
         [f'SELECT {columns} FROM events WHERE shop_id={i} ORDER BY start_at DESC,id DESC' for i in range(1,51)],sorted),(

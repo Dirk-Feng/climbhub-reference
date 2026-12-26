@@ -9,6 +9,7 @@ import java.util.concurrent.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
@@ -33,8 +34,12 @@ class EventConsole {
         auth.shop(shop);return views.reports(shop);
     }
     @GetMapping("/platform/events")
-    Projections.Dashboard events(@RequestParam(defaultValue="true") boolean parallel) {
-        auth.require("PLATFORM");return views.dashboard(parallel);
+    Projections.Dashboard events(@RequestParam(defaultValue="true") boolean parallel,
+                                 @RequestParam(required=false) Long orderId) {
+        auth.require("PLATFORM");
+        if (orderId == null) return views.dashboard(parallel);
+        Fault.check(orderId > 0, "订单编号必须为正数");
+        return views.forOrder(orderId);
     }
     @PostMapping("/platform/events/{id}/replay")
     Map<String,Boolean> replay(@PathVariable long id) {
@@ -52,7 +57,9 @@ class Projections {
     record Report(LocalDate day,long orders,long amount) {}
     record Event(long id,long orderId,String traceId,String kind,String status,int attempts,String error,LocalDateTime createdAt) {}
     record Totals(long pending,long sent,long failed,long delivered) {}
-    record Dashboard(long pending,long sent,long failed,long delivered,List<Event> events) {}
+    record OrderImpact(long orderId, long cardId, String name, int price, long shopId, String shopName,
+                       LocalDate day, Long noticeId, long reportOrders, long reportAmount) {}
+    record Dashboard(long pending,long sent,long failed,long delivered,List<Event> events,OrderImpact order) {}
     record Metrics(String instance,double cacheHits,double cacheMisses,double cacheBypass,double venueQueries,
                    double eventsSent,double eventsApplied,double eventsDuplicate,double sqlActive,double sqlIdle,long requests) {}
     private final Auth auth;
@@ -99,11 +106,33 @@ class Projections {
             COUNT(IF(status='DONE',1,NULL)) delivered FROM sale_events
             """).query(Totals.class).single();
     }
+    private static final String EVENT_FIELDS = """
+        SELECT /*+ MAX_EXECUTION_TIME(1800) */ id,order_id,trace_id,kind,status,attempts,failure AS error,created_at
+        FROM sale_events
+        """;
     private List<Event> recent() {
-        return db.sql("""
-            SELECT /*+ MAX_EXECUTION_TIME(1800) */ id,order_id,trace_id,kind,status,attempts,failure AS error,created_at
-            FROM sale_events ORDER BY status='DEAD' DESC,id DESC LIMIT 100
-            """).query(Event.class).list();
+        return db.sql(EVENT_FIELDS + "ORDER BY needs_replay DESC,id DESC LIMIT 100").query(Event.class).list();
+    }
+
+    // 精确查单走 (order_id,kind) 唯一索引。两次读取共享同一快照，避免把正在提交的投影视为漏发。
+    @Transactional(readOnly=true, isolation=Isolation.REPEATABLE_READ)
+    public Dashboard forOrder(long orderId) {
+        var order = db.sql("""
+            SELECT o.id order_id,c.id card_id,o.name,o.price,o.shop_id,s.name shop_name,
+                   DATE(o.purchased_at) AS day,n.id notice_id,
+                   COALESCE(d.n,0) report_orders,COALESCE(d.amount,0) report_amount
+            FROM orders o JOIN shops s ON s.id=o.shop_id JOIN cards c ON c.order_id=o.id
+            LEFT JOIN notices n ON n.order_id=o.id
+            LEFT JOIN daily_sales d ON d.shop_id=o.shop_id AND d.sales_day=DATE(o.purchased_at)
+            WHERE o.id=?
+            """).param(orderId).query(OrderImpact.class).optional().orElse(null);
+        var events = db.sql(EVENT_FIELDS + "WHERE order_id=? ORDER BY id")
+            .param(orderId).query(Event.class).list();
+        return new Dashboard(count(events,"PENDING"),count(events,"SENT"),count(events,"DEAD"),
+                             count(events,"DONE"),events,order);
+    }
+    private static long count(List<Event> events, String status) {
+        return events.stream().filter(e -> e.status().equals(status)).count();
     }
     // Dashboard is a pair of independent snapshots. No request-scope proxy or transaction crosses threads.
     Dashboard dashboard(boolean parallel) {
@@ -112,7 +141,7 @@ class Projections {
             if(parallel) task=CompletableFuture.supplyAsync(this::recent,workers);
             var t=totals();
             var items=task==null?recent():task.get(2200,TimeUnit.MILLISECONDS);
-            return new Dashboard(t.pending,t.sent,t.failed,t.delivered,items);
+            return new Dashboard(t.pending,t.sent,t.failed,t.delivered,items,null);
         } catch(InterruptedException e) {
             Thread.currentThread().interrupt(); throw new Fault(503,"查询中断");
         } catch(ExecutionException|RejectedExecutionException|TimeoutException e) {

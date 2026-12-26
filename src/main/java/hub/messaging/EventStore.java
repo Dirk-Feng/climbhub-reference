@@ -7,7 +7,10 @@ import org.slf4j.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /** Short claim transaction; no network send under a DB lock. Same local commit for receipt and projection. */
 @Service
@@ -23,10 +26,11 @@ public class EventStore {
     public EventStore(JdbcClient db,MeterRegistry meters,@Value("${server.port}") String instance) {
         this.db=db;this.meters=meters;this.instance=instance;
     }
+    @Transactional(propagation=Propagation.MANDATORY)
     public void enqueue(long order,String trace) {
         int n=db.sql("""
-            INSERT INTO sale_events(order_id,kind,routing_key,trace_id,created_at,retry_at)
-            SELECT o.id,t.kind,IF(t.kind='NOTICE',o.consumer_id,o.shop_id),?,o.purchased_at,UTC_TIMESTAMP(6)
+            INSERT INTO sale_events(order_id,kind,routing_key,trace_id,created_at,retry_at,enqueued_at)
+            SELECT o.id,t.kind,IF(t.kind='NOTICE',o.consumer_id,o.shop_id),?,o.purchased_at,UTC_TIMESTAMP(6),UTC_TIMESTAMP(6)
             FROM orders o CROSS JOIN (SELECT 'NOTICE' kind UNION ALL SELECT 'REPORT') t WHERE o.id=?
             """).params(trace,order).update();
         if(n!=2) throw new IllegalStateException("missing order");
@@ -57,6 +61,7 @@ public class EventStore {
     }
 
     // Synchronous comparator is reachable only in the isolated lab profile.
+    @Transactional(propagation=Propagation.MANDATORY)
     public void applyInline(long order) {
         db.sql("SELECT id FROM sale_events WHERE order_id=? ORDER BY id").param(order)
             .query(Long.class).list().forEach(id->apply(id,null));
@@ -88,8 +93,14 @@ public class EventStore {
                 """).params(sale.shopId,sale.purchasedAt,sale.price,sale.price).update();
         }
         db.sql("UPDATE sale_events SET status='DONE',failure='' WHERE id=?").param(id).update();
-        meters.counter("climb.events.applied").increment();
+        // 统计提交成功的投影，事务回滚时不能计作送达。真实延迟由两列数据库 UTC 时间相减。
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override public void afterCommit() {
+                meters.counter("climb.events.applied", "kind", sale.kind).increment();
+            }
+        });
     }
+
     @Transactional
     public void dead(String channel,int shard,long offset,String payload) {
         String kind=channel.equals(KafkaDelivery.NOTICE)?"NOTICE":"REPORT";

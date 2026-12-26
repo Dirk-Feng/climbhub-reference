@@ -24,6 +24,9 @@ checks={
     'outbox/receipt':"""SELECT COUNT(*) FROM orders o WHERE id<>1 AND
         (SELECT COUNT(*) FROM sale_events e JOIN event_receipts r ON r.event_id=e.id
          WHERE e.order_id=o.id AND e.status='DONE')<>2""",
+    'outbox clock and routing':"""SELECT COUNT(*) FROM sale_events e JOIN orders o ON e.order_id=o.id
+        JOIN event_receipts r ON r.event_id=e.id WHERE e.enqueued_at IS NULL OR e.enqueued_at>r.received_at
+        OR e.routing_key<>IF(e.kind='NOTICE',o.consumer_id,o.shop_id)""",
     'notifications':"""SELECT COUNT(*) FROM orders o LEFT JOIN notices n ON n.order_id=o.id
         WHERE o.id<>1 AND (n.id IS NULL OR o.consumer_id<>n.consumer_id)""",
     'projection':"""SELECT COUNT(*) FROM (
