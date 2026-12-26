@@ -63,6 +63,12 @@ class Revisions(unittest.TestCase):
         p = plan("杭州明天预算100元停车", "预算保留，不用停车了")
         self.assertEqual((100, []), (p.budget, p.facilities))
 
+    def test_public_feedback_followup_keeps_the_city(self):
+        for question in ("大家怎么说", "岩友都怎么看", "想听听其他人的看法"):
+            p = plan("我在杭州，明天抱石", question)
+            self.assertEqual("杭州", p.city)
+            self.assertIn("reviews", p.preferences)
+
     def test_local_quantity_corrections_and_preference_scope(self):
         self.assertEqual(120, plan("杭州明天预算一二零").budget)
         self.assertEqual(5, plan("杭州明天预算5.5 元").budget)

@@ -1,6 +1,51 @@
 # 实测性能与故障边界
 
-## 怎么复现
+## 第三轮 · 2026-12-27
+
+独立 Linux x86_64 副本 `e628ef4`，配额 4 核、16 GiB，OpenJDK 21.0.8，MySQL 8.4.13，单机双 JVM，每实例 512 MiB 堆和 16 条 Hikari 连接。执行 `./demo perf --yes`，保留[命令输出](evidence/round3/verification/perf.txt)和[原始记录](evidence/round3/performance)。时间均为毫秒，分位数先在每轮内按最近秩计算，再取各轮中位数。该副本用于性能和故障实验，之后的验收版本另见 [进度](PROGRESS.md)。云端同时进行开发，同机前端构建可能影响抢购和投递实验。短测不能外推容量。
+
+### 默认事件页的排序
+
+平台要把待处理的失败事件置顶，其余事件按编号统一倒序。原先仅限制 100 行，仍需先判断每行是否失败。直接按状态枚举排序会改变其他事件的次序。V13 创建虚拟列 needs_replay 和索引 (needs_replay,id)，Projections.recent 用相同两列倒序。额外索引占空间，还增加状态变化的维护成本。
+
+[对照 SQL、原始延迟与计划](evidence/round3/performance/a.json) 位于 comparisons.event-priority。隔离 schema 有 10 万订单、20 万事件，含 38 条失败和多种其他状态。旧查询忽略新索引，使用原表达式。新查询由优化器选择索引。两组各做一次 EXPLAIN ANALYZE 和一次预热，连续 3 轮各 16 次，比较有序结果指纹。两边每次均返回相同 100 行。
+
+| 读取方法 | 实际扫描行 | P50 | P95 | 每秒查询 |
+|---|---:|---:|---:|---:|
+| 全表扫描及表达式排序 | 200,000 | 120.331 | 186.217 | 7.97 |
+| ix_event_priority 反向扫描 | 100 | 1.512 | 2.222 | 637.16 |
+
+原查询 Handler_read_rnd_next 为 200,001，新查询 Handler_read_last 为 1，Handler_read_prev 为 99。测的是单连接 SQL 含客户端解码，未包含鉴权、网络代理和全局计数。全局计数仍随事件数增长。另一项 [904 条真实事件看板](evidence/round3/performance/juc.json) 用 6 并发每轮 72 次，两个独立查询串行与有界线程池并行均逐字段一致。串行 P95 为 156.970，并行为 54.914，需同时考虑两条连接和独立快照的代价。
+
+### 缓存过期瞬间
+
+旧版所有未命中线程都参与 Redisson 竞争。150 ms 后即使别人刚写好也会回源。新版保留跨实例锁，每个 JVM 对同一版本用一个进行中的 Future 合并等待者，锁超时也复查 Redis。等待者最多等 200 ms。两边预热 32 次，设置同一个键 5 ms 到期，确认键不存在再同时发 24 个请求，连续 9 轮。每轮逐个比较 JSON，两个版本的响应摘要相同。计时含客户端屏障。每组回源包含排班、换线、墙区三条 SQL，不包含公开状态和商品。
+
+| 同一驱动 | 九轮 SQL | P50 | P95 | QPS | cgroup CPU 秒 | 轮末内存最大值 GiB |
+|---|---|---:|---:|---:|---:|---:|
+| [原始服务](evidence/round3/performance/hotspot-before.json) | 54、15、27、21、54、24、27、21、9 | 159.879 | 214.038 | 102.39 | 9.99 | 11.50 |
+| [合并后](evidence/round3/performance/hotspot-after.json) | 48、3、3、3、3、3、3、3、3 | 185.353 | 223.482 | 99.57 | 10.09 | 9.46 |
+
+中位 SQL 次数从 24 降到 3，总数从 252 降到 72。新版本首轮仍有 48 条，P95 达 677.342，热读预热无法消除首次分布式锁初始化等冷路径。CPU 样本覆盖整个工作机，内存含文件缓存，不能据此断言节约进程内存。九轮 P95 中位数上升约 4.4%，保留方案的理由是常态下减少数据库回源。高峰时 Hikari 连接仍会被等待中的读事务占用。另一组 [16 并发 96 请求](evidence/round3/performance/b.json) 三次过期各 3 条 SQL，关闭缓存每轮 288 条，热缓存每轮 0 条。
+
+复跑基线需保留两份目录并串行操作。在 `5da2104` 的独立导出目录只复制新版 experiments/hotspot.py，运行固定时钟的 `CLIMB_LAB=true` 服务后以相同环境变量执行 `.run/venv/bin/python experiments/hotspot.py`。为便于直接重现，下面给出不修改旧版启动器的等价命令。初测实际在 Git 导出目录运行，故版本字段为 archive。新版本 `./demo perf --yes` 会首先生成 .run/hotspot.json。复跑不要覆写归档记录。
+
+```bash
+# 仅在独立导出的旧版目录，确保其他副本已 ./demo down
+./demo reset --yes
+.run/venv/bin/python -m pip install -r experiments/requirements.txt
+CLIMB_LAB=true python3 -c 'import runpy; m=runpy.run_path("demo"); m["stop"](["backend","backend2"]); [m["start"](n) for n in ("backend","backend2")]'
+CLIMB_LAB=true .run/venv/bin/python experiments/hotspot.py
+./demo down
+```
+
+### 交易与消息对照
+
+[100 与 200 并发](evidence/round3/performance/c.json)各三次，每组每轮售出 10 份，10 张卡，20 条事件，排空后未消费为 0。两种人数下 DIRECT 的 P95 分别为 1238.654 和 2067.700，GUARDED 为 1054.472 和 1246.251。大量返回为售罄，不能等同于成交吞吐。同步及异步[投影实验](evidence/round3/performance/d.json)各 3 轮、每轮 48 单，另有预热。HTTP P95 同步 351.805、异步 454.466。异步在 HTTP 结束时分别还有 8、10、13 条积压。所有实验最后核对 453 单、453 张卡、904 条事件、904 份回执和 452 条新通知，初始订单没有补发。
+
+## 第二轮历史数据
+
+### 怎么复现
 
 在一次性参考环境运行 `./demo perf --yes`。先另存想保留的证据和数据，此命令重建本项目卷并覆盖同名 JSON。故障另跑 `./demo faults --yes`。原始文件位于 [evidence/performance](evidence/performance)，[命令摘要](evidence/verification/performance.txt)保留启动与最终对账。每组有版本、资源、试次、逐请求耗时、成功率和错误分布。比较对象是可核对的业务结果。不要用这些短时数据估算线上容量。
 

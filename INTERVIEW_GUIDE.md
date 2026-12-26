@@ -59,3 +59,18 @@
 5. 尝试把一个旧 Vue 表单迁到 TypeScript，模拟 401、409 和丢包，增加浏览器断言。面试中只将自己完成并能解释的修改称为个人贡献。
 
 每个带 --yes 的命令会重建参考工程专用卷。实验前留存自己的记录。已经实测、仅模拟和未验证的界限见 [验收矩阵](ACCEPTANCE.md)。
+
+## 八个可以逐层追问的实验
+
+按 [技术栈与入口](TECHNOLOGY.md) 选工具，先凭操作预测数据库变化，再看实际断点。带 --yes 的脚本只在独立、可重建的本仓库环境串行执行。前两列用于讲清决策，最后一列是尚待自己实践的练习。
+
+| 主题与业务矛盾 | 断点、证据和代价 | 追问与独立练习 |
+|---|---|---|
+| 1. 同品牌丁店为何看不到甲的卡？ | Commerce.members → CommerceStore.members 按 org_id 限定会员。会员号与卡号可能重叠，综合搜索需多一步确认。运行 tests/desk.py 看重号，两人余额应独立 | 如果经营主体转让，旧合同如何保留？为实际转让时点设计历史归属表，先写禁止新主体读取旧会员的测试 |
+| 2. 付款后不允许只发半张卡 | CommerceCheckout.issue → SaleEvents.record。CheckoutIT 在 beforeCommit 读到完整结果后取消。跨系统外呼无法靠本地回滚撤销 | 为什么 card_scope 的外键失败不能证明 Outbox 回滚？在测试库试做一个第二种事件失败的实验，检查重试请求号和自增空洞 |
+| 3. 最后一次能否两店各用一次？ | CommerceStore.lockBalance → receipts → activateAndDebit。tests/market.py 两实例竞争，CheckoutIT 在三天到店后先撤中间一次再撤第一次。热点卡要排队 | 去除原店限制会影响谁的日报？扩充三店混合核销与不同到期时刻撤销的测试，核对 MIN(used_at) |
+| 4. 读热点与抢购都需要分布式锁吗？ | VenueCache.one 仅合并同版读取。CommerceAdmission.guarded 中 Lua 限速，MySQL 决定成交。perf 和 faults 分别测吞吐与断连，连接可能被等待占用 | 缓存命中为何仍查库？把并发从 8 调到 24，比较 Hikari 活跃连接、排班 SQL 和 P95，记录反例 |
+| 5. 已发消息为何还会出现第二遍？ | KafkaDelivery.relay → EventStore.apply。faults 重投同一 REPORT 三次，以唯一回执保护增量日报。代价是额外写入和短暂积压 | ACK 与写入顺序怎样影响崩溃恢复？为反向退款事件设计唯一约束，先规定乱序到达时的金额不变量 |
+| 6. 并行为什么救不了深扫描？ | Projections.dashboard → recent。看 V13 前后的 EXPLAIN ANALYZE 与 experiments/reads.py 串并行等价测试。汇总仍需统计全表，读写索引也有成本 | 若失败事件占一半，索引会失效吗？改 scale.sql 的分布并比较查询、状态更新成本和锁等待 |
+| 7. 模型能决定调用，能否决定本人身份？ | GuideAccess.begin → Harness.prepare → dispatch。13 步撤权与续权中观察 grant 是否存在，权限只由业务系统决定。协议替身只证明执行路径 | 如果两台设备同时改同一对话会怎样？在 complete 前暂停一轮，从另一实例发起撤权，验证旧轮无法提交 |
+| 8. 最小上下文会漏什么？ | tools.py 摘要与 evidence/agent/context.py 的原始数据、历史截断和附加工具实验。比较 round3.py 的总字节、有效证据和末轮成功，不把字节当 Token | 116 例通过能否外推真实模型？独立编写十个新问题和可观察判据，先冻结，再运行双策略，统计追问与漏查 |

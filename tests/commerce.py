@@ -239,6 +239,10 @@ def review_counts():
 def change_at_checkout():
     offer = merchant(2, 'products', dict(name='同价变更提示', type='COUNT', price=95, uses=4, days=8,
                                          enabled=True, shopIds=[1, 2]))
+    for bad in ([2, 4], [2, 9999999], [2, None]):
+        merchant(2, 'products', offer | dict(shopIds=bad, price=120), 403)
+        original = next(p for p in merchant(2, 'products') if p['id'] == offer['id'])
+        assert original == offer, (bad, original)
     changed = merchant(2, 'products', offer | dict(shopIds=[2], uses=3))
     assert changed['revision'] == offer['revision'] + 1
     merchant(2, 'products', offer, 409)

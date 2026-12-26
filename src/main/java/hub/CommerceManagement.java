@@ -30,8 +30,7 @@ class CommerceManagement {
                         int days, Boolean enabled, List<Long> shopIds, List<String> shopNames, Long revision,
                         String shopName, Boolean hidden, Integer stock, Integer sold, Integer remaining) {}
 
-    public Item edit(long shop, ProductInput in) {
-        var actor = auth.shop(shop);
+    private static void validateOffer(long shop, ProductInput in) {
         if (in.shopId() != null && in.shopId() != shop) throw new Fault(400, "销售门店不一致");
         if (in.name() == null || in.name().isBlank() || in.name().length() > 64)
             throw new Fault(400, "票卡名称需为 1~64 字");
@@ -47,10 +46,13 @@ class CommerceManagement {
         if (in.shopIds() == null || !in.shopIds().contains(shop) || in.shopIds().size() > 100
                 || in.shopIds().size() != new HashSet<>(in.shopIds()).size())
             throw new Fault(400, "请包含销售店，适用店最多 100 家且不可重复");
-        for (var id : in.shopIds()) {
-            if (id == null || !actor.orgId().equals(store.shopOrg(id)))
-                throw new Fault(403, "仅限本经营主体门店");
-        }
+        if (in.shopIds().stream().anyMatch(Objects::isNull))
+            throw new Fault(403, "仅限本经营主体门店");
+    }
+
+    public Item edit(long shop, ProductInput in) {
+        var actor = auth.shop(shop);
+        validateOffer(shop,in);
 
         long revision=1;
         if (in.id()!=null) {
@@ -68,7 +70,9 @@ class CommerceManagement {
             store.updateOffer(p);
             store.clearScope(p.id());
         }
-        for (var id : in.shopIds()) store.addShop(p.id(), id);
+        // 缺店或跨主体导致插入行数不足，连同商品、版本和旧范围删除一起回滚。
+        if (store.assignScope(p.id(),actor.orgId(),in.shopIds()) != in.shopIds().size())
+            throw new Fault(403, "仅限本经营主体门店");
         auth.audit("PRODUCT", "shop=" + shop + " product=" + p.id() + " price=" + p.price() + " enabled=" + p.enabled());
         return commerce.item(p.id(), false);
     }

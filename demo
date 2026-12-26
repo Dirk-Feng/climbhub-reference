@@ -219,6 +219,19 @@ def concurrency(capture=False):
     run(sys.executable,'tests/market.py','--restart-check')
 
 
+def restart_stack():
+    run(sys.executable,'tests/persistence.py','before')
+    stop()
+    run(*COMPOSE,'stop')
+    run(*COMPOSE,'up','-d','--wait')
+    for name in SERVICES:
+        start(name)
+    if not status():
+        raise SystemExit('整栈重启未就绪')
+    run(sys.executable,'tests/persistence.py','after')
+    run(sys.executable,'tests/market.py','--restart-check')
+
+
 def verify():
     run('mvn','-B','-ntp','-Dtest=SecurityIT,CheckoutIT','test')
     verify_offline()
@@ -230,6 +243,7 @@ def verify():
         run(sys.executable,script)
     concurrency(capture=os.getenv('CAPTURE')=='1')
     run(sys.executable,'tests/reconcile.py')
+    restart_stack()
     print('PASS · 端到端验收已完成。测试会留下业务记录，使用 ./demo reset --yes 恢复初始演示。')
 
 

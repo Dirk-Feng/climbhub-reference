@@ -32,8 +32,11 @@ interface CommerceStore {
     @Delete("DELETE FROM product_scope WHERE product_id=#{id}")
     void clearScope(long id);
 
-    @Insert("INSERT INTO product_scope(product_id,shop_id) VALUES(#{id},#{shopId})")
-    void addShop(long id, long shopId);
+    // 单条语句限定主体并写入真实门店。调用方必须核对行数。
+    @Insert("<script>INSERT INTO product_scope(product_id,shop_id) "
+          + "SELECT #{product},id FROM shops WHERE org_id=#{org} AND id IN "
+          + CommerceCatalog.BATCH + " ORDER BY id</script>")
+    int assignScope(long product, long org, List<Long> ids);
 
     record Purchase(long id, long productId, int price, Long campaignId) {}
 

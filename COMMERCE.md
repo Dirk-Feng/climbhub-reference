@@ -6,8 +6,9 @@
 - 商家 POST /api/merchant/{shopId}/products → Product，Body 同 Product，新增省略 id，更新带 id。范围必须含销售店、同主体。单次票 uses=1，次卡 1~1000，时间卡 uses=null，days=激活后有效天数 1~3650，首次须在购买后30天内激活。价格 1~999999。
 - 岩友 POST /api/pay {productId, price, requestId, revision?} → {card:Card, replay:boolean}，模拟确认支付，带展示的单价防改价，Web 同时传 revision 防同价改权益。每次新购买、新核销生成独立 UUID 字符串，重试复用。
 - 岩友 GET /api/wallet → {cards:Card[], visits:Visit[]} 新的在前。
-- 商家 GET /api/merchant/{shopId}/members?q= → Member[]，q 可空，按会员名模糊、会员ID或卡ID精确，至多50个本主体会员。
-- 商家 POST /api/merchant/{shopId}/verify {cardId,requestId} → {visit:Visit,replay:boolean}。
+- 商家 GET /api/merchant/{shopId}/members?q= → Member[]，按本主体分页，默认 50，size 上限 100。`by=ANY` 为空时列出全部，数字同时查会员和卡号，文字按姓名子串查找。`by=NAME` 可查数字姓名，`MEMBER`、`CARD` 仅接受 1 至 18 位正整数。响应包含匹配会员的全部卡，精确卡号模式在桌面只展示目标卡。
+- 商家 POST /api/merchant/{shopId}/verify {cardId,requestId,memberId?,orderId?} → {visit:Visit,replay:boolean,remaining:number|null}。网页提交全部四项，锁定卡后复查所属会员及订单。remaining 是当前可用次数，时间卡为 null。
+- 商家 GET /api/merchant/{shopId}/verify/{requestId} → 同一结构，replay=true。限当前操作者及原店。流水已撤销时仍返回原记录、撤销原因和当前余额。404 可能是原事务尚未提交。只可原号重试，不自动生成新确认。
 - 商家 POST /api/merchant/{shopId}/reverse {visitId,reason} → Visit。只可在原核销店，原因必填 1~200 字。
 - 商家 GET /api/merchant/{shopId}/ledger → {sales:number,orderCount:number,visitCount:number,reversalCount:number,validCount:number,orders:Order[],visits:Visit[]}，sales 金额，visitCount 含撤销，validCount 净到店，销售与到店独立。
 - 岩友 POST /api/reviews {visitId, discipline:"BOULDER"|"ROPE", level:"V3", tags:["静态平衡","友好"], text:""} → Review。每条有效未评价流水一次。水平 1~16 字，标签 1~5 个每个 1~16 字，评价 0~300 字。

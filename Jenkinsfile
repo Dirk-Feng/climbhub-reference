@@ -7,14 +7,20 @@ pipeline {
     stage('Toolchain') { steps { sh './demo doctor' } }
     stage('Java + Testcontainers + Agent + browser + races') {
       steps { sh 'CAPTURE=1 ./demo test --yes' }
+      post {
+        always {
+          // The next stage runs mvn clean. Publish the actual IT reports first.
+          junit allowEmptyResults: true, testResults: 'target/surefire-reports/*.xml'
+          archiveArtifacts allowEmptyArchive: true, artifacts: '.run/round3.json,.run/original.json,.run/consent.json,.run/context.json,.run/persistence.json,evidence/**/*.png,evidence/screens/browser.json'
+        }
+      }
     }
     stage('Redis and Kafka recovery') { steps { sh './demo faults --yes' } }
   }
   post {
     always {
       sh './demo down'
-      junit allowEmptyResults: true, testResults: 'target/surefire-reports/*.xml'
-      archiveArtifacts allowEmptyArchive: true, artifacts: 'evidence/**/*.json,evidence/screens/*.png'
+      archiveArtifacts allowEmptyArchive: true, artifacts: 'evidence/performance/coherence.json,evidence/performance/faults.json'
     }
   }
 }

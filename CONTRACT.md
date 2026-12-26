@@ -9,7 +9,7 @@
 - /public/shops/{id}?at=...&until=...&lat=...&lng=... → Shop
 - Shop = {id, name, brand, city, address, lat, lng, facilities:string[], intro, notice, distanceKm:number, status:"OPEN"|"CLOSED"|"UNKNOWN", reason, hours:string[], minPrice:number|null, products:Product[], walls:Wall[]}，hours 当天有效模板时段 ["09:00–22:00"]，minPrice 单次票最低价。Wall={id,name,sport:"抱石"|"难度",style:string,status:"OPEN"|"CLOSED"|"UNKNOWN"|"RESET",reason,lastReset:"2026-06-08T18:00:00"|null}。lastReset 仅计至当前时刻已结束。甲乙各有一面抱石墙，甲刚换，乙较早，均计划开放。甲 id=1 抱石墙 id=1，乙 id=2 抱石墙 id=3，丙丁 id 3,4。甲乙丁品牌「山序」，丙「野径」。甲名 山序 · 云栖馆，乙 山序 · 江湾馆，丙 野径 · 北岸馆，丁 山序 · 远峰馆。
 - /public/shops/{id}/calendar?month=2026-06 → [{date:"2026-06-01",hours:string[],status:"OPEN"|"CLOSED"|"UNKNOWN",special:boolean,events:Event[]}]，Event={id,wallId:number|null,start,end,reason}，null 代表全馆闭馆。
-- POST `/chat` 请求包含 message（最多 500 字）、conversationId（新建时省略）、consent 和 strategy（dynamic 或 full）。首次兼容之前的 history。返回 answer、shopId、conversationId、mode、trace 等。传入登录头须为消费者，读取本人次数卡需逐轮授权。
+- POST `/chat` 请求包含 message（最多 500 字）、conversationId（新建时省略）、consent、renewConsent（用户明确重新同意时传 true）和 strategy（dynamic 或 full）。首次兼容之前的 history。返回 answer、shopId、conversationId、mode、trace 与 access（allowed、revoked）。同一对话中，清空条件不会解除撤权。传入登录头须为消费者，读取本人次数卡需逐轮授权。
 - POST `/chat/stream` 同样入参，按行返回 NDJSON，按 type 处理进度、result（最终 data）或 error。响应发出后出错仍可能是 HTTP 200，须检查终结帧。POST `/chat/forget` 传 conversationId 清空。并发同一线程后完成的旧轮返回 409。
 - Java → Python 内部请求只带问题、受限摘要、策略、可选临时读授权等。Python 用临时 Bearer 访问 `/guide/cards?at=...`，返回本人有效次数卡的 shopIds、remaining、expiresAt。拒绝身份替换、额外参数和常规登录 token。详见 [Agent](AGENT_DESIGN.md)。
 
@@ -44,6 +44,7 @@ Spring Security 默认拒绝未列出的入口。每个请求返回 `X-Request-I
 | GET /merchant/{shop}/reports | 负责人或本店账号 | 最近 30 个有销售的日期，day、orders、amount |
 | GET /platform/accounts | PLATFORM | 身份、作用域、启用状态、改密状态、会话数 |
 | GET /platform/events | PLATFORM，parallel 默认 true | pending、sent、failed、delivered，失败优先的 100 条 events，含 id、orderId、traceId、kind、status、attempts、error、createdAt |
+| GET /platform/events?orderId=… | PLATFORM，正整数订单号 | 同一快照下本单计数、事件和 order（卡号、店、金额、日期、通知号、该店当日投影），无订单返回空事件和 order=null。历史单允许没有事件 |
 | POST /platform/events/{id}/replay | PLATFORM，空对象，仅限 DEAD | ok，重复操作返回 409 |
 | GET /platform/metrics | PLATFORM | 当前 instance 的缓存命中、失败旁路、计划查询、消息发送、消费、重复、连接和请求计数 |
 

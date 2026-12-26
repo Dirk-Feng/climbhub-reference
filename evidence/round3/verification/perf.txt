@@ -1,0 +1,81 @@
+e628ef4 · ./demo perf --yes · 测量和对账输出
++ ./.run/venv/bin/python experiments/hotspot.py
+expiry 550.935 677.342 33.84 48.0
+expiry 261.007 273.728 84.69 3.0
+expiry 174.622 207.207 111.5 3.0
+expiry 135.571 166.037 135.77 3.0
+expiry 160.863 178.887 131.58 3.0
+expiry 185.487 199.94 113.64 3.0
+expiry 183.076 223.482 99.44 3.0
+expiry 230.833 249.278 92.92 3.0
+expiry 185.353 225.956 99.57 3.0
++ ./.run/venv/bin/python experiments/database.py --generate
+event-priority [124.673, 120.331, 115.215, 1.472, 1.597, 1.512]
+events-50 [40.08, 42.02, 42.099, 13.215, 14.886, 14.535]
+distance-page [2.254, 2.165, 1.657, 1.362, 0.97, 1.244]
+sales-total [301.649, 299.14, 279.148, 14.496, 13.97, 14.029]
+sales-range [0.837, 0.735, 0.632, 0.493, 0.513, 0.525]
+user-page [0.464, 0.541, 0.455, 0.401, 0.373, 0.486]
++ ./.run/venv/bin/python tests/flash_benchmark.py --extended
+{"mode": "DIRECT", "warmup": true, "repeat": 0, "concurrency": 30, "campaignId": 4, "elapsedSeconds": 0.849888, "requestsPerSec": 35.3, "ordersPerSec": 11.77, "orderSuccessRate": 0.3333333333333333, "results": {"sold_out": 20, "issued": 10}, "mysql": {"stock": 10, "sold": 10, "remaining": 0, "orders": 10, "buyers": 10, "cards": 10, "incomplete": 0, "overLimitSlots": 0, "priceMismatch": 0, "outbox": 20, "missingScope": 0, "duplicateBuyers": 0}, "instances": {"18740": 15, "18744": 15}, "latencyMs": {"p50": 758.528, "p95": 843.259, "p99": 846.939}, "unconsumedAfterDrain": 0}
+{"mode": "GUARDED", "warmup": true, "repeat": 0, "concurrency": 30, "campaignId": 5, "elapsedSeconds": 0.769119, "requestsPerSec": 39.01, "ordersPerSec": 13.0, "orderSuccessRate": 0.3333333333333333, "results": {"issued": 10, "sold_out": 20}, "mysql": {"stock": 10, "sold": 10, "remaining": 0, "orders": 10, "buyers": 10, "cards": 10, "incomplete": 0, "overLimitSlots": 0, "priceMismatch": 0, "outbox": 20, "missingScope": 0, "duplicateBuyers": 0}, "instances": {"18744": 15, "18740": 15}, "latencyMs": {"p50": 699.076, "p95": 757.539, "p99": 768.365}, "unconsumedAfterDrain": 0}
+{"mode": "DIRECT", "warmup": false, "repeat": 1, "concurrency": 100, "campaignId": 6, "elapsedSeconds": 1.050655, "requestsPerSec": 95.18, "ordersPerSec": 9.52, "orderSuccessRate": 0.1, "results": {"sold_out": 90, "issued": 10}, "mysql": {"stock": 10, "sold": 10, "remaining": 0, "orders": 10, "buyers": 10, "cards": 10, "incomplete": 0, "overLimitSlots": 0, "priceMismatch": 0, "outbox": 20, "missingScope": 0, "duplicateBuyers": 0}, "instances": {"18740": 50, "18744": 50}, "latencyMs": {"p50": 719.637, "p95": 1014.927, "p99": 1029.89}, "unconsumedAfterDrain": 0}
+{"mode": "GUARDED", "warmup": false, "repeat": 1, "concurrency": 100, "campaignId": 7, "elapsedSeconds": 0.903088, "requestsPerSec": 110.73, "ordersPerSec": 11.07, "orderSuccessRate": 0.1, "results": {"sold_out": 90, "issued": 10}, "mysql": {"stock": 10, "sold": 10, "remaining": 0, "orders": 10, "buyers": 10, "cards": 10, "incomplete": 0, "overLimitSlots": 0, "priceMismatch": 0, "outbox": 20, "missingScope": 0, "duplicateBuyers": 0}, "instances": {"18744": 50, "18740": 50}, "latencyMs": {"p50": 636.272, "p95": 863.128, "p99": 879.033}, "unconsumedAfterDrain": 0}
+{"mode": "GUARDED", "warmup": false, "repeat": 2, "concurrency": 100, "campaignId": 8, "elapsedSeconds": 1.084496, "requestsPerSec": 92.21, "ordersPerSec": 9.22, "orderSuccessRate": 0.1, "results": {"sold_out": 90, "issued": 10}, "mysql": {"stock": 10, "sold": 10, "remaining": 0, "orders": 10, "buyers": 10, "cards": 10, "incomplete": 0, "overLimitSlots": 0, "priceMismatch": 0, "outbox": 20, "missingScope": 0, "duplicateBuyers": 0}, "instances": {"18744": 50, "18740": 50}, "latencyMs": {"p50": 897.263, "p95": 1054.472, "p99": 1070.982}, "unconsumedAfterDrain": 0}
+{"mode": "DIRECT", "warmup": false, "repeat": 2, "concurrency": 100, "campaignId": 9, "elapsedSeconds": 1.404957, "requestsPerSec": 71.18, "ordersPerSec": 7.12, "orderSuccessRate": 0.1, "results": {"sold_out": 90, "issued": 10}, "mysql": {"stock": 10, "sold": 10, "remaining": 0, "orders": 10, "buyers": 10, "cards": 10, "incomplete": 0, "overLimitSlots": 0, "priceMismatch": 0, "outbox": 20, "missingScope": 0, "duplicateBuyers": 0}, "instances": {"18744": 50, "18740": 50}, "latencyMs": {"p50": 992.257, "p95": 1348.909, "p99": 1367.023}, "unconsumedAfterDrain": 0}
+{"mode": "DIRECT", "warmup": false, "repeat": 3, "concurrency": 100, "campaignId": 10, "elapsedSeconds": 1.285849, "requestsPerSec": 77.77, "ordersPerSec": 7.78, "orderSuccessRate": 0.1, "results": {"sold_out": 90, "issued": 10}, "mysql": {"stock": 10, "sold": 10, "remaining": 0, "orders": 10, "buyers": 10, "cards": 10, "incomplete": 0, "overLimitSlots": 0, "priceMismatch": 0, "outbox": 20, "missingScope": 0, "duplicateBuyers": 0}, "instances": {"18744": 50, "18740": 50}, "latencyMs": {"p50": 850.544, "p95": 1238.654, "p99": 1270.028}, "unconsumedAfterDrain": 0}
+{"mode": "GUARDED", "warmup": false, "repeat": 3, "concurrency": 100, "campaignId": 11, "elapsedSeconds": 1.397744, "requestsPerSec": 71.54, "ordersPerSec": 7.15, "orderSuccessRate": 0.1, "results": {"sold_out": 90, "issued": 10}, "mysql": {"stock": 10, "sold": 10, "remaining": 0, "orders": 10, "buyers": 10, "cards": 10, "incomplete": 0, "overLimitSlots": 0, "priceMismatch": 0, "outbox": 20, "missingScope": 0, "duplicateBuyers": 0}, "instances": {"18744": 50, "18740": 50}, "latencyMs": {"p50": 1158.062, "p95": 1356.17, "p99": 1378.989}, "unconsumedAfterDrain": 0}
+{"mode": "DIRECT", "warmup": false, "repeat": 1, "concurrency": 200, "campaignId": 12, "elapsedSeconds": 2.739319, "requestsPerSec": 73.01, "ordersPerSec": 3.65, "orderSuccessRate": 0.05, "results": {"sold_out": 190, "issued": 10}, "mysql": {"stock": 10, "sold": 10, "remaining": 0, "orders": 10, "buyers": 10, "cards": 10, "incomplete": 0, "overLimitSlots": 0, "priceMismatch": 0, "outbox": 20, "missingScope": 0, "duplicateBuyers": 0}, "instances": {"18740": 100, "18744": 100}, "latencyMs": {"p50": 1785.108, "p95": 2596.166, "p99": 2668.189}, "unconsumedAfterDrain": 0}
+{"mode": "GUARDED", "warmup": false, "repeat": 1, "concurrency": 200, "campaignId": 13, "elapsedSeconds": 1.926224, "requestsPerSec": 103.83, "ordersPerSec": 5.19, "orderSuccessRate": 0.05, "results": {"sold_out": 190, "issued": 10}, "mysql": {"stock": 10, "sold": 10, "remaining": 0, "orders": 10, "buyers": 10, "cards": 10, "incomplete": 0, "overLimitSlots": 0, "priceMismatch": 0, "outbox": 20, "missingScope": 0, "duplicateBuyers": 0}, "instances": {"18740": 100, "18744": 100}, "latencyMs": {"p50": 1444.289, "p95": 1850.084, "p99": 1877.084}, "unconsumedAfterDrain": 0}
+{"mode": "GUARDED", "warmup": false, "repeat": 2, "concurrency": 200, "campaignId": 14, "elapsedSeconds": 1.055918, "requestsPerSec": 189.41, "ordersPerSec": 9.47, "orderSuccessRate": 0.05, "results": {"sold_out": 190, "issued": 10}, "mysql": {"stock": 10, "sold": 10, "remaining": 0, "orders": 10, "buyers": 10, "cards": 10, "incomplete": 0, "overLimitSlots": 0, "priceMismatch": 0, "outbox": 20, "missingScope": 0, "duplicateBuyers": 0}, "instances": {"18744": 100, "18740": 100}, "latencyMs": {"p50": 787.033, "p95": 987.851, "p99": 1023.911}, "unconsumedAfterDrain": 0}
+{"mode": "DIRECT", "warmup": false, "repeat": 2, "concurrency": 200, "campaignId": 15, "elapsedSeconds": 2.161184, "requestsPerSec": 92.54, "ordersPerSec": 4.63, "orderSuccessRate": 0.05, "results": {"sold_out": 190, "issued": 10}, "mysql": {"stock": 10, "sold": 10, "remaining": 0, "orders": 10, "buyers": 10, "cards": 10, "incomplete": 0, "overLimitSlots": 0, "priceMismatch": 0, "outbox": 20, "missingScope": 0, "duplicateBuyers": 0}, "instances": {"18740": 100, "18744": 100}, "latencyMs": {"p50": 1156.047, "p95": 2067.7, "p99": 2142.725}, "unconsumedAfterDrain": 0}
+{"mode": "DIRECT", "warmup": false, "repeat": 3, "concurrency": 200, "campaignId": 16, "elapsedSeconds": 1.742742, "requestsPerSec": 114.76, "ordersPerSec": 5.74, "orderSuccessRate": 0.05, "results": {"sold_out": 190, "issued": 10}, "mysql": {"stock": 10, "sold": 10, "remaining": 0, "orders": 10, "buyers": 10, "cards": 10, "incomplete": 0, "overLimitSlots": 0, "priceMismatch": 0, "outbox": 20, "missingScope": 0, "duplicateBuyers": 0}, "instances": {"18740": 100, "18744": 100}, "latencyMs": {"p50": 1211.125, "p95": 1661.929, "p99": 1703.27}, "unconsumedAfterDrain": 0}
+{"mode": "GUARDED", "warmup": false, "repeat": 3, "concurrency": 200, "campaignId": 17, "elapsedSeconds": 1.307106, "requestsPerSec": 153.01, "ordersPerSec": 7.65, "orderSuccessRate": 0.05, "results": {"sold_out": 190, "issued": 10}, "mysql": {"stock": 10, "sold": 10, "remaining": 0, "orders": 10, "buyers": 10, "cards": 10, "incomplete": 0, "overLimitSlots": 0, "priceMismatch": 0, "outbox": 20, "missingScope": 0, "duplicateBuyers": 0}, "instances": {"18744": 100, "18740": 100}, "latencyMs": {"p50": 851.025, "p95": 1246.251, "p99": 1290.646}, "unconsumedAfterDrain": 0}
+PASS all campaign snapshots reconciled ./evidence/performance/c.json
++ ./.run/venv/bin/python experiments/delivery.py
+sync 12 629.937 14.35 0 0.84
+async 12 204.176 34.89 9 0.55
+sync 48 351.805 29.54 0 1.63
+async 48 555.212 24.21 8 2.19
+async 48 454.466 23.91 10 2.21
+sync 48 471.439 27.82 0 1.73
+sync 48 205.659 33.33 0 1.44
+async 48 360.204 26.01 13 2.06
++ ./.run/venv/bin/python experiments/reads.py
+backend 公开查询就绪 0.284s
+backend2 公开查询就绪 0.301s
+off 93.909 125.67 86.44 288.0
+off 79.15 179.736 89.6 288.0
+off 68.354 104.854 111.26 288.0
+backend 公开查询就绪 1.900s
+backend2 公开查询就绪 0.919s
+cold 54.865 345.165 11.09 54.0
+hot 83.424 119.234 93.15 0.0
+one-node-direct 57.423 91.879 125.57 0.0
+expiry 119.034 192.124 118.21 3.0
+cold 72.946 269.401 11.7 54.0
+hot 94.065 131.955 83.06 0.0
+one-node-direct 53.253 113.431 139.6 0.0
+expiry 95.182 134.622 156.06 3.0
+cold 54.903 401.152 12.57 54.0
+hot 76.184 146.278 95.59 0.0
+one-node-direct 38.468 55.77 192.57 0.0
+expiry 99.835 298.304 113.76 3.0
+parallel=false 63.788 156.97 82.94 0.0
+parallel=true 38.516 72.065 135.76 0.0
+parallel=true 29.448 42.847 192.72 0.0
+parallel=false 37.7 58.027 142.45 0.0
+parallel=false 52.219 229.686 79.43 0.0
+parallel=true 32.62 54.914 165.27 0.0
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/reconcile.py
+PASS order/card/member
+PASS debit/reversal
+PASS ordinary stock
+PASS campaign stock
+PASS buyer quota
+PASS outbox/receipt
+PASS outbox clock and routing
+PASS notifications
+PASS projection
+reconciled {'orders': 453, 'cards': 453, 'visits': 0, 'reversals': 0, 'sale_events': 904, 'event_receipts': 904, 'notices': 452}
+已完成隔离实验，结果位于 evidence/performance。请用 ./demo up 退出实验模式。

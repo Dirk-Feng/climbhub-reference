@@ -37,7 +37,7 @@ async def probe(client):
     facts = Evidence(java, plan, now, Memory())
     facts.apply("find_gyms", None, TypeAdapter(list[Venue]).validate_python(raw))
     summary = facts.public_summary()
-    assert summary["ranked"] and "reviews" not in plan.preferences
+    assert summary["ranked"] and "reviews" in plan.preferences
     original = {row["id"]: row for row in raw}
     for item in summary["ranked"]:
         row = original[item["id"]]
@@ -49,17 +49,26 @@ async def probe(client):
         "facilityLabelsBefore": sum(len(original[r["id"]]["facilities"]) for r in summary["ranked"]),
         "facilityLabelsAfter": sum(len(r["facilities"]) for r in summary["ranked"]),
     }
+    # Control the missing interest explicitly. The normal input should improve as
+    # language coverage grows, without removing the tool-discovery stress test.
     stages = {}
-    for strategy in ("dynamic", "full"):
-        result = await execute(Turn(message=message, strategy=strategy), client, provider=ExtraRead())
-        data = result["data"]
-        assert data["shopId"] and data["trace"]["status"] == "ok"
-        stages[strategy] = {
-            "shop": data["shopId"], "evidenceForFeedback": "有效评价" in data["answer"],
-            "schemaBytes": data["trace"]["schemaBytes"],
-            "tools": [t["name"] for t in data["trace"]["calls"]],
-        }
-    assert stages["full"]["evidenceForFeedback"] and not stages["dynamic"]["evidenceForFeedback"]
+    for treatment, query, provider in (
+        ("normal", message, Offline()),
+        ("omittedCue", message.partition("，")[0], ExtraRead()),
+    ):
+        stages[treatment] = {}
+        for strategy in ("dynamic", "full"):
+            result = await execute(Turn(message=query, strategy=strategy), client, provider=provider)
+            data = result["data"]
+            assert data["shopId"] and data["trace"]["status"] == "ok"
+            stages[treatment][strategy] = {
+                "input": query, "shop": data["shopId"], "evidenceForFeedback": "有效评价" in data["answer"],
+                "schemaBytes": data["trace"]["schemaBytes"],
+                "tools": [t["name"] for t in data["trace"]["calls"]],
+            }
+            assert stages[treatment][strategy]["evidenceForFeedback"] == (
+                treatment == "normal" or strategy == "full"
+            )
 
     turns = next(case.turns for case in CASES if case.name == "summary-over-six")
     memory = {}

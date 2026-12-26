@@ -368,7 +368,7 @@ class Protocol(unittest.IsolatedAsyncioTestCase):
             native(calls=[tool("peer_samples", {"id": 90}), tool("confirm_gym", {"id": 90})]),
             reply(),
         )
-        turn = Turn(message="换成礼拜五黄昏，想听听常客怎么说，停车最好有。",
+        turn = Turn(message="换成礼拜五黄昏，想知道去过的人感受如何，停车最好有。",
                     memory={"turns": 1, "plan": {"city": "杭州", "day": "2026-06-11",
                                                  "budget": 90, "minutes": 120}})
         result = await self.simulate(backend, turn)

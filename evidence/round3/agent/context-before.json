@@ -1,0 +1,60 @@
+{
+  "mode": "offline, synthetic optional tool decision, real Java",
+  "projection": {
+    "publicPageBytes": 4460,
+    "summaryBytes": 360,
+    "rawRows": 4,
+    "retainedCandidates": 3,
+    "priceAndDistancePreserved": true,
+    "facilityLabelsBefore": 10,
+    "facilityLabelsAfter": 0
+  },
+  "question": "杭州明天下午抱石，想听听大家怎么说",
+  "optionalTool": {
+    "dynamic": {
+      "shop": 1,
+      "evidenceForFeedback": false,
+      "schemaBytes": 1059,
+      "tools": [
+        "find_gyms",
+        "confirm_gym"
+      ]
+    },
+    "full": {
+      "shop": 1,
+      "evidenceForFeedback": true,
+      "schemaBytes": 5271,
+      "tools": [
+        "find_gyms",
+        "confirm_gym",
+        "peer_samples"
+      ]
+    }
+  },
+  "history": {
+    "recentOnly": {
+      "stateBytes": 112,
+      "shop": null,
+      "conditions": [
+        "抱石",
+        "2026-06-11 15:00–16:00",
+        "单次票 ≤ 150 元",
+        "偏好 · 静态平衡"
+      ]
+    },
+    "summary": {
+      "stateBytes": 465,
+      "shop": 2,
+      "conditions": [
+        "杭州",
+        "抱石",
+        "V3",
+        "停车场",
+        "2026-06-11 15:00–16:00",
+        "单次票 ≤ 150 元",
+        "偏好 · 静态平衡",
+        "偏好 · 近期换线"
+      ]
+    }
+  }
+}
