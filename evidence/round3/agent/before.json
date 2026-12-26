@@ -1,0 +1,137 @@
+{
+  "revision": "6df68310f1b231bd2c06c2ba956bf8b39f154425",
+  "clock": {
+    "fixed": true,
+    "now": "2026-06-10T10:00:00"
+  },
+  "authorization": [
+    {
+      "message": "杭州明天下午有哪些我的次卡能用的岩馆？",
+      "consent": true,
+      "conditions": [
+        "杭州",
+        "2026-06-11 15:00–16:00",
+        "仅本人可用次卡"
+      ],
+      "shop": 2,
+      "trace": "49c72009-48d8-4cf8-a17c-fea6edad52e1",
+      "status": "ok",
+      "instance": "18740",
+      "passInstance": "18744",
+      "tools": [
+        [
+          "my_passes",
+          "ok"
+        ],
+        [
+          "find_gyms",
+          "ok"
+        ],
+        [
+          "confirm_gym",
+          "ok"
+        ]
+      ]
+    },
+    {
+      "message": "撤回授权",
+      "consent": true,
+      "conditions": [
+        "杭州",
+        "2026-06-11 15:00–16:00"
+      ],
+      "shop": null,
+      "trace": "433edb36-663f-402c-a895-d3976fe66b48",
+      "status": "clarify",
+      "instance": "18744",
+      "passInstance": null,
+      "tools": []
+    },
+    {
+      "message": "清空条件",
+      "consent": true,
+      "conditions": [],
+      "shop": null,
+      "trace": "82efe532-0553-47c7-8a31-625346540a5c",
+      "status": "clarify",
+      "instance": "18740",
+      "passInstance": null,
+      "tools": []
+    },
+    {
+      "message": "杭州明天下午有哪些我的次卡能用的岩馆？",
+      "consent": true,
+      "conditions": [
+        "杭州",
+        "2026-06-11 15:00–16:00",
+        "仅本人可用次卡"
+      ],
+      "shop": 2,
+      "trace": "ba79bc70-2d14-45d5-be9e-aef30771810a",
+      "status": "ok",
+      "instance": "18744",
+      "passInstance": "18740",
+      "tools": [
+        [
+          "my_passes",
+          "ok"
+        ],
+        [
+          "find_gyms",
+          "ok"
+        ],
+        [
+          "confirm_gym",
+          "ok"
+        ]
+      ]
+    }
+  ],
+  "budget": [
+    {
+      "message": "杭州，明天下午抱石两小时，预算50元",
+      "consent": false,
+      "conditions": [
+        "杭州",
+        "抱石",
+        "2026-06-11 15:00–17:00",
+        "单次票 ≤ 50 元"
+      ],
+      "shop": null,
+      "trace": "6fa2ada7-69c3-49d6-a677-26d87e470eee",
+      "status": "ok",
+      "instance": "18740",
+      "passInstance": null,
+      "tools": [
+        [
+          "find_gyms",
+          "ok"
+        ]
+      ]
+    },
+    {
+      "message": "杭州，明天下午抱石两小时预算50元",
+      "consent": false,
+      "conditions": [
+        "杭州",
+        "抱石",
+        "2026-06-11 15:00–17:00"
+      ],
+      "shop": 1,
+      "trace": "49a46035-db96-4458-993a-1c90937a055e",
+      "status": "ok",
+      "instance": "18740",
+      "passInstance": null,
+      "tools": [
+        [
+          "find_gyms",
+          "ok"
+        ],
+        [
+          "confirm_gym",
+          "ok"
+        ]
+      ]
+    }
+  ]
+}

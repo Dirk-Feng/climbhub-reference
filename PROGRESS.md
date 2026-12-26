@@ -1,3 +1,12 @@
+# 第三轮进度与恢复入口
+
+基线 `6df68310f1b231bd2c06c2ba956bf8b39f154425` 与 GitHub 分支、原 PR #1 一致，工作区初始干净。第三轮只写 `codex/independent-climbhub`，完整保留历史实验与负面结果。下文第二轮、第一轮为历史快照。
+
+1. [助手复现记录](evidence/round3/agent/before.json) 来自已运行的基线双 JVM。先后在两个实例查询，撤权再清空条件后仍有 my_passes 成功调用。省略逗号丢失预算 50 元，错误推荐 88 元馆。复现脚本仅在基线使用。
+2. 待核销丢包、编号冲突、事务晚失败、独立新集初测。随后集成修复，补充 Redis、Kafka 与业务竞争实验，再从新克隆验收。重建脚本仅在本项目专用可丢弃数据上串行执行。
+
+---
+
 # 第二轮进度与恢复入口
 
 仓库 Dirk-Feng/climbhub-reference，分支 `codex/independent-climbhub`，[原 PR #1](https://github.com/Dirk-Feng/climbhub-reference/pull/1)。保留第一轮 `174c950` 与全部历史，main 的基线为 `0218006`。没有合并、强制推送或向其他项目写入。最终代码检查点为 `4a98c23`，之后的提交只更新文档和实测证据。最新 Git 标识可用 `git log -1 --oneline` 核对，避免自引用。
