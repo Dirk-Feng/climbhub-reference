@@ -3,7 +3,8 @@
 基线 `6df68310f1b231bd2c06c2ba956bf8b39f154425` 与 GitHub 分支、原 PR #1 一致，工作区初始干净。第三轮只写 `codex/independent-climbhub`，完整保留历史实验与负面结果。下文第二轮、第一轮为历史快照。
 
 1. [助手复现记录](evidence/round3/agent/before.json) 来自已运行的基线双 JVM。先后在两个实例查询，撤权再清空条件后仍有 my_passes 成功调用。省略逗号丢失预算 50 元，错误推荐 88 元馆。复现脚本仅在基线使用。
-2. 待核销丢包、编号冲突、事务晚失败、独立新集初测。随后集成修复，补充 Redis、Kafka 与业务竞争实验，再从新克隆验收。重建脚本仅在本项目专用可丢弃数据上串行执行。
+2. 接手核对原 PR #1 与分支均为 `5da2104`。检查差异仅涉及进度、复现和冻结评测。独立导出该提交，双 JVM、真实中间件、六月固定时钟、原种子、离线运行。运行 `.run/venv/bin/python -m evidence.agent.challenge_baseline`，[53 例首测](evidence/round3/agent/initial.json) 两种策略均 40/53，[原有 63 例](evidence/round3/agent/original-before.json) 均 63/63。仅复制新增统计驱动，运行 `.run/venv/bin/python -m evidence.agent.round3 --measure`，[全轮计数](evidence/round3/agent/metrics-before.json) 均 103/116。没有修改案例与评分。
+3. 下一步验证事务晚失败、核销丢包和编号冲突，修复助手后复测，补充 Redis、Kafka 与业务竞争实验，再从新克隆验收。所有重建命令限可丢弃的本项目专用环境，必须串行。
 
 ---
 
