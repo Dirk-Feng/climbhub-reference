@@ -54,8 +54,8 @@ class Auth {
             """;
         String key=digest(bearer());
         Actor a=db.sql(sql).param(key).query(Actor.class).optional().orElseThrow(this::expired);
-        if (!a.role().equals("USER") && !request.getMethod().equals("GET"))
-            a=db.sql(sql+" FOR SHARE").param(key).query(Actor.class).optional().orElseThrow(this::expired);
+        if (!request.getMethod().equals("GET"))
+            a=db.sql(sql+(a.role().equals("USER") ? " FOR SHARE OF t" : " FOR SHARE")).param(key).query(Actor.class).optional().orElseThrow(this::expired);
         return current=a;
     }
     Actor require(String... roles) {
@@ -78,8 +78,10 @@ class Auth {
     }
     void audit(String action,String detail) { log(session().id(),action,detail); }
     void log(long actorId,String action,String detail) {
-        db.sql("INSERT INTO audit(actor_id,action,detail,at_time) VALUES(?,?,?,?)")
-            .params(actorId,action,detail,clock.now()).update();
+        db.sql("""
+            INSERT INTO audit(actor_id,actor_name,action,detail,at_time)
+            SELECT id,name,?,?,? FROM accounts WHERE id=?
+            """).params(action,detail,clock.now(),actorId).update();
     }
 }
 

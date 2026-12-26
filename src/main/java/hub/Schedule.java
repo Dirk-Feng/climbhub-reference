@@ -103,16 +103,19 @@ class Schedule {
         var start=d.atStartOfDay();
         var eventsToday=events.stream().filter(e->e.affects(start,start.plusDays(1))).toList();
         var ranges=spans(d);
-        boolean available=false;
-        for(var s:ranges) {
-            var cursor=start.plusMinutes(s.lo);
-            for (var e:eventsToday.stream().filter(e->e.wallId==null).sorted(Comparator.comparing(Event::start)).toList()) {
-                if (!e.start.isAfter(cursor) && e.end.isAfter(cursor)) cursor=e.end;
-            }
-            if (cursor.isBefore(start.plusMinutes(s.hi))) available=true;
+        var closures=eventsToday.stream().filter(e->e.wallId==null)
+            .sorted(Comparator.comparing(Event::start)).toList();
+        boolean known=rule(d)!=null;
+        boolean available=ranges.stream().anyMatch(s->hasGap(start.plusMinutes(s.lo),start.plusMinutes(s.hi),closures));
+        String state=available ? "OPEN" : !known && hasGap(start,start.plusDays(1),closures) ? "UNKNOWN" : "CLOSED";
+        return new Day(d,ranges.stream().map(Span::display).toList(),state,special(d),eventsToday);
+    }
+    private boolean special(LocalDate d) { return rules.containsKey(d.toString()); }
+    private boolean hasGap(LocalDateTime cursor,LocalDateTime end,List<Event> closures) {
+        for (var e:closures) {
+            if (cursor.isBefore(e.start)) break;
+            if (e.end.isAfter(cursor)) cursor=e.end;
         }
-        return new Day(d,ranges.stream().map(Span::display).toList(),
-            available?"OPEN":rule(d)==null ? plan(start,start.plusDays(1)).status:"CLOSED",
-            rules.containsKey(d.toString()),eventsToday);
+        return cursor.isBefore(end);
     }
 }

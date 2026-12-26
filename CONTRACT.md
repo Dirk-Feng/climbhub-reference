@@ -27,3 +27,5 @@
 - 以下前缀 /manage/shops/{id}。POST /info {facilities:string[],intro,notice}。GET /schedule → {walls:Wall[],rules:Rule[],events:Event[]}。POST /walls {id?,name,sport,style}，不传 id 新增，返回 {id}。
 - POST /rules 传 Rule={day:number|null,date:string|null,hours:string[]}，day 周一至日=1~7，date 为特殊日期如 2026-06-11，二选一，hours 如 ["09:00-12:00","14:00-02:00"]，跨日仅限周模板，结束可用 24:00。[] 休息。POST /rules/remove {date:"2026-06-11"} 解除特殊日期。
 - POST /events {wallId:number|null,start,end,reason} → {id}，POST /events/{id}/remove {}。时间如 2026-06-11T14:00。
+
+- GET /manage/scope → [{id,name}]，同主体门店，用于选择适用范围。
