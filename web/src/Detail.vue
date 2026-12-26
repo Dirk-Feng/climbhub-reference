@@ -1,14 +1,14 @@
 <script setup>
 import {computed,ref} from 'vue'
 import {ChevronLeft,ChevronRight,MapPin,Megaphone,Clock3,Ticket,CalendarDays,Mountain,Rss} from '@lucide/vue'
-import {api,actor,busy,clock,dialog,disciplines,go,show,states,submit,time,typeName,useQuery,shift,today} from './hub'
+import {api,clock,disciplines,states,time,typeName,useQuery,shift,today} from './hub'
 import GymArt from './GymArt.vue'
 import QueryState from './QueryState.vue'
-import Modal from './Modal.vue'
+import {checkout} from './market/checkout'
 const props=defineProps({id:Number,from:String,timing:Object})
 const chosen=ref(props.timing.at?.slice(0,10)||today.value)
 const month=ref(chosen.value.slice(0,7))
-const selected=ref(null),requestId=ref(null)
+const promos=useQuery(()=>props.id,()=>api("/public/campaigns",null,{shopId:props.id}))
 const at=computed(()=>chosen.value+(props.timing.at||clock.value.now).slice(10))
 const until=computed(()=>props.timing.until && chosen.value===props.timing.at?.slice(0,10) ? props.timing.until : null)
 const path='/public/shops/'+props.id
@@ -21,23 +21,10 @@ function move(n) {
   chosen.value=shift(month.value+'-01',0,n)
   month.value=chosen.value.slice(0,7)
 }
-function select(product) {
-  if(!actor.value) return show('account')
-  selected.value=product
-  requestId.value=crypto.randomUUID()
-  show('pay')
-}
-function pay() {
-  submit(async()=>{
-    const {id:productId,price}=selected.value
-    await api('/pay',{productId,price,revision:selected.value.revision,requestId:requestId.value})
-    go('wallet')
-  },'模拟支付成功，票卡已放入票夹')
-}
 </script>
 
 <template>
-  <a :href="'#'+from" class="back"><ChevronLeft/>返回{{from==='chat'?'助手':'探索'}}</a>
+  <a :href="'#'+from" class="back"><ChevronLeft/>返回{{from==='chat'?'助手':from?'商品':'探索'}}</a>
   <QueryState :loading="!s && loading" :error="error" @retry="reload"/>
   <div v-if="s" class="detail">
     <div class="stack">
@@ -87,10 +74,13 @@ function pay() {
       </section>
       <section class="sheet stack" ref="tickets" id="tickets">
         <h2><Ticket/>在售票卡</h2>
+        <a v-for="a in promos.data.value?.items" :key="a.id" class="row spread event-link" :href="'#campaign/'+a.id">
+          <b>限时活动 · {{a.title}}</b><span>¥{{a.price}} <ChevronRight/></span>
+        </a>
         <div v-for="p in s.products" :key="p.id" class="divided">
-          <div class="row spread"><h3>{{p.name}}</h3><b class="price">¥{{p.price}}</b></div>
+          <div class="row spread"><h3><a :href="'#product/'+p.id">{{p.name}}<ChevronRight/></a></h3><b class="price">¥{{p.price}}</b></div>
           <p>{{typeName[p.type]}} · {{p.uses?p.uses+' 次 · ':''}}激活后 {{p.days}} 天</p>
-          <div class="row spread"><small>适用 {{p.shopNames?.join('、')||s.name}}</small><button class="small" @click="select(p)">模拟购票</button></div>
+          <div class="row spread"><small>适用 {{p.shopNames?.join('、')||s.name}}</small><button class="small" :disabled="p.remaining===0" @click="checkout(p,undefined,true)">{{p.remaining===0?'已售罄':'模拟购票'}}</button></div>
         </div>
         <p v-if="!s.products.length">暂时没有在售票卡。</p>
       </section>
@@ -105,12 +95,4 @@ function pay() {
       </section>
     </div>
   </div>
-  <Modal v-if="dialog==='pay'" heading="确认模拟支付">
-    <div class="stack">
-      <div class="row spread"><h3>{{selected.name}}</h3><b class="price">¥{{selected.price}}</b></div>
-      <p>适用 {{selected.shopNames?.join('、')||s.name}}<br>购买后 30 天内首次核销激活，有效期 {{selected.days}} 天。</p>
-      <p class="notice">演示交易，无真实扣款。重复购买会生成新的票卡。</p>
-      <button :disabled="busy" @click="pay">确认模拟支付 ¥{{selected.price}}</button>
-    </div>
-  </Modal>
 </template>

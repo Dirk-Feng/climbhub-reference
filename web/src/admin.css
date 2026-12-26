@@ -128,3 +128,23 @@
 .flow-track { height:9px; margin:16px 0 9px; border-radius:9px; background:#f29e6e; overflow:hidden; }
 .flow-track div { height:100%; background:var(--teal); }
 .flow small { font-variant-numeric:tabular-nums; }
+.admin .compact-query { width:min(208px,100%); min-height:38px; font-size:14px; padding:8px 10px; }
+.admin .segment { display:inline-flex; padding:4px; border-radius:10px; gap:3px; background:#eef2ed; }
+.admin .segment button { font-size:13px; min-height:31px; color:var(--muted); border-radius:7px; padding:5px 12px; background:none; }
+.admin .segment button[aria-pressed=true] { background:white; color:var(--ink); box-shadow:0 1px 5px #14302a1a; }
+.admin .heading { gap:16px; }
+.admin .heading .row { gap:10px; }
+.admin .overview strong { font-size:clamp(22px,2.3vw,32px); overflow-wrap:anywhere; }
+.admin .actions { flex-wrap:wrap; min-width:90px; gap:4px 12px; }
+@media(min-width:936px) {
+  .admin nav { overflow:auto; margin-block:2px 6px; scrollbar-width:thin; }
+  .admin nav a { padding-block:11px; }
+  .admin .account { padding-top:10px; }
+}
+@media(min-width:936px) and (max-height:860px) {
+  .admin aside { padding-block:20px; }
+  .admin aside .logo { margin-bottom:20px; }
+  .admin nav { gap:3px; }
+  .admin nav a { padding-block:9px; }
+  .admin .account>div:first-child { margin-bottom:12px; padding-top:14px; }
+}

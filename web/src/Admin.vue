@@ -1,8 +1,9 @@
 <script setup>
-import {computed,ref,watch} from 'vue'
+import {computed,defineAsyncComponent,ref,watch} from 'vue'
 import {
   Users, ChartNoAxesCombined, CalendarClock, Ticket, KeyRound, Store, BadgeCheck,
-  LogOut, ShieldCheck, Building2, MessagesSquare, ScrollText, ArrowRight, RefreshCw
+  LogOut, ShieldCheck, Building2, MessagesSquare, ScrollText, ArrowRight, RefreshCw,
+  LayoutDashboard, Tag, CreditCard, Receipt, Zap, Activity, AlertTriangle, UserRoundCog
 } from '@lucide/vue'
 import {actor,api,area,busy,clearUser,clock,dialog,login,logout,page,roles,show,submit,time,title,useQuery} from './hub'
 import Modal from './Modal.vue'
@@ -12,12 +13,22 @@ import Desk from './Desk.vue'
 import Management from './Management.vue'
 import './admin.css'
 
+const Analytics=defineAsyncComponent(()=>import('./workspace/Analytics.vue'))
+const Products=defineAsyncComponent(()=>import('./workspace/Products.vue'))
+const Campaigns=defineAsyncComponent(()=>import('./workspace/Campaigns.vue'))
+const Operations=defineAsyncComponent(()=>import('./workspace/Operations.vue'))
+const Identities=defineAsyncComponent(()=>import('./workspace/Identities.vue'))
+const Transactions=defineAsyncComponent(()=>import('./workspace/Transactions.vue'))
 const governance=area==='platform'
 const labels=governance ? [
-  ['orgs','经营主体',Building2],['shops','岩馆档案',Store],['reviews','评价治理',MessagesSquare],['audit','审计日志',ScrollText]
+  ['orgs','经营主体',Building2],['overview','平台统计',LayoutDashboard],['brands','品牌关系',Tag],
+  ['shops','岩馆档案',Store],['accounts','账号与权限',UserRoundCog],['market','商城治理',CreditCard],
+  ['transactions','模拟交易',Receipt],['reviews','评价治理',MessagesSquare],['exceptions','异常记录',AlertTriangle],
+  ['operations','消息与运行监控',Activity],['audit','审计日志',ScrollText]
 ] : [
-  ['desk','会员核销',BadgeCheck],['ledger','销售与到店',ChartNoAxesCombined],['schedule','营业与换线',CalendarClock],
-  ['products','票卡管理',Ticket],['profile','门店资料',Store],['team','人员与授权',Users]
+  ['desk','会员核销',BadgeCheck],['overview','经营概览',LayoutDashboard],['ledger','销售与到店',ChartNoAxesCombined],
+  ['products','票卡管理',Ticket],['campaigns','限时抢购',Zap],['schedule','营业与换线',CalendarClock],
+  ['profile','门店资料',Store],['team','人员与授权',Users],['exceptions','异常记录',AlertTriangle]
 ]
 const nav=computed(()=>labels.filter(([id])=>id!=='team'||actor.value?.role==='OWNER'))
 const current=computed(()=>nav.value.find(([id])=>id===page.value)||nav.value[0])
@@ -98,11 +109,18 @@ function update() {
         <div class="row"><span class="demo">演示数据 · 模拟支付</span><small>北京时间 {{time(clock.now)}}</small></div>
       </header>
       <main>
-        <Platform v-if="governance" :view="current[0]" :heading="current[1]" :key="current[0]"/>
+        <Analytics v-if="['overview','exceptions'].includes(current[0])&&(governance||shop)"
+          :key="current[0]+id" :shop-id="shop?.id" :exceptions-only="current[0]==='exceptions'"/>
+        <Operations v-else-if="governance&&current[0]==='operations'"/>
+        <Identities v-else-if="governance&&['accounts','brands'].includes(current[0])" :key="current[0]" :brands="current[0]==='brands'"/>
+        <Transactions v-else-if="governance&&['transactions','market'].includes(current[0])" :key="current[0]" :orders="current[0]==='transactions'"/>
+        <Platform v-else-if="governance"  :view="current[0]" :heading="current[1]" :key="current[0]"/>
         <template v-else>
           <QueryState :loading="loading&&!shops" :error="error" :empty="!shops?.length&&current[0]!=='team'?'暂无可管理门店，请联系平台建馆':''" @retry="reload"/>
           <template v-if="shops && (shop||current[0]==='team')">
             <Desk v-if="['desk','ledger'].includes(current[0])" :key="current[0]+id" :shop="shop" :view="current[0]" :heading="current[1]"/>
+            <Products v-else-if="current[0]==='products'" :key="id" :shop-id="shop.id"/>
+            <Campaigns v-else-if="current[0]==='campaigns'" :key="id" :shop-id="shop.id"/>
             <Management v-else :shop="shop" :shops="shops" :key="current[0]+id" :view="current[0]" :heading="current[1]" @updated="reload"/>
           </template>
         </template>

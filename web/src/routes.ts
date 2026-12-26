@@ -1,0 +1,25 @@
+import {computed, ref} from 'vue'
+
+const first = location.pathname.split('/')[1]
+export const area = first === 'platform' || first === 'merchant' ? first : 'public'
+export const title = {public:'攀岩找馆', merchant:'商家工作台', platform:'平台治理'}[area]
+export const page = ref(location.hash.slice(1))
+
+const publicPages = ['', 'chat', 'wallet', 'market', 'account', 'orders', 'messages'] as const
+type Tab = typeof publicPages[number]
+type Detail = 'shop' | 'product' | 'campaign' | 'order'
+type Route = {name: Tab, id?: undefined} | {name: Detail, id:number}
+
+function parse(path: string): Route {
+  const detail = /^(shop|product|campaign|order)\/([1-9]\d*)$/.exec(path)
+  if (detail && Number.isSafeInteger(+detail[2])) return {name: detail[1] as Detail, id: +detail[2]}
+  return {name: publicPages.find(t => t===path) ?? ''}
+}
+
+export const route = computed(() => parse(page.value))
+export const go = (hash: string) => { location.hash = hash }
+document.title = 'ClimbHub · ' + title
+window.addEventListener('hashchange', () => {
+  page.value = location.hash.slice(1)
+  window.scrollTo({top:0, behavior:'instant'})
+})

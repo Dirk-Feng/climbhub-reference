@@ -6,6 +6,6 @@ export default defineConfig({
   server: {
     strictPort: true,
     port: 18742,
-    proxy: { '/api': 'http://127.0.0.1:18740' }
+    proxy: { '/api': process.env.CLIMBHUB_GATEWAY || 'http://127.0.0.1:18740' }
   }
 })

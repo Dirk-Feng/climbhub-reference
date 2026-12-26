@@ -2,6 +2,7 @@
 import {computed,ref,onActivated} from 'vue'
 import {ArrowUpRight, Sparkles, MapPin, SlidersHorizontal, List, Map, Clock3, RefreshCw, X, Search} from '@lucide/vue'
 import {api,useQuery,dialog,show,states,time,clock} from './hub'
+import Pager from './Pager.vue'
 import GymArt from './GymArt.vue'
 import Modal from './Modal.vue'
 import QueryState from './QueryState.vue'
@@ -10,9 +11,10 @@ defineEmits(['visit'])
 const map=ref(false)
 const defaults={city:'杭州',lat:30.25,lng:120.16}
 const filters=ref({...defaults}), draft=ref({})
-const {data:shops,error,reload,loading}=useQuery(filters,()=>api('/public/shops',null,filters.value))
+const current=ref(1)
+const {data:shops,error,reload,loading}=useQuery([filters,current],()=>api('/public/shops',null,{...filters.value,page:current.value,size:12}))
 onActivated(()=>{if(shops.value) reload()})
-function apply(f) {filters.value={...f}; show('')}
+function apply(f) {current.value=1;filters.value={...f}; show('')}
 function edit() {draft.value={...filters.value};show('filters')}
 const count=computed(()=>Object.keys(filters.value).filter(k=>filters.value[k] && filters.value[k]!==defaults[k]).length)
 const at=computed(()=>filters.value.at||clock.value.now)
@@ -45,7 +47,7 @@ const positions=computed(()=>{
       <button v-if="count" class="plain" @click="apply(defaults)"><X/>重置</button>
     </div>
     <div class="row spread small muted">
-      <span>{{time(at)}}{{until?' 至 '+time(until):''}} · 按距离排序</span>
+      <span>{{time(at)}}{{until?' 至 '+time(until):''}} · 按参考点距离排序</span>
       <button class="icon" aria-label="刷新岩馆" @click="reload"><RefreshCw/></button>
     </div>
     <QueryState :loading="loading" :error="error" :empty="!shops?.length?'没有符合条件的岩馆，试试调整筛选':''" @retry="reload"/>
@@ -61,13 +63,16 @@ const positions=computed(()=>{
       </section>
       <div class="venues" :class="{compact:map}">
         <button class="venue" v-for="(s,i) in shops" :key="s.id" @click="$emit('visit',s.id,timing)">
-          <div class="cover"><GymArt :id="s.id"/><span class="badge" :class="s.status">{{states[s.status]}}</span></div>
+          <div class="cover"><GymArt :id="s.id"/><span class="badge" :class="s.status">{{states[s.status]}}</span>
+            <span v-if="s.walls.some(w=>w.status==='RESET')" class="flag caution">局部换线</span>
+            <span v-else-if="i===0&&current===1" class="flag">距离最近</span>
+          </div>
           <div class="caption">
             <div class="row spread">
               <h3>{{map?(i+1)+'. ':''}}{{s.name}}</h3>
               <b v-if="s.minPrice!=null" class="price">¥{{s.minPrice}}<small> 起</small></b>
             </div>
-            <p><MapPin/>{{s.distanceKm}} km · {{s.address}}</p>
+            <p><MapPin/>{{s.distanceKm}} km · {{s.city}} {{s.address}}</p>
             <p><Clock3/>{{s.hours?.join(' / ')||s.reason}}</p>
             <div class="row wrapline">
               <span class="tag" v-for="t in [...new Set(s.walls.map(w=>w.sport)),...s.facilities].slice(0,5)" :key="t">{{t}}</span>
@@ -76,6 +81,7 @@ const positions=computed(()=>{
         </button>
       </div>
     </template>
+    <Pager v-model:page="current" :size="12" :count="shops?.length" :busy="loading"/>
     <Modal v-if="dialog==='filters'" heading="按计划找馆">
       <form class="stack" @submit.prevent="apply(draft)">
         <div class="pair">

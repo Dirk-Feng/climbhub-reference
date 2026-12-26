@@ -2,6 +2,7 @@
 import {computed,ref} from 'vue'
 import {BadgeCheck,Banknote,CreditCard,History,Receipt,RefreshCw,Search,Undo2,Users} from '@lucide/vue'
 import {api,busy,dialog,show,states,submit,time,useQuery} from './hub'
+import Pager from './Pager.vue'
 import Modal from './Modal.vue'
 import Overview from './Overview.vue'
 import PageHeading from './PageHeading.vue'
@@ -10,7 +11,15 @@ import QueryState from './QueryState.vue'
 const props=defineProps({shop:Object,view:String,heading:String})
 const desk=props.view==='desk', base='/merchant/'+props.shop.id
 const q=ref(''), picked=ref(null)
-const {data,loading,error,reload}=useQuery(()=>props.shop.id,()=>desk?api(base+'/members',null,{q:q.value}):api(base+'/ledger'))
+const current=ref(1), orderPage=ref(1), visitPage=ref(1)
+const {data,loading,error,reload}=useQuery([current,orderPage,visitPage],()=>desk
+  ? api(base+'/members',null,{q:q.value,page:current.value,size:20})
+  : api(base+'/ledger',null,{orderPage:orderPage.value,visitPage:visitPage.value,size:20}))
+function search() {
+  picked.value=null
+  if(current.value!==1) current.value=1
+  else reload()
+}
 const member=computed(()=>desk&&(data.value?.find(m=>m.id===picked.value)||data.value?.[0]))
 const history=computed(()=>desk?member.value?.visits:data.value?.visits)
 const visit=ref({}),reason=ref(''),card=ref({}),request=ref('')
@@ -39,11 +48,12 @@ function confirm() {
   <PageHeading :title="heading" :sub="desk?'查找本主体会员，按当前门店核验权益。':'订单归销售店，到店和撤销归实际核销店。'">
     <button class="outline" @click="reload"><RefreshCw/>刷新记录</button>
   </PageHeading>
-  <form v-if="desk" class="finder row" @submit.prevent="picked=null;reload()">
+  <form v-if="desk" class="finder row" @submit.prevent="search()">
     <label class="search"><Search/><input type="search" v-model.trim="q" placeholder="会员名、会员编号或卡号"></label>
     <button>查找会员</button>
   </form>
   <QueryState :loading="!data&&loading" :error="error" :empty="desk&&!data?.length?'暂无匹配会员，试试其他名称或编号':''" @retry="reload"/>
+  <Pager v-if="desk" v-model:page="current" :size="20" :count="data?.length" :busy="loading"/>
   <template v-if="data">
     <template v-if="!desk">
       <Overview :items="[['模拟销售额','¥'+data.sales,Banknote],['销售订单',data.orderCount,Receipt],['有效到店',data.validCount,BadgeCheck],['已撤销',data.reversalCount,Undo2]]"/>
@@ -66,11 +76,12 @@ function confirm() {
           <table>
             <thead><tr><th>订单编号</th><th>购买时间</th><th>会员编号</th><th>票卡</th><th>卡号</th><th>模拟实付</th></tr></thead>
             <tbody><tr v-for="o in data.orders" :key="o.id">
-              <td>#{{o.id}}</td><td>{{time(o.purchasedAt)}}</td><td>#{{o.memberId}}</td><td>{{o.name}}</td><td>#{{o.cardId}}</td><td><b>¥{{o.price}}</b></td>
+              <td>#{{o.id}}</td><td>{{time(o.purchasedAt)}}</td><td>#{{o.memberId}}</td><td>{{o.name}}<small v-if="o.campaignTitle">{{o.campaignTitle}}</small></td><td>#{{o.cardId}}</td><td><b>¥{{o.price}}</b></td>
             </tr></tbody>
           </table>
         </div>
         <QueryState v-else empty="本店暂无销售订单"/>
+        <Pager v-model:page="orderPage" :size="20" :total="data.orderCount" :busy="loading"/>
       </section>
     </template>
     <div v-else-if="member" class="desk">
@@ -105,7 +116,7 @@ function confirm() {
     </div>
     <section v-if="history" class="sheet flush">
       <div class="toolbar row spread"><h2><History/>{{desk?'会员到店记录':'核销与撤销'}}</h2>
-        <small>{{desk?'跨店记录':'本店流水'}} · 共 {{history.length}} 笔</small>
+        <small>{{desk?'跨店记录':'本店流水'}} · 共 {{desk?history.length:data.visitCount}} 笔</small>
       </div>
       <div class="scroll" v-if="history.length">
         <table>
@@ -122,6 +133,7 @@ function confirm() {
         </table>
       </div>
       <QueryState v-else empty="暂无核销记录"/>
+      <Pager v-if="!desk" v-model:page="visitPage" :size="20" :total="data.visitCount" :busy="loading"/>
     </section>
   </template>
   <Modal v-if="dialog==='verify'" heading="确认到店核销">

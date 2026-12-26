@@ -125,3 +125,29 @@
 @media(max-width:760px) {
   .prompt-area,.calendar { scroll-margin-block:82px calc(86px + env(safe-area-inset-bottom)); }
 }
+.bell {display:grid;place-items:center;width:32px;height:36px}
+.receipt-link {font-size:13px;color:var(--bright)}
+.resume-payment {width:100%;margin-bottom:17px}
+.event-link {padding:13px 15px;border-radius:11px;background:#effad7;color:#20452f}
+.event-link span {white-space:nowrap;font-weight:700}
+.flag {position:absolute;right:14px;bottom:12px;color:white;background:#122a23d9;border-radius:8px;padding:5px 9px;font-size:12px}
+.flag.caution {background:#fff4d9;color:#975321}
+.compact .flag {display:none}
+@media(min-width:761px) and (max-width:1080px) {
+ .public nav {gap:0}
+ .public nav a {padding:10px;font-size:13px}
+ .public nav a svg {display:none}
+ .profile {padding:9px 12px}
+}
+@media(max-width:760px) {
+ .public nav {padding-inline:1.5%;gap:0}
+ .public nav a {padding-inline:3px;min-width:17%}
+ .public .profile {padding:7px 10px}
+ .public .logo {gap:6px}
+}
+@media(max-width:370px){
+ .public .logo {font-size:18px}
+ .public .logo img {width:30px}
+ .bell {width:24px}
+ .profile svg {display:none}
+}
