@@ -1,5 +1,5 @@
 <script setup>
-import {LoaderCircle, AlertCircle, Inbox} from 'lucide-vue-next'
+import {LoaderCircle, AlertCircle, Inbox} from '@lucide/vue'
 defineProps({loading:Boolean,error:String,empty:String})
 defineEmits(['retry'])
 </script>

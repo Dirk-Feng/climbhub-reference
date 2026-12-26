@@ -125,3 +125,6 @@
   .finder button { padding:0 12px; }
   .demo { font-size:11px; flex:none; }
 }
+.flow-track { height:9px; margin:16px 0 9px; border-radius:9px; background:#f29e6e; overflow:hidden; }
+.flow-track div { height:100%; background:var(--teal); }
+.flow small { font-variant-numeric:tabular-nums; }

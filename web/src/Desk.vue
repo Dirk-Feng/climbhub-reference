@@ -1,6 +1,6 @@
 <script setup>
 import {computed,ref} from 'vue'
-import {BadgeCheck,Banknote,CreditCard,History,Receipt,RefreshCw,Search,Undo2,Users} from 'lucide-vue-next'
+import {BadgeCheck,Banknote,CreditCard,History,Receipt,RefreshCw,Search,Undo2,Users} from '@lucide/vue'
 import {api,busy,dialog,show,states,submit,time,useQuery} from './hub'
 import Modal from './Modal.vue'
 import Overview from './Overview.vue'
@@ -47,6 +47,19 @@ function confirm() {
   <template v-if="data">
     <template v-if="!desk">
       <Overview :items="[['模拟销售额','¥'+data.sales,Banknote],['销售订单',data.orderCount,Receipt],['有效到店',data.validCount,BadgeCheck],['已撤销',data.reversalCount,Undo2]]"/>
+      <section v-if="data.visitCount" class="sheet flow">
+        <div class="row spread">
+          <h2><History/>到店构成</h2>
+          <small>共 {{data.visitCount}} 笔核销流水</small>
+        </div>
+        <div class="flow-track" aria-hidden="true">
+          <div :style="{width:100*data.validCount/data.visitCount+'%'}"></div>
+        </div>
+        <div class="row spread">
+          <small>有效 {{data.validCount}} 笔 · {{Math.round(100*data.validCount/data.visitCount)}}%</small>
+          <small>撤销 {{data.reversalCount}} 笔</small>
+        </div>
+      </section>
       <section class="sheet flush">
         <div class="toolbar row spread"><h2><Receipt/>销售订单</h2><small>全部时间 · {{data.orderCount}} 笔</small></div>
         <div class="scroll" v-if="data.orders.length">
@@ -79,7 +92,7 @@ function confirm() {
           <table>
             <thead><tr><th>名称 / 卡号</th><th>余额 / 状态</th><th>适用门店 / 截止</th><th>操作</th></tr></thead>
             <tbody><tr v-for="c in member.cards" :key="c.id">
-              <td><b>{{c.name}}</b><small>卡号 #{{c.id}} · 订单 #{{c.orderId}}</small></td>
+              <td><b>{{c.name}}</b><small>卡号 #{{c.id}} · 订单 #{{c.orderId}}</small><small>售自 {{c.shopName}}</small></td>
               <td><b>{{c.remaining==null?'不限次':'余 '+c.remaining+' 次'}}</b><small>{{states[c.status]}}</small></td>
               <td class="multiline">{{c.shopNames.join('、')}}<small>{{c.activatedAt?'到期':'激活截止'}} {{time(c.expiresAt)}}</small></td>
               <td><button v-if="canUse(c)" class="small" @click="verify(c)"><BadgeCheck/>核销</button>

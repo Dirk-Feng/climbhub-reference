@@ -1,6 +1,6 @@
 <script setup>
 import {ref} from 'vue'
-import {RefreshCw,Wallet,History} from 'lucide-vue-next'
+import {RefreshCw,Wallet,History} from '@lucide/vue'
 import {api,actor,show,dialog,submit,splitTags,typeName,states,time,useQuery,busy} from './hub'
 import Modal from './Modal.vue'
 import QueryState from './QueryState.vue'
@@ -29,7 +29,7 @@ function save() {
         <div class="row spread"><span>{{typeName[c.type]}} / 卡号 #{{c.id}}</span><span class="badge" :class="c.status">{{states[c.status]}}</span></div>
         <div class="row spread"><h2>{{c.name}}</h2><strong v-if="c.remaining!=null">余 {{c.remaining}} 次</strong></div>
         <span>适用 {{c.shopNames.join('、')}}</span>
-        <span>{{c.activatedAt?'有效至 '+time(c.expiresAt):'请于 '+time(c.activateBy)+' 前激活 · 激活后 '+c.days+' 天'}}</span>
+        <span>{{c.activatedAt?'有效至 '+time(c.expiresAt):'激活截止 '+time(c.activateBy)+' · 激活后 '+c.days+' 天'}}</span>
         <details>
           <summary>订单 #{{c.orderId}} · ¥{{c.price}}</summary>
           <p>{{time(c.purchasedAt)}} · {{c.shopName}} · 会员 #{{c.memberId}}</p>

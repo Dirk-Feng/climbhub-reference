@@ -1,0 +1,213 @@
+#!/usr/bin/env python3
+"""Local-only supervisor for this checkout. Requires Python 3.10+."""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import signal
+import socket
+import subprocess as sp
+import sys
+import time
+from urllib.request import ProxyHandler, build_opener
+
+ROOT = Path(__file__).resolve().parent
+os.chdir(ROOT)
+RUN = ROOT / '.run'
+RUN.mkdir(exist_ok=True)
+WEB = ROOT / 'web'
+COMPOSE = ['docker', 'compose', '-f', str(ROOT/'compose.yaml'), '-p', 'climbhub-reference']
+LOCAL = build_opener(ProxyHandler({}))
+JAR = ROOT/'target/reference-1.0.0.jar'
+VITE = WEB/'node_modules/vite/bin/vite.js'
+MARKER = f'climbhub_reference={ROOT}'
+SERVICES = {
+    'backend': (18740, '/api/health', ['java', '-D'+MARKER, '-jar', str(JAR)]),
+    'assistant': (18741, '/health', [sys.executable, '-X', MARKER, '-m', 'assistant']),
+    'frontend': (18742, '/', ['node', str(VITE), 'preview', '--host', '127.0.0.1', '--port', '18742', '--strictPort'])
+}
+
+
+def run(*args, cwd=ROOT):
+    print('+', *args, flush=True)
+    sp.run(args, cwd=cwd, check=True)
+
+
+def output(*args):
+    return sp.check_output(args, stderr=sp.STDOUT, text=True).strip()
+
+
+def doctor():
+    checks = [('java', '-version'), ('javac', '-version'), ('mvn', '-v'), ('node', '-v'), ('npm', '-v'),
+              ('docker', 'compose', 'version'), ('docker', 'info', '--format', '{{.ServerVersion}}')]
+    print('Python', sys.version.split()[0], '·', ROOT)
+    for args in checks:
+        version = output(*args)
+        print(args[0], version.splitlines()[0])
+        if args[0]=='javac' and not re.search(r'javac 21\b', version):
+            raise SystemExit("请使用 JDK 21，并核对 JAVA_HOME 与 PATH")
+        if args[0]=='node':
+            major, minor, *_ = map(int, version.lstrip('v').split('.'))
+            if (major, minor)<(20,19) or major==21 or (major==22 and minor<12):
+                raise SystemExit("请使用 Node.js 22.12+ 或 20.19+")
+    print('Chromium', shutil.which('chromium') or '端到端测试需在 web 下运行 npx playwright install chromium')
+
+
+def get(port, path):
+    with LOCAL.open(f'http://127.0.0.1:{port}{path}', timeout=3) as response:
+        return response.read()
+
+
+def healthy(name):
+    port, path, _ = SERVICES[name]
+    try:
+        data = get(port, path)
+        if name=='frontend':
+            return b'id="app"' in data and json.loads(get(port, '/api/health'))['ok']
+        return json.loads(data)['ok']
+    except (OSError, ValueError, KeyError):
+        return False
+
+
+def status():
+    ok = True
+    for name in SERVICES:
+        alive = healthy(name)
+        print(name, 'OK' if alive else f'未就绪，查看 .run/{name}.log')
+        ok &= alive
+    if ok:
+        print('北京时间', json.loads(get(18740, '/api/public/clock'))['now'],
+              '· 模型', json.loads(get(18741, '/health'))['mode'])
+        print('岩友 http://127.0.0.1:18742/   商家 http://127.0.0.1:18742/merchant/   平台 http://127.0.0.1:18742/platform/')
+        print('虚构数据 · 模拟支付 · 各入口登录页及 README.md 可查演示身份')
+    return ok
+
+
+def pidfile(name):
+    return RUN / (name+'.pid')
+
+
+def owned(name):
+    if not pidfile(name).exists():
+        return None
+    pid = int(pidfile(name).read_text())
+    if pid<=1:
+        return None
+    cmd = sp.run(['ps','-ww','-p',str(pid),'-o','command='],capture_output=True,text=True).stdout
+    marker = str(VITE)+' preview ' if name=='frontend' else MARKER
+    return pid if marker in cmd else None
+
+
+def stop():
+    for name in reversed(SERVICES):
+        if pid:=owned(name):
+            os.kill(pid,signal.SIGTERM)
+            for _ in range(100):
+                if not owned(name):
+                    break
+                time.sleep(.1)
+            else:
+                raise SystemExit(f'{name} 尚未退出，请检查 .run/{name}.log')
+        pidfile(name).unlink(missing_ok=True)
+
+
+def ensure_free():
+    for port,_,_ in SERVICES.values():
+        with socket.socket() as sock:
+            if sock.connect_ex(('127.0.0.1',port))==0:
+                raise SystemExit(f'端口 {port} 已被占用，未接管外部进程。请检查 ./demo status')
+
+
+def start(name):
+    cmd = SERVICES[name][2]
+    log = RUN/(name+'.log')
+    env = os.environ.copy()
+    if name!='assistant':
+        env = {k:v for k,v in env.items() if not k.startswith('CLIMBHUB_MODEL_')}
+    with log.open('w') as f:
+        p=sp.Popen(cmd, cwd=WEB if name=='frontend' else ROOT, env=env, start_new_session=True,
+                   stdin=sp.DEVNULL, stdout=f, stderr=sp.STDOUT)
+    pidfile(name).write_text(str(p.pid))
+    for _ in range(120):
+        if p.poll() is not None:
+            break
+        if healthy(name):
+            return
+        time.sleep(.5)
+    raise SystemExit(f'{name} 未就绪，请检查 {log}')
+
+
+def up():
+    doctor()
+    stop()
+    ensure_free()
+    run(*COMPOSE, 'up','-d','--wait','db')
+    run('mvn','-B','-ntp','clean','package')
+    run('npm','ci','--no-audit','--no-fund',cwd=WEB)
+    run('npm','run','build',cwd=WEB)
+    for name in SERVICES:
+        start(name)
+    if not status():
+        raise SystemExit(1)
+
+
+def reset():
+    stop()
+    ensure_free()
+    # The named Compose project has only one volume, climbhub-reference_reference-data.
+    run(*COMPOSE,'down','--volumes')
+    up()
+
+
+def verify():
+    if not status():
+        raise SystemExit(1)
+    if json.loads(get(18741,'/health'))['mode']!='offline':
+        raise SystemExit('回归禁止调用真实模型')
+    if not __debug__ or os.getenv('PYTHONOPTIMIZE'):
+        raise SystemExit('请启用 Python 断言')
+    run(sys.executable,'-m','unittest','discover','-s','assistant','-v')
+    run(sys.executable,'evidence/agent/regression.py')
+    run(sys.executable,'tests/visibility.py')
+    run('npm','run','e2e',cwd=WEB)
+    for script in ('tests/schedule.py','tests/governance.py','tests/commerce.py'):
+        run(sys.executable,script)
+    print('PASS · 端到端验收已完成。测试会留下业务记录，使用 ./demo reset --yes 恢复初始演示。')
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('command',choices=['up','down','reset','test','doctor','status'])
+    parser.add_argument('--yes',action='store_true',help='仅对 reset/test，确认清空本项目数据库')
+    args=parser.parse_args()
+    if args.command=='doctor':
+        doctor()
+    elif args.command=='status':
+        run(*COMPOSE,'ps')
+        if not status():
+            sys.exit(1)
+    elif args.command=='up':
+        up()
+    elif args.command=='down':
+        stop()
+        run(*COMPOSE,'stop','db')
+    else:
+        if not args.yes:
+            parser.error('该命令会清空 ClimbHub Reference 专用卷并重建虚构数据，请加 --yes')
+        doctor()
+        if args.command=='test':
+            os.environ.update(CLIMB_TIME='2026-06-10T10:00',CLIMBHUB_MODEL_MODE='offline')
+        reset()
+        if args.command=='test':
+            verify()
+
+
+if __name__=='__main__':
+    try:
+        main()
+    except sp.CalledProcessError as error:
+        sys.exit(f'{error.cmd[0]} 失败，退出码 {error.returncode}。请检查上方输出和 ./demo doctor')
+    except FileNotFoundError as error:
+        sys.exit(f'缺少依赖或文件 {error.filename}，请参阅 README.md')

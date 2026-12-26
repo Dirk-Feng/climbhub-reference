@@ -236,6 +236,50 @@ def review_counts():
     print('PASS time card, own visit only, sample/tag counts, hide/restore, reversal invalidates review and eligibility')
 
 
+def change_at_checkout():
+    offer = merchant(2, 'products', dict(name='同价变更提示', type='COUNT', price=95, uses=4, days=8,
+                                         enabled=True, shopIds=[1, 2]))
+    changed = merchant(2, 'products', offer | dict(shopIds=[2], uses=3))
+    assert changed['revision'] == offer['revision'] + 1
+    merchant(2, 'products', offer, 409)
+    attempt = dict(productId=offer['id'], price=offer['price'], requestId=key(), revision=offer['revision'])
+    api('/pay', attempt, user, 409)
+    assert db("SELECT COUNT(*) FROM orders WHERE request_id='%s'" % attempt['requestId']) == '0'
+    merchant(2, 'products', changed | dict(enabled=False))
+    print('PASS same-price change of scope and uses rejects stale web checkout and update')
+
+
+def concurrent_reversal():
+    card = pay()['card']
+    a = verify(1, card['id'])['visit']
+    action = lambda: reverse(1, a['id'], (200, 409))
+    results = parallel(action, action)
+    assert sorted(code for code, _ in results) == [200, 409]
+    assert wallet_card(card['id']) == card and db_balance(card['id']) == (1, 0, 1)
+    b = verify(2, card['id'])['visit']
+    review = dict(visitId=b['id'],discipline='ROPE',level='5.10a',tags=['耐力'],text='测试')
+    outcome, _ = parallel(lambda: api('/reviews', review, user, (200,409)), lambda: reverse(2, b['id']))
+    if outcome[0] == 200:
+        assert not any(r['id']==outcome[1]['id'] for r in api('/shops/2/reviews')['reviews'])
+    api('/reviews', review, user, 409)
+    assert wallet_card(card['id']) == card and db_balance(card['id']) == (1, 0, 2)
+    print('PASS concurrent reversal restores once, review/reversal race retains no visible feedback')
+
+
+def closed_site():
+    path = '/manage/shops/1/events'
+    event = api(path,dict(start='2026-06-10T09:00',end='2026-06-10T11:00',reason='演示临时闭馆'),shops[1])
+    try:
+        assert api('/public/shops/1')['status'] == 'CLOSED'
+        card = pay()['card']
+        visit = verify(1,card['id'])['visit']
+        reverse(1,visit['id'])
+        assert wallet_card(card['id']) == card
+    finally:
+        api(path+f"/{event['id']}/remove",{},shops[1])
+    print('PASS business hours do not gate sale or verification')
+
+
 def expiry():
     # At the exact boundary an unused card cannot activate. Use only a fixture created in this run.
     card = pay()['card']['id']
@@ -256,3 +300,6 @@ if __name__ == '__main__':
         scope_and_ledger()
         review_counts()
         expiry()
+        concurrent_reversal()
+        closed_site()
+        change_at_checkout()

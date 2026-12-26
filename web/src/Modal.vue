@@ -1,6 +1,6 @@
 <script setup>
 import {onMounted,onUnmounted,ref} from 'vue'
-import {X} from 'lucide-vue-next'
+import {X} from '@lucide/vue'
 import {busy,issue,show} from './hub'
 defineProps({heading:String,locked:Boolean})
 const el=ref(null)

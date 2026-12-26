@@ -38,6 +38,7 @@
           "products": [
             {
               "id": 1,
+              "revision": 1,
               "shopId": 1,
               "name": "双馆畅攀 · 单次票",
               "type": "SINGLE",
@@ -56,6 +57,7 @@
             },
             {
               "id": 2,
+              "revision": 1,
               "shopId": 1,
               "name": "双馆通用 · 5 次卡",
               "type": "COUNT",
@@ -74,6 +76,7 @@
             },
             {
               "id": 3,
+              "revision": 1,
               "shopId": 1,
               "name": "云栖畅攀 · 月卡",
               "type": "TIME",
@@ -136,6 +139,7 @@
           "products": [
             {
               "id": 4,
+              "revision": 1,
               "shopId": 2,
               "name": "江湾畅攀 · 单次票",
               "type": "SINGLE",
@@ -152,6 +156,7 @@
             },
             {
               "id": 5,
+              "revision": 1,
               "shopId": 2,
               "name": "江湾限定 · 5 次卡",
               "type": "COUNT",
@@ -212,6 +217,7 @@
           "products": [
             {
               "id": 7,
+              "revision": 1,
               "shopId": 4,
               "name": "远峰畅攀 · 单次票",
               "type": "SINGLE",
@@ -263,6 +269,7 @@
           "products": [
             {
               "id": 6,
+              "revision": 1,
               "shopId": 3,
               "name": "北岸畅攀 · 单次票",
               "type": "SINGLE",
@@ -300,11 +307,11 @@
           "model": [
             {
               "inputBytes": 963,
-              "ms": 0.2
+              "ms": 0.03
             },
             {
               "inputBytes": 1494,
-              "ms": 0.04
+              "ms": 0.06
             }
           ],
           "calls": [
@@ -312,25 +319,25 @@
               "name": "find_gyms",
               "publicCount": 4,
               "status": "ok",
-              "ms": 47.06,
+              "ms": 196.05,
               "bytes": 285
             },
             {
               "name": "confirm_gym",
               "shopId": 1,
               "status": "ok",
-              "ms": 25.18,
+              "ms": 35.19,
               "bytes": 15
             }
           ],
           "status": "ok",
-          "clockMs": 11.92,
+          "clockMs": 14.38,
           "toolCount": 3,
           "schemaBytes": 881,
           "at": "2026-06-11T15:00",
           "until": "2026-06-11T16:00",
           "sport": "抱石",
-          "ms": 84.71,
+          "ms": 248.73,
           "callCount": 2
         }
       }
@@ -364,6 +371,7 @@
           "products": [
             {
               "id": 1,
+              "revision": 1,
               "shopId": 1,
               "name": "双馆畅攀 · 单次票",
               "type": "SINGLE",
@@ -382,6 +390,7 @@
             },
             {
               "id": 2,
+              "revision": 1,
               "shopId": 1,
               "name": "双馆通用 · 5 次卡",
               "type": "COUNT",
@@ -400,6 +409,7 @@
             },
             {
               "id": 3,
+              "revision": 1,
               "shopId": 1,
               "name": "云栖畅攀 · 月卡",
               "type": "TIME",
@@ -462,6 +472,7 @@
           "products": [
             {
               "id": 4,
+              "revision": 1,
               "shopId": 2,
               "name": "江湾畅攀 · 单次票",
               "type": "SINGLE",
@@ -478,6 +489,7 @@
             },
             {
               "id": 5,
+              "revision": 1,
               "shopId": 2,
               "name": "江湾限定 · 5 次卡",
               "type": "COUNT",
@@ -538,6 +550,7 @@
           "products": [
             {
               "id": 7,
+              "revision": 1,
               "shopId": 4,
               "name": "远峰畅攀 · 单次票",
               "type": "SINGLE",
@@ -589,6 +602,7 @@
           "products": [
             {
               "id": 6,
+              "revision": 1,
               "shopId": 3,
               "name": "北岸畅攀 · 单次票",
               "type": "SINGLE",
@@ -630,7 +644,7 @@
             },
             {
               "inputBytes": 1407,
-              "ms": 0.15
+              "ms": 0.05
             }
           ],
           "calls": [
@@ -638,25 +652,25 @@
               "name": "find_gyms",
               "publicCount": 4,
               "status": "ok",
-              "ms": 48.24,
+              "ms": 89.51,
               "bytes": 210
             },
             {
               "name": "confirm_gym",
               "shopId": 2,
               "status": "ok",
-              "ms": 28.62,
+              "ms": 36.82,
               "bytes": 15
             }
           ],
           "status": "ok",
-          "clockMs": 14.03,
+          "clockMs": 13.19,
           "toolCount": 3,
           "schemaBytes": 881,
           "at": "2026-06-11T15:00",
           "until": "2026-06-11T16:00",
           "sport": "抱石",
-          "ms": 92.08,
+          "ms": 141.78,
           "callCount": 2
         }
       }
@@ -690,6 +704,7 @@
           "products": [
             {
               "id": 1,
+              "revision": 1,
               "shopId": 1,
               "name": "双馆畅攀 · 单次票",
               "type": "SINGLE",
@@ -708,6 +723,7 @@
             },
             {
               "id": 2,
+              "revision": 1,
               "shopId": 1,
               "name": "双馆通用 · 5 次卡",
               "type": "COUNT",
@@ -726,6 +742,7 @@
             },
             {
               "id": 3,
+              "revision": 1,
               "shopId": 1,
               "name": "云栖畅攀 · 月卡",
               "type": "TIME",
@@ -788,6 +805,7 @@
           "products": [
             {
               "id": 4,
+              "revision": 1,
               "shopId": 2,
               "name": "江湾畅攀 · 单次票",
               "type": "SINGLE",
@@ -804,6 +822,7 @@
             },
             {
               "id": 5,
+              "revision": 1,
               "shopId": 2,
               "name": "江湾限定 · 5 次卡",
               "type": "COUNT",
@@ -864,6 +883,7 @@
           "products": [
             {
               "id": 7,
+              "revision": 1,
               "shopId": 4,
               "name": "远峰畅攀 · 单次票",
               "type": "SINGLE",
@@ -915,6 +935,7 @@
           "products": [
             {
               "id": 6,
+              "revision": 1,
               "shopId": 3,
               "name": "北岸畅攀 · 单次票",
               "type": "SINGLE",
@@ -952,11 +973,11 @@
           "model": [
             {
               "inputBytes": 963,
-              "ms": 0.03
+              "ms": 0.02
             },
             {
               "inputBytes": 1494,
-              "ms": 0.1
+              "ms": 0.05
             }
           ],
           "calls": [
@@ -964,25 +985,25 @@
               "name": "find_gyms",
               "publicCount": 4,
               "status": "ok",
-              "ms": 101.91,
+              "ms": 39.49,
               "bytes": 285
             },
             {
               "name": "confirm_gym",
               "shopId": 1,
               "status": "ok",
-              "ms": 33.5,
+              "ms": 21.36,
               "bytes": 15
             }
           ],
           "status": "ok",
-          "clockMs": 14.91,
+          "clockMs": 10.73,
           "toolCount": 3,
           "schemaBytes": 881,
           "at": "2026-06-11T15:00",
           "until": "2026-06-11T16:00",
           "sport": "抱石",
-          "ms": 150.89,
+          "ms": 72.29,
           "callCount": 2
         }
       }
@@ -1016,6 +1037,7 @@
           "products": [
             {
               "id": 1,
+              "revision": 1,
               "shopId": 1,
               "name": "双馆畅攀 · 单次票",
               "type": "SINGLE",
@@ -1034,6 +1056,7 @@
             },
             {
               "id": 2,
+              "revision": 1,
               "shopId": 1,
               "name": "双馆通用 · 5 次卡",
               "type": "COUNT",
@@ -1052,6 +1075,7 @@
             },
             {
               "id": 3,
+              "revision": 1,
               "shopId": 1,
               "name": "云栖畅攀 · 月卡",
               "type": "TIME",
@@ -1114,6 +1138,7 @@
           "products": [
             {
               "id": 4,
+              "revision": 1,
               "shopId": 2,
               "name": "江湾畅攀 · 单次票",
               "type": "SINGLE",
@@ -1130,6 +1155,7 @@
             },
             {
               "id": 5,
+              "revision": 1,
               "shopId": 2,
               "name": "江湾限定 · 5 次卡",
               "type": "COUNT",
@@ -1190,6 +1216,7 @@
           "products": [
             {
               "id": 7,
+              "revision": 1,
               "shopId": 4,
               "name": "远峰畅攀 · 单次票",
               "type": "SINGLE",
@@ -1241,6 +1268,7 @@
           "products": [
             {
               "id": 6,
+              "revision": 1,
               "shopId": 3,
               "name": "北岸畅攀 · 单次票",
               "type": "SINGLE",
@@ -1278,7 +1306,7 @@
           "model": [
             {
               "inputBytes": 962,
-              "ms": 0.02
+              "ms": 0.03
             },
             {
               "inputBytes": 1239,
@@ -1286,39 +1314,39 @@
             },
             {
               "inputBytes": 1697,
-              "ms": 0.04
+              "ms": 0.05
             }
           ],
           "calls": [
             {
               "name": "my_passes",
               "status": "ok",
-              "ms": 29.68,
+              "ms": 32.99,
               "bytes": 63
             },
             {
               "name": "find_gyms",
               "publicCount": 4,
               "status": "ok",
-              "ms": 84.54,
+              "ms": 44.88,
               "bytes": 224
             },
             {
               "name": "confirm_gym",
               "shopId": 2,
               "status": "ok",
-              "ms": 80.14,
+              "ms": 23.54,
               "bytes": 15
             }
           ],
           "status": "ok",
-          "clockMs": 22.03,
+          "clockMs": 10.37,
           "toolCount": 4,
           "schemaBytes": 1145,
           "at": "2026-06-11T15:00",
           "until": "2026-06-11T16:00",
           "sport": "抱石",
-          "ms": 216.91,
+          "ms": 112.69,
           "callCount": 3
         }
       }
@@ -1352,6 +1380,7 @@
           "products": [
             {
               "id": 1,
+              "revision": 1,
               "shopId": 1,
               "name": "双馆畅攀 · 单次票",
               "type": "SINGLE",
@@ -1370,6 +1399,7 @@
             },
             {
               "id": 2,
+              "revision": 1,
               "shopId": 1,
               "name": "双馆通用 · 5 次卡",
               "type": "COUNT",
@@ -1388,6 +1418,7 @@
             },
             {
               "id": 3,
+              "revision": 1,
               "shopId": 1,
               "name": "云栖畅攀 · 月卡",
               "type": "TIME",
@@ -1450,6 +1481,7 @@
           "products": [
             {
               "id": 4,
+              "revision": 1,
               "shopId": 2,
               "name": "江湾畅攀 · 单次票",
               "type": "SINGLE",
@@ -1466,6 +1498,7 @@
             },
             {
               "id": 5,
+              "revision": 1,
               "shopId": 2,
               "name": "江湾限定 · 5 次卡",
               "type": "COUNT",
@@ -1526,6 +1559,7 @@
           "products": [
             {
               "id": 7,
+              "revision": 1,
               "shopId": 4,
               "name": "远峰畅攀 · 单次票",
               "type": "SINGLE",
@@ -1577,6 +1611,7 @@
           "products": [
             {
               "id": 6,
+              "revision": 1,
               "shopId": 3,
               "name": "北岸畅攀 · 单次票",
               "type": "SINGLE",
@@ -1622,39 +1657,39 @@
             },
             {
               "inputBytes": 1697,
-              "ms": 0.04
+              "ms": 0.05
             }
           ],
           "calls": [
             {
               "name": "my_passes",
               "status": "ok",
-              "ms": 24.12,
+              "ms": 19.4,
               "bytes": 63
             },
             {
               "name": "find_gyms",
               "publicCount": 4,
               "status": "ok",
-              "ms": 116.06,
+              "ms": 40.8,
               "bytes": 224
             },
             {
               "name": "confirm_gym",
               "shopId": 2,
               "status": "ok",
-              "ms": 62.99,
+              "ms": 25.36,
               "bytes": 15
             }
           ],
           "status": "ok",
-          "clockMs": 9.76,
+          "clockMs": 12.65,
           "toolCount": 4,
           "schemaBytes": 1145,
           "at": "2026-06-12T15:00",
           "until": "2026-06-12T16:00",
           "sport": "抱石",
-          "ms": 213.41,
+          "ms": 98.67,
           "callCount": 3
         }
       }
@@ -1669,15 +1704,15 @@
       "model": [
         {
           "inputBytes": 965,
-          "ms": 0.04
+          "ms": 0.02
         },
         {
           "inputBytes": 1545,
-          "ms": 0.04
+          "ms": 0.05
         },
         {
           "inputBytes": 1798,
-          "ms": 0.08
+          "ms": 0.07
         }
       ],
       "calls": [
@@ -1685,32 +1720,32 @@
           "name": "find_gyms",
           "publicCount": 4,
           "status": "ok",
-          "ms": 70.7,
+          "ms": 53.15,
           "bytes": 324
         },
         {
           "name": "peer_samples",
           "shopId": 1,
           "status": "ok",
-          "ms": 22.25,
+          "ms": 22.74,
           "bytes": 29
         },
         {
           "name": "confirm_gym",
           "shopId": 1,
           "status": "ok",
-          "ms": 22.91,
+          "ms": 33.9,
           "bytes": 15
         }
       ],
       "status": "ok",
-      "clockMs": 15.86,
+      "clockMs": 10.03,
       "toolCount": 3,
       "schemaBytes": 881,
       "at": "2026-06-11T15:00",
       "until": "2026-06-11T16:00",
       "sport": "抱石",
-      "ms": 134.03,
+      "ms": 120.34,
       "callCount": 3
     }
   },
@@ -1732,18 +1767,18 @@
             "name": "find_gyms",
             "publicCount": 4,
             "status": "ok",
-            "ms": 51.25,
+            "ms": 81.95,
             "bytes": 114
           }
         ],
         "status": "ok",
-        "clockMs": 10.57,
+        "clockMs": 14.79,
         "toolCount": 3,
         "schemaBytes": 881,
         "at": "2026-06-11T15:00",
         "until": "2026-06-11T16:00",
         "sport": "抱石",
-        "ms": 62.07,
+        "ms": 96.99,
         "callCount": 1
       }
     },
@@ -1756,8 +1791,8 @@
         "model": [],
         "calls": [],
         "status": "denied",
-        "clockMs": 9.25,
-        "ms": 9.39,
+        "clockMs": 9.85,
+        "ms": 10.08,
         "callCount": 0
       }
     },
@@ -1770,8 +1805,8 @@
         "model": [],
         "calls": [],
         "status": "clarify",
-        "clockMs": 12.02,
-        "ms": 12.07,
+        "clockMs": 10.26,
+        "ms": 10.28,
         "callCount": 0
       }
     },
@@ -1784,8 +1819,8 @@
         "model": [],
         "calls": [],
         "status": "clarify",
-        "clockMs": 10.93,
-        "ms": 10.95,
+        "clockMs": 9.32,
+        "ms": 9.33,
         "callCount": 0
       }
     },

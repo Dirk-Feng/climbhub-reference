@@ -1,0 +1,77 @@
+{
+  "browser": "Chromium 156.0.8078.79",
+  "clock": "2026-06-10T10:00:00",
+  "mode": "offline",
+  "steps": [
+    "移动端按价格找馆、位置图、墙区与月历",
+    "真实商家页面变更换线，离线模型 + Java 查询依次返回甲、乙、甲，授权和改期后为乙，可直达详情",
+    "岩友 02 模拟购卡、甲核销、评价治理、销售与到店、原店撤销恢复余额并失去评价资格",
+    "乙店共用余额、丙店只读、丁店不可见",
+    "平台开户建馆、负责人改密、员工建档、店长任命授权、店长改密、门店维护墙区、时段、票卡与平台审计"
+  ],
+  "screens": [
+    {
+      "name": "explore-desktop",
+      "viewport": {
+        "width": 1366,
+        "height": 860
+      }
+    },
+    {
+      "name": "explore-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "detail-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "platform",
+      "viewport": {
+        "width": 1366,
+        "height": 860
+      }
+    },
+    {
+      "name": "schedule",
+      "viewport": {
+        "width": 1366,
+        "height": 860
+      }
+    },
+    {
+      "name": "assistant",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "wallet",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "merchant",
+      "viewport": {
+        "width": 1366,
+        "height": 860
+      }
+    },
+    {
+      "name": "ledger",
+      "viewport": {
+        "width": 1366,
+        "height": 860
+      }
+    }
+  ]
+}

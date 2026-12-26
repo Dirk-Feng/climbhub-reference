@@ -1,6 +1,6 @@
 <script setup>
 import {computed,ref,onActivated} from 'vue'
-import {ArrowUpRight, Sparkles, MapPin, SlidersHorizontal, List, Map, Clock3, RefreshCw, X, Search} from 'lucide-vue-next'
+import {ArrowUpRight, Sparkles, MapPin, SlidersHorizontal, List, Map, Clock3, RefreshCw, X, Search} from '@lucide/vue'
 import {api,useQuery,dialog,show,states,time,clock} from './hub'
 import GymArt from './GymArt.vue'
 import Modal from './Modal.vue'

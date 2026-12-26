@@ -1,15 +1,44 @@
-# 参考实现进度
+# ClimbHub Reference 进度与交接
 
-- 第 1 轮已跑通。初始 0218006，独立分支 codex/independent-climbhub。MySQL 8.4.13 空库四次迁移成功，三类账号登录退出、公开找馆、局部换线及越权拒绝已验证。Python 离线模型通过真实 Java 读取甲馆 88 元与 6 月 8 日换线时间。消费者入口首次构建通过。
-- 当前命令（JDK 21、Maven 3.9、Compose、Python 3.10+、Node 22.12+）依次运行 docker compose up -d --wait、mvn spring-boot:run，另开终端 python3 -m assistant smoke、python3 tests/schedule.py。web 下 npm ci、npm run dev。
-- 待完成下一步为接入交易控制器、对话转发、真实并发和回滚检查，随后补齐治理与前端、运行整体验收。暂未验证真实模型。
+仅记录本参考仓库。基线 `0218006`，任务分支 `codex/independent-climbhub`，目标 `main`，不合并。分步提交与实际验证如下。
 
-- 第 1 轮对应 70d2881 已推送。第 2 轮增加交易与对话，执行 python3 tests/commerce.py --core 通过；真实 InnoDB 上最后一次竞争只有一个新请求成功、同键重试不扣次，写入末段外键失败时四表行数不变。另开终端 python3 -m assistant 可通过 /api/chat 进行离线模型对话及短期只读授权。
-- 下一步验证多店治理、评价和对账、人员换任及三端。真实模型仍未调用。
+| 检查点 | 已完成 | 当轮实测 |
+|---|---|---|
+| `70d2881` | 独立 MySQL、权限、公开查询、营业规则、前端找馆和 Python 初次读取 | V1–V4 从空库迁移，Java→MySQL 与 Python→Java 取数，跨主体拒绝、临时闭馆覆盖换线 |
+| `36052c3` | 订单、会员、发卡、核销、撤销、对话桥接 | 真实 InnoDB 最后一次并发、同键重试、故障回滚 |
+| `59ac8b7` | 主体治理、人员、审计、评价统计 | 换任保留店账号，旧会话失效，停用及分级恢复，评价失效，跨店对账 |
+| `94c4c2f` | 三端 Vue 工作流 | npm 构建，390 和 1320 像素视口检查 |
+| `ebf790f` | 只读助手、工具适配和脱敏轨迹 | 离线模型与真实业务接口，五轮推荐甲、乙、甲、乙、乙 |
+| 交付验收 | 增加统一启动、浏览器、同价变更保护、读卡范围及竞争回归 | 见下方证据 |
 
-- 第 2 轮对应 36052c3 已推送。第 3 轮平台、经营授权、评价、对账、换任与审计已接通。python3 tests/governance.py 与 python3 tests/commerce.py 均通过。复核修复换任后的历史姓名、缺少模板时的部分闭馆月历、交易中的会话校验。python3 evidence/agent/regression.py 实测离线模式甲→乙→甲→乙→乙，等完成助手约束解析优化后再保存最终记录。
-- 接下来优先验证商家平台界面、统一脚本、清库重跑、独立审查和交付说明。未联系任何付费模型。
+## 可恢复命令
 
-- 第 3 轮治理与对账对应 59ac8b7。商家和平台桌面入口已接入，web 下 npm run build 成功。已检查 390px、1320px 找馆页。下一步跑 Playwright 全链路与统一启动脚本，复核建议时段及临时凭证交互。
+根目录先执行 `./demo doctor` 与 `./demo up`。查看 `./demo status`，停止用 `./demo down`。依赖、演示账号与体验路线见 [README](README.md)。`CAPTURE=1 ./demo test --yes` 删除并重建本项目专用卷，自动构建和回归。验收后要回到初始演示可用 `./demo reset --yes`。单项复测使用同一套固定时钟演示，不要并发执行会改相同业务数据的套件。
 
-- 94c4c2f 对应三端。助手约束识别、工具选择、反馈分组与受限读取已复测。python3 -m unittest discover -s assistant -v 通过 12 项。python3 evidence/agent/regression.py 在真实业务系统上复现推荐变化与拒绝场景，证据保存在 evidence/agent/roundtrip.json。脚本中的商家操作只在测试客户端执行。下一步统一从空库复跑。
+| 验证 | 命令或证据 |
+|---|---|
+| 营业计算 | `mvn test` 和 `python3 tests/schedule.py` |
+| 账户、审计、隐藏门店及恢复 | `python3 tests/governance.py` 和 `python3 tests/visibility.py` |
+| 交易、并发、撤销与对账 | `python3 tests/commerce.py`，仅测基础链路可加 `--core` |
+| 模型适配与工具异常 | `python3 -m unittest discover -s assistant -v` |
+| 固定时钟的跨语言回归 | `python3 evidence/agent/regression.py` 和 [公开数据复查、工具轨迹与回答](evidence/agent/roundtrip.json) |
+| 三端浏览器 | web 下 `CAPTURE=1 npm run e2e`，见 [流程与视口记录](evidence/screens/browser.json) |
+
+## 独立审查与修复
+
+- 固定店账号换任后，旧审计姓名会跟随新店长变化。V5 在操作当时保存姓名，测试核对换任前后同一行完全相同。
+- 缺模板且只有半天临时闭馆时，旧月历会把整天显示为关闭。已按临时区间并集判断，补测局部和全天。
+- 检查支付与核销行锁、幂等唯一键、卡范围查询和评价流程。发现同价改变权益可能沿用旧页面提交。V6 增加版本校验。首次完整测试捕获 SQL 未更新版本，修复后复跑旧版本的编辑和支付拒绝用例。
+- 助手曾误读跨上午和下午的时间、带符号预算。补充解析和澄清，增加工具总超时、禁用本机读卡重定向与代理。前端已修正账号切换后授权状态、从助手跳转的目标日期、临时凭证展示和首轮过滤请求。
+
+## 代表页面
+
+[手机找馆](evidence/screens/explore-mobile.png) · [详情](evidence/screens/detail-mobile.png) · [推荐](evidence/screens/assistant.png) · [票夹](evidence/screens/wallet.png) · [桌面找馆](evidence/screens/explore-desktop.png) · [核销](evidence/screens/merchant.png) · [营业维护](evidence/screens/schedule.png) · [对账](evidence/screens/ledger.png) · [平台](evidence/screens/platform.png)
+
+## 验收结果和限制
+
+- **实测通过**　[完整输出与空库迁移](evidence/acceptance.txt) 已省略本机路径。Linux x86_64、JDK 21.0.8、Maven 3.9.11、MySQL 8.4.13、Node 24.22.3、Python 3.12.14、Chromium 156。六份 Flyway 迁移、4 项 Java 单测、13 项 Python 测试、5 组三端 Playwright 流程、全部 HTTP 与 MySQL 断言通过。两个独立请求返回 200 和 409，余额 0、有效流水 1、总流水 1。复测另一家店赢得竞争，数据库断言相同。停止重启前后订单均为 16 笔，模拟金额合计 2976 元。
+- **仅离线验证**　助手由模拟模型选择工具，Java、Python 服务和数据读写均实际运行。超时、无效参数和矛盾输入含故障注入。真实模型适配器只做协议替身测试。没有真实模型用量或效果数据。
+- **未验证**　未调用付费服务，未在 macOS Apple Silicon 或其他浏览器实机复测。Flyway 运行时提示其 MySQL 验证版本止于 8.1，本次在 8.4.13 实际迁移成功。真实模型另见 [单独验证命令](assistant/README.md)。
+- **已知边界**　适用于本机单实例。公开查询最多返回 50 家，前台一次最多返回 50 名会员，运营报表按全部历史汇总。中文助手主要支持单城市、单日、单段时窗，复杂表达可能需改问。没有现场开放确认或逐条线路库存，分次查询之间可能有新变更。没有已知阻断本轮体验的缺陷。真实支付、课程等扩展没有实施。
+- **下一步**　复核 PR 时先看 [三项设计取舍](DESIGN.md)、[并发验证](tests/commerce.py) 和 [助手回放](evidence/agent/roundtrip.json)。若更改排期、权益或工具协议，优先从空库重跑上述命令。独立分支交付，保留合并决策给仓库维护者。

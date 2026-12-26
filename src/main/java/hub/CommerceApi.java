@@ -36,7 +36,7 @@ class CommerceApi {
     }
 
     record ProductInput(Long id, Long shopId, String name, String type, int price, Integer uses,
-                        int days, Boolean enabled, List<Long> shopIds, List<String> shopNames) {}
+                        int days, Boolean enabled, List<Long> shopIds, List<String> shopNames, Long revision) {}
 
     @PostMapping("/merchant/{shop}/products")
     @Transactional
@@ -62,13 +62,19 @@ class CommerceApi {
                 throw new Fault(403, "仅限本经营主体门店");
         }
 
-        var p = new Offer(in.id() == null ? 0L : in.id(), shop, in.name().strip(), in.type(), in.price(),
-                          in.uses(), in.days(), in.enabled());
-        if (in.id() == null) {
+        long revision=1;
+        if (in.id()!=null) {
+            Long previous=store.lockOfferForEdit(in.id(),shop);
+            if (previous==null) throw new Fault(404,"本店无此票卡");
+            if (in.revision()!=null && !previous.equals(in.revision())) throw new Fault(409,"票卡已更新，请刷新后编辑");
+            revision=previous+1;
+        }
+        var p = new Offer(in.id()==null ? 0L : in.id(),shop,in.name().strip(),in.type(),in.price(),
+                          in.uses(),in.days(),in.enabled(),revision);
+        if (in.id()==null) {
             store.insertOffer(p);
-            p = new Offer(store.insertedId(), shop, p.name(), p.type(), p.price(), p.uses(), p.days(), p.enabled());
+            p = new Offer(store.insertedId(),shop,p.name(),p.type(),p.price(),p.uses(),p.days(),p.enabled(),revision);
         } else {
-            if (store.lockOfferForEdit(p.id(), shop) == null) throw new Fault(404, "本店无此票卡");
             store.updateOffer(p);
             store.clearScope(p.id());
         }
@@ -81,7 +87,7 @@ class CommerceApi {
         if (id == null || !id.matches("[a-zA-Z0-9_-]{1,80}")) throw new Fault(400, "需要有效请求编号");
     }
 
-    record Payment(long productId, int price, String requestId) {}
+    record Payment(long productId, int price, String requestId, Long revision) {}
 
     @PostMapping("/pay")
     @Transactional
@@ -100,6 +106,7 @@ class CommerceApi {
         var p = store.lockOfferForSale(in.productId());
         if (p == null) throw new Fault(404, "该票卡暂不可购买");
         if (p.price() != in.price()) throw new Fault(409, "票价已变化，请刷新后重新确认");
+        if (in.revision()!=null && p.revision()!=in.revision()) throw new Fault(409,"权益已变化，请刷新后重新确认");
         var now = clock.now();
         store.ensureMember(store.shopOrg(p.shopId()), buyer, now);
         long member = store.insertedId();

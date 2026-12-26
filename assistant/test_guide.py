@@ -4,7 +4,7 @@ import io
 import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from threading import Thread
+from threading import Event, Thread
 from time import sleep
 import unittest
 from unittest.mock import Mock, patch
@@ -157,6 +157,26 @@ class Safety(unittest.TestCase):
             self.assertIsNone(result["shopId"])
             self.assertEqual("conflict", result["trace"]["status"])
             self.assertNotIn(PRIVATE, str(result))
+
+    @patch("assistant.transport.build_opener")
+    def test_deadline_even_when_socket_timeout_is_ignored(self, opener):
+        started, exited, release = Event(), Event(), Event()
+
+        def hang(*args, **kwargs):
+            started.set()
+            release.wait(2)
+            exited.set()
+            return io.BytesIO(b"{}")
+
+        opener.return_value.open.side_effect = hang
+        try:
+            with self.assertRaisesRegex(Failure, "timeout"):
+                fetch(None, monotonic() + 0.15)
+            self.assertTrue(started.is_set())
+            self.assertFalse(exited.is_set())
+        finally:
+            release.set()
+        self.assertTrue(exited.wait(1))
 
     @patch("assistant.transport.build_opener")
     def test_transport_timeout_and_size(self, opener):

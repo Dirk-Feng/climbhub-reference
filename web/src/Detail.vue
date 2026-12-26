@@ -1,6 +1,6 @@
 <script setup>
 import {computed,ref} from 'vue'
-import {ChevronLeft,ChevronRight,MapPin,Megaphone,Clock3,Ticket,CalendarDays,Mountain,Rss} from 'lucide-vue-next'
+import {ChevronLeft,ChevronRight,MapPin,Megaphone,Clock3,Ticket,CalendarDays,Mountain,Rss} from '@lucide/vue'
 import {api,actor,busy,clock,dialog,disciplines,go,show,states,submit,time,typeName,useQuery,shift,today} from './hub'
 import GymArt from './GymArt.vue'
 import QueryState from './QueryState.vue'
@@ -30,7 +30,7 @@ function select(product) {
 function pay() {
   submit(async()=>{
     const {id:productId,price}=selected.value
-    await api('/pay',{productId,price,requestId:requestId.value})
+    await api('/pay',{productId,price,revision:selected.value.revision,requestId:requestId.value})
     go('wallet')
   },'模拟支付成功，票卡已放入票夹')
 }
@@ -46,7 +46,7 @@ function pay() {
         <div class="inset stack">
           <div class="row spread"><h1>{{s.name}}</h1><span class="badge" :class="s.status">{{states[s.status]}}</span></div>
           <p><MapPin/>{{s.city}} · {{s.address}}</p>
-          <div class="row wrapline"><span class="tag" v-for="f in s.facilities" :key="f">{{f}}</span></div>
+          <div class="row wrapline" v-if="s.facilities.length"><small>设施</small><span class="tag" v-for="f in s.facilities" :key="f">{{f}}</span></div>
           <p v-if="s.intro"><b>商家自述</b>　{{s.intro}}</p>
           <p v-if="s.notice" class="notice"><Megaphone/>公告 · {{s.notice}}</p>
           <a class="button lime" href="#tickets" @click.prevent="$refs.tickets.scrollIntoView({behavior:'smooth'})"><Ticket/>查看票卡与模拟购票</a>
@@ -68,6 +68,7 @@ function pay() {
         </div>
         <small>绿色为计划开放，圆点表示特殊安排。点击日期看详情。</small>
         <p><Clock3/>{{chosen}} · {{s.hours?.join(' / ')||s.reason}}</p>
+        <small>{{s.reason}}</small>
         <p v-for="event in day?.events" :key="event.id" class="notice">
           {{s.walls.find(w=>w.id===event.wallId)?.name||'全馆'}} · {{event.reason}}<br>{{time(event.start)}} 至 {{time(event.end)}}
         </p>

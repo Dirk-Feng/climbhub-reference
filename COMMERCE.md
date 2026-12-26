@@ -4,7 +4,7 @@
 
 - 公开 GET /api/shops/{shopId}/products → Product[]，销售店在售产品。商家 GET /api/merchant/{shopId}/products → 全部 Product[] 含停售。
 - 商家 POST /api/merchant/{shopId}/products → Product，Body 同 Product，新增省略 id，更新带 id。范围必须含销售店、同主体。单次票 uses=1，次卡 1~1000，时间卡 uses=null，days=激活后有效天数 1~3650，首次须在购买后30天内激活。价格 1~999999。
-- 岩友 POST /api/pay {productId, price, requestId} → {card:Card, replay:boolean}，模拟确认支付，带展示的单价防改价。每次新购买、新核销生成独立 UUID 字符串，重试复用。
+- 岩友 POST /api/pay {productId, price, requestId, revision?} → {card:Card, replay:boolean}，模拟确认支付，带展示的单价防改价，Web 同时传 revision 防同价改权益。每次新购买、新核销生成独立 UUID 字符串，重试复用。
 - 岩友 GET /api/wallet → {cards:Card[], visits:Visit[]} 新的在前。
 - 商家 GET /api/merchant/{shopId}/members?q= → Member[]，q 可空，按会员名模糊、会员ID或卡ID精确，至多50个本主体会员。
 - 商家 POST /api/merchant/{shopId}/verify {cardId,requestId} → {visit:Visit,replay:boolean}。
@@ -15,7 +15,7 @@
 - 平台 GET /api/platform/reviews → Review[] 全部。POST /api/platform/reviews/{id} {hidden:boolean} → Review。
 
 ```ts
-type Product={id:number,shopId:number,name:string,type:"SINGLE"|"COUNT"|"TIME",price:number,uses:number|null,days:number,shopIds:number[],shopNames:string[],enabled:boolean}
+type Product={id:number,revision:number,shopId:number,name:string,type:"SINGLE"|"COUNT"|"TIME",price:number,uses:number|null,days:number,shopIds:number[],shopNames:string[],enabled:boolean}
 type Card={id:number,orderId:number,memberId:number,shopId:number,shopName:string,name:string,type:"SINGLE"|"COUNT"|"TIME",price:number,uses:number|null,remaining:number|null,days:number,shopIds:number[],shopNames:string[],purchasedAt:string,activatedAt:string|null,activateBy:string,expiresAt:string,status:"UNUSED"|"ACTIVE"|"EXPIRED"|"EXHAUSTED"}
 type Member={id:number,name:string,cards:Card[],visits:Visit[]}
 type Visit={id:number,shopId:number,shopName:string,cardId:number,memberId:number,name:string,usedAt:string,reversed:boolean,reversedAt:string|null,reason:string|null,reviewed:boolean} // name 卡名

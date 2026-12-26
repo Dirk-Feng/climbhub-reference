@@ -26,6 +26,7 @@ class Commerce {
         var shops = store.productShops(p.id(), onlyPublic);
         var result = new LinkedHashMap<String,Object>();
         result.put("id", p.id());
+        result.put("revision", p.revision());
         result.put("shopId", p.shopId());
         result.put("name", p.name());
         result.put("type", p.type());

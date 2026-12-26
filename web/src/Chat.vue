@@ -1,6 +1,6 @@
 <script setup>
 import {nextTick,ref,watch} from 'vue'
-import {ArrowUp,ArrowUpRight,Sparkles,RotateCcw,ShieldCheck} from 'lucide-vue-next'
+import {ArrowUp,ArrowUpRight,Sparkles,RotateCcw,ShieldCheck} from '@lucide/vue'
 import {actor,api,show} from './hub'
 import GymArt from './GymArt.vue'
 
@@ -50,7 +50,7 @@ async function send(message) {
       <div v-else-if="turn.error" class="error">{{turn.error}} <button class="small" @click="send(turn.question)">重试</button></div>
       <p v-else>正在查询最新计划…</p>
     </template>
-    <div ref="bottom" class="stack">
+    <div ref="bottom" class="stack prompt-area">
       <div v-if="thread.length && !waiting" class="row wrapline">
         <button class="small outline" v-for="q in follow" :key="q" @click="send(q)">{{q}}</button>
         <button class="small outline" @click="send(thread.at(-1).question)">再查一次</button>

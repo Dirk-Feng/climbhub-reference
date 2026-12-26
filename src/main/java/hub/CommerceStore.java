@@ -6,14 +6,14 @@ import org.apache.ibatis.annotations.*;
 
 @Mapper
 interface CommerceStore {
-    record Offer(long id, long shopId, String name, String type, int price, Integer uses, int days, boolean enabled) {}
+    record Offer(long id, long shopId, String name, String type, int price, Integer uses, int days, boolean enabled, long revision) {}
     record ShopRef(long id, String name) {}
 
     @Select("SELECT LAST_INSERT_ID()")
     long insertedId();
 
     @Select("""
-        SELECT id,shop_id,name,type,price,uses,days,enabled FROM products
+        SELECT id,shop_id,name,type,price,uses,days,enabled,revision FROM products
         WHERE shop_id=#{shopId} AND (enabled OR NOT #{onlyPublic}) ORDER BY id
         """)
     List<Offer> offers(long shopId, boolean onlyPublic);
@@ -27,7 +27,7 @@ interface CommerceStore {
     @Select("SELECT org_id FROM shops WHERE id=#{shopId}")
     Long shopOrg(long shopId);
 
-    @Select("SELECT id FROM products WHERE id=#{id} AND shop_id=#{shopId} FOR UPDATE")
+    @Select("SELECT revision FROM products WHERE id=#{id} AND shop_id=#{shopId} FOR UPDATE")
     Long lockOfferForEdit(long id, long shopId);
 
     @Insert("""
@@ -37,7 +37,7 @@ interface CommerceStore {
     void insertOffer(Offer p);
 
     @Update("""
-        UPDATE products SET name=#{name},type=#{type},price=#{price},uses=#{uses},days=#{days},enabled=#{enabled}
+        UPDATE products SET name=#{name},type=#{type},price=#{price},uses=#{uses},days=#{days},enabled=#{enabled},revision=#{revision}
         WHERE id=#{id} AND shop_id=#{shopId}
         """)
     void updateOffer(Offer p);
@@ -57,7 +57,7 @@ interface CommerceStore {
     Purchase purchase(long buyer, String requestId);
 
     @Select("""
-        SELECT p.id,p.shop_id,p.name,p.type,p.price,p.uses,p.days,p.enabled
+        SELECT p.id,p.shop_id,p.name,p.type,p.price,p.uses,p.days,p.enabled,p.revision
         FROM products p JOIN shops s ON p.shop_id=s.id JOIN orgs g ON s.org_id=g.id
         WHERE p.id=#{id} AND p.enabled AND s.published AND g.active FOR SHARE
         """)

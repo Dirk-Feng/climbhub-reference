@@ -1,6 +1,6 @@
 <script setup>
-import {computed,ref,watch} from 'vue'
-import {Banknote,CalendarClock,KeyRound,Plus,Ticket,Users,UserRoundCheck,PenLine,Store} from 'lucide-vue-next'
+import {ref,watch} from 'vue'
+import {KeyRound,Plus,Ticket,Users,UserRoundCheck,PenLine,Store} from '@lucide/vue'
 import {api,busy,dialog,show,splitTags,submit,typeName,useQuery} from './hub'
 import Credentials from './Credentials.vue'
 import Modal from './Modal.vue'

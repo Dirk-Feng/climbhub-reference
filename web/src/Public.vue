@@ -1,6 +1,6 @@
 <script setup>
 import {computed,ref,watch} from 'vue'
-import {Compass, Sparkles, Wallet, UserRound, LogOut, ArrowUpRight} from 'lucide-vue-next'
+import {Compass, Sparkles, Wallet, UserRound, LogOut, ArrowUpRight} from '@lucide/vue'
 import {actor,clock,page,show,dialog,submit,login,logout,time} from './hub'
 import Modal from './Modal.vue'
 import Explore from './Explore.vue'

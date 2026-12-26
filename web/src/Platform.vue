@@ -1,6 +1,6 @@
 <script setup>
 import {computed,ref} from 'vue'
-import {Plus,Search,RefreshCw,Building2,Store,ShieldCheck,Eye,EyeOff,KeyRound,PenLine} from 'lucide-vue-next'
+import {Plus,Search,RefreshCw,Building2,Store,ShieldCheck,Eye,EyeOff,KeyRound,PenLine} from '@lucide/vue'
 import {api,busy,dialog,disciplines,show,splitTags,submit,time,useQuery} from './hub'
 import Credentials from './Credentials.vue'
 import Modal from './Modal.vue'
@@ -114,7 +114,7 @@ function execute() {
       </table>
     </div>
   </section>
-  <Credentials v-if="['credentials','receipt'].includes(dialog)" :account="focus.ownerId" :name="focus.username" @updated="reload"/>
+  <Credentials v-if="dialog==='credentials'" :account="focus.ownerId" :name="focus.username" @updated="reload"/>
   <Modal v-if="dialog==='shop'" :heading="focus.id?'更正岩馆资料':'新建岩馆'">
     <form class="stack" @submit.prevent="save">
       <template v-if="!focus.id">

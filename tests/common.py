@@ -1,11 +1,13 @@
 """HTTP tests exercise the packaged Java API and the isolated Compose MySQL."""
 import json
 import subprocess
+from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 def db(sql):
-    return subprocess.run(['docker','compose','exec','-T','db','sh','-c',
+    config = Path(__file__).resolve().parents[1] / 'compose.yaml'
+    return subprocess.run(['docker','compose','-p','climbhub-reference','-f',str(config),'exec','-T','db','sh','-c',
         'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot --default-character-set=utf8mb4 -NB climbhub_reference'],
         input=sql, capture_output=True, text=True, check=True).stdout.strip()
 

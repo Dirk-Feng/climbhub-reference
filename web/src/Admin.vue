@@ -3,8 +3,8 @@ import {computed,ref,watch} from 'vue'
 import {
   Users, ChartNoAxesCombined, CalendarClock, Ticket, KeyRound, Store, BadgeCheck,
   LogOut, ShieldCheck, Building2, MessagesSquare, ScrollText, ArrowRight, RefreshCw
-} from 'lucide-vue-next'
-import {actor,api,area,busy,clearUser,clock,dialog,go,issue,login,logout,page,roles,show,submit,time,title,useQuery} from './hub'
+} from '@lucide/vue'
+import {actor,api,area,busy,clearUser,clock,dialog,login,logout,page,roles,show,submit,time,title,useQuery} from './hub'
 import Modal from './Modal.vue'
 import QueryState from './QueryState.vue'
 import Platform from './Platform.vue'

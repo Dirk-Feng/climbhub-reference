@@ -122,3 +122,6 @@
   .compact h3 { font-size:15px; }
   .pass { padding:18px; }
 }
+@media(max-width:760px) {
+  .prompt-area,.calendar { scroll-margin-block:82px calc(86px + env(safe-area-inset-bottom)); }
+}

@@ -1,6 +1,6 @@
 <script setup>
 import {computed,ref} from 'vue'
-import {CalendarClock,Mountain,Plus,PenLine,RefreshCw,Settings2,Trash2} from 'lucide-vue-next'
+import {CalendarClock,Mountain,Plus,PenLine,RefreshCw,Settings2,Trash2} from '@lucide/vue'
 import {api,busy,clock,dialog,show,shift,splitTags,submit,time,today,useQuery} from './hub'
 import Modal from './Modal.vue'
 import QueryState from './QueryState.vue'
@@ -97,7 +97,7 @@ function remove(path,body,text) {
       </select></label>
       <label>开始时间<input required type="datetime-local" v-model="event.start"></label>
       <label>结束时间<input required type="datetime-local" v-model="event.end" :min="event.start"></label>
-      <label>原因<input required v-model.trim="event.reason" maxlength="200"></label>
+      <label>原因<input required v-model.trim="event.reason" maxlength="160"></label>
       <button :disabled="busy">保存安排</button>
     </form>
   </Modal>
