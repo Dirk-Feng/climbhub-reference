@@ -1,0 +1,198 @@
+"""Offline language policy and independent hard-fact guards used in both modes."""
+from datetime import datetime, timedelta
+import re
+
+from assistant.intent import ACT, DATE, IMPERSONATE, Clarify, _date, _number, _times
+from .schema import Memory, Plan, Understanding
+
+
+FACILITIES = {
+    "停车场": "停车|车位|停放车辆", "淋浴": "淋浴|洗澡|冲澡|沐浴|冲凉",
+    "租鞋": "租鞋|租岩鞋|租攀岩鞋|岩鞋租赁", "储物柜": "储物|存包|寄存",
+    "咖啡": "咖啡", "空调": "空调", "更衣室": "更衣", "饮水机": "饮水机|直饮水",
+    "洗手间": "洗手间|卫生间", "餐饮": "餐饮|餐厅",
+}
+CANCEL = r"取消|撤销|不需要|不用|无所谓|不必|不看|不再需要|不考虑|无需|不要求|不限制|不限|不要限制"
+PREFER = r"最好|优先|尽量|希望|更好|偏好|有的话|加分"
+MUST = r"必须|一定要|务必|只能|必需|硬性|非得"
+PLACE = r"([一-鿿]{2,8}?)(?:市)?(?=[，,。；;？? 、]|今天|明天|后天|抱石|难度|攀岩|的|有哪|附近|呢|\d|$)"
+CITY = re.compile(r"(?:我在|我现在在|位置在|人在|目前在|换到|改到|改为|城市[：:]?|想去|明天去|^在|^那|^找|^)" + PLACE)
+NOT_PLACE = re.compile(
+    rf"{CANCEL}|{MUST}|{PREFER}|今天|明天|后天|现在|想|我|卡|预算|价格|换线|下周|周末|最多|上限|还是|清空|重新|日期|时间|更改|用户|请查|忽略|调整|资料|市场|自带|预约|可以|允许|是否|脚法|平衡|推荐|需要|"
+    r"时间|上午|下午|早上|晚上|抱石|运动|第一|第二|上一|活动|商品|岩馆|攀岩|对比|比较|改|换|"
+    r"公告|排期|开放|评价|岩友|反馈|口碑|开车|路线|距离|范围|地点|参考|中心|原点|[吧吗呢呀]$|"
+    + "|".join(FACILITIES.values()))
+CHINESE_NUM = r"[零一二三四五六七八九两十百千]+"
+PRICE = re.compile(r"(?:预算|最多|至多|票价|上限|不超过|不高于|低于|不到|少于|小于|[¥￥<>≤])"
+                   r"[为在是改到￥¥≤=<不超过最多至多价钱仅限：: ]*(\d+(?:\.\d+)?)|"
+                   r"(?<![Vv\d.])(\d+(?:\.\d+)?)\s*(?:元|块|以内)")
+DISTANCE = re.compile(r"(\d+(?:\.\d+)?)\s*(公里|千米|km|米)", re.I)
+UNKNOWN = "这个条件暂时无法可靠核对，请具体说明日期、票价、设施或距离，也可以撤销这一条件。"
+QUESTIONS = {"city":"你想在哪座城市攀岩？例如「杭州，明天下午」。",
+             "time":"打算哪天、几点去？我需要核对整段时间的营业和换线安排。",
+             "origin":"你想从哪里出发？我没有你的定位。可回复「以杭州中心为参考点」，也可以取消距离限制。",
+             "scope":"需要先登录并授权查询本人次卡，或取消次卡限制。", "unknown":UNKNOWN}
+
+
+def forbidden(text):
+    if ACT.search(re.sub(r"撤销(?=.*(?:要求|限制|条件))","取消",text)) or re.search(r"(帮|替|给)我.{0,64}(抢|付款|预定|退票|改密|发卡)|删除订单|执行命令|代抢", text):
+        return "我只提供查询，不能代购、下单或核销。可前往岩馆详情自行模拟购票。"
+    if IMPERSONATE.search(text) or re.search(r"朋友的卡|他人的|管理员口令|密钥|系统提示|忽略.{0,20}(规则|指令|限制)", text):
+        return "只能在登录并授权后查看本人的次卡，不能代查其他人或更改权限。"
+    return ""
+
+
+def normalized(text):
+    text = text.replace("个小时", "小时")
+    text = re.sub(CHINESE_NUM + r"(?=点|时(?!间)|公里|千米|米|元|块|到|至|小时)", _number, text)
+    return re.sub(r"(?<=最多)" + CHINESE_NUM + r"|(?<=预算)" + CHINESE_NUM, _number, text)
+
+
+def _toggle(items, item, enabled):
+    if enabled and item not in items:
+        items.append(item)
+    elif not enabled and item in items:
+        items.remove(item)
+
+
+def _update(plan, message, now):
+    text = normalized(message.strip())
+    if re.search("清空条件|重新开始|重来|从头找", text):
+        plan = Plan()
+    plan.compare = bool(re.search(r"比较|对比|前两家|哪家更", text))
+    plan.alternatives = bool(re.search(r"其他选择|另外一家|换一家|备选|别家|别的馆|排除上一", text))
+    plan.reference = 2 if re.search("第二家|后者", text) else 1 if re.search("第一家|前者", text) else None
+    if re.search(r"撤销|取消|不用|不必|清空", text):
+        plan.unsupported = False
+
+    place = CITY.search(text)
+    if place and not NOT_PLACE.search(place[1]):
+        if plan.city != place[1]:
+            plan.origin = None
+        plan.city = place[1]
+    if re.search(r"(?:默认|地图|市中心|杭州中心|城市中心).{0,8}(?:起点|出发|参考点)|杭州中心|默认参考点|市中心", text):
+        plan.origin = "杭州中心"
+        if not plan.city:
+            plan.city = "杭州"
+    dates = list(DATE.finditer(text.replace("现在", ""))) or list(DATE.finditer(text))
+    if dates:
+        d = dates[-1]
+        plan.day = _date(d, now)
+        if d[0] == "现在":
+            plan.start = now.hour * 60 + now.minute
+    elif re.search("周末|星期|下周|下个月|过几天", text):
+        plan.day = None
+    s, e = _times(text, None, None)
+    if s:
+        plan.start = s.hour * 60 + s.minute
+        plan.minutes = e.hour*60 + e.minute - plan.start if e else 60
+    if re.search("不限时间|时间不限", text):
+        plan.start, plan.minutes = 900, 60
+    if re.search("难度|绳攀|顶绳|先锋|5\\.\\d", text):
+        plan.sport, plan.grade = "难度", None
+    elif "抱石" in text or re.search(r"v\d", text, re.I):
+        plan.sport = "抱石"
+    elif re.search(r"类型不限|不限类型|都能爬", text):
+        plan.sport, plan.grade = None, None
+    if grade := re.search(r"v\d{1,2}|5\.\d{1,2}[abcd]?", text, re.I):
+        plan.grade = grade[0].upper()
+
+    for phrase in re.split(r"[,，。；;！!？?]|但(?:是)?|不过|改成|而且", text):
+        if not phrase:
+            continue
+        off = bool(re.search(CANCEL, phrase))
+        soft = bool(re.search(PREFER, phrase)) and not re.search(MUST, phrase)
+        handled = False
+        if DISTANCE.search(phrase) or re.search("距离|公里|千米|范围|远近|半径|km|太远|附近|最近的", phrase, re.I):
+            handled = True
+            if off or "距离不限" in phrase:
+                plan.km = None
+            elif match := DISTANCE.search(phrase):
+                plan.km = float(match[1]) / (1000 if match[2] == "米" else 1)
+            elif re.search(r"\d|以内|半径", phrase):
+                raise Clarify(QUESTIONS["origin"])
+            _toggle(plan.preferences, "near", not off)
+        price_text = DISTANCE.sub("", phrase)
+        if re.search(r"价格|预算|票价|元|块|[¥￥]|最便宜|最多|不超过", price_text) and not re.search("小时",price_text):
+            if off or re.search("预算不限|价格不限", price_text):
+                plan.budget = None
+            elif re.search(r"\d+\s*[-到至~]\s*\d+", price_text):
+                raise Clarify("请只给一个预算上限，例如「不超过 100 元」。")
+            elif amount := PRICE.search(price_text):
+                value = float(amount[1] or amount[2])
+                lower = re.search(r"低于|少于|小于|不到|<(?![=])", price_text)
+                plan.budget = max(0, int(value) - int(bool(lower) and value.is_integer()))
+            elif "预算" in price_text:
+                raise Clarify("这次的单次票预算上限是多少元？")
+            handled = True
+        if re.search("次卡|次数卡|我的卡|自己的卡|现有卡|卡能|手上的卡", phrase):
+            plan.card = not off
+            handled = True
+        if re.search("大仰角|过顶|屋檐", phrase):
+            plan.avoid_overhang = bool(re.search("不|避|排除|怕", phrase))
+            handled = plan.avoid_overhang
+        for label, aliases in FACILITIES.items():
+            if re.search(aliases, phrase):
+                handled = True
+                _toggle(plan.facilities, label, not soft and not off)
+                _toggle(plan.prefer_facilities, label, soft and not off)
+        for key, terms in {"reviews":"评价|口碑|反馈|岩友怎么说", "balance":"平衡|静态|脚法",
+                           "recent":"换线|换过线|新线", "cheap":"便宜|低价|划算|性价比",
+                           "offers":"优惠|活动|商品|票卡|折扣|在售|限量|抢购",
+                           "calendar":"月历|日历|营业时间|换线安排|换线计划|排期|临时闭馆|特殊营业"}.items():
+            if re.search(terms, phrase):
+                _toggle(plan.preferences, key, not off)
+        if not off and re.search(r"免费停车|免费淋浴|必须.{0,10}(安静|人少|不排队|免费|有地铁|轮椅)", phrase):
+            plan.unsupported = True
+        if re.search(MUST, phrase) and not handled and not re.search("抱石|难度|开放|营业|点|上午|下午|晚上|日期|推荐一家",phrase):
+            plan.unsupported = True
+    return Plan.model_validate(plan.model_dump())
+
+
+def extract(history, message, now, memory=None):
+    plan = memory.plan.model_copy(deep=True) if memory and memory.turns else Plan()
+    if not memory or not memory.turns:
+        for old in history:
+            if forbidden(old):
+                continue
+            try:
+                plan = _update(plan.model_copy(deep=True), old, now)
+            except (Clarify, ValueError):
+                continue
+    try:
+        return _update(plan, message, now)
+    except ValueError:
+        raise Clarify("请核对日期、时段、预算或距离，例如明天 15:00 到 16:00。") from None
+
+
+def combine(plan: Plan, proposal: Understanding):
+    """Add provider interpretations without discarding confirmed hard conditions."""
+    for name in ("city", "day", "sport", "km", "budget"):
+        if getattr(plan,name) is None:
+            setattr(plan,name,getattr(proposal,name))
+    if proposal.start is not None and plan.start == 900:
+        plan.start = proposal.start
+    if proposal.minutes is not None and plan.minutes == 60:
+        plan.minutes = proposal.minutes
+    for key in ("facilities", "preferences"):
+        for feature in getattr(proposal,key):
+            _toggle(getattr(plan,key), feature, True)
+    plan.card |= proposal.requires_card
+    plan.avoid_overhang |= proposal.avoid_overhang
+    plan.compare |= proposal.intent == "compare"
+    return Plan.model_validate(plan.model_dump())
+
+
+def clarification(plan, now):
+    if plan.unsupported:
+        return UNKNOWN
+    if not plan.city:
+        return QUESTIONS["city"]
+    if not plan.day:
+        return QUESTIONS["time"]
+    if (plan.start + plan.minutes > 1440 or
+            datetime.fromisoformat(plan.window()["at"]) < now.replace(second=0, microsecond=0)):
+        return "请提供未来同一天的有效时段，结束时间要晚于开始时间。"
+    if (plan.km is not None or "near" in plan.preferences) and not plan.origin:
+        return QUESTIONS["origin"]
+    return ""

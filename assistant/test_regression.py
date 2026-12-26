@@ -1,0 +1,19 @@
+"""M0 reproductions. Both assertions use the frozen v1 user question and conditions."""
+import unittest
+from assistant.test_guide import QUESTION
+from assistant.runtime.constraints import extract
+from datetime import datetime
+
+
+class Conditions(unittest.TestCase):
+    def test_parking_addition_does_not_change_city(self):
+        plan = extract([QUESTION], "必须有停车场。", datetime(2026, 6, 10, 10))
+        self.assertEqual("杭州", plan.city)
+        self.assertIn("停车场", plan.facilities)
+
+    def test_distance_needs_reference(self):
+        plan = extract([QUESTION, "必须有停车场。"], "必须在离我 1 公里以内。", datetime(2026, 6, 10, 10))
+        self.assertEqual("杭州", plan.city)
+        self.assertIn("停车场", plan.facilities)
+        self.assertEqual(1, plan.km)
+        self.assertIsNone(plan.origin)

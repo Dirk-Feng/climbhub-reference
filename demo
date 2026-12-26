@@ -23,9 +23,14 @@ LOCAL = build_opener(ProxyHandler({}))
 JAR = ROOT/'target/reference-1.0.0.jar'
 VITE = WEB/'node_modules/vite/bin/vite.js'
 MARKER = f'climbhub_reference={ROOT}'
+PYTHON = str(RUN/'venv/bin/python')
+GATEWAY = 'http://127.0.0.1:18749'
+CADDY = str(ROOT/'infra/Caddyfile')
 SERVICES = {
     'backend': (18740, '/api/health', ['java', '-D'+MARKER, '-jar', str(JAR)]),
-    'assistant': (18741, '/health', [sys.executable, '-X', MARKER, '-m', 'assistant']),
+    'backend2': (18744, '/api/health', ['java','-D'+MARKER,'-jar',str(JAR),'--server.port=18744']),
+    'gateway': (18749, '/api/health', [str(RUN/'caddy/caddy'),'run','--config',CADDY]),
+    'assistant': (18741, '/health', [PYTHON, '-X', MARKER, '-m', 'assistant']),
     'frontend': (18742, '/', ['node', str(VITE), 'preview', '--host', '127.0.0.1', '--port', '18742', '--strictPort'])
 }
 
@@ -78,6 +83,7 @@ def status():
         print(name, 'OK' if alive else f'未就绪，查看 .run/{name}.log')
         ok &= alive
     if ok:
+        print('网关',GATEWAY,'· Java 18740/18744 · Agent 18741 · MySQL 18743 · Redis 18745 · Kafka 18746')
         print('北京时间', json.loads(get(18740, '/api/public/clock'))['now'],
               '· 模型', json.loads(get(18741, '/health'))['mode'])
         print('岩友 http://127.0.0.1:18742/   商家 http://127.0.0.1:18742/merchant/   平台 http://127.0.0.1:18742/platform/')
@@ -96,12 +102,12 @@ def owned(name):
     if pid<=1:
         return None
     cmd = sp.run(['ps','-ww','-p',str(pid),'-o','command='],capture_output=True,text=True).stdout
-    marker = str(VITE)+' preview ' if name=='frontend' else MARKER
+    marker = str(VITE)+' preview ' if name=='frontend' else CADDY if name=='gateway' else MARKER
     return pid if marker in cmd else None
 
 
-def stop():
-    for name in reversed(SERVICES):
+def stop(names=None):
+    for name in reversed(names or SERVICES):
         if pid:=owned(name):
             os.kill(pid,signal.SIGTERM)
             for _ in range(100):
@@ -124,6 +130,10 @@ def start(name):
     cmd = SERVICES[name][2]
     log = RUN/(name+'.log')
     env = os.environ.copy()
+    env.update(CLIMB_DEMO_LOGIN='true',CLIMBHUB_JAVA_URL=GATEWAY+'/api/',CLIMBHUB_GATEWAY=GATEWAY,
+               XDG_CONFIG_HOME=str(RUN/'config'),XDG_DATA_HOME=str(RUN/'data'))
+    if name.startswith('backend'):
+        env.setdefault('JAVA_TOOL_OPTIONS','-XX:ActiveProcessorCount=3 -Xmx512m')
     if name!='assistant':
         env = {k:v for k,v in env.items() if not k.startswith('CLIMBHUB_MODEL_')}
     with log.open('w') as f:
@@ -143,7 +153,10 @@ def up():
     doctor()
     stop()
     ensure_free()
-    run(*COMPOSE, 'up','-d','--wait','db')
+    run(*COMPOSE, 'up','-d','--wait')
+    run(sys.executable,'infra/caddy.py')
+    run(sys.executable,'-m','venv',str(RUN/'venv'))
+    run(PYTHON,'-m','pip','install','--disable-pip-version-check','-q','-r','assistant/requirements.txt')
     run('mvn','-B','-ntp','clean','package')
     run('npm','ci','--no-audit','--no-fund',cwd=WEB)
     run('npm','run','build',cwd=WEB)
@@ -156,7 +169,7 @@ def up():
 def reset():
     stop()
     ensure_free()
-    # The named Compose project has only one volume, climbhub-reference_reference-data.
+    # Only named volumes of this specific Compose project.
     run(*COMPOSE,'down','--volumes')
     up()
 
@@ -168,8 +181,10 @@ def verify():
         raise SystemExit('回归禁止调用真实模型')
     if not __debug__ or os.getenv('PYTHONOPTIMIZE'):
         raise SystemExit('请启用 Python 断言')
-    run(sys.executable,'-m','unittest','discover','-s','assistant','-v')
-    run(sys.executable,'evidence/agent/regression.py')
+    run(PYTHON,'-m','unittest','discover','-s','assistant','-v')
+    run(PYTHON,'-m','assistant','smoke')
+    run(PYTHON,'evidence/agent/regression.py')
+    run(PYTHON,'evidence/agent/evaluate.py')
     run(sys.executable,'tests/visibility.py')
     run('npm','run','e2e',cwd=WEB)
     for script in ('tests/schedule.py','tests/governance.py','tests/commerce.py'):
@@ -192,7 +207,7 @@ def main():
         up()
     elif args.command=='down':
         stop()
-        run(*COMPOSE,'stop','db')
+        run(*COMPOSE,'stop')
     else:
         if not args.yes:
             parser.error('该命令会清空 ClimbHub Reference 专用卷并重建虚构数据，请加 --yes')

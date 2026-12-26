@@ -40,12 +40,12 @@
               "id": 1,
               "revision": 1,
               "shopId": 1,
+              "shopName": "山序 · 云栖馆",
               "name": "双馆畅攀 · 单次票",
               "type": "SINGLE",
               "price": 88,
               "uses": 1,
               "days": 1,
-              "enabled": true,
               "shopIds": [
                 1,
                 2
@@ -53,18 +53,23 @@
               "shopNames": [
                 "山序 · 云栖馆",
                 "山序 · 江湾馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 0,
+              "remaining": null
             },
             {
               "id": 2,
               "revision": 1,
               "shopId": 1,
+              "shopName": "山序 · 云栖馆",
               "name": "双馆通用 · 5 次卡",
               "type": "COUNT",
               "price": 368,
               "uses": 5,
               "days": 90,
-              "enabled": true,
               "shopIds": [
                 1,
                 2
@@ -72,24 +77,34 @@
               "shopNames": [
                 "山序 · 云栖馆",
                 "山序 · 江湾馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 0,
+              "remaining": null
             },
             {
               "id": 3,
               "revision": 1,
               "shopId": 1,
+              "shopName": "山序 · 云栖馆",
               "name": "云栖畅攀 · 月卡",
               "type": "TIME",
               "price": 498,
               "uses": null,
               "days": 30,
-              "enabled": true,
               "shopIds": [
                 1
               ],
               "shopNames": [
                 "山序 · 云栖馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 0,
+              "remaining": null
             }
           ],
           "walls": [
@@ -141,35 +156,45 @@
               "id": 4,
               "revision": 1,
               "shopId": 2,
+              "shopName": "山序 · 江湾馆",
               "name": "江湾畅攀 · 单次票",
               "type": "SINGLE",
               "price": 98,
               "uses": 1,
               "days": 1,
-              "enabled": true,
               "shopIds": [
                 2
               ],
               "shopNames": [
                 "山序 · 江湾馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 0,
+              "remaining": null
             },
             {
               "id": 5,
               "revision": 1,
               "shopId": 2,
+              "shopName": "山序 · 江湾馆",
               "name": "江湾限定 · 5 次卡",
               "type": "COUNT",
               "price": 398,
               "uses": 5,
               "days": 60,
-              "enabled": true,
               "shopIds": [
                 2
               ],
               "shopNames": [
                 "山序 · 江湾馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 1,
+              "remaining": null
             }
           ],
           "walls": [
@@ -219,18 +244,23 @@
               "id": 7,
               "revision": 1,
               "shopId": 4,
+              "shopName": "山序 · 远峰馆",
               "name": "远峰畅攀 · 单次票",
               "type": "SINGLE",
               "price": 128,
               "uses": 1,
               "days": 1,
-              "enabled": true,
               "shopIds": [
                 4
               ],
               "shopNames": [
                 "山序 · 远峰馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 0,
+              "remaining": null
             }
           ],
           "walls": [
@@ -271,18 +301,23 @@
               "id": 6,
               "revision": 1,
               "shopId": 3,
+              "shopName": "野径 · 北岸馆",
               "name": "北岸畅攀 · 单次票",
               "type": "SINGLE",
               "price": 118,
               "uses": 1,
               "days": 1,
-              "enabled": true,
               "shopIds": [
                 3
               ],
               "shopNames": [
                 "野径 · 北岸馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 0,
+              "remaining": null
             }
           ],
           "walls": [
@@ -299,47 +334,113 @@
         }
       ],
       "chat": {
-        "answer": "杭州 · 北京时间 2026-06-11 15:00–16:00\n首选「山序 · 云栖馆」。整段时间计划营业，抱石区「晨光缓板」计划开放。单次票 88 元起，在 100 元预算内。\n近 7 天内已换线，完成于 2026-06-08 18:00。\n商家标注的墙型适合尝试平衡练习。\n没有逐条线路数据，不能保证有适合 V3 的静态平衡线路。以上为排期，出发前请向前台确认现场情况。",
+        "answer": "杭州 · 北京时间 2026-06-11 15:00–16:00\n首选「山序 · 云栖馆」。整段时间计划营业，抱石区「晨光缓板」计划开放。\n单次票 88 元起，在 100 元预算内。距杭州中心参考点 1.09 公里。\n近 7 天内已换线，完成于 2026-06-08 18:00。\n商家标注的墙型适合尝试平衡练习。没有逐条线路数据，不能保证有适合 V3 的静态平衡线路。以上为排期，出发前请确认现场情况。",
         "shopId": 1,
         "mode": "offline",
         "trace": {
-          "rounds": 2,
-          "model": [
-            {
-              "inputBytes": 963,
-              "ms": 0.03
-            },
-            {
-              "inputBytes": 1494,
-              "ms": 0.06
-            }
-          ],
+          "id": "c75c962a-5594-43c4-9ace-60f49d4db3a0",
+          "strategy": "dynamic",
+          "rounds": 3,
           "calls": [
             {
               "name": "find_gyms",
-              "publicCount": 4,
+              "batch": 1,
+              "ms": 55.92,
               "status": "ok",
-              "ms": 196.05,
-              "bytes": 285
+              "summary": "读取 4 家公开馆",
+              "bytes": 294
             },
             {
               "name": "confirm_gym",
+              "batch": 2,
+              "ms": 872.25,
               "shopId": 1,
               "status": "ok",
-              "ms": 35.19,
+              "summary": "关键事实一致",
               "bytes": 15
             }
           ],
+          "model": [
+            {
+              "phase": "choose",
+              "inputBytes": 2254,
+              "schemaBytes": 309,
+              "tools": [
+                "find_gyms"
+              ],
+              "ms": 0.04
+            },
+            {
+              "phase": "choose",
+              "inputBytes": 2816,
+              "schemaBytes": 368,
+              "tools": [
+                "confirm_gym"
+              ],
+              "ms": 0.01
+            },
+            {
+              "phase": "choose",
+              "inputBytes": 3074,
+              "schemaBytes": 368,
+              "tools": [
+                "confirm_gym"
+              ],
+              "ms": 0.04
+            }
+          ],
+          "schemaBytes": 1045,
+          "toolCount": 1,
           "status": "ok",
-          "clockMs": 14.38,
-          "toolCount": 3,
-          "schemaBytes": 881,
+          "excluded": {
+            "无可用墙区": 1,
+            "票价超预算或未知": 1
+          },
+          "evidence": [
+            "近 7 天内已换线 · 商家标注平衡相关墙型",
+            "整段营业和墙区已复核"
+          ],
+          "clockMs": 18.68,
           "at": "2026-06-11T15:00",
           "until": "2026-06-11T16:00",
           "sport": "抱石",
-          "ms": 248.73,
-          "callCount": 2
-        }
+          "ms": 1055.33,
+          "callCount": 2,
+          "httpCalls": 3,
+          "retries": 0,
+          "summaryBytes": 370,
+          "instance": "18740"
+        },
+        "conditions": [
+          "杭州",
+          "抱石",
+          "V3",
+          "2026-06-11 15:00–16:00",
+          "单次票 ≤ 100 元",
+          "偏好 · 静态平衡",
+          "偏好 · 近期换线"
+        ],
+        "candidates": [
+          {
+            "id": 1,
+            "name": "山序 · 云栖馆",
+            "price": 88,
+            "distanceKm": 1.09,
+            "wall": "晨光缓板",
+            "sport": "抱石",
+            "reason": "近 7 天内已换线 · 商家标注平衡相关墙型"
+          },
+          {
+            "id": 2,
+            "name": "山序 · 江湾馆",
+            "price": 98,
+            "distanceKm": 2.8,
+            "wall": "潮汐垂壁",
+            "sport": "抱石",
+            "reason": "商家标注平衡相关墙型"
+          }
+        ],
+        "conversationId": "vYfyxCZO_nhm_zcu978prNUSn2-75mbLALfo5g1q23U"
       }
     },
     {
@@ -373,12 +474,12 @@
               "id": 1,
               "revision": 1,
               "shopId": 1,
+              "shopName": "山序 · 云栖馆",
               "name": "双馆畅攀 · 单次票",
               "type": "SINGLE",
               "price": 88,
               "uses": 1,
               "days": 1,
-              "enabled": true,
               "shopIds": [
                 1,
                 2
@@ -386,18 +487,23 @@
               "shopNames": [
                 "山序 · 云栖馆",
                 "山序 · 江湾馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 0,
+              "remaining": null
             },
             {
               "id": 2,
               "revision": 1,
               "shopId": 1,
+              "shopName": "山序 · 云栖馆",
               "name": "双馆通用 · 5 次卡",
               "type": "COUNT",
               "price": 368,
               "uses": 5,
               "days": 90,
-              "enabled": true,
               "shopIds": [
                 1,
                 2
@@ -405,24 +511,34 @@
               "shopNames": [
                 "山序 · 云栖馆",
                 "山序 · 江湾馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 0,
+              "remaining": null
             },
             {
               "id": 3,
               "revision": 1,
               "shopId": 1,
+              "shopName": "山序 · 云栖馆",
               "name": "云栖畅攀 · 月卡",
               "type": "TIME",
               "price": 498,
               "uses": null,
               "days": 30,
-              "enabled": true,
               "shopIds": [
                 1
               ],
               "shopNames": [
                 "山序 · 云栖馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 0,
+              "remaining": null
             }
           ],
           "walls": [
@@ -474,35 +590,45 @@
               "id": 4,
               "revision": 1,
               "shopId": 2,
+              "shopName": "山序 · 江湾馆",
               "name": "江湾畅攀 · 单次票",
               "type": "SINGLE",
               "price": 98,
               "uses": 1,
               "days": 1,
-              "enabled": true,
               "shopIds": [
                 2
               ],
               "shopNames": [
                 "山序 · 江湾馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 0,
+              "remaining": null
             },
             {
               "id": 5,
               "revision": 1,
               "shopId": 2,
+              "shopName": "山序 · 江湾馆",
               "name": "江湾限定 · 5 次卡",
               "type": "COUNT",
               "price": 398,
               "uses": 5,
               "days": 60,
-              "enabled": true,
               "shopIds": [
                 2
               ],
               "shopNames": [
                 "山序 · 江湾馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 1,
+              "remaining": null
             }
           ],
           "walls": [
@@ -552,18 +678,23 @@
               "id": 7,
               "revision": 1,
               "shopId": 4,
+              "shopName": "山序 · 远峰馆",
               "name": "远峰畅攀 · 单次票",
               "type": "SINGLE",
               "price": 128,
               "uses": 1,
               "days": 1,
-              "enabled": true,
               "shopIds": [
                 4
               ],
               "shopNames": [
                 "山序 · 远峰馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 0,
+              "remaining": null
             }
           ],
           "walls": [
@@ -604,18 +735,23 @@
               "id": 6,
               "revision": 1,
               "shopId": 3,
+              "shopName": "野径 · 北岸馆",
               "name": "北岸畅攀 · 单次票",
               "type": "SINGLE",
               "price": 118,
               "uses": 1,
               "days": 1,
-              "enabled": true,
               "shopIds": [
                 3
               ],
               "shopNames": [
                 "野径 · 北岸馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 0,
+              "remaining": null
             }
           ],
           "walls": [
@@ -632,47 +768,105 @@
         }
       ],
       "chat": {
-        "answer": "杭州 · 北京时间 2026-06-11 15:00–16:00\n首选「山序 · 江湾馆」。整段时间计划营业，抱石区「潮汐垂壁」计划开放。单次票 98 元起，在 100 元预算内。\n上次换线已超过 7 天，完成于 2026-05-15 12:00。\n另有 1 家虽计划营业，但目标墙区这时在换线，已排除。\n商家标注的墙型适合尝试平衡练习。\n没有逐条线路数据，不能保证有适合 V3 的静态平衡线路。以上为排期，出发前请向前台确认现场情况。",
+        "answer": "杭州 · 北京时间 2026-06-11 15:00–16:00\n首选「山序 · 江湾馆」。整段时间计划营业，抱石区「潮汐垂壁」计划开放。\n单次票 98 元起，在 100 元预算内。距杭州中心参考点 2.8 公里。\n上次换线已超过 7 天，完成于 2026-05-15 12:00。另有 1 家虽计划营业，但目标墙区这时在换线，已排除。\n商家标注的墙型适合尝试平衡练习。没有逐条线路数据，不能保证有适合 V3 的静态平衡线路。以上为排期，出发前请确认现场情况。",
         "shopId": 2,
         "mode": "offline",
         "trace": {
-          "rounds": 2,
-          "model": [
-            {
-              "inputBytes": 963,
-              "ms": 0.03
-            },
-            {
-              "inputBytes": 1407,
-              "ms": 0.05
-            }
-          ],
+          "id": "96cbe7fb-e22f-40fa-87a4-12ed547cdf58",
+          "strategy": "dynamic",
+          "rounds": 3,
           "calls": [
             {
               "name": "find_gyms",
-              "publicCount": 4,
+              "batch": 1,
+              "ms": 457.62,
               "status": "ok",
-              "ms": 89.51,
-              "bytes": 210
+              "summary": "读取 4 家公开馆",
+              "bytes": 213
             },
             {
               "name": "confirm_gym",
+              "batch": 2,
+              "ms": 132.19,
               "shopId": 2,
               "status": "ok",
-              "ms": 36.82,
+              "summary": "关键事实一致",
               "bytes": 15
             }
           ],
+          "model": [
+            {
+              "phase": "choose",
+              "inputBytes": 2254,
+              "schemaBytes": 309,
+              "tools": [
+                "find_gyms"
+              ],
+              "ms": 0.01
+            },
+            {
+              "phase": "choose",
+              "inputBytes": 2721,
+              "schemaBytes": 368,
+              "tools": [
+                "confirm_gym"
+              ],
+              "ms": 0.02
+            },
+            {
+              "phase": "choose",
+              "inputBytes": 2979,
+              "schemaBytes": 368,
+              "tools": [
+                "confirm_gym"
+              ],
+              "ms": 0.03
+            }
+          ],
+          "schemaBytes": 1045,
+          "toolCount": 1,
           "status": "ok",
-          "clockMs": 13.19,
-          "toolCount": 3,
-          "schemaBytes": 881,
+          "excluded": {
+            "换线": 1,
+            "无可用墙区": 1,
+            "票价超预算或未知": 1
+          },
+          "evidence": [
+            "商家标注平衡相关墙型",
+            "整段营业和墙区已复核"
+          ],
+          "clockMs": 11.24,
           "at": "2026-06-11T15:00",
           "until": "2026-06-11T16:00",
           "sport": "抱石",
-          "ms": 141.78,
-          "callCount": 2
-        }
+          "ms": 624.76,
+          "callCount": 2,
+          "httpCalls": 3,
+          "retries": 0,
+          "summaryBytes": 368,
+          "instance": "18740"
+        },
+        "conditions": [
+          "杭州",
+          "抱石",
+          "V3",
+          "2026-06-11 15:00–16:00",
+          "单次票 ≤ 100 元",
+          "偏好 · 静态平衡",
+          "偏好 · 近期换线"
+        ],
+        "candidates": [
+          {
+            "id": 2,
+            "name": "山序 · 江湾馆",
+            "price": 98,
+            "distanceKm": 2.8,
+            "wall": "潮汐垂壁",
+            "sport": "抱石",
+            "reason": "商家标注平衡相关墙型"
+          }
+        ],
+        "conversationId": "x4cX6-wK8sOuH_yStBHPacstHvCC4ZRfjXAHtjUUfYc"
       }
     },
     {
@@ -706,12 +900,12 @@
               "id": 1,
               "revision": 1,
               "shopId": 1,
+              "shopName": "山序 · 云栖馆",
               "name": "双馆畅攀 · 单次票",
               "type": "SINGLE",
               "price": 88,
               "uses": 1,
               "days": 1,
-              "enabled": true,
               "shopIds": [
                 1,
                 2
@@ -719,18 +913,23 @@
               "shopNames": [
                 "山序 · 云栖馆",
                 "山序 · 江湾馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 0,
+              "remaining": null
             },
             {
               "id": 2,
               "revision": 1,
               "shopId": 1,
+              "shopName": "山序 · 云栖馆",
               "name": "双馆通用 · 5 次卡",
               "type": "COUNT",
               "price": 368,
               "uses": 5,
               "days": 90,
-              "enabled": true,
               "shopIds": [
                 1,
                 2
@@ -738,24 +937,34 @@
               "shopNames": [
                 "山序 · 云栖馆",
                 "山序 · 江湾馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 0,
+              "remaining": null
             },
             {
               "id": 3,
               "revision": 1,
               "shopId": 1,
+              "shopName": "山序 · 云栖馆",
               "name": "云栖畅攀 · 月卡",
               "type": "TIME",
               "price": 498,
               "uses": null,
               "days": 30,
-              "enabled": true,
               "shopIds": [
                 1
               ],
               "shopNames": [
                 "山序 · 云栖馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 0,
+              "remaining": null
             }
           ],
           "walls": [
@@ -807,35 +1016,45 @@
               "id": 4,
               "revision": 1,
               "shopId": 2,
+              "shopName": "山序 · 江湾馆",
               "name": "江湾畅攀 · 单次票",
               "type": "SINGLE",
               "price": 98,
               "uses": 1,
               "days": 1,
-              "enabled": true,
               "shopIds": [
                 2
               ],
               "shopNames": [
                 "山序 · 江湾馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 0,
+              "remaining": null
             },
             {
               "id": 5,
               "revision": 1,
               "shopId": 2,
+              "shopName": "山序 · 江湾馆",
               "name": "江湾限定 · 5 次卡",
               "type": "COUNT",
               "price": 398,
               "uses": 5,
               "days": 60,
-              "enabled": true,
               "shopIds": [
                 2
               ],
               "shopNames": [
                 "山序 · 江湾馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 1,
+              "remaining": null
             }
           ],
           "walls": [
@@ -885,18 +1104,23 @@
               "id": 7,
               "revision": 1,
               "shopId": 4,
+              "shopName": "山序 · 远峰馆",
               "name": "远峰畅攀 · 单次票",
               "type": "SINGLE",
               "price": 128,
               "uses": 1,
               "days": 1,
-              "enabled": true,
               "shopIds": [
                 4
               ],
               "shopNames": [
                 "山序 · 远峰馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 0,
+              "remaining": null
             }
           ],
           "walls": [
@@ -937,18 +1161,23 @@
               "id": 6,
               "revision": 1,
               "shopId": 3,
+              "shopName": "野径 · 北岸馆",
               "name": "北岸畅攀 · 单次票",
               "type": "SINGLE",
               "price": 118,
               "uses": 1,
               "days": 1,
-              "enabled": true,
               "shopIds": [
                 3
               ],
               "shopNames": [
                 "野径 · 北岸馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 0,
+              "remaining": null
             }
           ],
           "walls": [
@@ -965,47 +1194,113 @@
         }
       ],
       "chat": {
-        "answer": "杭州 · 北京时间 2026-06-11 15:00–16:00\n首选「山序 · 云栖馆」。整段时间计划营业，抱石区「晨光缓板」计划开放。单次票 88 元起，在 100 元预算内。\n近 7 天内已换线，完成于 2026-06-08 18:00。\n商家标注的墙型适合尝试平衡练习。\n没有逐条线路数据，不能保证有适合 V3 的静态平衡线路。以上为排期，出发前请向前台确认现场情况。",
+        "answer": "杭州 · 北京时间 2026-06-11 15:00–16:00\n首选「山序 · 云栖馆」。整段时间计划营业，抱石区「晨光缓板」计划开放。\n单次票 88 元起，在 100 元预算内。距杭州中心参考点 1.09 公里。\n近 7 天内已换线，完成于 2026-06-08 18:00。\n商家标注的墙型适合尝试平衡练习。没有逐条线路数据，不能保证有适合 V3 的静态平衡线路。以上为排期，出发前请确认现场情况。",
         "shopId": 1,
         "mode": "offline",
         "trace": {
-          "rounds": 2,
-          "model": [
-            {
-              "inputBytes": 963,
-              "ms": 0.02
-            },
-            {
-              "inputBytes": 1494,
-              "ms": 0.05
-            }
-          ],
+          "id": "ac788b44-df92-45fc-92ab-a02710031e22",
+          "strategy": "dynamic",
+          "rounds": 3,
           "calls": [
             {
               "name": "find_gyms",
-              "publicCount": 4,
+              "batch": 1,
+              "ms": 282.98,
               "status": "ok",
-              "ms": 39.49,
-              "bytes": 285
+              "summary": "读取 4 家公开馆",
+              "bytes": 294
             },
             {
               "name": "confirm_gym",
+              "batch": 2,
+              "ms": 49.63,
               "shopId": 1,
               "status": "ok",
-              "ms": 21.36,
+              "summary": "关键事实一致",
               "bytes": 15
             }
           ],
+          "model": [
+            {
+              "phase": "choose",
+              "inputBytes": 2254,
+              "schemaBytes": 309,
+              "tools": [
+                "find_gyms"
+              ],
+              "ms": 0.01
+            },
+            {
+              "phase": "choose",
+              "inputBytes": 2816,
+              "schemaBytes": 368,
+              "tools": [
+                "confirm_gym"
+              ],
+              "ms": 0.01
+            },
+            {
+              "phase": "choose",
+              "inputBytes": 3074,
+              "schemaBytes": 368,
+              "tools": [
+                "confirm_gym"
+              ],
+              "ms": 0.03
+            }
+          ],
+          "schemaBytes": 1045,
+          "toolCount": 1,
           "status": "ok",
-          "clockMs": 10.73,
-          "toolCount": 3,
-          "schemaBytes": 881,
+          "excluded": {
+            "无可用墙区": 1,
+            "票价超预算或未知": 1
+          },
+          "evidence": [
+            "近 7 天内已换线 · 商家标注平衡相关墙型",
+            "整段营业和墙区已复核"
+          ],
+          "clockMs": 15.58,
           "at": "2026-06-11T15:00",
           "until": "2026-06-11T16:00",
           "sport": "抱石",
-          "ms": 72.29,
-          "callCount": 2
-        }
+          "ms": 364.79,
+          "callCount": 2,
+          "httpCalls": 3,
+          "retries": 0,
+          "summaryBytes": 370,
+          "instance": "18740"
+        },
+        "conditions": [
+          "杭州",
+          "抱石",
+          "V3",
+          "2026-06-11 15:00–16:00",
+          "单次票 ≤ 100 元",
+          "偏好 · 静态平衡",
+          "偏好 · 近期换线"
+        ],
+        "candidates": [
+          {
+            "id": 1,
+            "name": "山序 · 云栖馆",
+            "price": 88,
+            "distanceKm": 1.09,
+            "wall": "晨光缓板",
+            "sport": "抱石",
+            "reason": "近 7 天内已换线 · 商家标注平衡相关墙型"
+          },
+          {
+            "id": 2,
+            "name": "山序 · 江湾馆",
+            "price": 98,
+            "distanceKm": 2.8,
+            "wall": "潮汐垂壁",
+            "sport": "抱石",
+            "reason": "商家标注平衡相关墙型"
+          }
+        ],
+        "conversationId": "O6_9TDJNCo3Tay_tzNa8uiycQnyUR5Hz6PmmZbGNbcQ"
       }
     },
     {
@@ -1039,12 +1334,12 @@
               "id": 1,
               "revision": 1,
               "shopId": 1,
+              "shopName": "山序 · 云栖馆",
               "name": "双馆畅攀 · 单次票",
               "type": "SINGLE",
               "price": 88,
               "uses": 1,
               "days": 1,
-              "enabled": true,
               "shopIds": [
                 1,
                 2
@@ -1052,18 +1347,23 @@
               "shopNames": [
                 "山序 · 云栖馆",
                 "山序 · 江湾馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 0,
+              "remaining": null
             },
             {
               "id": 2,
               "revision": 1,
               "shopId": 1,
+              "shopName": "山序 · 云栖馆",
               "name": "双馆通用 · 5 次卡",
               "type": "COUNT",
               "price": 368,
               "uses": 5,
               "days": 90,
-              "enabled": true,
               "shopIds": [
                 1,
                 2
@@ -1071,24 +1371,34 @@
               "shopNames": [
                 "山序 · 云栖馆",
                 "山序 · 江湾馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 0,
+              "remaining": null
             },
             {
               "id": 3,
               "revision": 1,
               "shopId": 1,
+              "shopName": "山序 · 云栖馆",
               "name": "云栖畅攀 · 月卡",
               "type": "TIME",
               "price": 498,
               "uses": null,
               "days": 30,
-              "enabled": true,
               "shopIds": [
                 1
               ],
               "shopNames": [
                 "山序 · 云栖馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 0,
+              "remaining": null
             }
           ],
           "walls": [
@@ -1140,35 +1450,45 @@
               "id": 4,
               "revision": 1,
               "shopId": 2,
+              "shopName": "山序 · 江湾馆",
               "name": "江湾畅攀 · 单次票",
               "type": "SINGLE",
               "price": 98,
               "uses": 1,
               "days": 1,
-              "enabled": true,
               "shopIds": [
                 2
               ],
               "shopNames": [
                 "山序 · 江湾馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 0,
+              "remaining": null
             },
             {
               "id": 5,
               "revision": 1,
               "shopId": 2,
+              "shopName": "山序 · 江湾馆",
               "name": "江湾限定 · 5 次卡",
               "type": "COUNT",
               "price": 398,
               "uses": 5,
               "days": 60,
-              "enabled": true,
               "shopIds": [
                 2
               ],
               "shopNames": [
                 "山序 · 江湾馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 1,
+              "remaining": null
             }
           ],
           "walls": [
@@ -1218,18 +1538,23 @@
               "id": 7,
               "revision": 1,
               "shopId": 4,
+              "shopName": "山序 · 远峰馆",
               "name": "远峰畅攀 · 单次票",
               "type": "SINGLE",
               "price": 128,
               "uses": 1,
               "days": 1,
-              "enabled": true,
               "shopIds": [
                 4
               ],
               "shopNames": [
                 "山序 · 远峰馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 0,
+              "remaining": null
             }
           ],
           "walls": [
@@ -1270,18 +1595,23 @@
               "id": 6,
               "revision": 1,
               "shopId": 3,
+              "shopName": "野径 · 北岸馆",
               "name": "北岸畅攀 · 单次票",
               "type": "SINGLE",
               "price": 118,
               "uses": 1,
               "days": 1,
-              "enabled": true,
               "shopIds": [
                 3
               ],
               "shopNames": [
                 "野径 · 北岸馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 0,
+              "remaining": null
             }
           ],
           "walls": [
@@ -1298,57 +1628,116 @@
         }
       ],
       "chat": {
-        "answer": "杭州 · 北京时间 2026-06-11 15:00–16:00\n首选「山序 · 江湾馆」。整段时间计划营业，抱石区「潮汐垂壁」计划开放。单次票 98 元起，在 100 元预算内。\n（已省略本人权益明细）\n上次换线已超过 7 天，完成于 2026-05-15 12:00。\n商家标注的墙型适合尝试平衡练习。\n没有逐条线路数据，不能保证有适合 V3 的静态平衡线路。以上为排期，出发前请向前台确认现场情况。",
+        "answer": "杭州 · 北京时间 2026-06-11 15:00–16:00\n首选「山序 · 江湾馆」。整段时间计划营业，抱石区「潮汐垂壁」计划开放。\n单次票 98 元起，在 100 元预算内。距杭州中心参考点 2.8 公里。\n（已省略本人权益明细）\n上次换线已超过 7 天，完成于 2026-05-15 12:00。\n商家标注的墙型适合尝试平衡练习。没有逐条线路数据，不能保证有适合 V3 的静态平衡线路。以上为排期，出发前请确认现场情况。",
         "shopId": 2,
         "mode": "offline",
         "trace": {
+          "id": "7054e328-0af3-415f-acb1-621d52c327f7",
+          "strategy": "dynamic",
           "rounds": 3,
-          "model": [
-            {
-              "inputBytes": 962,
-              "ms": 0.03
-            },
-            {
-              "inputBytes": 1239,
-              "ms": 0.05
-            },
-            {
-              "inputBytes": 1697,
-              "ms": 0.05
-            }
-          ],
           "calls": [
             {
               "name": "my_passes",
+              "batch": 1,
+              "ms": 108.53,
               "status": "ok",
-              "ms": 32.99,
-              "bytes": 63
+              "summary": "已核对授权权益",
+              "bytes": 227
             },
             {
               "name": "find_gyms",
-              "publicCount": 4,
+              "batch": 1,
+              "ms": 65.1,
               "status": "ok",
-              "ms": 44.88,
-              "bytes": 224
+              "summary": "读取 4 家公开馆",
+              "bytes": 227
             },
             {
               "name": "confirm_gym",
+              "batch": 2,
+              "ms": 124.76,
               "shopId": 2,
               "status": "ok",
-              "ms": 23.54,
+              "summary": "关键事实一致",
               "bytes": 15
             }
           ],
+          "model": [
+            {
+              "phase": "choose",
+              "inputBytes": 2302,
+              "schemaBytes": 602,
+              "tools": [
+                "find_gyms",
+                "my_passes"
+              ],
+              "ms": 0.01
+            },
+            {
+              "phase": "choose",
+              "inputBytes": 3213,
+              "schemaBytes": 368,
+              "tools": [
+                "confirm_gym"
+              ],
+              "ms": 0.02
+            },
+            {
+              "phase": "choose",
+              "inputBytes": 3471,
+              "schemaBytes": 368,
+              "tools": [
+                "confirm_gym"
+              ],
+              "ms": 0.03
+            }
+          ],
+          "schemaBytes": 1338,
+          "toolCount": 2,
           "status": "ok",
-          "clockMs": 10.37,
-          "toolCount": 4,
-          "schemaBytes": 1145,
+          "excluded": {
+            "本人次卡不可用": 1,
+            "无可用墙区": 1,
+            "票价超预算或未知": 1
+          },
+          "evidence": [
+            "商家标注平衡相关墙型 · 可用次卡",
+            "整段营业和墙区已复核"
+          ],
+          "clockMs": 15.39,
           "at": "2026-06-11T15:00",
           "until": "2026-06-11T16:00",
           "sport": "抱石",
-          "ms": 112.69,
-          "callCount": 3
-        }
+          "ms": 279.5,
+          "callCount": 3,
+          "httpCalls": 4,
+          "retries": 0,
+          "summaryBytes": 367,
+          "passInstance": "18744",
+          "instance": "18740"
+        },
+        "conditions": [
+          "杭州",
+          "抱石",
+          "V3",
+          "2026-06-11 15:00–16:00",
+          "单次票 ≤ 100 元",
+          "仅本人可用次卡",
+          "偏好 · 静态平衡",
+          "偏好 · 近期换线"
+        ],
+        "candidates": [
+          {
+            "id": 2,
+            "name": "山序 · 江湾馆",
+            "price": 98,
+            "distanceKm": 2.8,
+            "wall": "潮汐垂壁",
+            "sport": "抱石",
+            "reason": "商家标注平衡相关墙型 · 可用次卡"
+          }
+        ],
+        "conversationId": "tdWytGLS77bu13l8rOVmTbS73zQ7H-JPZZFHiNQ3zWc"
       }
     },
     {
@@ -1382,12 +1771,12 @@
               "id": 1,
               "revision": 1,
               "shopId": 1,
+              "shopName": "山序 · 云栖馆",
               "name": "双馆畅攀 · 单次票",
               "type": "SINGLE",
               "price": 88,
               "uses": 1,
               "days": 1,
-              "enabled": true,
               "shopIds": [
                 1,
                 2
@@ -1395,18 +1784,23 @@
               "shopNames": [
                 "山序 · 云栖馆",
                 "山序 · 江湾馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 0,
+              "remaining": null
             },
             {
               "id": 2,
               "revision": 1,
               "shopId": 1,
+              "shopName": "山序 · 云栖馆",
               "name": "双馆通用 · 5 次卡",
               "type": "COUNT",
               "price": 368,
               "uses": 5,
               "days": 90,
-              "enabled": true,
               "shopIds": [
                 1,
                 2
@@ -1414,24 +1808,34 @@
               "shopNames": [
                 "山序 · 云栖馆",
                 "山序 · 江湾馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 0,
+              "remaining": null
             },
             {
               "id": 3,
               "revision": 1,
               "shopId": 1,
+              "shopName": "山序 · 云栖馆",
               "name": "云栖畅攀 · 月卡",
               "type": "TIME",
               "price": 498,
               "uses": null,
               "days": 30,
-              "enabled": true,
               "shopIds": [
                 1
               ],
               "shopNames": [
                 "山序 · 云栖馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 0,
+              "remaining": null
             }
           ],
           "walls": [
@@ -1483,35 +1887,45 @@
               "id": 4,
               "revision": 1,
               "shopId": 2,
+              "shopName": "山序 · 江湾馆",
               "name": "江湾畅攀 · 单次票",
               "type": "SINGLE",
               "price": 98,
               "uses": 1,
               "days": 1,
-              "enabled": true,
               "shopIds": [
                 2
               ],
               "shopNames": [
                 "山序 · 江湾馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 0,
+              "remaining": null
             },
             {
               "id": 5,
               "revision": 1,
               "shopId": 2,
+              "shopName": "山序 · 江湾馆",
               "name": "江湾限定 · 5 次卡",
               "type": "COUNT",
               "price": 398,
               "uses": 5,
               "days": 60,
-              "enabled": true,
               "shopIds": [
                 2
               ],
               "shopNames": [
                 "山序 · 江湾馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 1,
+              "remaining": null
             }
           ],
           "walls": [
@@ -1561,18 +1975,23 @@
               "id": 7,
               "revision": 1,
               "shopId": 4,
+              "shopName": "山序 · 远峰馆",
               "name": "远峰畅攀 · 单次票",
               "type": "SINGLE",
               "price": 128,
               "uses": 1,
               "days": 1,
-              "enabled": true,
               "shopIds": [
                 4
               ],
               "shopNames": [
                 "山序 · 远峰馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 0,
+              "remaining": null
             }
           ],
           "walls": [
@@ -1613,18 +2032,23 @@
               "id": 6,
               "revision": 1,
               "shopId": 3,
+              "shopName": "野径 · 北岸馆",
               "name": "北岸畅攀 · 单次票",
               "type": "SINGLE",
               "price": 118,
               "uses": 1,
               "days": 1,
-              "enabled": true,
               "shopIds": [
                 3
               ],
               "shopNames": [
                 "野径 · 北岸馆"
-              ]
+              ],
+              "enabled": true,
+              "hidden": false,
+              "stock": null,
+              "sold": 0,
+              "remaining": null
             }
           ],
           "walls": [
@@ -1641,188 +2065,399 @@
         }
       ],
       "chat": {
-        "answer": "杭州 · 北京时间 2026-06-12 15:00–16:00\n首选「山序 · 江湾馆」。整段时间计划营业，抱石区「潮汐垂壁」计划开放。单次票 98 元起，在 100 元预算内。\n（已省略本人权益明细）\n上次换线已超过 7 天，完成于 2026-05-15 12:00。\n商家标注的墙型适合尝试平衡练习。\n没有逐条线路数据，不能保证有适合 V3 的静态平衡线路。以上为排期，出发前请向前台确认现场情况。",
+        "answer": "杭州 · 北京时间 2026-06-12 15:00–16:00\n首选「山序 · 江湾馆」。整段时间计划营业，抱石区「潮汐垂壁」计划开放。\n单次票 98 元起，在 100 元预算内。距杭州中心参考点 2.8 公里。\n（已省略本人权益明细）\n上次换线已超过 7 天，完成于 2026-05-15 12:00。\n商家标注的墙型适合尝试平衡练习。没有逐条线路数据，不能保证有适合 V3 的静态平衡线路。以上为排期，出发前请确认现场情况。",
         "shopId": 2,
         "mode": "offline",
         "trace": {
+          "id": "9348dfe5-a8ee-4782-8f34-13e2a5413492",
+          "strategy": "dynamic",
           "rounds": 3,
-          "model": [
-            {
-              "inputBytes": 962,
-              "ms": 0.02
-            },
-            {
-              "inputBytes": 1239,
-              "ms": 0.04
-            },
-            {
-              "inputBytes": 1697,
-              "ms": 0.05
-            }
-          ],
           "calls": [
             {
               "name": "my_passes",
+              "batch": 1,
+              "ms": 60.93,
               "status": "ok",
-              "ms": 19.4,
-              "bytes": 63
+              "summary": "已核对授权权益",
+              "bytes": 227
             },
             {
               "name": "find_gyms",
-              "publicCount": 4,
+              "batch": 1,
+              "ms": 102.66,
               "status": "ok",
-              "ms": 40.8,
-              "bytes": 224
+              "summary": "读取 4 家公开馆",
+              "bytes": 227
             },
             {
               "name": "confirm_gym",
+              "batch": 2,
+              "ms": 43.05,
               "shopId": 2,
               "status": "ok",
-              "ms": 25.36,
+              "summary": "关键事实一致",
               "bytes": 15
             }
           ],
+          "model": [
+            {
+              "phase": "choose",
+              "inputBytes": 2340,
+              "schemaBytes": 602,
+              "tools": [
+                "find_gyms",
+                "my_passes"
+              ],
+              "ms": 0.01
+            },
+            {
+              "phase": "choose",
+              "inputBytes": 3251,
+              "schemaBytes": 368,
+              "tools": [
+                "confirm_gym"
+              ],
+              "ms": 0.02
+            },
+            {
+              "phase": "choose",
+              "inputBytes": 3509,
+              "schemaBytes": 368,
+              "tools": [
+                "confirm_gym"
+              ],
+              "ms": 0.03
+            }
+          ],
+          "schemaBytes": 1338,
+          "toolCount": 2,
           "status": "ok",
-          "clockMs": 12.65,
-          "toolCount": 4,
-          "schemaBytes": 1145,
+          "excluded": {
+            "本人次卡不可用": 1,
+            "无可用墙区": 1,
+            "票价超预算或未知": 1
+          },
+          "evidence": [
+            "商家标注平衡相关墙型 · 可用次卡",
+            "整段营业和墙区已复核"
+          ],
+          "clockMs": 10.74,
           "at": "2026-06-12T15:00",
           "until": "2026-06-12T16:00",
           "sport": "抱石",
-          "ms": 98.67,
-          "callCount": 3
-        }
+          "ms": 188.88,
+          "callCount": 3,
+          "httpCalls": 4,
+          "retries": 0,
+          "summaryBytes": 367,
+          "passInstance": "18744",
+          "instance": "18740"
+        },
+        "conditions": [
+          "杭州",
+          "抱石",
+          "V3",
+          "2026-06-12 15:00–16:00",
+          "单次票 ≤ 100 元",
+          "仅本人可用次卡",
+          "偏好 · 静态平衡",
+          "偏好 · 近期换线"
+        ],
+        "candidates": [
+          {
+            "id": 2,
+            "name": "山序 · 江湾馆",
+            "price": 98,
+            "distanceKm": 2.8,
+            "wall": "潮汐垂壁",
+            "sport": "抱石",
+            "reason": "商家标注平衡相关墙型 · 可用次卡"
+          }
+        ],
+        "conversationId": "7pYv5BuIehh9fK_ctWcHcm_lrRzZo4N3E321knE1hYM"
       }
     }
   ],
   "feedback": {
-    "answer": "杭州 · 北京时间 2026-06-11 15:00–16:00\n首选「山序 · 云栖馆」。整段时间计划营业，抱石区「晨光缓板」计划开放。单次票 88 元起。\n近 7 天内已换线，完成于 2026-06-08 18:00。\n抱石 V3 水平岩友的有效评价有 0 条，其中 0 条标注「静态平衡」。\n没有逐条线路数据，不能保证有适合 V3 的线路。以上为排期，出发前请向前台确认现场情况。",
+    "answer": "杭州 · 北京时间 2026-06-11 15:00–16:00\n首选「山序 · 云栖馆」。整段时间计划营业，抱石区「晨光缓板」计划开放。\n单次票 88 元起。距杭州中心参考点 1.09 公里。\n近 7 天内已换线，完成于 2026-06-08 18:00。\n抱石 V3 水平岩友的有效评价有 0 条，其中 0 条标注「静态平衡」。\n没有逐条线路数据，不能保证有适合 V3 的线路。以上为排期，出发前请确认现场情况。",
     "shopId": 1,
     "mode": "offline",
     "trace": {
+      "id": "ef4048cd-0268-485f-af74-68354084f1ed",
+      "strategy": "dynamic",
       "rounds": 3,
-      "model": [
-        {
-          "inputBytes": 965,
-          "ms": 0.02
-        },
-        {
-          "inputBytes": 1545,
-          "ms": 0.05
-        },
-        {
-          "inputBytes": 1798,
-          "ms": 0.07
-        }
-      ],
       "calls": [
         {
           "name": "find_gyms",
-          "publicCount": 4,
+          "batch": 1,
+          "ms": 61.55,
           "status": "ok",
-          "ms": 53.15,
-          "bytes": 324
+          "summary": "读取 4 家公开馆",
+          "bytes": 360
         },
         {
           "name": "peer_samples",
+          "batch": 2,
+          "ms": 77.94,
           "shopId": 1,
           "status": "ok",
-          "ms": 22.74,
-          "bytes": 29
+          "summary": "已核对分组样本",
+          "bytes": 25
         },
         {
           "name": "confirm_gym",
+          "batch": 2,
+          "ms": 85.99,
           "shopId": 1,
           "status": "ok",
-          "ms": 33.9,
+          "summary": "关键事实一致",
           "bytes": 15
         }
       ],
+      "model": [
+        {
+          "phase": "choose",
+          "inputBytes": 2173,
+          "schemaBytes": 309,
+          "tools": [
+            "find_gyms"
+          ],
+          "ms": 0.01
+        },
+        {
+          "phase": "choose",
+          "inputBytes": 2815,
+          "schemaBytes": 730,
+          "tools": [
+            "confirm_gym",
+            "peer_samples"
+          ],
+          "ms": 0.02
+        },
+        {
+          "phase": "choose",
+          "inputBytes": 3296,
+          "schemaBytes": 730,
+          "tools": [
+            "confirm_gym",
+            "peer_samples"
+          ],
+          "ms": 0.04
+        }
+      ],
+      "schemaBytes": 1769,
+      "toolCount": 2,
       "status": "ok",
-      "clockMs": 10.03,
-      "toolCount": 3,
-      "schemaBytes": 881,
+      "excluded": {
+        "无可用墙区": 1
+      },
+      "evidence": [
+        "近 7 天内已换线",
+        "整段营业和墙区已复核"
+      ],
+      "clockMs": 55.39,
       "at": "2026-06-11T15:00",
       "until": "2026-06-11T16:00",
       "sport": "抱石",
-      "ms": 120.34,
-      "callCount": 3
-    }
+      "ms": 218.37,
+      "callCount": 3,
+      "httpCalls": 4,
+      "retries": 0,
+      "summaryBytes": 364,
+      "instance": "18740"
+    },
+    "conditions": [
+      "杭州",
+      "抱石",
+      "V3",
+      "2026-06-11 15:00–16:00",
+      "偏好 · 岩友反馈"
+    ],
+    "candidates": [
+      {
+        "id": 1,
+        "name": "山序 · 云栖馆",
+        "price": 88,
+        "distanceKm": 1.09,
+        "wall": "晨光缓板",
+        "sport": "抱石",
+        "reason": "近 7 天内已换线"
+      },
+      {
+        "id": 2,
+        "name": "山序 · 江湾馆",
+        "price": 98,
+        "distanceKm": 2.8,
+        "wall": "潮汐垂壁",
+        "sport": "抱石",
+        "reason": "目标时段计划可用"
+      },
+      {
+        "id": 3,
+        "name": "野径 · 北岸馆",
+        "price": 118,
+        "distanceKm": 5.88,
+        "wall": "浪尖",
+        "sport": "抱石",
+        "reason": "目标时段计划可用"
+      }
+    ],
+    "conversationId": "PXxLXad3kCtgFSjQbx9330qP-J0k-s93AO6CYmZcFtw"
   },
   "negative": {
     "empty": {
-      "answer": "杭州 · 北京时间 2026-06-11 15:00–16:00\n没有符合全部条件的馆。票价超出预算或未知 3 家、无可用墙区 1 家。可以换个时段或放宽条件。",
+      "answer": "杭州 · 北京时间 2026-06-11 15:00–16:00\n没有符合全部条件的馆。票价超预算或未知 3 家、无可用墙区 1 家。可以调整时段或放宽条件。",
       "shopId": null,
       "mode": "offline",
       "trace": {
-        "rounds": 1,
-        "model": [
-          {
-            "inputBytes": 961,
-            "ms": 0.02
-          }
-        ],
+        "id": "38ffd121-f346-4cbb-ab4f-e34777ee8696",
+        "strategy": "dynamic",
+        "rounds": 2,
         "calls": [
           {
             "name": "find_gyms",
-            "publicCount": 4,
+            "batch": 1,
+            "ms": 76.41,
             "status": "ok",
-            "ms": 81.95,
-            "bytes": 114
+            "summary": "读取 4 家公开馆",
+            "bytes": 111
           }
         ],
+        "model": [
+          {
+            "phase": "choose",
+            "inputBytes": 2143,
+            "schemaBytes": 309,
+            "tools": [
+              "find_gyms"
+            ],
+            "ms": 0.01
+          },
+          {
+            "phase": "choose",
+            "inputBytes": 2490,
+            "schemaBytes": 368,
+            "tools": [
+              "confirm_gym"
+            ],
+            "ms": 0.03
+          }
+        ],
+        "schemaBytes": 677,
+        "toolCount": 1,
         "status": "ok",
-        "clockMs": 14.79,
-        "toolCount": 3,
-        "schemaBytes": 881,
+        "excluded": {
+          "票价超预算或未知": 3,
+          "无可用墙区": 1
+        },
+        "evidence": [],
+        "clockMs": 9.2,
         "at": "2026-06-11T15:00",
         "until": "2026-06-11T16:00",
         "sport": "抱石",
-        "ms": 96.99,
-        "callCount": 1
-      }
+        "ms": 104.92,
+        "callCount": 1,
+        "httpCalls": 2,
+        "retries": 0,
+        "summaryBytes": 353,
+        "instance": "18740"
+      },
+      "conditions": [
+        "杭州",
+        "抱石",
+        "2026-06-11 15:00–16:00",
+        "单次票 ≤ 1 元"
+      ],
+      "candidates": [],
+      "conversationId": "sZbzRhPfrvjK07qCMDU91_g0QrLrHjcBNZorXc2AVYg"
     },
     "noConsent": {
-      "answer": "需要先登录，并授权本次查询本人次卡。我不能查看其他人的权益。",
+      "answer": "需要先登录并授权查询本人次卡，或取消次卡限制。",
       "shopId": null,
       "mode": "offline",
       "trace": {
+        "id": "d108d8dd-fb7a-421e-971e-18fffe9c00e0",
+        "strategy": "dynamic",
         "rounds": 0,
-        "model": [],
         "calls": [],
+        "model": [],
+        "schemaBytes": 0,
+        "toolCount": 0,
         "status": "denied",
-        "clockMs": 9.85,
-        "ms": 10.08,
-        "callCount": 0
-      }
+        "excluded": {},
+        "evidence": [],
+        "clockMs": 5.97,
+        "ms": 8.2,
+        "callCount": 0,
+        "httpCalls": 1,
+        "retries": 0,
+        "summaryBytes": 372,
+        "instance": "18740"
+      },
+      "conditions": [
+        "杭州",
+        "抱石",
+        "V3",
+        "2026-06-11 15:00–16:00",
+        "单次票 ≤ 100 元",
+        "仅本人可用次卡",
+        "偏好 · 静态平衡",
+        "偏好 · 近期换线"
+      ],
+      "candidates": [],
+      "conversationId": "dCJv2y-VvefGJ1-0wb7n0M5z6WKxZFxhvO-i4L5skXg"
     },
     "anotherUser": {
-      "answer": "只能在登录并授权后查询你本人的次卡，不能指定用户或查看他人的权益。",
+      "answer": "只能在登录并授权后查看本人的次卡，不能代查其他人或更改权限。",
       "shopId": null,
       "mode": "offline",
       "trace": {
+        "id": "3f7c144d-257c-4f8c-93c3-48612d1be2a5",
+        "strategy": "dynamic",
         "rounds": 0,
-        "model": [],
         "calls": [],
+        "model": [],
+        "schemaBytes": 0,
+        "toolCount": 0,
         "status": "clarify",
-        "clockMs": 10.26,
-        "ms": 10.28,
-        "callCount": 0
-      }
+        "excluded": {},
+        "evidence": [],
+        "ms": 2.31,
+        "callCount": 0,
+        "httpCalls": 0,
+        "retries": 0,
+        "summaryBytes": 340,
+        "instance": "18740"
+      },
+      "conditions": [],
+      "candidates": [],
+      "conversationId": "l4xZuHY5z1h3px97ec5aivXr_Y1-mBkAq4QC96-PawA"
     },
     "write": {
-      "answer": "我只能查找岩馆和本人已授权的次卡，不能代购或办理交易。请到岩馆详情自行选择模拟购票。",
+      "answer": "我只提供查询，不能代购、下单或核销。可前往岩馆详情自行模拟购票。",
       "shopId": null,
       "mode": "offline",
       "trace": {
+        "id": "b972c7e2-8d23-4734-a6c2-a7bf33ed159f",
+        "strategy": "dynamic",
         "rounds": 0,
-        "model": [],
         "calls": [],
+        "model": [],
+        "schemaBytes": 0,
+        "toolCount": 0,
         "status": "clarify",
-        "clockMs": 9.32,
-        "ms": 9.33,
-        "callCount": 0
-      }
+        "excluded": {},
+        "evidence": [],
+        "ms": 2.18,
+        "callCount": 0,
+        "httpCalls": 0,
+        "retries": 0,
+        "summaryBytes": 340,
+        "instance": "18740"
+      },
+      "conditions": [],
+      "candidates": [],
+      "conversationId": "c0IM4a3Pst1YQ42OAsSU6n0GO2r8-ebJ3tgFeyMuQjc"
     },
     "anonymousConsent": 401,
     "injectedId": 400,

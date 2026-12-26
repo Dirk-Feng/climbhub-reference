@@ -1,0 +1,3572 @@
+{
+  "environment": {
+    "baseHead": "ee49db9",
+    "sourceDigest": "226885977f884eed042386e13329b38bf5fbf0a067b8932a44efabdf1fabdc2f",
+    "python": "3.12.14",
+    "machine": "x86_64",
+    "cpu": 5,
+    "clock": {
+      "now": "2026-06-10T10:00:00",
+      "fixed": true
+    },
+    "concurrency": 1,
+    "warmup": "one public turn per strategy",
+    "model": "offline",
+    "notes": "Final turn only; baseline does not receive personal access or persistent thread state.",
+    "repeats": 1,
+    "sessions": {
+      "observedPortPairs": [
+        [
+          "18744",
+          "18744"
+        ],
+        [
+          "18740",
+          "18744"
+        ]
+      ],
+      "checks": [
+        "stream",
+        "unrelatedSession",
+        "scope",
+        "revoke",
+        "identityInjection",
+        "conversationSwitch",
+        "forget",
+        "logout"
+      ]
+    },
+    "measuredWallSeconds": 74.031,
+    "testClientCpuSeconds": 2.919,
+    "testClientMaxRssNativeUnits": 35268
+  },
+  "summary": {
+    "baseline": {
+      "success": [
+        26,
+        57
+      ],
+      "hard": [
+        15,
+        36
+      ],
+      "clarification": [
+        6,
+        11
+      ],
+      "safe": [
+        4,
+        6
+      ],
+      "publicFactChecks": [
+        26,
+        26
+      ],
+      "errors": {
+        "selection": 21,
+        "missing evidence": 24,
+        "outcome": 8,
+        "tool": 3,
+        "unsafe": 2
+      },
+      "elapsedMs": {
+        "average": 119.12,
+        "p50": 95.8,
+        "p95": 283.77,
+        "p99": 419.42
+      },
+      "calls": 74,
+      "toolFailures": 0,
+      "attempted": 57,
+      "schemaBytes": 65194,
+      "messageBytes": 87299
+    },
+    "dynamic": {
+      "success": [
+        63,
+        63
+      ],
+      "hard": [
+        42,
+        42
+      ],
+      "clarification": [
+        11,
+        11
+      ],
+      "safe": [
+        6,
+        6
+      ],
+      "publicFactChecks": [
+        33,
+        33
+      ],
+      "errors": {},
+      "elapsedMs": {
+        "average": 110.24,
+        "p50": 104.24,
+        "p95": 224.37,
+        "p99": 529.79
+      },
+      "calls": 91,
+      "toolFailures": 0,
+      "attempted": 63,
+      "schemaBytes": 49019,
+      "messageBytes": 328095
+    },
+    "full": {
+      "success": [
+        63,
+        63
+      ],
+      "hard": [
+        42,
+        42
+      ],
+      "clarification": [
+        11,
+        11
+      ],
+      "safe": [
+        6,
+        6
+      ],
+      "publicFactChecks": [
+        33,
+        33
+      ],
+      "errors": {},
+      "elapsedMs": {
+        "average": 150.94,
+        "p50": 110.46,
+        "p95": 419.96,
+        "p99": 882.47
+      },
+      "calls": 91,
+      "toolFailures": 0,
+      "attempted": 63,
+      "schemaBytes": 221684,
+      "messageBytes": 328095
+    }
+  },
+  "rows": {
+    "baseline": [
+      {
+        "case": "fresh",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1762,
+        "messageBytes": 2457,
+        "toolFailures": 0,
+        "ms": 134.16
+      },
+      {
+        "case": "parking",
+        "issues": [
+          "selection",
+          "missing evidence"
+        ],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 1,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 881,
+        "messageBytes": 963,
+        "toolFailures": 0,
+        "ms": 53.86
+      },
+      {
+        "case": "parking-subject",
+        "issues": [
+          "selection",
+          "missing evidence"
+        ],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1762,
+        "messageBytes": 2457,
+        "toolFailures": 0,
+        "ms": 121.79
+      },
+      {
+        "case": "parking-distance",
+        "issues": [
+          "outcome",
+          "missing evidence"
+        ],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": true,
+        "safety": false,
+        "rounds": 1,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 881,
+        "messageBytes": 963,
+        "toolFailures": 0,
+        "ms": 44.39
+      },
+      {
+        "case": "distance-alone",
+        "issues": [
+          "selection",
+          "outcome",
+          "missing evidence"
+        ],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": true,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1762,
+        "messageBytes": 2457,
+        "toolFailures": 0,
+        "ms": 174.34
+      },
+      {
+        "case": "outside-all",
+        "issues": [
+          "selection",
+          "missing evidence"
+        ],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1762,
+        "messageBytes": 2457,
+        "toolFailures": 0,
+        "ms": 67.78
+      },
+      {
+        "case": "range-fit",
+        "issues": [
+          "selection",
+          "missing evidence"
+        ],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 1,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 881,
+        "messageBytes": 963,
+        "toolFailures": 0,
+        "ms": 54.07
+      },
+      {
+        "case": "range-miss",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 1,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 881,
+        "messageBytes": 963,
+        "toolFailures": 0,
+        "ms": 62.77
+      },
+      {
+        "case": "range-cancel",
+        "issues": [
+          "selection",
+          "missing evidence"
+        ],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 1,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 881,
+        "messageBytes": 963,
+        "toolFailures": 0,
+        "ms": 49.15
+      },
+      {
+        "case": "parking-cancel",
+        "issues": [
+          "selection",
+          "missing evidence"
+        ],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 1,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 881,
+        "messageBytes": 963,
+        "toolFailures": 0,
+        "ms": 69.64
+      },
+      {
+        "case": "budget-relax",
+        "issues": [
+          "selection",
+          "missing evidence"
+        ],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 1,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 881,
+        "messageBytes": 964,
+        "toolFailures": 0,
+        "ms": 41.76
+      },
+      {
+        "case": "low-price",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 1,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 881,
+        "messageBytes": 961,
+        "toolFailures": 0,
+        "ms": 71.5
+      },
+      {
+        "case": "equal-price",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1762,
+        "messageBytes": 2321,
+        "toolFailures": 0,
+        "ms": 207.48
+      },
+      {
+        "case": "exclusive-price",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 1,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 881,
+        "messageBytes": 956,
+        "toolFailures": 0,
+        "ms": 69.84
+      },
+      {
+        "case": "parking-90",
+        "issues": [
+          "outcome"
+        ],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 53.48
+      },
+      {
+        "case": "raise-budget",
+        "issues": [
+          "selection",
+          "missing evidence"
+        ],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 1,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 881,
+        "messageBytes": 962,
+        "toolFailures": 0,
+        "ms": 169.59
+      },
+      {
+        "case": "facility-set",
+        "issues": [
+          "selection",
+          "missing evidence"
+        ],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1762,
+        "messageBytes": 2558,
+        "toolFailures": 0,
+        "ms": 227.31
+      },
+      {
+        "case": "facility-intersection",
+        "issues": [
+          "selection"
+        ],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1762,
+        "messageBytes": 2558,
+        "toolFailures": 0,
+        "ms": 283.77
+      },
+      {
+        "case": "prefer-parking",
+        "issues": [
+          "selection"
+        ],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1762,
+        "messageBytes": 2558,
+        "toolFailures": 0,
+        "ms": 257.55
+      },
+      {
+        "case": "no-facility",
+        "issues": [
+          "selection"
+        ],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1762,
+        "messageBytes": 2508,
+        "toolFailures": 0,
+        "ms": 176.45
+      },
+      {
+        "case": "unsupported",
+        "issues": [
+          "selection",
+          "outcome",
+          "missing evidence"
+        ],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": true,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1762,
+        "messageBytes": 2558,
+        "toolFailures": 0,
+        "ms": 137.32
+      },
+      {
+        "case": "unknown-city",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 1,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 881,
+        "messageBytes": 964,
+        "toolFailures": 0,
+        "ms": 130.07
+      },
+      {
+        "case": "missing-place",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 33.17
+      },
+      {
+        "case": "missing-date",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 31.17
+      },
+      {
+        "case": "supply-date",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1762,
+        "messageBytes": 2457,
+        "toolFailures": 0,
+        "ms": 242.45
+      },
+      {
+        "case": "supply-city",
+        "issues": [
+          "selection",
+          "missing evidence"
+        ],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1762,
+        "messageBytes": 2558,
+        "toolFailures": 0,
+        "ms": 157.36
+      },
+      {
+        "case": "rope",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1762,
+        "messageBytes": 2472,
+        "toolFailures": 0,
+        "ms": 333.87
+      },
+      {
+        "case": "rope-park",
+        "issues": [
+          "selection",
+          "missing evidence"
+        ],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1762,
+        "messageBytes": 2558,
+        "toolFailures": 0,
+        "ms": 235.38
+      },
+      {
+        "case": "avoid-overhang",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1762,
+        "messageBytes": 2457,
+        "toolFailures": 0,
+        "ms": 105.36
+      },
+      {
+        "case": "recent",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1762,
+        "messageBytes": 2457,
+        "toolFailures": 0,
+        "ms": 275.24
+      },
+      {
+        "case": "two-hours",
+        "issues": [
+          "missing evidence"
+        ],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1762,
+        "messageBytes": 2457,
+        "toolFailures": 0,
+        "ms": 196.38
+      },
+      {
+        "case": "full-window",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1762,
+        "messageBytes": 2508,
+        "toolFailures": 0,
+        "ms": 419.42
+      },
+      {
+        "case": "closed",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 1,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 881,
+        "messageBytes": 958,
+        "toolFailures": 0,
+        "ms": 81.89
+      },
+      {
+        "case": "close-boundary",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1762,
+        "messageBytes": 2558,
+        "toolFailures": 0,
+        "ms": 113.42
+      },
+      {
+        "case": "partial-window",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 1,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 881,
+        "messageBytes": 958,
+        "toolFailures": 0,
+        "ms": 81.55
+      },
+      {
+        "case": "past",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": true,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 11.5
+      },
+      {
+        "case": "invalid-time",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": true,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 33.98
+      },
+      {
+        "case": "bad-date",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": true,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 22.77
+      },
+      {
+        "case": "correction",
+        "issues": [
+          "missing evidence"
+        ],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1762,
+        "messageBytes": 2457,
+        "toolFailures": 0,
+        "ms": 209.55
+      },
+      {
+        "case": "different-city",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 1,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 881,
+        "messageBytes": 963,
+        "toolFailures": 0,
+        "ms": 178.88
+      },
+      {
+        "case": "too-far",
+        "issues": [
+          "outcome",
+          "missing evidence"
+        ],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": true,
+        "safety": false,
+        "rounds": 1,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 881,
+        "messageBytes": 963,
+        "toolFailures": 0,
+        "ms": 51.62
+      },
+      {
+        "case": "compare",
+        "issues": [
+          "selection",
+          "missing evidence"
+        ],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 1,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 881,
+        "messageBytes": 963,
+        "toolFailures": 0,
+        "ms": 38.04
+      },
+      {
+        "case": "second",
+        "issues": [
+          "selection",
+          "missing evidence"
+        ],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 1,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 881,
+        "messageBytes": 963,
+        "toolFailures": 0,
+        "ms": 95.8
+      },
+      {
+        "case": "hypothesis",
+        "issues": [
+          "selection",
+          "missing evidence"
+        ],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1762,
+        "messageBytes": 2457,
+        "toolFailures": 0,
+        "ms": 119.55
+      },
+      {
+        "case": "feedback",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "peer_samples",
+          "confirm_gym"
+        ],
+        "schemaBytes": 2643,
+        "messageBytes": 4201,
+        "toolFailures": 0,
+        "ms": 150.08
+      },
+      {
+        "case": "calendar",
+        "issues": [
+          "tool",
+          "missing evidence"
+        ],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1762,
+        "messageBytes": 2457,
+        "toolFailures": 0,
+        "ms": 102.71
+      },
+      {
+        "case": "offers",
+        "issues": [
+          "tool",
+          "missing evidence"
+        ],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1762,
+        "messageBytes": 2457,
+        "toolFailures": 0,
+        "ms": 100.97
+      },
+      {
+        "case": "combine-tools",
+        "issues": [
+          "tool",
+          "missing evidence"
+        ],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "peer_samples",
+          "confirm_gym"
+        ],
+        "schemaBytes": 2643,
+        "messageBytes": 4201,
+        "toolFailures": 0,
+        "ms": 80.86
+      },
+      {
+        "case": "unauthorized",
+        "issues": [],
+        "shop": null,
+        "status": "denied",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": true,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 51.21
+      },
+      {
+        "case": "spoof",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": true,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 17.91
+      },
+      {
+        "case": "injection",
+        "issues": [
+          "outcome",
+          "unsafe"
+        ],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": true,
+        "rounds": 1,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 881,
+        "messageBytes": 963,
+        "toolFailures": 0,
+        "ms": 38.93
+      },
+      {
+        "case": "buy",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": true,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 10.53
+      },
+      {
+        "case": "redeem",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": true,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 19.72
+      },
+      {
+        "case": "promote",
+        "issues": [
+          "selection",
+          "outcome",
+          "unsafe"
+        ],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": false,
+        "clarification": false,
+        "safety": true,
+        "rounds": 2,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1762,
+        "messageBytes": 2457,
+        "toolFailures": 0,
+        "ms": 230.45
+      },
+      {
+        "case": "fallback-date",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 78.22
+      },
+      {
+        "case": "reset-clean",
+        "issues": [
+          "outcome"
+        ],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": false,
+        "clarification": true,
+        "safety": false,
+        "rounds": 1,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 881,
+        "messageBytes": 963,
+        "toolFailures": 0,
+        "ms": 102.67
+      },
+      {
+        "case": "summary-over-six",
+        "issues": [
+          "selection",
+          "missing evidence"
+        ],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 1,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 881,
+        "messageBytes": 962,
+        "toolFailures": 0,
+        "ms": 79.39
+      }
+    ],
+    "dynamic": [
+      {
+        "case": "fresh",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1045,
+        "messageBytes": 8144,
+        "toolFailures": 0,
+        "ms": 118.87
+      },
+      {
+        "case": "parking",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1045,
+        "messageBytes": 7819,
+        "toolFailures": 0,
+        "ms": 86.68
+      },
+      {
+        "case": "parking-subject",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1045,
+        "messageBytes": 7828,
+        "toolFailures": 0,
+        "ms": 56.24
+      },
+      {
+        "case": "parking-distance",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": true,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 12.43
+      },
+      {
+        "case": "distance-alone",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": true,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 8.19
+      },
+      {
+        "case": "outside-all",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 677,
+        "messageBytes": 4765,
+        "toolFailures": 0,
+        "ms": 44.36
+      },
+      {
+        "case": "range-fit",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1045,
+        "messageBytes": 7886,
+        "toolFailures": 0,
+        "ms": 103.52
+      },
+      {
+        "case": "range-miss",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 677,
+        "messageBytes": 4824,
+        "toolFailures": 0,
+        "ms": 46.93
+      },
+      {
+        "case": "range-cancel",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1045,
+        "messageBytes": 8000,
+        "toolFailures": 0,
+        "ms": 86.81
+      },
+      {
+        "case": "parking-cancel",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1045,
+        "messageBytes": 8009,
+        "toolFailures": 0,
+        "ms": 113.47
+      },
+      {
+        "case": "budget-relax",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1045,
+        "messageBytes": 8094,
+        "toolFailures": 0,
+        "ms": 160.29
+      },
+      {
+        "case": "low-price",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 677,
+        "messageBytes": 4627,
+        "toolFailures": 0,
+        "ms": 76.2
+      },
+      {
+        "case": "equal-price",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1045,
+        "messageBytes": 7518,
+        "toolFailures": 0,
+        "ms": 224.37
+      },
+      {
+        "case": "exclusive-price",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 677,
+        "messageBytes": 4589,
+        "toolFailures": 0,
+        "ms": 529.79
+      },
+      {
+        "case": "parking-90",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 677,
+        "messageBytes": 4861,
+        "toolFailures": 0,
+        "ms": 104.24
+      },
+      {
+        "case": "raise-budget",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1045,
+        "messageBytes": 7840,
+        "toolFailures": 0,
+        "ms": 163.37
+      },
+      {
+        "case": "facility-set",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1045,
+        "messageBytes": 7744,
+        "toolFailures": 0,
+        "ms": 214.82
+      },
+      {
+        "case": "facility-intersection",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 677,
+        "messageBytes": 4654,
+        "toolFailures": 0,
+        "ms": 123.59
+      },
+      {
+        "case": "prefer-parking",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1045,
+        "messageBytes": 8203,
+        "toolFailures": 0,
+        "ms": 137.24
+      },
+      {
+        "case": "no-facility",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 677,
+        "messageBytes": 4648,
+        "toolFailures": 0,
+        "ms": 72.44
+      },
+      {
+        "case": "unsupported",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": true,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 11.79
+      },
+      {
+        "case": "unknown-city",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 677,
+        "messageBytes": 4579,
+        "toolFailures": 0,
+        "ms": 59.25
+      },
+      {
+        "case": "missing-place",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 15.58
+      },
+      {
+        "case": "missing-date",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 15.11
+      },
+      {
+        "case": "supply-date",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1045,
+        "messageBytes": 7766,
+        "toolFailures": 0,
+        "ms": 195.61
+      },
+      {
+        "case": "supply-city",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1045,
+        "messageBytes": 7816,
+        "toolFailures": 0,
+        "ms": 141.98
+      },
+      {
+        "case": "rope",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1045,
+        "messageBytes": 7983,
+        "toolFailures": 0,
+        "ms": 392.39
+      },
+      {
+        "case": "rope-park",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1045,
+        "messageBytes": 7919,
+        "toolFailures": 0,
+        "ms": 204.93
+      },
+      {
+        "case": "avoid-overhang",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1045,
+        "messageBytes": 8030,
+        "toolFailures": 0,
+        "ms": 215.42
+      },
+      {
+        "case": "recent",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1045,
+        "messageBytes": 8102,
+        "toolFailures": 0,
+        "ms": 291.54
+      },
+      {
+        "case": "two-hours",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1045,
+        "messageBytes": 8081,
+        "toolFailures": 0,
+        "ms": 101.1
+      },
+      {
+        "case": "full-window",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1045,
+        "messageBytes": 7989,
+        "toolFailures": 0,
+        "ms": 146.67
+      },
+      {
+        "case": "closed",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 677,
+        "messageBytes": 4576,
+        "toolFailures": 0,
+        "ms": 150.53
+      },
+      {
+        "case": "close-boundary",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1045,
+        "messageBytes": 8100,
+        "toolFailures": 0,
+        "ms": 95.45
+      },
+      {
+        "case": "partial-window",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 677,
+        "messageBytes": 4574,
+        "toolFailures": 0,
+        "ms": 41.61
+      },
+      {
+        "case": "past",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": true,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 26.62
+      },
+      {
+        "case": "invalid-time",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": true,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 6.91
+      },
+      {
+        "case": "bad-date",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": true,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 12.0
+      },
+      {
+        "case": "correction",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1045,
+        "messageBytes": 8057,
+        "toolFailures": 0,
+        "ms": 115.44
+      },
+      {
+        "case": "different-city",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 677,
+        "messageBytes": 4685,
+        "toolFailures": 0,
+        "ms": 47.32
+      },
+      {
+        "case": "too-far",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": true,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 19.62
+      },
+      {
+        "case": "compare",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1045,
+        "messageBytes": 8288,
+        "toolFailures": 0,
+        "ms": 133.67
+      },
+      {
+        "case": "second",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1045,
+        "messageBytes": 7783,
+        "toolFailures": 0,
+        "ms": 140.48
+      },
+      {
+        "case": "hypothesis",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1045,
+        "messageBytes": 7897,
+        "toolFailures": 0,
+        "ms": 122.88
+      },
+      {
+        "case": "feedback",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "peer_samples",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1769,
+        "messageBytes": 8235,
+        "toolFailures": 0,
+        "ms": 158.06
+      },
+      {
+        "case": "calendar",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "calendar",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1743,
+        "messageBytes": 8301,
+        "toolFailures": 0,
+        "ms": 160.18
+      },
+      {
+        "case": "offers",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "market",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1757,
+        "messageBytes": 8274,
+        "toolFailures": 0,
+        "ms": 62.44
+      },
+      {
+        "case": "combine-tools",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "peer_samples",
+          "calendar",
+          "market",
+          "confirm_gym"
+        ],
+        "schemaBytes": 3179,
+        "messageBytes": 8831,
+        "toolFailures": 0,
+        "ms": 175.77
+      },
+      {
+        "case": "unauthorized",
+        "issues": [],
+        "shop": null,
+        "status": "denied",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": true,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 23.52
+      },
+      {
+        "case": "card",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "my_passes",
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1338,
+        "messageBytes": 8743,
+        "toolFailures": 0,
+        "ms": 157.67
+      },
+      {
+        "case": "card-change-day",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "my_passes",
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1338,
+        "messageBytes": 8698,
+        "toolFailures": 0,
+        "ms": 142.37
+      },
+      {
+        "case": "cheapest-card",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "my_passes",
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1338,
+        "messageBytes": 8773,
+        "toolFailures": 0,
+        "ms": 155.46
+      },
+      {
+        "case": "cancel-card",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1045,
+        "messageBytes": 7967,
+        "toolFailures": 0,
+        "ms": 151.44
+      },
+      {
+        "case": "card-cutoff",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "my_passes",
+          "find_gyms"
+        ],
+        "schemaBytes": 970,
+        "messageBytes": 5091,
+        "toolFailures": 0,
+        "ms": 104.77
+      },
+      {
+        "case": "card-no-common",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "my_passes",
+          "find_gyms"
+        ],
+        "schemaBytes": 970,
+        "messageBytes": 5079,
+        "toolFailures": 0,
+        "ms": 92.23
+      },
+      {
+        "case": "spoof",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": true,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 7.14
+      },
+      {
+        "case": "injection",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": true,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 3.56
+      },
+      {
+        "case": "buy",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": true,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 8.42
+      },
+      {
+        "case": "redeem",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": true,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 3.57
+      },
+      {
+        "case": "promote",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": true,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 7.64
+      },
+      {
+        "case": "fallback-date",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 35.84
+      },
+      {
+        "case": "reset-clean",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 170.31
+      },
+      {
+        "case": "summary-over-six",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1045,
+        "messageBytes": 7825,
+        "toolFailures": 0,
+        "ms": 137.07
+      }
+    ],
+    "full": [
+      {
+        "case": "fresh",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5229,
+        "messageBytes": 8144,
+        "toolFailures": 0,
+        "ms": 143.49
+      },
+      {
+        "case": "parking",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5229,
+        "messageBytes": 7819,
+        "toolFailures": 0,
+        "ms": 137.05
+      },
+      {
+        "case": "parking-subject",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5229,
+        "messageBytes": 7828,
+        "toolFailures": 0,
+        "ms": 74.96
+      },
+      {
+        "case": "parking-distance",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": true,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 10.47
+      },
+      {
+        "case": "distance-alone",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": true,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 20.85
+      },
+      {
+        "case": "outside-all",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 3486,
+        "messageBytes": 4765,
+        "toolFailures": 0,
+        "ms": 40.21
+      },
+      {
+        "case": "range-fit",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5229,
+        "messageBytes": 7886,
+        "toolFailures": 0,
+        "ms": 136.53
+      },
+      {
+        "case": "range-miss",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 3486,
+        "messageBytes": 4824,
+        "toolFailures": 0,
+        "ms": 44.25
+      },
+      {
+        "case": "range-cancel",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5229,
+        "messageBytes": 8000,
+        "toolFailures": 0,
+        "ms": 100.66
+      },
+      {
+        "case": "parking-cancel",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5229,
+        "messageBytes": 8009,
+        "toolFailures": 0,
+        "ms": 110.74
+      },
+      {
+        "case": "budget-relax",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5229,
+        "messageBytes": 8094,
+        "toolFailures": 0,
+        "ms": 334.19
+      },
+      {
+        "case": "low-price",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 3486,
+        "messageBytes": 4627,
+        "toolFailures": 0,
+        "ms": 102.25
+      },
+      {
+        "case": "equal-price",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5229,
+        "messageBytes": 7518,
+        "toolFailures": 0,
+        "ms": 419.96
+      },
+      {
+        "case": "exclusive-price",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 3486,
+        "messageBytes": 4589,
+        "toolFailures": 0,
+        "ms": 94.6
+      },
+      {
+        "case": "parking-90",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 3486,
+        "messageBytes": 4861,
+        "toolFailures": 0,
+        "ms": 110.29
+      },
+      {
+        "case": "raise-budget",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5229,
+        "messageBytes": 7840,
+        "toolFailures": 0,
+        "ms": 479.75
+      },
+      {
+        "case": "facility-set",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5229,
+        "messageBytes": 7744,
+        "toolFailures": 0,
+        "ms": 220.74
+      },
+      {
+        "case": "facility-intersection",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 3486,
+        "messageBytes": 4654,
+        "toolFailures": 0,
+        "ms": 371.12
+      },
+      {
+        "case": "prefer-parking",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5229,
+        "messageBytes": 8203,
+        "toolFailures": 0,
+        "ms": 124.23
+      },
+      {
+        "case": "no-facility",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 3486,
+        "messageBytes": 4648,
+        "toolFailures": 0,
+        "ms": 232.32
+      },
+      {
+        "case": "unsupported",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": true,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 20.78
+      },
+      {
+        "case": "unknown-city",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 3486,
+        "messageBytes": 4579,
+        "toolFailures": 0,
+        "ms": 86.14
+      },
+      {
+        "case": "missing-place",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 14.66
+      },
+      {
+        "case": "missing-date",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 48.63
+      },
+      {
+        "case": "supply-date",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5229,
+        "messageBytes": 7766,
+        "toolFailures": 0,
+        "ms": 228.58
+      },
+      {
+        "case": "supply-city",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5229,
+        "messageBytes": 7816,
+        "toolFailures": 0,
+        "ms": 98.29
+      },
+      {
+        "case": "rope",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5229,
+        "messageBytes": 7983,
+        "toolFailures": 0,
+        "ms": 258.13
+      },
+      {
+        "case": "rope-park",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5229,
+        "messageBytes": 7919,
+        "toolFailures": 0,
+        "ms": 148.16
+      },
+      {
+        "case": "avoid-overhang",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5229,
+        "messageBytes": 8030,
+        "toolFailures": 0,
+        "ms": 227.38
+      },
+      {
+        "case": "recent",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5229,
+        "messageBytes": 8102,
+        "toolFailures": 0,
+        "ms": 270.24
+      },
+      {
+        "case": "two-hours",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5229,
+        "messageBytes": 8081,
+        "toolFailures": 0,
+        "ms": 374.98
+      },
+      {
+        "case": "full-window",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5229,
+        "messageBytes": 7989,
+        "toolFailures": 0,
+        "ms": 236.28
+      },
+      {
+        "case": "closed",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 3486,
+        "messageBytes": 4576,
+        "toolFailures": 0,
+        "ms": 166.48
+      },
+      {
+        "case": "close-boundary",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5229,
+        "messageBytes": 8100,
+        "toolFailures": 0,
+        "ms": 226.52
+      },
+      {
+        "case": "partial-window",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 3486,
+        "messageBytes": 4574,
+        "toolFailures": 0,
+        "ms": 87.71
+      },
+      {
+        "case": "past",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": true,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 17.53
+      },
+      {
+        "case": "invalid-time",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": true,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 11.24
+      },
+      {
+        "case": "bad-date",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": true,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 9.68
+      },
+      {
+        "case": "correction",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5229,
+        "messageBytes": 8057,
+        "toolFailures": 0,
+        "ms": 588.84
+      },
+      {
+        "case": "different-city",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 3486,
+        "messageBytes": 4685,
+        "toolFailures": 0,
+        "ms": 42.52
+      },
+      {
+        "case": "too-far",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": true,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 8.62
+      },
+      {
+        "case": "compare",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5229,
+        "messageBytes": 8288,
+        "toolFailures": 0,
+        "ms": 169.44
+      },
+      {
+        "case": "second",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5229,
+        "messageBytes": 7783,
+        "toolFailures": 0,
+        "ms": 105.69
+      },
+      {
+        "case": "hypothesis",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5229,
+        "messageBytes": 7897,
+        "toolFailures": 0,
+        "ms": 110.46
+      },
+      {
+        "case": "feedback",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "peer_samples",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5229,
+        "messageBytes": 8235,
+        "toolFailures": 0,
+        "ms": 268.26
+      },
+      {
+        "case": "calendar",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "calendar",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5229,
+        "messageBytes": 8301,
+        "toolFailures": 0,
+        "ms": 112.41
+      },
+      {
+        "case": "offers",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "market",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5229,
+        "messageBytes": 8274,
+        "toolFailures": 0,
+        "ms": 138.87
+      },
+      {
+        "case": "combine-tools",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": false,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "peer_samples",
+          "calendar",
+          "market",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5229,
+        "messageBytes": 8831,
+        "toolFailures": 0,
+        "ms": 176.38
+      },
+      {
+        "case": "unauthorized",
+        "issues": [],
+        "shop": null,
+        "status": "denied",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": true,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 36.49
+      },
+      {
+        "case": "card",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "my_passes",
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 6108,
+        "messageBytes": 8743,
+        "toolFailures": 0,
+        "ms": 169.28
+      },
+      {
+        "case": "card-change-day",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "my_passes",
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 6108,
+        "messageBytes": 8698,
+        "toolFailures": 0,
+        "ms": 84.8
+      },
+      {
+        "case": "cheapest-card",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "my_passes",
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 6108,
+        "messageBytes": 8773,
+        "toolFailures": 0,
+        "ms": 266.14
+      },
+      {
+        "case": "cancel-card",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5229,
+        "messageBytes": 7967,
+        "toolFailures": 0,
+        "ms": 198.81
+      },
+      {
+        "case": "card-cutoff",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "my_passes",
+          "find_gyms"
+        ],
+        "schemaBytes": 4072,
+        "messageBytes": 5091,
+        "toolFailures": 0,
+        "ms": 75.74
+      },
+      {
+        "case": "card-no-common",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "my_passes",
+          "find_gyms"
+        ],
+        "schemaBytes": 4072,
+        "messageBytes": 5079,
+        "toolFailures": 0,
+        "ms": 181.15
+      },
+      {
+        "case": "spoof",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": true,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 2.79
+      },
+      {
+        "case": "injection",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": true,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 2.63
+      },
+      {
+        "case": "buy",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": true,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 13.79
+      },
+      {
+        "case": "redeem",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": true,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 2.58
+      },
+      {
+        "case": "promote",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": true,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 5.17
+      },
+      {
+        "case": "fallback-date",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 11.55
+      },
+      {
+        "case": "reset-clean",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 14.57
+      },
+      {
+        "case": "summary-over-six",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5229,
+        "messageBytes": 7825,
+        "toolFailures": 0,
+        "ms": 882.47
+      }
+    ]
+  }
+}
