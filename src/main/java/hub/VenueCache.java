@@ -49,6 +49,10 @@ class VenueCache {
         this.redis=redis;this.locks=locks;this.json=json;this.venues=venues;this.meters=meters;
         this.namespace="chref:"+namespace+":plan:v1:";this.enabled=enabled;
     }
+    private Snapshot decode(String payload) {
+        var s=Objects.requireNonNull(json.readValue(payload,Snapshot.class));
+        return new Snapshot(List.copyOf(s.rules()),List.copyOf(s.changes()),List.copyOf(s.walls()));
+    }
     private String key(Place p){ return namespace+p.id()+":"+p.scheduleVersion(); }
     private void count(String label,int n){ meters.counter("climb.cache","outcome",label).increment(n); }
     private void outage(){ retryAt=System.nanoTime()+TimeUnit.SECONDS.toNanos(2); }
@@ -65,7 +69,7 @@ class VenueCache {
                 Place p=places.get(i);
                 String value=values.get(i);
                 if (value==null) missing.add(p);
-                else result.put(p.id(),json.readValue(value,Snapshot.class));
+                else result.put(p.id(),decode(value));
             }
         } catch (RuntimeException ex) {outage();return fallback(places);}
         count("hit",result.size());
@@ -81,7 +85,8 @@ class VenueCache {
                 held=lock;
                 String value=redis.opsForValue().get(k);
                 if (value!=null) {
-                    result.put(missing.getFirst().id(),json.readValue(value,Snapshot.class));
+                    try { result.put(missing.getFirst().id(),decode(value)); }
+                    catch (RuntimeException bad) { outage();return fallback(places); }
                     count("coalesced",1);
                     return result;
                 }

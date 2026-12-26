@@ -90,9 +90,24 @@ public class EventStore {
         db.sql("UPDATE sale_events SET status='DONE',failure='' WHERE id=?").param(id).update();
         meters.counter("climb.events.applied").increment();
     }
-    public void dead(long id) {
-        db.sql("UPDATE sale_events SET status='DEAD',failure='CONSUMER_RETRIES_EXHAUSTED' WHERE id=? AND status IN ('PENDING','SENT')")
-            .param(id).update();
-        meters.counter("climb.events.dead").increment();
+    @Transactional
+    public void dead(String channel,int shard,long offset,String payload) {
+        String kind=channel.equals(KafkaDelivery.NOTICE)?"NOTICE":"REPORT";
+        long id;
+        try { id=Long.parseLong(payload); } catch(NumberFormatException e) { id=-1; }
+        int n=db.sql("""
+            UPDATE sale_events SET status='DEAD',failure='CONSUMER_RETRIES_EXHAUSTED'
+            WHERE id=? AND kind=? AND status IN ('PENDING','SENT')
+            """).params(id,kind).update();
+        if(n==1) {
+            meters.counter("climb.events.dead").increment();
+        } else if(db.sql("SELECT COUNT(*) FROM sale_events WHERE id=? AND kind=?").params(id,kind)
+                    .query(Integer.class).single()==0) {
+            db.sql("""
+                INSERT INTO message_rejections VALUES(?,?,?,UTC_TIMESTAMP(6),'INVALID_ENVELOPE')
+                ON DUPLICATE KEY UPDATE reason='INVALID_ENVELOPE'
+                """).params(channel,shard,offset).update();
+            meters.counter("climb.events.invalid").increment();
+        }
     }
 }

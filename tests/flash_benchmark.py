@@ -58,7 +58,7 @@ def snapshot(token):
         gauges = {}
         for name in ('process_cpu_usage', 'process_cpu_time_ns_total', 'process_cpu_time_seconds_total',
                      'hikaricp_connections_active', 'jvm_memory_used_bytes', 'jvm_threads_live_threads'):
-            values = [float(line.split()[1]) for line in data if re.match('^' + name + r'(?:\{| )', line)]
+            values = [float(line.rsplit(maxsplit=1)[1]) for line in data if re.match('^' + name + r'(?:\{| )', line)]
             if values:
                 gauges[name] = sum(values)
         resources[str(port)] = gauges

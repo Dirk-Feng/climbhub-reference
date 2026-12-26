@@ -12,6 +12,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.util.backoff.FixedBackOff;
 
 @Configuration
+@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(name="climb.relay",matchIfMissing=true)
 class KafkaDelivery {
     static final String NOTICE="climbhub-reference.notice.v1",REPORT="climbhub-reference.report.v1";
     private final KafkaTemplate<String,String> kafka;
@@ -24,7 +25,7 @@ class KafkaDelivery {
     @Bean NewTopic reports(){ return TopicBuilder.name(REPORT).partitions(4).replicas(1).build(); }
 
     @Bean static CommonErrorHandler retries(EventStore store) {
-        return new DefaultErrorHandler((record,ex)->store.dead(Long.parseLong(record.value().toString())),
+        return new DefaultErrorHandler((r,ex)->store.dead(r.topic(),r.partition(),r.offset(),String.valueOf(r.value())),
             new FixedBackOff(350,2));
     }
 
@@ -33,18 +34,19 @@ class KafkaDelivery {
         var batch=store.claim();
         if (batch.isEmpty()) return;
         lab.barrier("BEFORE_SEND",batch.getFirst().id());
-        List<CompletableFuture<?>> pending=new ArrayList<>();
+        // Never do JDBC in the producer I/O callback. Settle each lease on the scheduler thread.
+        Map<Long,CompletableFuture<Boolean>> pending=new LinkedHashMap<>();
         for (var event:batch) {
             try {
                 var sent=kafka.send(event.kind().equals("NOTICE")?NOTICE:REPORT,
                     Long.toString(event.routingKey()),Long.toString(event.id()));
-                pending.add(sent.whenComplete((r,error)->store.published(event.id(),error==null)));
+                pending.put(event.id(),sent.handle((r,error)->error==null));
             } catch (RuntimeException ex) {
                 store.published(event.id(),false);
                 break; // Lease expiration recovers the rest. Don't wait on a broken broker N times.
             }
         }
-        CompletableFuture.allOf(pending.toArray(CompletableFuture[]::new)).exceptionally(ex->null).join();
+        pending.forEach((id,future)->store.published(id,future.join()));
     }
 
     @KafkaListener(topics=NOTICE,groupId="climbhub-reference.inbox.v1")

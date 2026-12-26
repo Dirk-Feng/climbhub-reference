@@ -1,5 +1,7 @@
 """Business, race, failure, recovery and HTTP authorization checks. Requires both Java instances."""
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 import json
 from pathlib import Path
 import secrets
@@ -207,6 +209,64 @@ def rate_limiter(lab):
     print('PASS shared Redis Lua gate 299+2 → 1 issued, 1 throttled, committed replay allowed, TTL retry succeeded')
 
 
+def cross_store(lab):
+    """Use two independent shop sessions in the synthetic org, and force execution on different JVMs."""
+    other = secrets.token_urlsafe(32)
+    shop_b = int(db(f"""
+        START TRANSACTION;
+        INSERT INTO staff(org_id,name) VALUES({lab.org},'异店前台');
+        SET @manager=LAST_INSERT_ID();
+        INSERT INTO shops(org_id,name,city,address,lat,lng,published,manager_id)
+            VALUES({lab.org},'跨店馆 {lab.tag}','压测城','演示街二号',0,0,1,@manager);
+        SET @shop=LAST_INSERT_ID();
+        INSERT INTO accounts(username,name,role,org_id,shop_id)
+            VALUES('{lab.tag}_west','异店前台','SHOP',{lab.org},@shop);
+        INSERT INTO sessions VALUES('{digest(other)}',LAST_INSERT_ID(),UTC_TIMESTAMP()+INTERVAL 15 MINUTE);
+        COMMIT;
+        SELECT @shop;
+    """))
+    p = lab.merch('/products', dict(name='跨店单次测试', type='SINGLE', price=55,
+                   uses=1, days=1, enabled=True, shopIds=[lab.shop, shop_b]))
+    card = api('/pay', dict(productId=p['id'], revision=p['revision'], price=55, requestId=key()), lab.users[0])['card']
+    shops, actors = [lab.shop, shop_b], [lab.shopper, other]
+    ports = [18740, 18744]
+    commands = [dict(cardId=card['id'], requestId=key()) for _ in range(2)]
+    barrier = Barrier(2, timeout=10)
+
+    def redeem(i):
+        barrier.wait()
+        return request(ports[i], f'/merchant/{shops[i]}/verify', actors[i], commands[i])
+
+    def balance():
+        return tuple(map(int, db(f"""
+            SELECT k.remaining,COUNT(v.id)-COUNT(r.visit_id),COUNT(v.id)
+            FROM cards k LEFT JOIN visits v ON v.card_id=k.id LEFT JOIN reversals r ON r.visit_id=v.id
+            WHERE k.id={card['id']} GROUP BY k.id
+        """).split()))
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(redeem, range(2)))
+    assert [r[0] for r in results] == ports
+    codes = [r[1] for r in results]
+    assert sorted(codes) == [200, 409]
+    winner, loser = codes.index(200), codes.index(409)
+    visit = results[winner][2]['visit']['id']
+    assert '剩余次数' in results[loser][2]['message'] and balance() == (0,1,1)
+    won = f'/merchant/{shops[winner]}'
+    other_store = f'/merchant/{shops[loser]}'
+    _, status, repeated = request(ports[loser], won + '/verify', actors[winner], commands[winner])
+    assert status == 200 and repeated['replay'] and repeated['visit']['id'] == visit and balance() == (0,1,1)
+    api(won + '/verify', commands[winner], actors[loser], 403)
+    undo = dict(visitId=visit, reason='多实例误核销')
+    api(other_store + '/reverse', undo, actors[loser], 404)
+    assert request(ports[loser], won + '/reverse', actors[winner], undo)[1] == 200
+    assert balance() == (1,0,1)
+    assert request(ports[winner], other_store + '/verify', actors[loser], commands[loser])[1] == 200
+    assert balance() == (0,1,2)
+    print('PASS cross-store last credit 18740/18744 HTTP', codes, 'winner replay on opposite JVM,',
+          'original shop reversal, losing shop retries → DB (remaining,valid,total)', balance())
+
+
 def restart():
     checkpoint = json.loads(CHECKPOINT.read_text())
     cid, oid = int(checkpoint['campaign']), int(checkpoint['order'])
@@ -240,6 +300,7 @@ def run():
         race(lab, 50, 20, 'per-user')
         race(lab, 50, 20, 'replay')
         rate_limiter(lab)
+        cross_store(lab)
         c, rows, _ = race(lab, 2, 1, 'last-unit')
         winner = next(r for r in rows if r['result'] == 'issued')
         CHECKPOINT.parent.mkdir(exist_ok=True)
@@ -250,7 +311,10 @@ def run():
 if __name__ == '__main__':
     if sys.argv[1:] == ['--restart-check']:
         restart()
+    elif sys.argv[1:] == ['--cross-store']:
+        with Lab(2) as lab:
+            cross_store(lab)
     elif not sys.argv[1:]:
         run()
     else:
-        raise SystemExit("Usage: python3 tests/market.py [--restart-check]")
+        raise SystemExit("Usage: python3 tests/market.py [--restart-check|--cross-store]")
