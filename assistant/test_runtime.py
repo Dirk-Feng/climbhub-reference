@@ -360,6 +360,27 @@ class Protocol(unittest.IsolatedAsyncioTestCase):
         self.assertEqual("limit", r["data"]["trace"]["status"])
         self.assertEqual(6, r["data"]["trace"]["rounds"])
 
+    async def test_live_followup_adds_unfamiliar_evidence_without_relaxing_limits(self):
+        backend = Synthetic(
+            intent(day="2026-06-12", start=1080, facilities=["停车场"], preferences=["reviews"],
+                   requires_card=True),
+            native(calls=[tool("find_gyms")]),
+            native(calls=[tool("peer_samples", {"id": 90}), tool("confirm_gym", {"id": 90})]),
+            reply(),
+        )
+        turn = Turn(message="换成礼拜五黄昏，想听听常客怎么说，停车最好有。",
+                    memory={"turns": 1, "plan": {"city": "杭州", "day": "2026-06-11",
+                                                 "budget": 90, "minutes": 120}})
+        result = await self.simulate(backend, turn)
+        data = result["data"]
+        self.assertEqual(90, data["shopId"])
+        self.assertIn("2026-06-12 18:00–20:00", data["conditions"])
+        self.assertIn("单次票 ≤ 90 元", data["conditions"])
+        self.assertIn("偏好 · 停车场", data["conditions"])
+        self.assertNotIn("停车场", data["conditions"])
+        self.assertIn("有效评价", data["answer"])
+        self.assertNotIn("guide/cards", backend.hits)
+
     async def test_provider_budget_and_usage(self):
         def metered(item):
             payload = item.json()

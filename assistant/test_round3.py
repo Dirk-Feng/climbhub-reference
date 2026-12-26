@@ -63,8 +63,17 @@ class Revisions(unittest.TestCase):
         p = plan("杭州明天预算100元停车", "预算保留，不用停车了")
         self.assertEqual((100, []), (p.budget, p.facilities))
 
+    def test_local_quantity_corrections_and_preference_scope(self):
+        self.assertEqual(120, plan("杭州明天预算一二零").budget)
+        self.assertEqual(5, plan("杭州明天预算5.5 元").budget)
+        self.assertEqual(90, plan("杭州明天预算八十改到九十").budget)
+        p = plan("杭州明天最好能停车预算100元")
+        self.assertEqual((["停车场"], 100, None), (p.prefer_facilities, p.budget, p.prefer_budget))
+        p = plan("杭州明天必须停车最好八十以内")
+        self.assertEqual((["停车场"], None, 80), (p.facilities, p.budget, p.prefer_budget))
+
     def test_conflicts_need_clarification(self):
         for phrase in ("预算50到100元", "预算80元或120元", "预算-1元", "低于0元",
-                       "上午9点到11点要练3小时", "上午9点或下午4点", "3公里或5公里以内"):
+                       "上午9点到11点要练3小时", "上午9点或下午4点", "3公里或5公里以内", "3-5公里", "预算不低于100元"):
             with self.subTest(phrase=phrase), self.assertRaises(Clarify):
                 plan("杭州明天抱石" + phrase)

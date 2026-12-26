@@ -8,10 +8,11 @@ from decimal import Decimal, ROUND_CEILING
 
 from assistant.intent import DATE, RANGE, SINGLE, Clarify, _date, _number, _times
 
-CHINESE_NUM = r"[零一二三四五六七八九两十百千]+"
+CHINESE_NUM = r"[零〇一二三四五六七八九两十百千]+"
+DIGITS = str.maketrans("零〇一二三四五六七八九两", "001234567892")
 DURATION = re.compile(r"(?<![\d.])(\d+(?:\.\d+)?|半)\s*(小时|分钟)")
 DISTANCE = re.compile(r"(\d+(?:\.\d+)?)\s*(公里|千米|km|米)", re.I)
-GRADE = re.compile(r"(?<![\d.])(?:v\d{1,2}|5\.\d{1,2}[abcd]?)(?!\d|元|块|公里|km|米|小时)", re.I)
+GRADE = re.compile(r"(?<![\d.])(?:v\d{1,2}|5\.\d{1,2}[abcd]?)(?!\d|\s*(?:元|块|公里|km|米|小时))", re.I)
 PRICE_TERM = r"价格|价钱|票价|预算|最多|至多|上限|不超过|不高于|低于|不到|少于|小于|[￥¥<≤]"
 PRICE = re.compile(
     rf"(?P<prefix>(?:{PRICE_TERM})[为在是还改放宽提到高降低至仅限￥¥≤=<不超过最多价钱：: ]*)"
@@ -22,14 +23,26 @@ CORRECTION = r"改[成到为]|换[成到]|更正|纠正|说错|不是.+是"
 PRICE_QUESTION = "请只给一个预算上限，例如「不超过 100 元」。"
 
 
+def _quantity(match):
+    value = match[0].replace("〇", "零")
+    if not re.search("[十百千]", value):
+        return str(int(value.translate(DIGITS)))
+    return _number(re.match(CHINESE_NUM, value))
+
+
 def normalized(text):
-    text = text.replace("个小时", "小时").replace("钟头", "小时")
+    text = text.replace("个小时", "小时").replace("钟头", "小时").replace("个钟", "小时")
+    # Normalize local price edits before an unmarked Chinese amount loses its unit.
+    text = re.sub(
+        rf"(预算|票价|价格)\s*(?:{CHINESE_NUM}|\d+(?:\.\d+)?)\s*(?:元|块)?改[到成为](?=(?:{CHINESE_NUM}|\d+)(?:元|块|[，,。]|$))",
+        r"\1改到", text,
+    )
     text = re.sub(r"(?<=\d)千米", "公里", text)
-    text = re.sub(CHINESE_NUM + r"(?=点|时(?!间)|公里|千米|米|元|块|到|至|小时|分钟|以内|以下)", _number, text)
+    text = re.sub(CHINESE_NUM + r"(?=点|时(?!间)|公里|千米|米|元|块|到|至|小时|分钟|以内|以下)", _quantity, text)
     # Also normalize currency without an explicit unit, including “预算还是一百”。
     return re.sub(
         rf"((?:{PRICE_TERM})[为在是还改放宽提到高降低至不超过最多价钱：: ]*)({CHINESE_NUM})",
-        lambda m: m[1] + _number(re.match(CHINESE_NUM, m[2])), text,
+        lambda m: m[1] + _quantity(re.match(CHINESE_NUM, m[2])), text,
     )
 
 
@@ -42,9 +55,12 @@ def schedule(plan, text, now):
         plan.day = _date(d, now)
         if d[0] == "现在":
             plan.start = now.hour * 60 + now.minute
-    elif re.search("周末|星期|下周|下个月|过几天", text):
+    elif re.search("周末|星期|下周|礼拜|周[一二三四五六日天]|下个月|过几天", text):
         plan.day = None
 
+    # Bare “3-5” may be a clock range. A following unit makes this a different question.
+    if re.search(r"\d+\s*[-到至~或]\s*\d+\s*(?:km|公里|千米|米|分钟|小时)", text, re.I):
+        raise Clarify("请给一个明确的距离或练习时长。")
     lengths = list(DURATION.finditer(text))
     if len(lengths) > 1:
         raise Clarify("请告诉我这次打算练习多少分钟。")
@@ -76,6 +92,8 @@ def money_text(phrase):
 
 def prices(phrase):
     masked = money_text(phrase)
+    if re.search(r"(?:至少|不低于|不小于|高于|大于)\s*\d+|\d+\s*(?:元|块)(?:以上|起)", masked):
+        raise Clarify("当前按单次票上限筛选，请确认最多能接受多少元。")
     for amount in PRICE.finditer(masked):
         value = Decimal(amount["amount"] or amount["unit"])
         strict = re.search(r"低于|少于|小于|不到|<(?![=])", amount["prefix"] or "")

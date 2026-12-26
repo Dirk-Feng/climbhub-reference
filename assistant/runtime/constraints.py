@@ -24,7 +24,7 @@ RESET = re.compile(r"清空(?:找馆|搜索)?条件|重新开始|重来|从头�
 CANCEL = r"不用管|不用考虑|取消|撤销|不是|不需要|不用|无所谓|不必|不看|不再需要|不考虑|无需|不要求|不限制|不限|不要限制"
 PREFER = r"最好|优先|尽量|希望|更好|偏好|有的话|加分"
 MUST = r"必须|一定要|务必|只能|必需|硬性|非得"
-PLACE = r"([一-鿿]{2,8}?)(?:市)?(?=[，,。；;？? 、]|今天|明天|后天|明[早晚午]|今[早晚午]|抱石|难度|攀岩|的|有哪|附近|呢|\d|$)"
+PLACE = r"([一-鿿]{2,8}?)(?:市)?(?=[，,。；;？? 、]|今天|明天|后天|明[早晚午]|今[早晚午]|下个月|周末|礼拜|星期|周[一二三四五六日天]|抱石|难度|攀岩|的|有哪|附近|呢|\d|$)"
 CITY = re.compile(
     r"(?:我在|我现在在|位置在|人在|目前在|换到|改到|改为|城市[：:]?|想去|明天去|^在|^那|^找|^)" + PLACE
 )
@@ -119,9 +119,9 @@ def _update(plan, message, now):
 
 def _mode(before, after=""):
     # The last local modal verb applies until a new one. A postposition can qualify the facility itself.
-    suffix = re.match(rf"(?:场|位)?(?:是)?({CANCEL}|{PREFER}|{MUST})", after)
+    suffix = re.match(rf"(?:场|位)?(?:是|有就)?({CANCEL}|{PREFER}|{MUST})", after)
     # “停车场最好有”修饰前项，“咖啡最好能停车”则引出下一项。
-    if suffix and re.search("|".join(FACILITIES.values()), after[suffix.end():]):
+    if suffix and re.search("|".join(FACILITIES.values()) + r"|\d|预算|价格|票价", after[suffix.end():]):
         suffix = None
     verbs = list(re.finditer(rf"{CANCEL}|{PREFER}|{MUST}", before))
     cue = suffix[1] if suffix else verbs[-1][0] if verbs else ""
@@ -158,7 +158,9 @@ def _requirements(plan, text):
 
         amounts = list(prices(phrase))
         for prefix, amount in amounts:
-            mode = _mode(prefix)
+            # A soft facility must not downgrade an adjacent explicit budget.
+            local = re.split("|".join(FACILITIES.values()), prefix)[-1]
+            mode = _mode(local)
             field = "prefer_budget" if mode == "soft" else "budget"
             if field in limits and limits[field] != amount and not re.search(CORRECTION, prefix):
                 raise Clarify(PRICE_QUESTION)
@@ -233,19 +235,23 @@ def combine(plan: Plan, proposal: Understanding, turn):
         and re.search(r"礼拜|周[一二三四五六日天]|星期[一二三四五六日天]", text)
     ):
         plan.day = proposal.day
-    if not turn.memory.turns and not turn.history and not _times(normalized(text), None, None)[0]:
+    if not _times(normalized(text), None, None)[0]:
         if proposal.start is not None and re.search("黄昏|午后|日落|日出|夜里|清晨", text):
             plan.start = proposal.start
-        if proposal.minutes is not None and re.search("分钟|半个钟", text):
+        if proposal.minutes is not None and re.search("一刻钟|半刻钟", text):
             plan.minutes = proposal.minutes
     if not re.search(CANCEL, text):
         for name in ("sport", "km", "budget"):
+            if name == "budget" and plan.prefer_budget is not None:
+                continue
             if getattr(plan, name) is None:
                 setattr(plan, name, getattr(proposal, name))
     for key in () if re.search(CANCEL, text) else ("facilities", "preferences"):
         for feature in getattr(proposal, key):
+            if key == "facilities" and feature in plan.prefer_facilities:
+                continue
             _toggle(getattr(plan, key), feature, True)
-    if not re.search(CANCEL, text):
+    if not re.search(CANCEL, text) and re.search("卡|权益|票夹|余次|刷次", text):
         plan.card |= proposal.requires_card
     plan.avoid_overhang |= proposal.avoid_overhang
     plan.compare |= proposal.intent == "compare"
