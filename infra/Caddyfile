@@ -1,0 +1,24 @@
+{
+	admin off
+	auto_https off
+}
+http://127.0.0.1:18749 {
+	bind 127.0.0.1
+	request_body {
+		max_size 128KB
+	}
+	reverse_proxy 127.0.0.1:18740 127.0.0.1:18744 {
+		lb_policy round_robin
+		health_uri /api/health
+		health_interval 2s
+		health_timeout 1s
+		fail_duration 3s
+		lb_try_duration 2s
+		lb_try_interval 100ms
+		flush_interval -1
+		transport http {
+			dial_timeout 500ms
+			response_header_timeout 42s
+		}
+	}
+}

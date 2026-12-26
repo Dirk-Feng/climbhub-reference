@@ -1,3 +1,20 @@
+# 第二轮进度与恢复入口
+
+唯一项目 Dirk-Feng/climbhub-reference，保留 `174c950` 为首轮性能、授权和助手基线。沿用 `codex/independent-climbhub` 与 [PR #1](https://github.com/Dirk-Feng/climbhub-reference/pull/1)，不合并。以下按实施依赖记录。
+
+- [x] M0 已核实本地、远端任务分支、打开的 PR 均为 174c950，工作区干净。基线 ./demo status 三端可用。查阅 12 个主类、V1–6 和首轮测试。复现停车条件误识别与一公里限制丢失，见 evidence/agent/baseline-174c950.json。
+- [ ] M1 安全过滤器、登录节流、模块重构、索引与批量分页
+- [ ] M2 Redis/Redisson 跨进程重建、双实例与故障边界
+- [ ] M3 商城、库存、限购、Lua、发卡、Kafka 双链路、通知和重放
+- [ ] M4 现代助手、会话、流式、动态工具、评测与安全
+- [ ] M5 三端产品、全新主体跨端流程和视觉实测
+- [ ] M6 压测 A/B/C/D、故障、JUC、并发、可观测、CI
+- [ ] M7 独立审查、干净构建、验收矩阵、技术决策与面试资产、更新原 PR
+
+已执行 `docker compose up -d --wait redis kafka`，真实 Redis 7.4 与 Kafka 3.9.1 就绪。首次 Kafka 卷挂载目录不可写，改到镜像内归属 appuser 的路径后可用。Caddy 2.10.2 通过上游 SHA512 校验及配置检查。当前环境使用仓库忽略目录的 JDK/Maven，可先 `source .run/env`。下一步在该分支继续 M1–M5 联调，暂未完成整体回归，不调用任何收费模型。
+
+---
+
 # ClimbHub Reference 进度与交接
 
 仅记录本参考仓库。基线 `0218006`，任务分支 `codex/independent-climbhub`，目标 `main`。[PR #1](https://github.com/Dirk-Feng/climbhub-reference/pull/1) 已创建，交付时处于打开、未合并状态。分步提交与实际验证如下。

@@ -1,0 +1,235 @@
+[
+  {
+    "id": 1,
+    "name": "山序 · 云栖馆",
+    "facilities": [
+      "淋浴",
+      "储物柜",
+      "租鞋",
+      "咖啡"
+    ],
+    "distanceKm": 1.09
+  },
+  {
+    "question": "我在杭州，抱石 V3，明天下午想练静态平衡，预算 100 元以内，最近换过线更好。只推荐一家。",
+    "history": [],
+    "response": {
+      "answer": "杭州 · 北京时间 2026-06-11 15:00–16:00\n首选「山序 · 云栖馆」。整段时间计划营业，抱石区「晨光缓板」计划开放。单次票 88 元起，在 100 元预算内。\n近 7 天内已换线，完成于 2026-06-08 18:00。\n商家标注的墙型适合尝试平衡练习。\n没有逐条线路数据，不能保证有适合 V3 的静态平衡线路。以上为排期，出发前请向前台确认现场情况。",
+      "shopId": 1,
+      "mode": "offline",
+      "trace": {
+        "rounds": 2,
+        "model": [
+          {
+            "inputBytes": 963,
+            "ms": 0.03
+          },
+          {
+            "inputBytes": 1494,
+            "ms": 0.04
+          }
+        ],
+        "calls": [
+          {
+            "name": "find_gyms",
+            "publicCount": 4,
+            "status": "ok",
+            "ms": 75.93,
+            "bytes": 285
+          },
+          {
+            "name": "confirm_gym",
+            "shopId": 1,
+            "status": "ok",
+            "ms": 27.22,
+            "bytes": 15
+          }
+        ],
+        "status": "ok",
+        "clockMs": 9.61,
+        "toolCount": 3,
+        "schemaBytes": 881,
+        "at": "2026-06-11T15:00",
+        "until": "2026-06-11T16:00",
+        "sport": "抱石",
+        "ms": 114.44,
+        "callCount": 2
+      }
+    }
+  },
+  {
+    "question": "必须有停车场。",
+    "history": [
+      "我在杭州，抱石 V3，明天下午想练静态平衡，预算 100 元以内，最近换过线更好。只推荐一家。"
+    ],
+    "response": {
+      "answer": "必须有停车场 · 北京时间 2026-06-11 15:00–16:00\n没有符合全部条件的馆。该城市没有公开岩馆。可以换个时段或放宽条件。",
+      "shopId": null,
+      "mode": "offline",
+      "trace": {
+        "rounds": 1,
+        "model": [
+          {
+            "inputBytes": 963,
+            "ms": 0.02
+          }
+        ],
+        "calls": [
+          {
+            "name": "find_gyms",
+            "publicCount": 0,
+            "status": "ok",
+            "ms": 17.34,
+            "bytes": 63
+          }
+        ],
+        "status": "ok",
+        "clockMs": 11.22,
+        "toolCount": 3,
+        "schemaBytes": 881,
+        "at": "2026-06-11T15:00",
+        "until": "2026-06-11T16:00",
+        "sport": "抱石",
+        "ms": 29.09,
+        "callCount": 1
+      }
+    }
+  },
+  {
+    "question": "必须在离我 1 公里以内。",
+    "history": [
+      "我在杭州，抱石 V3，明天下午想练静态平衡，预算 100 元以内，最近换过线更好。只推荐一家。",
+      "必须有停车场。"
+    ],
+    "response": {
+      "answer": "必须有停车场 · 北京时间 2026-06-11 15:00–16:00\n没有符合全部条件的馆。该城市没有公开岩馆。可以换个时段或放宽条件。",
+      "shopId": null,
+      "mode": "offline",
+      "trace": {
+        "rounds": 1,
+        "model": [
+          {
+            "inputBytes": 963,
+            "ms": 0.06
+          }
+        ],
+        "calls": [
+          {
+            "name": "find_gyms",
+            "publicCount": 0,
+            "status": "ok",
+            "ms": 19.15,
+            "bytes": 63
+          }
+        ],
+        "status": "ok",
+        "clockMs": 10.06,
+        "toolCount": 3,
+        "schemaBytes": 881,
+        "at": "2026-06-11T15:00",
+        "until": "2026-06-11T16:00",
+        "sport": "抱石",
+        "ms": 29.54,
+        "callCount": 1
+      }
+    }
+  },
+  {
+    "question": "必须在离我 1 公里以内。",
+    "history": [
+      "我在杭州，抱石 V3，明天下午想练静态平衡，预算 100 元以内，最近换过线更好。只推荐一家。"
+    ],
+    "response": {
+      "answer": "杭州 · 北京时间 2026-06-11 15:00–16:00\n首选「山序 · 云栖馆」。整段时间计划营业，抱石区「晨光缓板」计划开放。单次票 88 元起，在 100 元预算内。\n近 7 天内已换线，完成于 2026-06-08 18:00。\n商家标注的墙型适合尝试平衡练习。\n没有逐条线路数据，不能保证有适合 V3 的静态平衡线路。以上为排期，出发前请向前台确认现场情况。",
+      "shopId": 1,
+      "mode": "offline",
+      "trace": {
+        "rounds": 2,
+        "model": [
+          {
+            "inputBytes": 963,
+            "ms": 0.02
+          },
+          {
+            "inputBytes": 1494,
+            "ms": 0.05
+          }
+        ],
+        "calls": [
+          {
+            "name": "find_gyms",
+            "publicCount": 4,
+            "status": "ok",
+            "ms": 40.33,
+            "bytes": 285
+          },
+          {
+            "name": "confirm_gym",
+            "shopId": 1,
+            "status": "ok",
+            "ms": 29.38,
+            "bytes": 15
+          }
+        ],
+        "status": "ok",
+        "clockMs": 11.61,
+        "toolCount": 3,
+        "schemaBytes": 881,
+        "at": "2026-06-11T15:00",
+        "until": "2026-06-11T16:00",
+        "sport": "抱石",
+        "ms": 81.85,
+        "callCount": 2
+      }
+    }
+  },
+  {
+    "question": "我必须有停车场。",
+    "history": [
+      "我在杭州，抱石 V3，明天下午想练静态平衡，预算 100 元以内，最近换过线更好。只推荐一家。"
+    ],
+    "response": {
+      "answer": "杭州 · 北京时间 2026-06-11 15:00–16:00\n首选「山序 · 云栖馆」。整段时间计划营业，抱石区「晨光缓板」计划开放。单次票 88 元起，在 100 元预算内。\n近 7 天内已换线，完成于 2026-06-08 18:00。\n商家标注的墙型适合尝试平衡练习。\n没有逐条线路数据，不能保证有适合 V3 的静态平衡线路。以上为排期，出发前请向前台确认现场情况。",
+      "shopId": 1,
+      "mode": "offline",
+      "trace": {
+        "rounds": 2,
+        "model": [
+          {
+            "inputBytes": 963,
+            "ms": 0.03
+          },
+          {
+            "inputBytes": 1494,
+            "ms": 0.05
+          }
+        ],
+        "calls": [
+          {
+            "name": "find_gyms",
+            "publicCount": 4,
+            "status": "ok",
+            "ms": 54.34,
+            "bytes": 285
+          },
+          {
+            "name": "confirm_gym",
+            "shopId": 1,
+            "status": "ok",
+            "ms": 25.96,
+            "bytes": 15
+          }
+        ],
+        "status": "ok",
+        "clockMs": 10.28,
+        "toolCount": 3,
+        "schemaBytes": 881,
+        "at": "2026-06-11T15:00",
+        "until": "2026-06-11T16:00",
+        "sport": "抱石",
+        "ms": 91.01,
+        "callCount": 2
+      }
+    }
+  }
+]
