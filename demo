@@ -214,7 +214,7 @@ def concurrency(capture=False):
 
 
 def verify():
-    run('mvn','-B','-ntp','-Dtest=SecurityIT','test')
+    run('mvn','-B','-ntp','-Dtest=SecurityIT,CheckoutIT','test')
     verify_offline()
     run(sys.executable,'tests/visibility.py')
     run('npm','run','e2e',cwd=WEB)

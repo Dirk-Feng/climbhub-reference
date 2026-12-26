@@ -196,7 +196,7 @@ def rollback_and_recover(lab):
     b, code, other = request(18740, buy_path(c), buyer, data)
     assert b == 18740 and code == 200 and other['replay'] and other['card'] == response['card']
     check(reconcile(c['id']), 1, 1, 1)
-    print('PASS injected late FK error rolled back stock, payment, card and outbox; other JVM retried, then replayed')
+    print('PASS injected FK error during scope copy rolled back stock, payment and card before Outbox; other JVM retried, then replayed')
 
 
 def rate_limiter(lab):

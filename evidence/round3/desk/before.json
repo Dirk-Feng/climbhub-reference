@@ -1,0 +1,33 @@
+{
+  "card": 2,
+  "member": 1,
+  "otherCard": 3,
+  "otherMember": 2,
+  "baseline": true,
+  "columns": [
+    "remaining",
+    "active",
+    "visits",
+    "uniqueRequests"
+  ],
+  "checks": [
+    {
+      "step": "服务器已提交，浏览器未收到回包",
+      "balance": [
+        4,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "step": "旧版刷新后重开弹窗，新编号再次扣减",
+      "balance": [
+        3,
+        2,
+        2,
+        2
+      ]
+    }
+  ]
+}
