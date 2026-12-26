@@ -5,6 +5,7 @@ export interface ChatInput {
   message:string
   history:string[]
   consent:boolean
+  renewConsent:boolean
   strategy:Strategy
   conversationId?:string
 }
@@ -14,6 +15,7 @@ export interface Candidate {
   price:number|null
   distanceKm:number
   wall:string
+  hours:string[]
   sport:string
   reason:string
 }
@@ -57,6 +59,7 @@ export interface Trace {
 }
 export interface Reply {
   answer:string
+  access:{allowed:boolean,revoked:boolean}
   mode:'offline'|'live'
   shopId:number|null
   conversationId:string

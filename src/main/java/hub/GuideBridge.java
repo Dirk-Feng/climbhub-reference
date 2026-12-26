@@ -28,7 +28,7 @@ class GuideBridge {
     private final MeterRegistry meters;
     private final String instance;
 
-    record Question(String message, List<String> history, Boolean consent, String conversationId, String strategy) {}
+    record Question(String message, List<String> history, Boolean consent, Boolean renewConsent, String conversationId, String strategy) {}
     record Forget(String conversationId) {}
     private record Request(String message, List<String> history, String grant, JsonNode memory,
                            String strategy, String traceId) {}
@@ -76,7 +76,9 @@ class GuideBridge {
         List<String> history=Objects.requireNonNullElse(question.history(),List.of());
         check(history.size()<=6,"对话过长");
         history=history.stream().map(s->required(s,500)).toList();
-        var turn=access.begin(question.conversationId(),auth,Boolean.TRUE.equals(question.consent()));
+        boolean consent=Boolean.TRUE.equals(question.consent());
+        boolean renew=Boolean.TRUE.equals(question.renewConsent()) || message.matches("(?:我)?(?:重新|再次)授权[。！!]?");
+        var turn=access.begin(question.conversationId(),auth,consent,renew);
         long started=System.nanoTime();
         try {
             String trace=Objects.requireNonNullElseGet(MDC.get("traceId"),()->UUID.randomUUID().toString());

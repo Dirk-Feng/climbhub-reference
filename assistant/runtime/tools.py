@@ -21,6 +21,9 @@ class Wall(BaseModel):
     lastReset: datetime | None
 
 
+HOURS = r"(?:[01]\d|2[0-3]):[0-5]\d[–-](?:(?:[01]\d|2[0-3]):[0-5]\d|24:00)"
+
+
 class Venue(BaseModel):
     id: Identifier
     name: str
@@ -30,6 +33,7 @@ class Venue(BaseModel):
     minPrice: StrictInt | None = Field(ge=0, le=1000000)
     facilities: list[str]
     walls: list[Wall]
+    hours: list[str] = Field(default_factory=list, max_length=16)
 
 
 class Pass(BaseModel):
@@ -164,6 +168,7 @@ class Evidence:
             for row in rows:
                 if (
                     row.city.removesuffix("市") != self.plan.city
+                    or not all(re.fullmatch(HOURS, h) for h in row.hours)
                     or len({w.id for w in row.walls}) != len(row.walls)
                     or any(w.lastReset and w.lastReset > self.now for w in row.walls)
                 ):
@@ -211,7 +216,7 @@ class Evidence:
                 type(day["special"]) is not bool
                 or not isinstance(day["hours"], list)
                 or not all(
-                    re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d[–-](?:(?:[01]\d|2[0-3]):[0-5]\d|24:00)", h)
+                    re.fullmatch(HOURS, h)
                     for h in day["hours"]
                 )
             ):
@@ -289,8 +294,9 @@ class Evidence:
         p = self.plan
         return (
             len(set(p.prefer_facilities) & set(shop.facilities)),
+            p.prefer_budget is not None and shop.minPrice is not None and shop.minPrice <= p.prefer_budget,
             -shop.distanceKm if "near" in p.preferences else 0,
-            -(shop.minPrice or 1000001) if "cheap" in p.preferences else 0,
+            -(shop.minPrice if shop.minPrice is not None else 1000001) if "cheap" in p.preferences else 0,
             *self.wall_score(wall),
             -shop.distanceKm,
             -shop.id,

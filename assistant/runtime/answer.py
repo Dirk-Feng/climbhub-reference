@@ -26,6 +26,7 @@ def _card(shop, wall, plan, facts):
         "distanceKm": shop.distanceKm,
         "wall": _label(wall.name),
         "sport": wall.sport,
+        "hours": shop.hours,
         "reason": " · ".join(reasons) or "目标时段计划可用",
     }
 
@@ -86,6 +87,12 @@ def compose(facts, proposal, trace):
         + distance
         + "。",
     }
+    if p.prefer_budget is not None:
+        meets = shop.minPrice is not None and shop.minPrice <= p.prefer_budget
+        evidence["price"] += (
+            f"符合你希望的 {p.prefer_budget} 元以内。" if meets
+            else f"未达到或无法确认 {p.prefer_budget} 元的偏好价，按其余条件推荐。"
+        )
     if p.facilities or p.prefer_facilities:
         present = [name for name in p.facilities + p.prefer_facilities if name in shop.facilities]
         evidence["facilities"] = (

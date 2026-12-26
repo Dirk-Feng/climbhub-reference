@@ -44,6 +44,7 @@ class Plan(Strict):
     sport: Sport | None = None
     grade: Grade | None = None
     budget: Money | None = None
+    prefer_budget: Money | None = None
     card: bool = False
     avoid_overhang: bool = False
     preferences: list[Interest] = Field(default_factory=list, max_length=8)
@@ -69,6 +70,8 @@ class Plan(Strict):
             values.append(f"{self.day} {self.window()['at'][-5:]}–{self.window()['until'][-5:]}")
         if self.budget is not None:
             values.append(f"单次票 ≤ {self.budget} 元")
+        if self.prefer_budget is not None:
+            values.append(f"偏好 · 单次票 {self.prefer_budget} 元以内")
         if self.km:
             values.append(f"{self.origin or '待确定起点'} {self.km:g} 公里内")
         if self.card:
@@ -96,7 +99,10 @@ class Memory(Strict):
     selected: Identifier | None = None
     wall: Identifier | None = None
     turns: int = Field(0, ge=0)
+    # UI preference only. Never an authorization credential.
     revoked: bool = False
+    opted_in: bool = False
+    pending_card: bool = False
 
 
 class Turn(Strict):

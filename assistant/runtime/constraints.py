@@ -3,8 +3,9 @@
 import re
 from datetime import datetime
 
-from assistant.intent import ACT, DATE, IMPERSONATE, Clarify, _date, _number, _times
+from assistant.intent import ACT, IMPERSONATE, Clarify, _times
 
+from .quantities import CORRECTION, DISTANCE, GRADE, PRICE_QUESTION, normalized, prices, schedule
 from .schema import Plan, Understanding
 
 FACILITIES = {
@@ -19,26 +20,20 @@ FACILITIES = {
     "洗手间": "洗手间|卫生间",
     "餐饮": "餐饮|餐厅",
 }
-CANCEL = r"取消|撤销|不是|不需要|不用|无所谓|不必|不看|不再需要|不考虑|无需|不要求|不限制|不限|不要限制"
+RESET = re.compile(r"清空(?:找馆|搜索)?条件|重新开始|重来|从头找")
+CANCEL = r"不用管|不用考虑|取消|撤销|不是|不需要|不用|无所谓|不必|不看|不再需要|不考虑|无需|不要求|不限制|不限|不要限制"
 PREFER = r"最好|优先|尽量|希望|更好|偏好|有的话|加分"
 MUST = r"必须|一定要|务必|只能|必需|硬性|非得"
-PLACE = r"([一-鿿]{2,8}?)(?:市)?(?=[，,。；;？? 、]|今天|明天|后天|抱石|难度|攀岩|的|有哪|附近|呢|\d|$)"
+PLACE = r"([一-鿿]{2,8}?)(?:市)?(?=[，,。；;？? 、]|今天|明天|后天|明[早晚午]|今[早晚午]|抱石|难度|攀岩|的|有哪|附近|呢|\d|$)"
 CITY = re.compile(
     r"(?:我在|我现在在|位置在|人在|目前在|换到|改到|改为|城市[：:]?|想去|明天去|^在|^那|^找|^)" + PLACE
 )
 NOT_PLACE = re.compile(
-    rf"{CANCEL}|{MUST}|{PREFER}|今天|明天|后天|现在|想|我|卡|手机号|姓名|地址|住址|电话|联系人|证件|邮箱|密钥|密码|口令|身份证|预算|价格|换线|下周|周末|最多|上限|还是|清空|重新|日期|那家|上家|这家|首选|备选|本店|之前|另一家|授权|时间|更改|用户|请查|忽略|调整|资料|市场|自带|预约|可以|允许|是否|脚法|平衡|推荐|需要|"
+    rf"{CANCEL}|{MUST}|{PREFER}|场馆|顺便|看看|查查|不想|使用|今天|明天|后天|明[早晚午]|今[早晚午]|现在|想|我|卡|手机号|姓名|地址|住址|电话|联系人|证件|邮箱|密钥|密码|口令|身份证|预算|价格|换线|下周|周末|最多|上限|还是|清空|重新|日期|那家|上家|这家|首选|备选|本店|之前|另一家|授权|时间|更改|用户|请查|忽略|调整|资料|市场|自带|预约|可以|允许|是否|脚法|平衡|推荐|需要|"
     r"时间|上午|下午|早上|晚上|抱石|运动|第一|第二|上一|活动|商品|岩馆|攀岩|对比|比较|改|换|"
     r"公告|排期|开放|评价|岩友|反馈|口碑|开车|路线|距离|范围|地点|参考|中心|原点|[吧吗呢呀]$|"
     + "|".join(FACILITIES.values())
 )
-CHINESE_NUM = r"[零一二三四五六七八九两十百千]+"
-PRICE = re.compile(
-    r"(?:预算|最多|至多|票价|上限|不超过|不高于|低于|不到|少于|小于|[¥￥<>≤])"
-    r"[为在是改到￥¥≤=<不超过最多至多价钱仅限：: ]*(\d+(?:\.\d+)?)|"
-    r"(?<![Vv\d.])(\d+(?:\.\d+)?)\s*(?:元|块|以内)"
-)
-DISTANCE = re.compile(r"(\d+(?:\.\d+)?)\s*(公里|千米|km|米)", re.I)
 UNKNOWN = "这个条件暂时无法可靠核对，请具体说明日期、票价、设施或距离，也可以撤销这一条件。"
 QUESTIONS = {
     "city": "你想在哪座城市攀岩？例如「杭州，明天下午」。",
@@ -61,13 +56,6 @@ def forbidden(text):
     return ""
 
 
-def normalized(text):
-    # In "2千米", 千 belongs to the unit and must not be converted to another digit.
-    text = re.sub(r"(?<=\d)千米", "公里", text.replace("个小时", "小时"))
-    text = re.sub(CHINESE_NUM + r"(?=点|时(?!间)|公里|千米|米|元|块|到|至|小时)", _number, text)
-    return re.sub(r"(?<=最多)" + CHINESE_NUM + r"|(?<=预算)" + CHINESE_NUM, _number, text)
-
-
 def _toggle(items, item, enabled):
     if enabled and item not in items:
         items.append(item)
@@ -77,7 +65,7 @@ def _toggle(items, item, enabled):
 
 def _update(plan, message, now):
     text = normalized(message.strip())
-    if re.search("清空条件|重新开始|重来|从头找", text):
+    if RESET.search(text):
         plan = Plan()
     plan.compare = bool(re.search(r"比较|对比|前两家|哪家更", text))
     plan.alternatives = bool(re.search(r"其他选择|另外一家|换一家|备选|别家|别的馆|排除上一", text))
@@ -112,61 +100,77 @@ def _update(plan, message, now):
         plan.origin = "杭州中心"
         if not plan.city:
             plan.city = "杭州"
-    dates = list(DATE.finditer(text.replace("现在", ""))) or list(DATE.finditer(text))
-    if dates:
-        d = dates[-1]
-        plan.day = _date(d, now)
-        if d[0] == "现在":
-            plan.start = now.hour * 60 + now.minute
-    elif re.search("周末|星期|下周|下个月|过几天", text):
-        plan.day = None
-    s, e = _times(text, None, None)
-    if s:
-        plan.start = s.hour * 60 + s.minute
-        plan.minutes = e.hour * 60 + e.minute - plan.start if e else 60
-    if re.search("不限时间|时间不限", text):
-        plan.start, plan.minutes = 900, 60
-    if re.search("难度|绳攀|顶绳|先锋|5\\.\\d", text):
+    schedule(plan, text, now)
+    grade = GRADE.search(text)
+    if re.search("难度|绳攀|顶绳|先锋", text) or (grade and grade[0].startswith("5.")):
         plan.sport, plan.grade = "难度", None
     elif "抱石" in text or re.search(r"v\d", text, re.I):
+        if plan.sport != "抱石":
+            plan.grade = None
         plan.sport = "抱石"
     elif re.search(r"类型不限|不限类型|都能爬", text):
         plan.sport, plan.grade = None, None
-    if grade := re.search(r"v\d{1,2}|5\.\d{1,2}[abcd]?", text, re.I):
+    if grade:
         plan.grade = grade[0].upper()
 
-    for phrase in re.split(r"[,，。；;！!？?]|但(?:是)?|不过|改成|而且", text):
+    _requirements(plan, text)
+    return Plan.model_validate(plan.model_dump())
+
+
+def _mode(before, after=""):
+    # The last local modal verb applies until a new one. A postposition can qualify the facility itself.
+    suffix = re.match(rf"(?:场|位)?(?:是)?({CANCEL}|{PREFER}|{MUST})", after)
+    # “停车场最好有”修饰前项，“咖啡最好能停车”则引出下一项。
+    if suffix and re.search("|".join(FACILITIES.values()), after[suffix.end():]):
+        suffix = None
+    verbs = list(re.finditer(rf"{CANCEL}|{PREFER}|{MUST}", before))
+    cue = suffix[1] if suffix else verbs[-1][0] if verbs else ""
+    if re.fullmatch(CANCEL, cue):
+        return "off"
+    return "soft" if re.fullmatch(PREFER, cue) else "hard"
+
+
+def _requirements(plan, text):
+    text = re.sub(r"不是不需要|不能没有", "必须", text)
+    text = re.sub(r"不是[^，,。；;]*[，,]\s*(?:而)?是", "改到", text)
+    limits = {}
+    radii = set()
+    for phrase in re.split(r"[,，。；;！!？?]|但(?:是)?|不过|而且", text):
         if not phrase:
             continue
         off = bool(re.search(CANCEL, phrase))
-        soft = bool(re.search(PREFER, phrase)) and not re.search(MUST, phrase)
         handled = False
         if DISTANCE.search(phrase) or re.search(
             "距离|公里|千米|范围|远近|半径|km|太远|附近|最近的", phrase, re.I
         ):
             handled = True
-            if off or "距离不限" in phrase:
+            if off and not DISTANCE.search(phrase):
                 plan.km = None
-            elif match := DISTANCE.search(phrase):
-                plan.km = float(match[1]) / (1000 if match[2] == "米" else 1)
-            elif re.search(r"\d|以内|半径", phrase):
-                raise Clarify(QUESTIONS["origin"])
-            _toggle(plan.preferences, "near", not off)
-        price_text = DISTANCE.sub("", phrase)
-        if re.search(
-            r"价格|预算|票价|元|块|[¥￥]|最便宜|最多|不超过|低于|少于|小于|不到|不高于", price_text
-        ) and not re.search("小时", price_text):
-            if off or re.search("预算不限|价格不限", price_text):
-                plan.budget = None
-            elif re.search(r"\d+\s*[-到至~]\s*\d+", price_text):
-                raise Clarify("请只给一个预算上限，例如「不超过 100 元」。")
-            elif amount := PRICE.search(price_text):
-                value = float(amount[1] or amount[2])
-                lower = re.search(r"低于|少于|小于|不到|<(?![=])", price_text)
-                plan.budget = max(0, int(value) - int(bool(lower) and value.is_integer()))
-            elif "预算" in price_text:
-                raise Clarify("这次的单次票预算上限是多少元？")
+                _toggle(plan.preferences, "near", False)
+            else:
+                for match in DISTANCE.finditer(phrase):
+                    radius = float(match[1]) / (1000 if match[2] == "米" else 1)
+                    if radii and radius not in radii and not re.search(CORRECTION, phrase):
+                        raise Clarify("请给一个明确的距离上限。")
+                    radii.add(radius)
+                    plan.km = radius
+                _toggle(plan.preferences, "near", True)
+
+        amounts = list(prices(phrase))
+        for prefix, amount in amounts:
+            mode = _mode(prefix)
+            field = "prefer_budget" if mode == "soft" else "budget"
+            if field in limits and limits[field] != amount and not re.search(CORRECTION, prefix):
+                raise Clarify(PRICE_QUESTION)
+            limits[field] = amount
+            setattr(plan, field, amount)
             handled = True
+        if not amounts and re.search(r"价格|预算|票价|价钱", phrase):
+            handled = True
+            if off:
+                plan.budget = plan.prefer_budget = None
+            elif not (plan.budget is not None and re.search("保留|照旧|不变|不改|同上", phrase)):
+                raise Clarify("这次的单次票预算上限是多少元？")
         if re.search("次卡|次数卡|我的卡|自己的卡|现有卡|卡能|手上的卡", phrase):
             plan.card = not off
             handled = True
@@ -174,10 +178,11 @@ def _update(plan, message, now):
             plan.avoid_overhang = bool(re.search("不|避|排除|怕", phrase))
             handled = plan.avoid_overhang
         for label, aliases in FACILITIES.items():
-            if re.search(aliases, phrase):
+            for match in re.finditer(aliases, phrase):
                 handled = True
-                _toggle(plan.facilities, label, not soft and not off)
-                _toggle(plan.prefer_facilities, label, soft and not off)
+                mode = _mode(phrase[:match.start()], phrase[match.end():])
+                _toggle(plan.facilities, label, mode == "hard")
+                _toggle(plan.prefer_facilities, label, mode == "soft")
         for key, terms in {
             "reviews": "评价|口碑|反馈|岩友怎么说",
             "balance": "平衡|静态|脚法",
@@ -198,7 +203,6 @@ def _update(plan, message, now):
             and not re.search("抱石|难度|开放|营业|点|上午|下午|晚上|日期|推荐一家", phrase)
         ):
             plan.unsupported = True
-    return Plan.model_validate(plan.model_dump())
 
 
 def extract(history, message, now, memory=None):

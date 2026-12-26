@@ -16,7 +16,7 @@ from langsmith import tracing_context
 from assistant.intent import Clarify
 
 from .answer import compose
-from .constraints import QUESTIONS, clarification, combine, extract, forbidden
+from .constraints import QUESTIONS, RESET, clarification, combine, extract, forbidden
 from .io import Java, size
 from .policy import SYSTEM, Live, Offline, briefing
 from .schema import Fault, Memory, Turn
@@ -63,6 +63,8 @@ class Harness:
         self.facts = None
         self.answer, self.shop, self.cards = "", None, []
         self.repaired = False
+        self.round_limit, self.call_limit = MAX_ROUNDS, MAX_CALLS
+        self.token_budget = None
 
     def stop(self, status, answer):
         self.trace["status"] = status
@@ -70,18 +72,23 @@ class Harness:
         return "end"
 
     async def prepare(self):
-        if re.search(r"清空条件|重新开始|重来|从头找", self.turn.message):
-            self.turn = self.turn.model_copy(update={"memory": Memory(), "history": []})
+        if RESET.search(self.turn.message):
+            # 清空搜索条件只移除计划和候选引用。撤权状态与业务筛选分开继承。
+            empty = Memory(revoked=self.turn.memory.revoked, opted_in=self.turn.memory.opted_in)
+            self.turn = self.turn.model_copy(update={"memory": empty, "history": []})
             self.plan = self.turn.memory.plan
         if re.search(
-            r"撤回授权|撤销授权|收回授权|取消授权|不再授权|不授权|禁止查卡|不同意查", self.turn.message
+            r"撤回授权|撤销授权|收回授权|取消授权|不再授权|不授权|禁止查卡|不同意查|"
+            r"(?:不再|不要再?|别再?|停止|拒绝|禁止|不允许).{0,6}(?:查询?|使用|读取|访问|调取).{0,8}(?:次卡|卡券|权益|我的卡)",
+            self.turn.message,
         ):
             self.turn.memory.revoked = True
             self.plan = self.plan.model_copy(update={"card": False})
             return self.stop(
-                "clarify", "已停止本对话的权益查询。请同时取消勾选授权。如需再查，勾选后说「重新授权」。"
+                "clarify", "已停止本对话的权益查询。清空找馆条件也不会恢复。需要时请重新勾选授权并提问。"
             )
-        if self.turn.grant and re.search("重新授权|再次授权", self.turn.message):
+        restore = bool(self.turn.grant and re.fullmatch(r"(?:我)?(?:重新|再次)授权[。！!]?", self.turn.message))
+        if restore:
             self.turn.memory.revoked = False
         if refusal := forbidden(self.turn.message):
             return self.stop("clarify", refusal)
@@ -95,19 +102,25 @@ class Harness:
         ]
         # Live interpretation happens BEFORE the independent deterministic checks, even on unfamiliar phrasing.
         interpretation = None
+        if isinstance(self.provider, Live):
+            limits = self.provider.configure()
+            self.round_limit, self.call_limit = limits.rounds, limits.tools
+            self.token_budget = limits.reported_tokens
         if self.provider.mode == "live":
             _, interpretation = await self._decision([], understanding=True)
             if interpretation.intent == "refuse":
                 return self.stop("clarify", "只提供找馆与本人授权的只读查询。")
         self.plan = extract(self.turn.history, self.turn.message, now, self.turn.memory)
+        if restore and self.turn.memory.pending_card:
+            self.plan.card = True
         if interpretation:
             self.plan = combine(self.plan, interpretation, self.turn)
             if interpretation.intent == "clarify":
                 return self.stop("clarify", QUESTIONS[interpretation.missing or "unknown"])
-        if question := clarification(self.plan, now):
-            return self.stop("clarify", question)
         if self.plan.card and (not self.turn.grant or self.turn.memory.revoked):
             return self.stop("denied", QUESTIONS["scope"])
+        if question := clarification(self.plan, now):
+            return self.stop("clarify", question)
         self.messages.append(
             {"role": "system", "content": "已绑定的约束与偏好 " + self.plan.model_dump_json()}
         )
@@ -116,7 +129,7 @@ class Harness:
         return "choose"
 
     async def _decision(self, tools, understanding=False):
-        if self.trace["rounds"] >= MAX_ROUNDS:
+        if self.trace["rounds"] >= self.round_limit:
             raise Fault("limit")
         schema = size(tools) if tools else 0
         inputs = size(self.messages)
@@ -142,8 +155,18 @@ class Harness:
             stage["ms"] = ms(start)
         if self.provider.mode == "live" and usage:
             stage["tokens"] = usage
-        if len(calls) + len(self.trace["calls"]) > MAX_CALLS or size(calls) > 4096 or len(calls) > 5:
+            totals = self.trace.setdefault("usage", {})
+            for key, amount in usage.items():
+                totals[key] = totals.get(key, 0) + amount
+        # Usage is reported after billing. A missing report must not open an unlimited loop.
+        if self.token_budget is not None and (
+            "total_tokens" not in usage or self.trace["usage"]["total_tokens"] >= self.token_budget
+        ):
             raise Fault("limit")
+        if len(calls) + len(self.trace["calls"]) > self.call_limit or size(calls) > 4096 or len(calls) > 5:
+            raise Fault("limit")
+        if len({c["id"] for c in calls}) != len(calls):
+            raise Fault("bad_output")
         return calls, reply
 
     async def choose(self):
@@ -230,13 +253,18 @@ class Harness:
                 raise result
             self.facts.apply(name, shop, result)
             values[id(entry)] = result
+        # 同批查卡与搜索都完成后，交集只发送一次，另一条工具消息仍须按 ID 回执。
+        parallel_search = any(name == "find_gyms" for _, name, _ in jobs)
         for entry, call in records:
             name = entry["name"]
             if entry["status"] != "ok":
                 payload = {"error": entry["status"]}
                 entry["summary"] = "忽略重复请求或纠正参数"
             elif name in ("find_gyms", "my_passes"):
-                payload = self.facts.public_summary()
+                payload = (
+                    {"checkedPass": True} if name == "my_passes" and parallel_search
+                    else self.facts.public_summary()
+                )
                 entry["summary"] = (
                     f"读取 {len(self.facts.venues)} 家公开馆"
                     if name == "find_gyms"
@@ -292,8 +320,11 @@ class Harness:
 
     def result(self, started):
         memory = self.turn.memory.model_copy(deep=True)
+        memory.opted_in = bool(self.turn.grant and not memory.revoked)
         if self.trace["status"] in ("ok", "clarify", "denied"):
-            memory.plan = self.plan
+            # 拒绝查卡后普通找馆仍可用。只有紧接着明确重新授权才恢复刚才的筛选。
+            memory.pending_card = self.trace["status"] == "denied" and self.plan.card
+            memory.plan = self.plan.model_copy(update={"card": False}) if memory.pending_card else self.plan
             memory.turns += 1
         if self.facts and self.trace["status"] == "ok":
             self.trace["excluded"] = dict(self.facts.excluded)
@@ -312,6 +343,7 @@ class Harness:
             self.trace["passInstance"] = self.java.pass_instance
         data = {
             "answer": self.answer,
+            "access": {"allowed": memory.opted_in, "revoked": memory.revoked},
             "shopId": self.shop,
             "mode": self.provider.mode,
             "trace": self.trace,

@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 import static hub.Fault.*;
 
 /**
@@ -39,7 +40,7 @@ class GuideAccess {
     }
 
     @Transactional
-    public Turn begin(String conversationId, String authorization, boolean consent) {
+    public Turn begin(String conversationId, String authorization, boolean consent, boolean renew) {
         var owner = owner(authorization, consent);
         var id = conversationId == null ? Auth.secret(32) : required(conversationId, 64);
         String key = Auth.digest(id);
@@ -54,27 +55,40 @@ class GuideAccess {
             SELECT revision, summary FROM guide_threads
             WHERE digest=? AND owner_digest <=> ? AND expires_at>UTC_TIMESTAMP(6) FOR UPDATE
             """).params(key, owner).query(Summary.class).optional().orElseThrow(GuideAccess::expired);
+        // 筛选条件归 plan 管理。拒绝读卡是会话级偏好，不能随 plan 清空或由旧的 consent=true 恢复。
+        ObjectNode memory = (ObjectNode) json.readTree(previous.summary());
+        if (!consent && memory.path("opted_in").asBoolean(false)) {
+            memory.put("revoked", true);
+            memory.put("opted_in", false);
+            if (memory.path("plan") instanceof ObjectNode plan) plan.put("card", false);
+        }
         // Superseding a turn, including withdrawal of consent, invalidates any in-flight access.
         db.sql("DELETE FROM guide_grants WHERE thread_digest=?").param(key).update();
         db.sql("""
-            UPDATE guide_threads SET revision=revision+1, expires_at=UTC_TIMESTAMP(6)+INTERVAL 20 MINUTE
+            UPDATE guide_threads SET summary=?, revision=revision+1, expires_at=UTC_TIMESTAMP(6)+INTERVAL 20 MINUTE
             WHERE digest=?
-            """).param(key).update();
+            """).params(json.writeValueAsString(memory),key).update();
         String grant = null;
-        if (consent) {
+        if (consent && (renew || !memory.path("revoked").asBoolean(false))) {
+            // 同意只对当轮签发凭据。续授权需本轮成功提交后才改变持久状态。
+            memory.put("revoked", false);
             grant = Auth.secret(32);
             db.sql("""
                 INSERT INTO guide_grants(digest,thread_digest,expires_at)
                 VALUES (?,?,UTC_TIMESTAMP(6)+INTERVAL 35 SECOND)
                 """).params(Auth.digest(grant), key).update();
         }
-        return new Turn(id, key, previous.revision() + 1, json.readTree(previous.summary()), grant);
+        return new Turn(id, key, previous.revision() + 1, memory, grant);
     }
 
     @Transactional
     public void complete(Turn turn, JsonNode memory) {
-        String summary = json.writeValueAsString(memory);
-        check(memory != null && memory.isObject() && summary.length() <= 4096, "摘要无效");
+        check(memory instanceof ObjectNode, "摘要无效");
+        ObjectNode result = (ObjectNode) memory;
+        if (turn.memory().path("revoked").asBoolean(false)) result.put("revoked", true);
+        result.put("opted_in", turn.grant()!=null && !result.path("revoked").asBoolean(false));
+        String summary = json.writeValueAsString(result);
+        check(summary.length() <= 4096, "摘要无效");
         // A stale result must never overwrite a new turn or be returned after logout.
         int n = db.sql("""
             UPDATE guide_threads h LEFT JOIN sessions s ON s.digest=h.owner_digest
