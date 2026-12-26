@@ -18,7 +18,7 @@ interface Account {
   sessions:number
 }
 interface Org {id:number,name:string,active:boolean,shops:{id:number,name:string,brand:string,published:boolean}[]}
-const {brands=false}=defineProps<{brands?:boolean}>()
+const {brands=false,accountId}=defineProps<{brands?:boolean,accountId?:number}>()
 const q=ref(''),role=ref('')
 const {data,loading,error,reload}=useQuery(()=>brands,async()=>{
   const orgs=await api<Org[]>('/platform/orgs')
@@ -27,19 +27,19 @@ const {data,loading,error,reload}=useQuery(()=>brands,async()=>{
 })
 const matches=(...values:(string|number|null|undefined)[])=>values.join(' ').toLowerCase().includes(q.value.toLowerCase())
 const list=computed(()=>data.value?.accounts.filter(a=>
-  (!role.value||a.role===role.value)&&matches(a.name,a.username,a.id,a.orgId,a.shopId)
+  (!accountId||a.id===accountId)&&(!role.value||a.role===role.value)&&matches(a.name,a.username,a.id,a.orgId,a.shopId)
 ))
 const grouped=computed(()=>{
-  const rows=new Map<string,{name:string,org:string,id:number,published:boolean}[]>()
+  const rows=new Map<string,{name:string,org:string,orgId:number,id:number,published:boolean}[]>()
   for(const org of data.value?.orgs??[]){
     for(const shop of org.shops){
       const brand=shop.brand||'未关联品牌'
       if(!matches(brand,shop.id,shop.name,org.name))continue
       if(!rows.has(brand))rows.set(brand,[])
-      rows.get(brand)!.push({name:shop.name,org:org.name,id:shop.id,published:shop.published})
+      rows.get(brand)!.push({name:shop.name,org:org.name,orgId:org.id,id:shop.id,published:shop.published})
     }
   }
-  return Array.from(rows,([brand,shops])=>({brand,shops,orgCount:new Set(shops.map(s=>s.org)).size}))
+  return Array.from(rows,([brand,shops])=>({brand,shops,orgCount:new Set(shops.map(s=>s.orgId)).size}))
 })
 const focus=ref<Account>()
 function reset(a:Account) {focus.value=a;show('credentials')}
@@ -55,13 +55,14 @@ const org=(a:Account)=>data.value?.orgs.find(o=>o.id===a.orgId)
     <select v-if="!brands" v-model="role" class="compact-query" aria-label="角色筛选">
       <option value="">全部角色</option><option v-for="key in (['OWNER','SHOP','PLATFORM'] as const)" :key="key" :value="key">{{roles[key]}}</option>
     </select>
+    <a v-if="accountId" href="#accounts" class="drill">账号 #{{accountId}} · 清除</a>
   </div>
   <QueryState :loading="loading&&!data" :error="error" :empty="(brands?!grouped.length:!list?.length)?'没有匹配的记录':''" @retry="reload"/>
   <template v-if="brands">
     <section class="sheet stack" v-for="g in grouped" :key="g.brand">
       <div class="row spread"><h2>{{g.brand}}</h2><span class="tag">{{g.orgCount}} 家主体 · {{g.shops.length}} 家门店</span></div>
       <div v-for="s in g.shops" :key="s.id" class="row spread divided">
-        <div><b>{{s.name}}</b> · #{{s.id}}</div>
+        <a class="drill" :href="'#shops/shop/'+s.id">{{s.name}} · #{{s.id}}</a>
         <small>{{s.org}}</small><span class="badge" :class="{OPEN:s.published}">{{s.published?'已上架':'未公开'}}</span>
       </div>
     </section>

@@ -1,11 +1,11 @@
 :root {
   color-scheme: light;
-  --ink:#182922;
-  --muted:#65716a;
-  --line:#dfe5e0;
-  --paper:#f5f7f4;
-  --bright:#c8fa64;
-  --teal:#087559;
+  --ink:#132b24;
+  --muted:#5e6d66;
+  --line:#dfe6e2;
+  --paper:#f5f7f5;
+  --bright:#c6fa57;
+  --teal:#076c53;
   --white:#fff;
   --radius:17px;
   font:15px/1.5 Inter, "Avenir Next", Arial, "PingFang SC", "Noto Sans CJK SC", sans-serif;
@@ -36,6 +36,7 @@ button,.button {
   transition:background .15s,box-shadow .15s,transform .15s; text-align:center;
 }
 button:disabled,.button:disabled { cursor:wait; opacity:.55; }
+button:disabled:not([aria-busy=true]) { cursor:not-allowed; }
 button:not(:disabled):hover,.button:hover { background:#304b41; }
 button:not(:disabled):active,.button:active { transform:scale(.99); }
 button.small,.button.small { min-height:35px; padding:0 12px; border-radius:9px; gap:6px; }
@@ -110,6 +111,9 @@ dialog header button.icon { margin-right:-7px; }
 .spin { animation:spin .8s linear infinite; }
 @keyframes progress { from{transform:translateX(-100%)}to{transform:translateX(334%)} }
 @keyframes spin { to{transform:rotate(360deg)} }
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition:none!important; scroll-behavior:auto!important; }
+}
 @media(max-width:660px) {
   :root { font-size:14px; }
   .sheet:not(.flush),.inset,dialog { padding:17px; }

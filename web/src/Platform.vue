@@ -10,7 +10,7 @@ import PageHeading from './PageHeading.vue'
 import ProfileFields from './ProfileFields.vue'
 import QueryState from './QueryState.vue'
 
-const props=defineProps({view:String, heading:String})
+const props=defineProps({view:String, heading:String, scope:String, target:Number})
 const isOrg=props.view==='orgs', isShop=props.view==='shops'
 const sub={
   orgs:'按经营主体开立负责人账号，独立管理登录权限与公开状态。',
@@ -22,11 +22,14 @@ const reviewPage=ref(1)
 const {data,loading,error,reload}=useQuery(reviewPage,()=>api('/platform/'+(isShop?'orgs':props.view),null,
   props.view==='reviews'?{page:reviewPage.value,size:25}:{}))
 const stores=computed(()=>isOrg||isShop?data.value?.flatMap(o=>o.shops.map(s=>({...s,org:o.name,active:o.active})))||[]:[])
-const q=ref('')
+const q=ref(''),status=ref('')
 const list=computed(()=>{
-  const rows=isShop?stores.value:data.value||[]
+  let rows=isShop?stores.value:data.value||[]
+  if(props.target)rows=rows.filter(s=>(props.scope==='org'?s.orgId:s.id)===props.target)
+  if(status.value)rows=rows.filter(r=>isOrg ? r.active===(status.value==='yes') :
+    isShop ? r.published===(status.value==='yes') : status.value==='invalid'?!r.valid:r.hidden===(status.value==='hidden'))
   if(!q.value) return rows
-  return rows.filter(r=>Object.values(r).flat().join(' ').toLowerCase().includes(q.value.toLowerCase()))
+  return rows.filter(r=>[...Object.values(r),...(r.shops||[]).map(s=>s.name)].flat().join(' ').toLowerCase().includes(q.value.toLowerCase()))
 })
 const focus=ref({}),form=ref({}),confirm=ref({})
 function edit(s={},orgId) {
@@ -62,9 +65,16 @@ function execute() {
   </PageHeading>
   <Overview v-if="(isOrg||isShop)&&data" :items="[['经营主体',data.length,Building2],['正常经营',data.filter(o=>o.active).length,ShieldCheck],['岩馆总数',stores.length,Store],['公开展示',stores.filter(s=>s.published).length,Eye]]"/>
   <section class="sheet flush">
-    <div class="toolbar row spread">
+    <div class="toolbar row wrapline">
       <label class="search"><Search/><input v-model.trim="q" :placeholder="view==='reviews'?'在本页搜索评价或门店':'搜索名称、编号或内容'" type="search"></label>
-      <button class="outline small" @click="reload"><RefreshCw/>刷新</button>
+      <select v-if="isOrg||isShop" v-model="status" class="compact-query" aria-label="展示状态">
+        <option value="">全部状态</option><option value="yes">{{isOrg?'经营中':'上架中'}}</option><option value="no">{{isOrg?'已停用':'未公开'}}</option>
+      </select>
+      <select v-if="view==='reviews'" v-model="status" class="compact-query" aria-label="本页评价状态">
+        <option value="">本页全部评价</option><option value="invalid">到店撤销</option><option value="hidden">已隐藏</option><option value="shown">未隐藏</option>
+      </select>
+      <a v-if="target" href="#shops" class="drill">{{scope==='org'?'主体':'岩馆'}} #{{target}} · 清除</a>
+      <button class="outline small" style="margin-left:auto" @click="reload"><RefreshCw/>刷新</button>
     </div>
     <QueryState :error="error" :loading="loading" :empty="!list.length?'暂无匹配记录':''" @retry="reload"/>
     <div v-if="list.length" class="scroll">
@@ -72,8 +82,8 @@ function execute() {
         <thead><tr><th>主体 / 编号</th><th>负责人账号</th><th>门店</th><th>状态</th><th>操作</th></tr></thead>
         <tbody><tr v-for="o in list" :key="o.id">
           <td><b>{{o.name}}</b><small>#{{o.id}}</small></td>
-          <td>{{o.username}}<small>{{o.enabled?'已授权':'待发凭证'}}</small></td>
-          <td>{{o.shops.length}}</td>
+          <td><a class="drill" :href="'#accounts/account/'+o.ownerId">{{o.username}}</a><small>{{o.enabled?'已授权':'待发凭证'}}</small></td>
+          <td><a class="drill" :href="'#shops/org/'+o.id">{{o.shops.length}} 家岩馆</a><small>{{o.shops.filter(s=>s.published).length}} 家公开</small></td>
           <td><span class="badge" :class="o.active?'OPEN':'CLOSED'">{{o.active?'经营中':'已停用'}}</span></td>
           <td><div class="actions">
             <template v-if="o.active">
@@ -89,23 +99,24 @@ function execute() {
         <tbody><tr v-for="s in list" :key="s.id">
           <td><b>{{s.name}} · #{{s.id}}</b><small>{{s.city}} {{s.address}}</small></td>
           <td>{{s.org}}<small>品牌 · {{s.brand||'无'}}</small></td>
-          <td>{{s.username}}<small>{{s.enabled?'已授权':'待授权'}}</small></td>
+          <td><a class="drill" :href="'#accounts/account/'+s.accountId">{{s.username}}</a><small>{{s.managerName||'未任命'}} · {{s.enabled?'已授权':'待授权'}}</small></td>
           <td><span class="badge" :class="{OPEN:s.published}">{{s.published?'上架中':'未公开'}}</span></td>
           <td><div class="actions" v-if="s.active">
             <button @click="edit(s)"><PenLine/>更正</button>
             <button @click="ask(s.published?'下架岩馆':'上架岩馆','shops/'+s.id+'/publish',{published:!s.published},s.name+(s.published?' 将不再出现在找馆与助手中。':' 的公开资料将对所有岩友可见。'))">
               <EyeOff v-if="s.published"/><Eye v-else/>{{s.published?'下架':'上架'}}
             </button>
-          </div><small v-else>主体停用</small></td>
+          </div><small v-else>主体停用</small>
+          <div class="actions"><a class="drill" :href="'#market/shop/'+s.id">商品</a><a class="drill" :href="'#transactions/shop/'+s.id">交易</a></div></td>
         </tr></tbody>
       </table>
       <table v-else-if="view==='reviews'">
         <thead><tr><th>岩馆 / 流水</th><th>项目</th><th>岩友反馈</th><th>状态</th><th>操作</th></tr></thead>
         <tbody><tr v-for="r in list" :key="r.id">
-          <td><b>{{r.shopName}}</b><small>评价 #{{r.id}} · 到店 #{{r.visitId}}</small></td>
+          <td><a class="drill" :href="'#shops/shop/'+r.shopId">{{r.shopName}}</a><small>评价 #{{r.id}} · 到店 #{{r.visitId}}</small></td>
           <td>{{disciplines[r.discipline]}} · {{r.level}}</td>
           <td class="multiline">{{r.text}}<small>{{r.tags.join(' · ')}}</small></td>
-          <td>{{r.valid?'有效到店':'到店撤销'}}<small>{{r.hidden?'已隐藏':'未隐藏'}}</small></td>
+          <td><span class="badge" :class="r.valid?'OPEN':'CLOSED'">{{r.valid?'有效到店':'到店撤销'}}</span><small>{{r.hidden?'已隐藏':'未隐藏'}}</small></td>
           <td><button class="outline small" @click="ask(r.hidden?'恢复评价':'隐藏评价','reviews/'+r.id,{hidden:!r.hidden},'将改变评价 #'+r.id+' 的展示状态，已撤销到店的评价始终不公开。')">{{r.hidden?'恢复':'隐藏'}}</button></td>
         </tr></tbody>
       </table>

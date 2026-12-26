@@ -5,7 +5,8 @@
 1. [助手复现记录](evidence/round3/agent/before.json) 来自已运行的基线双 JVM。先后在两个实例查询，撤权再清空条件后仍有 my_passes 成功调用。省略逗号丢失预算 50 元，错误推荐 88 元馆。复现脚本仅在基线使用。
 2. 接手核对原 PR #1 与分支均为 `5da2104`。检查差异仅涉及进度、复现和冻结评测。独立导出该提交，双 JVM、真实中间件、六月固定时钟、原种子、离线运行。运行 `.run/venv/bin/python -m evidence.agent.challenge_baseline`，[53 例首测](evidence/round3/agent/initial.json) 两种策略均 40/53，[原有 63 例](evidence/round3/agent/original-before.json) 均 63/63。仅复制新增统计驱动，运行 `.run/venv/bin/python -m evidence.agent.round3 --measure`，[全轮计数](evidence/round3/agent/metrics-before.json) 均 103/116。没有修改案例与评分。
 3. `1075d4d` 冻结评测。独立 MySQL 运行 `mvn -Dtest=CheckoutIT test` 四项通过。验证 V6 旧库升级、提交前两条事件已存在时抛业务异常、重试与重放，补测跨日三次核销的两种撤销顺序及次卡与时间卡到期边界。原有外键失败测试发生在 Outbox 之前，保留并修正其输出说明。
-4. [旧版核销复现](evidence/round3/desk/before.json) 验证换人选错编号和回包丢失后重复扣减，待七步回归。下一步复测助手，补充 Redis、Kafka 与数据库对照，再从新克隆验收。所有重建命令限可丢弃的本项目专用环境，必须串行。
+4. [旧版核销复现](evidence/round3/desk/before.json) 验证换人选错编号和回包丢失后重复扣减，`5b68cce` 以操作员、门店、会员、卡和请求号恢复，`CAPTURE=1 python3 tests/desk.py` 已在 Chromium + 两节点通过 [11 个检查点](evidence/round3/desk/after.json)，包括两个请求同时等锁。
+5. `6495ebe` 改进授权、数量识别、取消与更正，独立预跑 116 例两种策略均通过，13 步跨节点授权通过。`475f5c2` 合并同版本缓存回源、事件排序索引、订单关联查询、UTC 时延和重复日报实验。接下来串行跑 `./demo perf --yes`、`./demo faults --yes`、新克隆全栈验收。所有重建命令限可丢弃的本项目专用环境，必须串行。
 
 ---
 

@@ -17,6 +17,20 @@ function parse(path: string): Route {
 }
 
 export const route = computed(() => parse(page.value))
+
+// Keep IDs in the fragment so refresh/back retain the same investigation.
+// An account ID, shop ID and a sale ID can have identical numeric values.
+const links:Record<string, string[]> = {
+  shops:['org','shop'], accounts:['account'], market:['shop'],
+  transactions:['shop','order'], operations:['order']
+}
+export const platformRoute = computed(() => {
+  const [view, scope, raw, ...rest] = page.value.split('/')
+  if (!rest.length && links[view]?.includes?.(scope) && /^[1-9]\d*$/.test(raw) && Number.isSafeInteger(+raw)) {
+    return {view, scope, id:+raw}
+  }
+  return {view:page.value}
+})
 export const go = (hash: string) => { location.hash = hash }
 document.title = 'ClimbHub · ' + title
 window.addEventListener('hashchange', () => {

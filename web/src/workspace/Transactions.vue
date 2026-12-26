@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {ref} from 'vue'
-import {Eye,EyeOff,RefreshCw,Search} from '@lucide/vue'
+import {Eye,EyeOff,RefreshCw,Search,Workflow} from '@lucide/vue'
 import {api,busy,dialog,show,submit,time,typeName,useQuery} from '../hub'
 import {priceText,saleLabel,type Campaign,type Item,type Page,type TicketOrder} from '../market/types'
 import Modal from '../Modal.vue'
@@ -8,11 +8,11 @@ import PageHeading from '../PageHeading.vue'
 import Pager from '../Pager.vue'
 import QueryState from '../QueryState.vue'
 
-const {orders=false}=defineProps<{orders?:boolean}>()
+const {orders=false,initialShop,initialOrder}=defineProps<{orders?:boolean,initialShop?:number,initialOrder?:number}>()
 const mode=ref<'products'|'campaigns'|'orders'>(orders?'orders':'products')
 const current=ref(1),size=15
-const shopId=ref(''),orderId=ref('')
-const criteria=ref({shopId:'',orderId:''})
+const shopId=ref(initialShop??''),orderId=ref(initialOrder??'')
+const criteria=ref({shopId:shopId.value,orderId:orderId.value})
 function filter(){
   criteria.value={shopId:shopId.value,orderId:orderId.value}
   current.value=1
@@ -52,24 +52,26 @@ function moderate() {
         <input type="number" class="compact-query" v-model="shopId" min="1" aria-label="销售店编号" placeholder="销售店编号">
         <input type="number" class="compact-query" v-if="orders" v-model="orderId" min="1" aria-label="订单编号" placeholder="订单编号">
         <button class="small"><Search/>查询</button>
+        <button v-if="criteria.shopId||criteria.orderId" type="button" class="plain small" @click="shopId='';orderId='';filter()">清空</button>
       </form>
     </div>
     <QueryState :loading="loading&&!data" :error="error" @retry="reload"
       :empty="!data?.orders?.total&&!data?.items?.total&&!data?.promos?.total?'没有符合条件的记录':''"/>
     <div v-if="data" class="scroll">
       <table v-if="data.orders?.items.length">
-        <thead><tr><th>订单</th><th>购买时间</th><th>销售店</th><th>票卡 / 活动</th><th>卡号</th><th>模拟实付</th><th>状态</th></tr></thead>
+        <thead><tr><th>订单 / 卡号</th><th>购买时间</th><th>销售店</th><th>票卡 / 活动</th><th>模拟实付</th><th>状态</th><th>关联查询</th></tr></thead>
         <tbody><tr v-for="o in data.orders.items" :key="o.id">
-          <td><b>#{{o.id}}</b></td><td>{{time(o.purchasedAt)}}</td><td>{{o.shopName}}<small>#{{o.shopId}}</small></td>
+          <td><b>#{{o.id}}</b><small>卡号 #{{o.cardId}}</small></td><td>{{time(o.purchasedAt)}}</td><td><a :href="'#shops/shop/'+o.shopId" class="drill">{{o.shopName}}</a><small>#{{o.shopId}}</small></td>
           <td>{{o.name}}<small>{{o.campaignTitle||'普通购买'}}</small></td>
-          <td>#{{o.cardId}}</td><td><b>{{priceText(o.price)}}</b></td><td><span class="badge OPEN">已支付</span></td>
+          <td><b>{{priceText(o.price)}}</b></td><td><span class="badge OPEN">已支付</span></td>
+          <td><a class="drill row" :href="'#operations/order/'+o.id"><Workflow/>投递与日报</a></td>
         </tr></tbody>
       </table>
       <table v-else-if="data.items?.items.length||data.promos?.items.length">
         <thead><tr><th>名称 / 编号</th><th>销售店</th><th>价格</th><th>已售</th><th>状态</th><th>平台治理</th></tr></thead>
         <tbody><tr v-for="r in data.items?.items||data.promos?.items" :key="r.id">
           <td><b>{{'title' in r?r.title:r.name}}</b><small>#{{r.id}} · {{'title' in r?r.product.name:typeName[r.type]}}</small></td>
-          <td>{{'product' in r?r.product.shopName:r.shopName}}<small>#{{r.shopId}}</small></td>
+          <td><a :href="'#shops/shop/'+r.shopId" class="drill">{{'product' in r?r.product.shopName:r.shopName}}</a><small>#{{r.shopId}}</small></td>
           <td>{{priceText(r.price)}}</td><td>{{r.sold}}</td>
           <td>
             <span class="badge" :class="{CLOSED:r.hidden,OPEN:!r.hidden&&r.enabled}">

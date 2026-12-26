@@ -200,7 +200,13 @@ def verify_offline():
     run(PYTHON,'-m','unittest','discover','-s','assistant','-v')
     run(PYTHON,'-m','assistant','smoke')
     run(PYTHON,'evidence/agent/regression.py')
-    run(PYTHON,'evidence/agent/evaluate.py')
+    run(PYTHON,'evidence/agent/evaluate.py','--output',str(RUN/'original.json'))
+    run(PYTHON,'-m','evidence.agent.round3')
+    for probe in ('consent','context'):
+        result=sp.check_output([PYTHON,'-m','evidence.agent.'+probe],text=True).strip()
+        json.loads(result)
+        (RUN/(probe+'.json')).write_text(result+'\n',encoding='utf-8')
+        print('PASS',probe,flush=True)
 
 
 def concurrency(capture=False):
@@ -218,6 +224,8 @@ def verify():
     verify_offline()
     run(sys.executable,'tests/visibility.py')
     run('npm','run','e2e',cwd=WEB)
+    run('node','product.e2e.mjs',cwd=WEB)
+    run(sys.executable,'tests/desk.py')
     for script in ('tests/schedule.py','tests/governance.py','tests/commerce.py'):
         run(sys.executable,script)
     concurrency(capture=os.getenv('CAPTURE')=='1')
@@ -275,6 +283,7 @@ def main():
         elif cmd in ('perf','faults'):
             run(PYTHON,'-m','pip','install','-q','-r','experiments/requirements.txt')
             if cmd=='perf':
+                run(PYTHON,'experiments/hotspot.py')
                 run(PYTHON,'experiments/database.py','--generate')
                 run(PYTHON,'tests/flash_benchmark.py','--extended')
                 run(PYTHON,'experiments/delivery.py')

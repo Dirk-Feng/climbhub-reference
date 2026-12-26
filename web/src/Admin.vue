@@ -6,6 +6,7 @@ import {
   LayoutDashboard, Tag, CreditCard, Receipt, Zap, Activity, AlertTriangle, UserRoundCog
 } from '@lucide/vue'
 import {actor,api,area,busy,clearUser,clock,dialog,login,logout,page,roles,show,submit,time,title,useQuery} from './hub'
+import {platformRoute} from './routes'
 import Modal from './Modal.vue'
 import QueryState from './QueryState.vue'
 import Platform from './Platform.vue'
@@ -31,7 +32,7 @@ const labels=governance ? [
   ['profile','门店资料',Store],['team','人员与授权',Users],['exceptions','异常记录',AlertTriangle]
 ]
 const nav=computed(()=>labels.filter(([id])=>id!=='team'||actor.value?.role==='OWNER'))
-const current=computed(()=>nav.value.find(([id])=>id===page.value)||nav.value[0])
+const current=computed(()=>nav.value.find(([id])=>id===(governance?platformRoute.value.view:page.value))||nav.value[0])
 const examples=governance?['platform']:['owner1','owner2','shop1','shop2','shop3','shop4']
 const username=ref(examples[0]),password=ref(''),oldPassword=ref(''),newPassword=ref('')
 const loggedIn=computed(()=>!!actor.value && !actor.value.mustChange)
@@ -83,7 +84,8 @@ function update() {
       <a class="logo" href="#"><img src="/mark.svg" alt="">ClimbHub</a>
       <small>{{title}}</small>
       <nav>
-        <a v-for="[key,label,icon] in nav" :key="key" :href="'#'+key" :class="{active:current[0]===key}">
+        <a v-for="[key,label,icon] in nav" :key="key" :href="'#'+key" :class="{active:current[0]===key}"
+           :aria-current="current[0]===key?'page':undefined">
           <component :is="icon"/>{{label}}
         </a>
       </nav>
@@ -98,7 +100,7 @@ function update() {
     <div class="body">
       <header class="bar row spread">
         <div class="row">
-          <template v-if="governance"><ShieldCheck/><b>平台治理中心</b></template>
+          <template v-if="governance"><ShieldCheck/><b>平台治理中心</b><span class="trail">/　{{current[1]}}</span></template>
           <template v-else><Store/>
             <select v-if="shops?.length" v-model="id" aria-label="当前门店">
               <option v-for="s in shops" :key="s.id" :value="s.id">{{s.name}}</option>
@@ -111,10 +113,14 @@ function update() {
       <main>
         <Analytics v-if="['overview','exceptions'].includes(current[0])&&(governance||shop)"
           :key="current[0]+id" :shop-id="shop?.id" :exceptions-only="current[0]==='exceptions'"/>
-        <Operations v-else-if="governance&&current[0]==='operations'"/>
-        <Identities v-else-if="governance&&['accounts','brands'].includes(current[0])" :key="current[0]" :brands="current[0]==='brands'"/>
-        <Transactions v-else-if="governance&&['transactions','market'].includes(current[0])" :key="current[0]" :orders="current[0]==='transactions'"/>
-        <Platform v-else-if="governance"  :view="current[0]" :heading="current[1]" :key="current[0]"/>
+        <Operations v-else-if="governance&&current[0]==='operations'" :key="page" :order-id="platformRoute.id"/>
+        <Identities v-else-if="governance&&['accounts','brands'].includes(current[0])" :key="page"
+          :brands="current[0]==='brands'" :account-id="platformRoute.id"/>
+        <Transactions v-else-if="governance&&['transactions','market'].includes(current[0])" :key="page"
+          :orders="current[0]==='transactions'" :initial-shop="platformRoute.scope==='shop'?platformRoute.id:undefined"
+          :initial-order="platformRoute.scope==='order'?platformRoute.id:undefined"/>
+        <Platform v-else-if="governance" :view="current[0]" :heading="current[1]" :key="page"
+          :scope="platformRoute.scope" :target="platformRoute.id"/>
         <template v-else>
           <QueryState :loading="loading&&!shops" :error="error" :empty="!shops?.length&&current[0]!=='team'?'暂无可管理门店，请联系平台建馆':''" @retry="reload"/>
           <template v-if="shops && (shop||current[0]==='team')">
