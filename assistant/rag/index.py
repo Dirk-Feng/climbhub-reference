@@ -1,4 +1,5 @@
 """Versioned Markdown import. Only immutable passages leave this directory."""
+
 from __future__ import annotations
 
 import hashlib
@@ -28,9 +29,19 @@ def passages(path: Path, chunking: str):
     raw = unicodedata.normalize("NFC", path.read_text(encoding="utf-8-sig")).strip()
     head, *parts = re.split(r"^##\s+", raw, flags=re.MULTILINE)
     heading, *fields = head.strip().splitlines()
-    meta = {k.strip(): v.strip() for k, sep, v in (s.replace("：", ":", 1).partition(":") for s in fields) if sep}
-    if not (heading.startswith("# ") and parts and all(meta.get(k) for k in ("来源", "版本", "分类"))):
-        raise ValueError(f"{path.name} missing title, sections, source, version or category")
+    meta = {
+        k.strip(): v.strip()
+        for k, sep, v in (s.replace("：", ":", 1).partition(":") for s in fields)
+        if sep
+    }
+    if not (
+        heading.startswith("# ")
+        and parts
+        and all(meta.get(k) for k in ("来源", "版本", "分类"))
+    ):
+        raise ValueError(
+            f"{path.name} missing title, sections, source, version or category"
+        )
     sections = []
     for part in parts:
         section, _, body = part.strip().partition("\n")
@@ -56,9 +67,16 @@ def passages(path: Path, chunking: str):
             anchor = " / ".join(n for a, b, n in offsets if a < end and b > start)
             text = full[start:end].strip()
             key = digest(f"{meta['版本']}|{anchor}|{text}")[:16]
-            yield dict(id=f"{path.stem}-{key}", doc_id=path.stem, title=heading[2:].strip(),
-                       topic=meta["分类"], section=anchor, text=text,
-                       source=meta["来源"], version=meta["版本"])
+            yield dict(
+                id=f"{path.stem}-{key}",
+                doc_id=path.stem,
+                title=heading[2:].strip(),
+                topic=meta["分类"],
+                section=anchor,
+                text=text,
+                source=meta["来源"],
+                version=meta["版本"],
+            )
             if end >= len(full):
                 break
 
@@ -89,8 +107,12 @@ def build(*, docs=DOCS, cache=CACHE, chunking="heading", neural=False, rebuild=F
             rows[row["id"]] = json.dumps(row, ensure_ascii=False)
     with closing(sqlite3.connect(path, timeout=60)) as db, db:
         db.execute("BEGIN IMMEDIATE")
-        db.execute("CREATE TABLE IF NOT EXISTS chunks(id TEXT PRIMARY KEY, data TEXT, vector BLOB)")
-        db.execute("CREATE TABLE IF NOT EXISTS settings(name TEXT PRIMARY KEY, value TEXT)")
+        db.execute(
+            "CREATE TABLE IF NOT EXISTS chunks(id TEXT PRIMARY KEY, data TEXT, vector BLOB)"
+        )
+        db.execute(
+            "CREATE TABLE IF NOT EXISTS settings(name TEXT PRIMARY KEY, value TEXT)"
+        )
         config = dict(db.execute("SELECT * FROM settings"))
         if rebuild or config.get("schema") != SCHEMA_VERSION:
             db.execute("DELETE FROM chunks")
@@ -104,23 +126,44 @@ def build(*, docs=DOCS, cache=CACHE, chunking="heading", neural=False, rebuild=F
         encoded = 0
         if neural:
             from .neural import MODEL, encoder
+
             if config.get("model") != MODEL:
                 db.execute("UPDATE chunks SET vector=NULL")
-            missing = list(db.execute("SELECT id, data FROM chunks WHERE vector IS NULL ORDER BY id"))
+            missing = list(
+                db.execute(
+                    "SELECT id, data FROM chunks WHERE vector IS NULL ORDER BY id"
+                )
+            )
             for offset in range(0, len(missing), 16):
-                batch = missing[offset:offset+16]
-                embeddings = encoder().embed([document_text(json.loads(s)) for _, s in batch])
-                db.executemany("UPDATE chunks SET vector=? WHERE id=?",
-                               [(v.tobytes(), k) for v, (k, _) in zip(embeddings, batch, strict=True)])
+                batch = missing[offset : offset + 16]
+                embeddings = encoder().embed(
+                    [document_text(json.loads(s)) for _, s in batch]
+                )
+                db.executemany(
+                    "UPDATE chunks SET vector=? WHERE id=?",
+                    [
+                        (v.tobytes(), k)
+                        for v, (k, _) in zip(embeddings, batch, strict=True)
+                    ],
+                )
             encoded = len(missing)
             db.execute("INSERT OR REPLACE INTO settings VALUES ('model', ?)", (MODEL,))
         model = dict(db.execute("SELECT * FROM settings")).get("model")
         count = db.execute("SELECT COUNT(vector) FROM chunks").fetchone()[0]
-    return dict(chunking=chunking, docs=len({json.loads(s)["doc_id"] for s in rows.values()}),
-                chunks=len(rows), duplicates=skipped, upserted=len(changed), removed=len(deleted),
-                encoded=encoded, vectors=count, model=model, bytes=path.stat().st_size,
-                build_ms=round((perf_counter()-start)*1000, 2),
-                fingerprint=digest("\n".join(rows.values())))
+    return dict(
+        chunking=chunking,
+        docs=len({json.loads(s)["doc_id"] for s in rows.values()}),
+        chunks=len(rows),
+        duplicates=skipped,
+        upserted=len(changed),
+        removed=len(deleted),
+        encoded=encoded,
+        vectors=count,
+        model=model,
+        bytes=path.stat().st_size,
+        build_ms=round((perf_counter() - start) * 1000, 2),
+        fingerprint=digest("\n".join(rows.values())),
+    )
 
 
 def read_index(cache, chunking):
