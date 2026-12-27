@@ -44,7 +44,10 @@ FACETS = [
     ),
     ("gear", "难度攀登", "(?:难度|绳攀).*(?:装备|准备)"),
     ("shoe", "试穿合脚度", "鞋码|鞋子|攀岩鞋|岩鞋|穿什么鞋"),
-    ("chalk", "吸汗与摩擦", "镁粉|防滑粉|手汗"),
+    ("chalk", "刷点礼仪", "浮粉|岩刷|刷点|清(?:洁|理)(?:手点|岩点)"),
+    ("chalk", "避免扬尘", "扬尘|粉尘|粉雾"),
+    ("chalk", "粉袋与液体镁粉", "液体(?:镁)?粉|粉袋|粉球|散粉"),
+    ("chalk", "吸汗与摩擦", "镁粉|防滑粉|手汗|手(?:掌|上)?出汗"),
     ("rope", "顶绳攀登", "顶绳"),
     ("rope", "先锋攀登", "先锋"),
     ("read", "从脚开始预演", "读线|读图|预读|预演|手脚顺序"),
@@ -90,8 +93,19 @@ def anchors(question):
         found["gear"] = "难度攀登"
     if "hip" in found and "sloper" in found:
         found.pop("hip")
-    if "warm" in found and re.search("手指|指边|小边", question):
+    if "warm" in found and re.search("小脚点|仰角", question):
         found["warm"] = "为目标动作做准备"
+    if "sloper" in found and re.search("粉|汗|清理|刷", question):
+        # A grip adjustment cannot resolve surface contamination by itself.
+        found["sloper"] = "管理汗液与浮粉"
+        found = {"sloper": found["sloper"], **found}
+    if "shoe" in found:
+        if re.search("租|买|购置", question):
+            found["shoe"] = "买鞋还是租鞋"
+        elif re.search("清洗|清洁|保养|晾|磨损|脱胶|鞋尖破", question):
+            found["shoe"] = "干燥与护理"
+        elif re.search("软硬|软底|硬底|鞋底", question):
+            found["shoe"] = "鞋底与练习"
     if not found:
         for goal in goals(question):
             key = reference(goal, 0, 1, None)

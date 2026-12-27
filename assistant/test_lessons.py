@@ -94,3 +94,35 @@ class Lessons(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(detail["initial"], [])
         self.assertGreaterEqual(detail["additional"], 1)
         self.assertEqual(detail["transport"], "mcp")
+
+    async def test_conditions_change_the_evidence(self):
+        for text, section in [
+            ("圆包摸上去全是粉，流汗之后摩擦更差，怎么办？", "管理汗液与浮粉"),
+            ("液体镁粉能直接用吗？", "粉袋与液体镁粉"),
+            ("岩鞋脱胶怎么处理？", "干燥与护理"),
+            ("先在小边热身好不好？", "在墙上逐步加量"),
+        ]:
+            with self.subTest(text=text):
+                result = await self.ask(text)
+                self.assertEqual(result["data"]["citations"][0]["section"], section)
+
+    async def test_equipment_coverage_does_not_include_market_statistics(self):
+        for text in (
+            "攀岩鞋现在市占率有多大？",
+            "镁粉出货量有多少？",
+            "哪个牌子的岩鞋卖得最好？",
+        ):
+            with self.subTest(text=text):
+                result = await self.ask(text)
+                self.assertEqual(result["data"]["citations"], [])
+                self.assertEqual(result["data"]["trace"]["grounding"], "insufficient")
+
+    def test_joint_keeps_full_technique_before_memory(self):
+        for term in ("摩擦踩点", "抹墙", "蹭墙"):
+            hits = answers.retrieve(
+                f"杭州明早想找馆，缓板{term}是不是靠鞋底？",
+                "joint",
+                ["缓板", "踩点"],
+                "",
+            )
+            self.assertEqual(hits[0]["doc_id"], "smear")

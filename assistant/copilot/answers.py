@@ -6,7 +6,7 @@ from assistant.rag.guided import library
 from assistant.runtime.answer import compose
 from assistant.runtime.schema import Proposal
 
-from .coaching import select
+from .coaching import anchors, select
 from .lessons import curriculum, prepare_goals, session
 from .state import Previous
 
@@ -17,14 +17,24 @@ UNSUPPORTED = re.compile(
 )
 
 
+# Brand, price, stock and sales facts need a current commercial data source.
+# A product name that matches an equipment chapter is insufficient evidence.
+MARKET = re.compile(
+    r"销量|销售(?:量|额)|市占率|市场份额|热销榜|卖得最好|卖了多少|畅销|出货量|销售排行"
+    r"|(?:镁粉|岩鞋|粉袋|安全带|主绳|头盔|装备).*(?:标价|价格|现价|哪款最|库存|型号|品牌排行榜|首发|发售|多少钱)"
+)
+
+
 def retrieve(text, task, topics, hint, run=None, prefetched=None):
     """Separate practice from venue filters. Return only text directly from the index."""
-    if UNSUPPORTED.search(text):
+    if UNSUPPORTED.search(text) or MARKET.search(text):
         return []
     query = hint or text
     focus = " ".join(topics)
-    if task in ("joint", "plan"):
-        query = hint or focus or "训练 练习 分配多次训练"
+    if task == "joint":
+        # Preserve the relation between technique and wall in the original
+        # utterance. Compact memory is only a fallback for elliptical turns.
+        query = text if anchors(text) else focus or hint or text
     if task == "plan":
         return curriculum(text, topics, run)
     if task == "knowledge" and re.search(
@@ -57,7 +67,14 @@ def retrieve(text, task, topics, hint, run=None, prefetched=None):
             ("silent", "悬停再落脚"),
             ("tiny", "怎样选训练场地") if task == "joint" else ("slab", "小脚点与平面"),
         ]
-    elif task == "joint" and re.search("平衡|脚法|重心", query):
+    elif (
+        task == "joint"
+        and re.search("平衡|脚法|重心", query)
+        and not any(
+            doc not in {"balance", "weight", "drill", "vertical", "slab"}
+            for doc, _ in anchors(query)
+        )
+    ):
         stages = [
             ("balance", "静态平衡的三点支撑练习"),
             ("slab", "练习静态平衡"),
@@ -65,7 +82,7 @@ def retrieve(text, task, topics, hint, run=None, prefetched=None):
         ]
     else:
         return select(
-            text if task == "knowledge" else focus or text,
+            text if task == "knowledge" else query,
             previous=focus,
             hint=hint,
             prefetched=prefetched,
