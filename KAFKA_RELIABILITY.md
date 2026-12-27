@@ -85,3 +85,7 @@ flowchart TD
 - Actuator 中 `climb.events.claim` 统计领取 SQL 执行时间，包含空轮询，未计入代理返回后的事务提交时间。`climb.events.send` 统计发出到 Broker 返回的耗时。`climb.events.sent` 计 Broker 成功确认，`climb.events.send.errors` 计发送失败。`climb.events.ignored` 区分过期回写和已终态。每 15 秒采样 `climb.events.backlog`，按状态看待发送、等回执和死信。双 JVM 读取同一个库，跨实例取最大值，避免重复累加。
 - `climb.events.applied` 在本地事务提交后增加。`climb.events.consume.lag` 使用数据库 UTC 时钟计算入队至消费开始处理的间隔，未包括投影提交。`climb.events.duplicate`、`climb.events.dead`、`climb.events.invalid` 分别记录重复、死信和无效信封。`projection-committed` 日志可通过 traceId、订单号和事件号关联业务请求，高基数字段仅在日志与明细出现。
 - 默认部署只有一台主机和单 Broker，副本数为 1。生产者确认无法防止该节点永久丢盘。同机多 Broker 能演示副本同步与选主，仍共享宿主机资源和故障域。真实部署还需跨主机副本、独立控制器仲裁、监测同步副本数以及演练网络分区。这里没有宣称验证跨主机容灾。
+
+### 从一次真实故障跟踪事件
+
+[演练原始数据](evidence/v1.1/performance/faults.json) 中先看 fields，再比较 BEFORE_ACK 的 during 和 after。事件 16 在节点 21740 已有一条回执，终止该进程后 offsetRedelivery 在节点 21744 记录 duplicate。然后看 reportDuplicate，同订单的日报事件 17 被手工重复投递三次，before 与 after 的销售额和通知数不变。最后看 poison 的事件 19，DEAD 时回执为零，人工重放后变为一。可以把这些证据和 MessagingIT 的迟到回写断言分开讲，前者验证消费效果，后者验证领取状态裁决。
