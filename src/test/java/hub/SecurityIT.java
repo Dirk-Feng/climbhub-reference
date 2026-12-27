@@ -106,4 +106,51 @@ class SecurityIT {
             db.sql("DELETE FROM sessions WHERE digest=?").param(owner).update();
         }
     }
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    void discoveryCapacityAndPagination() throws Exception {
+        db.sql("""
+            INSERT INTO shops(id,org_id,name,city,address,lat,lng,published,facilities)
+            WITH RECURSIVE nums(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM nums WHERE i<25)
+            SELECT 500+i,1,CONCAT('高山攀岩中心 · 演示馆 ',i),'临城','试验路',30.25,120.16,1,'租鞋' FROM nums
+            """).update();
+        db.sql("""
+            INSERT INTO products(shop_id,name,type,price,uses,days,enabled)
+            WITH RECURSIVE nums(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM nums WHERE i<11)
+            SELECT s.id,CONCAT('单次票 ',i),'SINGLE',50+i,1,1,1 FROM shops s CROSS JOIN nums WHERE s.city='临城'
+            """).update();
+        int scopes=db.sql("""
+            INSERT INTO product_scope SELECT p.id,s.id FROM products p CROSS JOIN shops s
+            WHERE p.shop_id BETWEEN 501 AND 525 AND s.city='临城'
+            """).update();
+        assertEquals(25*11*25,scopes);
+        var first=mvc.perform(get("/api/public/shops").param("city","临城").param("size","25"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(25)).andReturn().getResponse();
+        int bytes=first.getContentAsByteArray().length;
+        System.out.println("Discovery fixture shops=25 products=275 scopes="+scopes+" listBytes="+bytes);
+        assertTrue(bytes<256*1024, "guide wire limit exceeded, bytes="+bytes);
+        assertEquals("false",first.getHeader("X-Has-More"));
+        mvc.perform(get("/api/public/shops").param("city","临城市").param("size","12"))
+            .andExpect(status().isOk()).andExpect(header().string("X-Has-More","true"))
+            .andExpect(jsonPath("$[0].products").doesNotExist()).andExpect(jsonPath("$[0].notice").doesNotExist())
+            .andExpect(jsonPath("$[0].id").value(501)).andExpect(jsonPath("$[11].id").value(512))
+            .andExpect(jsonPath("$[0].minPrice").value(51));
+        mvc.perform(get("/api/public/shops").param("city","临城").param("size","12").param("page","3"))
+            .andExpect(status().isOk()).andExpect(header().string("X-Has-More","false"))
+            .andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].id").value(525));
+        // Sold out, hidden, disabled and non-SINGLE offers do not set the displayed floor or pass maxPrice.
+        db.sql("UPDATE products SET stock=0 WHERE price=51 AND shop_id=501").update();
+        db.sql("UPDATE products SET hidden=1 WHERE price=52 AND shop_id=501").update();
+        db.sql("UPDATE products SET enabled=0 WHERE price=53 AND shop_id=501").update();
+        db.sql("UPDATE products SET type='COUNT' WHERE price=54 AND shop_id=501").update();
+        mvc.perform(get("/api/public/shops").param("city","临城").param("maxPrice","54").param("km","1"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(24)).andExpect(jsonPath("$[0].id").value(502));
+        mvc.perform(get("/api/public/shops/501").param("summary","true"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.minPrice").value(55))
+            .andExpect(jsonPath("$.products").doesNotExist());
+        mvc.perform(get("/api/public/shops/501"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.minPrice").value(55))
+            .andExpect(jsonPath("$.products.length()").value(9)).andExpect(jsonPath("$.products[0].shopIds.length()").value(25));
+    }
 }

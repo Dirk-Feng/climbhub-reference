@@ -5,8 +5,9 @@
 ## 公开与对话
 
 - /public/clock → {now:"2026-06-10T10:00:00",fixed:true}
-- /public/shops?city=杭州&at=2026-06-11T15:00&until=2026-06-11T16:00&lat=30.25&lng=120.16&km=20&facility=淋浴&maxPrice=100&open=true&sport=抱石 （全可选，at 默认 now，until 默认只判断起点，lat/lng 默认杭州中心 30.25,120.16，open=true 要求全时段计划开放，sport 要求有计划可用该类墙区；page 从 1 开始，size 默认 50 上限 100，按原始距离、ID 升序，同一请求最多 7 天，多个设施用英文逗号连接）→ Shop[]
+- /public/shops?city=杭州&at=2026-06-11T15:00&until=2026-06-11T16:00&lat=30.25&lng=120.16&km=20&facility=淋浴&maxPrice=100&open=true&sport=抱石 （全可选，at 默认 now，until 默认只判断起点，lat/lng 默认杭州中心 30.25,120.16，open=true 要求全时段计划开放，sport 要求有计划可用该类墙区；page 从 1 开始，size 默认 50 上限 100，按原始距离、ID 升序，同一请求最多 7 天，多个设施用英文逗号连接）→ Summary[]。V1.1 保持数组外形。响应头 `X-Has-More` 表示同一快照内是否还有下一条匹配项。动态条件按有效命中计数，跨请求翻页不固定快照。平台建馆、资料更正与查询统一去除城市名末尾的“市”（保留两字地名），沿用城市索引。
 - /public/shops/{id}?at=...&until=...&lat=...&lng=... → Shop
+- V1.1 的 Summary 是 Shop 去掉 products、intro、notice 后的全部字段。单店附 `summary=true` 也可只取摘要。助手读取前 26 行，第 26 行仅用于标记还有更多，模型候选最多核对最近 25 家并明确截断。Java 每日可录 16 段，前日跨夜延续合并后可再多 1 段，特殊日期会覆盖前日延续。256 KiB 接收保护保留。
 - Shop = {id, name, brand, city, address, lat, lng, facilities:string[], intro, notice, distanceKm:number, status:"OPEN"|"CLOSED"|"UNKNOWN", reason, hours:string[], minPrice:number|null, products:Product[], walls:Wall[]}，hours 当天有效模板时段 ["09:00–22:00"]，minPrice 单次票最低价。Wall={id,name,sport:"抱石"|"难度",style:string,status:"OPEN"|"CLOSED"|"UNKNOWN"|"RESET",reason,lastReset:"2026-06-08T18:00:00"|null}。lastReset 仅计至当前时刻已结束。甲乙各有一面抱石墙，甲刚换，乙较早，均计划开放。甲 id=1 抱石墙 id=1，乙 id=2 抱石墙 id=3，丙丁 id 3,4。甲乙丁品牌「山序」，丙「野径」。甲名 山序 · 云栖馆，乙 山序 · 江湾馆，丙 野径 · 北岸馆，丁 山序 · 远峰馆。
 - /public/shops/{id}/calendar?month=2026-06 → [{date:"2026-06-01",hours:string[],status:"OPEN"|"CLOSED"|"UNKNOWN",special:boolean,events:Event[]}]，Event={id,wallId:number|null,start,end,reason}，null 代表全馆闭馆。
 - POST `/chat` 请求包含 message（最多 500 字）、conversationId（新建时省略）、consent、renewConsent（用户明确重新同意时传 true）和 strategy（dynamic 或 full）。首次兼容之前的 history。返回 answer、shopId、conversationId、mode、trace 与 access（allowed、revoked）。同一对话中，清空条件不会解除撤权。传入登录头须为消费者，读取本人次数卡需逐轮授权。

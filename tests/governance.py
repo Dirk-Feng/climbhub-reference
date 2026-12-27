@@ -1,5 +1,6 @@
 """Test with a new fictional, isolated third organization. No change to the four sample logins."""
 from uuid import uuid4
+from urllib.parse import urlencode
 from common import api, login, db
 
 suffix=uuid4().hex[:10]
@@ -26,7 +27,7 @@ def issue(account,token,secret=password,status=200):
 owner=change(org)
 assert api('/manage/shops',token=owner)==[]
 owner_id=entities()['ownerId']
-details=dict(name='临时岩馆',brand='',city='临城',address='演示街 12 号',lat=30.31,lng=120.15)
+details=dict(name='临时岩馆',brand='',city='临城市',address='演示街 12 号',lat=30.31,lng=120.15)
 newshop=details|dict(orgId=oid,username='s'+suffix)
 api('/platform/shops',newshop,owner,403)
 sid=api('/platform/shops',newshop,platform)['id']
@@ -34,6 +35,7 @@ public=f'/public/shops/{sid}'
 manage=f'/manage/shops/{sid}'
 platform_shop=f'/platform/shops/{sid}'
 assert not entities()['shops'][0]['published']
+assert entities()['shops'][0]['city']=='临城'
 api(public,status=404)
 account=entities()['shops'][0]['accountId']
 issue(account,owner,status=400)
@@ -68,6 +70,12 @@ api(platform_shop+'/publish',dict(published=True),owner,403)
 api(platform_shop+'/profile',details|dict(notice='节日全天开放',intro='测试',facilities=['淋浴']),platform)
 api(platform_shop+'/publish',dict(published=True),platform)
 assert api(public)['status']=='UNKNOWN'
+assert db(f"SELECT city FROM shops WHERE id={sid}")=='临城'
+for variant in ('临城','临城市'):
+    result=api('/public/shops?'+urlencode(dict(city=variant)))
+    assert [s['id'] for s in result]==[sid] and result[0]['city']=='临城'
+print('PASS city canonicalized on platform registration, correction and indexed public lookup')
+
 api(manage+'/walls',dict(name='西墙',sport='抱石',style='仰角'),manager)
 api(manage+'/events',dict(start='2026-06-11T08:00',end='2026-06-11T09:00',reason='检修'),owner)
 assert api(public+'/calendar?month=2026-06')[10]['status']=='UNKNOWN'

@@ -1,7 +1,9 @@
 package hub;
 
+import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import java.time.*;
 import java.util.*;
+import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.stereotype.Service;
@@ -15,20 +17,29 @@ class Explore {
     private final Discovery discovery;
     Explore(Discovery discovery) { this.discovery=discovery; }
 
-    record Shop(long id,String name,String brand,String city,String address,double lat,double lng,
-                List<String> facilities,String intro,String notice,double distanceKm,String status,String reason,
-                List<String> hours,Integer minPrice,List<Commerce.Item> products,List<WallView> walls) {}
+    record Summary(long id,String name,String brand,String city,String address,double lat,double lng,
+                   List<String> facilities,double distanceKm,String status,String reason,
+                   List<String> hours,Integer minPrice,List<WallView> walls) {}
+    record Shop(@JsonUnwrapped Summary summary,String intro,String notice,List<Commerce.Item> products) {}
+    record Page(List<Summary> items,boolean hasMore) {}
     record Filter(String city,LocalDateTime at,LocalDateTime until,Double lat,Double lng,Double km,
                   String facility,Integer maxPrice,Boolean open,String sport,Integer page,Integer size) {}
-    @GetMapping
-    List<Shop> list(@ModelAttribute Filter filters) { return discovery.search(null,filters); }
+    record Visit(LocalDateTime at,LocalDateTime until,Double lat,Double lng) {
+        Filter filter() { return new Filter(null,at,until,lat,lng,null,null,null,null,null,1,1); }
+    }
 
+    @GetMapping
+    ResponseEntity<List<Summary>> list(@ModelAttribute Filter filters) {
+        Page page=discovery.search(filters);
+        return ResponseEntity.ok().header("X-Has-More",Boolean.toString(page.hasMore())).body(page.items());
+    }
     @GetMapping("/{id}")
-    Shop one(@PathVariable long id,@RequestParam(required=false) LocalDateTime at,
-             @RequestParam(required=false) LocalDateTime until,@RequestParam(required=false) Double lat,
-             @RequestParam(required=false) Double lng) {
-        return discovery.search(id,new Filter(null,at,until,lat,lng,null,null,null,null,null,1,1))
-            .stream().findFirst().orElseThrow(()->new Fault(404,"未找到公开岩馆"));
+    Shop one(@PathVariable long id,@ModelAttribute Visit visit) {
+        return discovery.detail(id,visit);
+    }
+    @GetMapping(value="/{id}",params="summary=true")
+    Summary confirm(@PathVariable long id,@ModelAttribute Visit visit) {
+        return discovery.confirm(id,visit);
     }
     @GetMapping("/{id}/calendar")
     List<Day> month(@PathVariable long id,@RequestParam String month) {
@@ -47,32 +58,51 @@ class Discovery {
     Discovery(Venues venues,Commerce commerce,VenueCache cache,Timebox clock,Auth auth) {
         this.venues=venues;this.commerce=commerce;this.cache=cache;this.clock=clock;this.auth=auth;
     }
-    List<Shop> search(Long id,Filter f) {
+
+    private record Match(Venues.Place place,Summary summary) {}
+    Page search(Filter f) {
+        int size=f.size()==null?50:f.size();
+        check(size>0 && size<=100,"每页 1–100 条");
+        var matches=find(null,f,size,false);
+        return new Page(matches.stream().limit(size).map(Match::summary).toList(),matches.size()>size);
+    }
+    Summary confirm(long id,Visit visit) {
+        return match(id,visit,false).summary();
+    }
+    Shop detail(long id,Visit visit) {
+        var match=match(id,visit,true);
+        var products=commerce.productsBatch(List.of(id)).getOrDefault(id,List.of());
+        return new Shop(match.summary(),match.place().intro(),match.place().notice(),products);
+    }
+    private Match match(long id,Visit visit,boolean detail) {
+        return find(id,visit.filter(),1,detail).stream().findFirst().orElseThrow(()->new Fault(404,"未找到公开岩馆"));
+    }
+
+    private List<Match> find(Long id,Filter f,int size,boolean detail) {
         var now=clock.now();
         var at=f.at()==null?now:f.at();
         var end=f.until()==null?at.plusNanos(1):f.until();
         check(end.isAfter(at) && !end.isAfter(at.plusDays(7)),"请提供 7 天内的有效时段");
-        int size=f.size()==null?50:f.size(), page=f.page()==null?1:f.page();
-        check(size>0 && size<=100 && page>0,"每页 1–100 条，页码从 1 开始");
+        int page=f.page()==null?1:f.page();
+        check(page>0,"页码从 1 开始");
         double lat=f.lat()==null?30.25:f.lat(), lng=f.lng()==null?120.16:f.lng();
         check(Math.abs(lat)<=90 && Math.abs(lng)<=180 && (f.km()==null || f.km()>=0 && Double.isFinite(f.km())),"坐标或距离不正确");
-        String city=f.city()==null || f.city().isBlank()?null:f.city().strip();
+        String city=f.city()==null || f.city().isBlank()?null:City.canonical(f.city());
         List<String> tags=f.facility()==null || f.facility().isBlank()?List.of():List.of(f.facility().split(","));
         check(tags.size()<=20,"最多 20 种设施");
         boolean sport=f.sport()!=null && !f.sport().isBlank();
         boolean temporal=Boolean.TRUE.equals(f.open()) || sport;
-        // Apply LIMIT/OFFSET directly for SQL-only filters. For dynamic time windows scan ordered
-        // batches and count only matches, so rejecting shops cannot leave a hole in the next page.
+        // Look ahead by one *match*, not one database row. The next page still advances by size.
         long skip=(long)(page-1)*size;
         long offset=temporal?0:skip;
         if (!temporal) skip=0;
-        int batch=temporal?100:size;
-        List<Shop> out=new ArrayList<>();
-        while (out.size()<size) {
-            var rows=venues.places(id,city,lat,lng,tags,f.maxPrice(),f.km(),batch,offset);
+        int target=id==null?size+1:1;
+        int batch=temporal?100:target;
+        List<Match> out=new ArrayList<>();
+        while (out.size()<target) {
+            var rows=venues.places(id,city,lat,lng,tags,f.maxPrice(),f.km(),batch,offset,detail);
             if(rows.isEmpty()) break;
             var inputs=cache.read(rows);
-            var items=commerce.productsBatch(rows.stream().map(Venues.Place::id).toList());
             for(var p:rows) {
                 var snapshot=inputs.get(p.id());
                 var schedule=snapshot.plan();
@@ -81,12 +111,11 @@ class Discovery {
                 var walls=schedule.views(snapshot.walls(),at,end,now,plan);
                 if (sport && walls.stream().noneMatch(w->w.sport().equals(f.sport()) && w.status().equals("OPEN"))) continue;
                 if (skip>0) {skip--;continue;}
-                var products=items.getOrDefault(p.id(),List.of());
                 var facilities=p.facilities().isBlank()?List.<String>of():List.of(p.facilities().split(","));
-                out.add(new Shop(p.id(),p.name(),p.brand(),p.city(),p.address(),p.lat(),p.lng(),facilities,p.intro(),p.notice(),
+                out.add(new Match(p,new Summary(p.id(),p.name(),p.brand(),p.city(),p.address(),p.lat(),p.lng(),facilities,
                     Math.round(p.km()*100)/100.0,plan.status(),plan.reason(),schedule.day(at.toLocalDate()).hours(),
-                    Commerce.minPrice(products),products,walls));
-                if (out.size()==size) break;
+                    p.minPrice(),walls)));
+                if (out.size()==target) break;
             }
             if(rows.size()<batch) break;
             offset+=batch;

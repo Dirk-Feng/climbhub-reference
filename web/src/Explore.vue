@@ -1,7 +1,7 @@
 <script setup>
 import {computed,ref,onActivated,nextTick} from 'vue'
 import {ArrowUpRight, Sparkles, MapPin, SlidersHorizontal, List, Map, Clock3, RefreshCw, X, Search, ChevronDown, CalendarDays} from '@lucide/vue'
-import {api,useQuery,dialog,show,states,time,clock,shift,today,page} from './hub'
+import {request,useQuery,dialog,show,states,time,clock,shift,today,page} from './hub'
 import VenueMap from './VenueMap.vue'
 import Pager from './Pager.vue'
 import GymArt from './GymArt.vue'
@@ -13,7 +13,12 @@ const map=ref(false)
 const defaults={city:'杭州',lat:30.25,lng:120.16}
 const filters=ref({...defaults}), draft=ref({})
 const current=ref(1)
-const {data:shops,error,reload,loading}=useQuery([filters,current],()=>api('/public/shops',null,{...filters.value,page:current.value,size:12}))
+const {data:result,error,reload,loading}=useQuery([filters,current],async()=>{
+  const response=await request('/public/shops',null,{...filters.value,page:current.value,size:12})
+  const items=await response.json()
+  return {items,more:response.headers.get('X-Has-More')==='true'}
+})
+const shops=computed(()=>result.value?.items)
 let scrollY=0
 function visit(id){
   scrollY=window.scrollY
@@ -92,7 +97,7 @@ const choices=computed(()=>[
         </button>
       </div>
     </div>
-    <Pager v-model:page="current" :size="12" :count="shops?.length" :busy="loading"/>
+    <Pager v-model:page="current" :size="12" :more="result?.more" :busy="loading"/>
     <Modal v-if="dialog==='filters'" heading="按计划找馆">
       <form class="stack" @submit.prevent="apply(draft)">
         <div class="pair">

@@ -21,6 +21,7 @@ class Wall(BaseModel):
     lastReset: datetime | None
 
 
+CANDIDATE_LIMIT = 25
 HOURS = r"(?:[01]\d|2[0-3]):[0-5]\d[–-](?:(?:[01]\d|2[0-3]):[0-5]\d|24:00)"
 
 
@@ -33,7 +34,7 @@ class Venue(BaseModel):
     minPrice: StrictInt | None = Field(ge=0, le=1000000)
     facilities: list[str]
     walls: list[Wall]
-    hours: list[str] = Field(default_factory=list, max_length=16)
+    hours: list[str] = Field(default_factory=list, max_length=17)  # 16 daily rules plus one merged spill from yesterday
 
 
 class Pass(BaseModel):
@@ -157,7 +158,7 @@ class Evidence:
     async def fetch(self, name, shop):
         window = self.plan.window()
         if name == "find_gyms":
-            params = dict(city=self.plan.city, page=1, size=25, **window)
+            params = dict(city=self.plan.city, page=1, size=CANDIDATE_LIMIT + 1, **window)
             if self.plan.km is not None:
                 params["km"] = self.plan.km
             rows = TypeAdapter(list[Venue]).validate_python(
@@ -167,7 +168,7 @@ class Evidence:
                 raise Fault("conflict")
             for row in rows:
                 if (
-                    row.city.removesuffix("市") != self.plan.city
+                    row.city not in (self.plan.city, self.plan.city + "市")
                     or not all(re.fullmatch(HOURS, h) for h in row.hours)
                     or len({w.id for w in row.walls}) != len(row.walls)
                     or any(w.lastReset and w.lastReset > self.now for w in row.walls)
@@ -185,7 +186,7 @@ class Evidence:
             return valid
         candidate, wall = self.pair(shop)
         if name == "confirm_gym":
-            current = Venue.model_validate(await self.java.get(f"public/shops/{shop}", **window))
+            current = Venue.model_validate(await self.java.get(f"public/shops/{shop}", summary=True, **window))
             if current != candidate:
                 raise Fault("conflict")
             return {"confirmed": shop}
@@ -215,6 +216,7 @@ class Evidence:
             if (
                 type(day["special"]) is not bool
                 or not isinstance(day["hours"], list)
+                or len(day["hours"]) > 17
                 or not all(
                     re.fullmatch(HOURS, h)
                     for h in day["hours"]
@@ -239,7 +241,7 @@ class Evidence:
                         "end": end.strftime("%m-%d %H:%M"),
                     }
                 )
-            return {"special": bool(day["special"]), "hours": day["hours"][:6], "events": pending[:4]}
+            return {"special": bool(day["special"]), "hours": day["hours"], "events": pending[:4]}
         if name == "market":
             products, campaigns = await asyncio.gather(
                 self.java.get("public/products", shopId=shop, size=20),
@@ -264,8 +266,8 @@ class Evidence:
 
     def apply(self, name, shop, value):
         if name == "find_gyms":
-            self.venues = value
-            self.truncated = len(value) >= 25
+            self.venues = value[:CANDIDATE_LIMIT]
+            self.truncated = len(value) > CANDIDATE_LIMIT
         elif name == "my_passes":
             self.passes = value
         elif name == "confirm_gym":

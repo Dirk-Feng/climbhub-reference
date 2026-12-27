@@ -39,4 +39,19 @@ class ScheduleTest {
         assertNull(view.lastReset());
         assertEquals(future.end(),s.views(walls,a,b,d.atTime(14,0),s.plan(a,b)).getFirst().lastReset());
     }
+    @Test void sixteenRangesPlusCarryAndDateOverride() {
+        var day=d.plusDays(1);
+        var slots=java.util.stream.IntStream.rangeClosed(4,19)
+                .mapToObj(n->"%02d:00-%02d:30".formatted(n,n)).toList();
+        var thursday=new Rule(4,null,slots);
+        assertDoesNotThrow(thursday::encode);
+        var tooMany=new ArrayList<>(slots);
+        tooMany.add("20:00-20:30");
+        assertThrows(Fault.class,()->new Rule(4,null,tooMany).encode());
+        var hours=new Schedule(List.of(overnight,thursday),List.of()).day(day).hours();
+        assertEquals(17,hours.size());
+        assertEquals("00:00–03:00",hours.getFirst());
+        var special=new Rule(null,day,slots);
+        assertEquals(hours.subList(1,17),new Schedule(List.of(overnight,thursday,special),List.of()).day(day).hours());
+    }
 }
