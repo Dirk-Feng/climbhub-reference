@@ -111,3 +111,25 @@ test('切换助手版本不重用旧会话、原话、工具发现策略或读�
   assert.equal(await page.locator('.answer').count(),0)
   assert.deepEqual(errors,[])
 })
+
+test('旧版轨迹的请求纠正与离线回退分开显示',async t=>{
+  const {page,field,errors}=await fixture(t,'/#chat',(name,route,req)=>{
+    if(name!=='/api/chat/stream')return route.fulfill({json:{ok:true}})
+    assert.equal(req.postDataJSON().version,1)
+    const data={answer:'模拟接口返回',mode:'live',access:{allowed:false,revoked:false},
+      conditions:[],candidates:[],conversationId:'fixture',
+      trace:{id:'fixture',status:'ok',strategy:'dynamic',calls:[],excluded:{},evidence:[],
+        model:[{phase:'choose',tools:[],ms:1,inputBytes:1,schemaBytes:2}],
+        usage:{total_tokens:8},fallback:'request_correction'}}
+    return route.fulfill({contentType:'application/x-ndjson',body:JSON.stringify({type:'result',data})+'\n'})
+  })
+  await field('助手版本').selectOption('1')
+  await page.locator('.suggest').click()
+  await page.locator('.answer').waitFor()
+  assert.match(await page.locator('.metadata').innerText(),/外部模型参与决策/)
+  await page.locator('.proof summary').click()
+  const trace=await page.locator('.proof').innerText()
+  assert.match(trace,/请求纠正/)
+  assert.doesNotMatch(trace,/离线回退/)
+  assert.deepEqual(errors,[])
+})

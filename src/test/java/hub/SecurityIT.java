@@ -24,6 +24,48 @@ class SecurityIT {
     @Autowired JdbcClient db;
 
     @Autowired GuideAccess access;
+    @Autowired Commerce commerce;
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    void onlyCurrentlyLiveCardsUseTheProjectionBudget() {
+        db.sql("""
+            INSERT INTO orders(member_id,consumer_id,request_id,product_id,shop_id,name,type,price,days,purchased_at)
+            WITH RECURSIVE nums(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM nums WHERE i<257)
+            SELECT 1,101,CONCAT('budget-',i),3,1,'历史时间卡','TIME',498,30,'2025-01-01' FROM nums
+            """).update();
+        db.sql("""
+            INSERT INTO cards(order_id,activate_by,activated_at)
+            SELECT id,'2025-02-01','2025-01-02' FROM orders WHERE request_id LIKE 'budget-%'
+            """).update();
+        db.sql("INSERT INTO card_scope SELECT c.id,1 FROM cards c JOIN orders o ON c.order_id=o.id WHERE o.request_id LIKE 'budget-%'").update();
+        var at=java.time.LocalDateTime.parse("2026-06-11T15:00");
+        assertEquals(1,commerce.benefits(101,at,"turn").size());
+        db.sql("UPDATE cards SET activated_at='2026-06-10',activate_by='2026-06-11' WHERE activated_at IS NOT NULL LIMIT 255").update();
+        assertEquals(256,commerce.benefits(101,at,"turn").size());
+        db.sql("UPDATE cards SET activated_at='2026-06-10',activate_by='2026-06-11' WHERE activated_at<'2026-01-01' LIMIT 1").update();
+        assertEquals(409,assertThrows(Fault.class,()->commerce.benefits(101,at,"turn")).status);
+    }
+
+    @Test void recoveredCardConstraintCannotMintAnotherGrant() {
+        for (int version: new int[]{1,2}) {
+            var turn=access.begin(null,null,false,false,version);
+            try {
+                access.recover(turn,JSON.readTree("""
+                    {"plan":{"card":true,"remaining":5},"turns":1,"pay":"required","kind":"COUNT","opted_in":true}
+                    """),version==2);
+                var next=access.begin(turn.conversationId(),null,false,false,version);
+                assertNull(next.grant());
+                assertFalse(next.memory().path("opted_in").asBoolean());
+                assertFalse(next.memory().path("plan").has("remaining"));
+                if (version==1) assertTrue(next.memory().path("plan").path("card").asBoolean());
+                else {
+                    assertEquals("required",next.memory().path("pay").asString());
+                    assertEquals("COUNT",next.memory().path("kind").asString());
+                }
+            } finally { access.forget(turn.conversationId(),null); }
+        }
+    }
 
     @Test void freshThreadStartsAtOneAndSupersededGuestCannotCommit() {
         var first=access.begin(null,null,false,false,1);

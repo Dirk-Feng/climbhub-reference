@@ -1,6 +1,7 @@
-"""Only for ./demo v2-test --yes, fresh seed. Mutations below are by test actors."""
+"""Only for ./demo v2-test or v2-check --yes, fresh seed. Mutations below are by test actors."""
 
 import json
+import os
 import sys
 from contextlib import closing
 from pathlib import Path
@@ -10,7 +11,8 @@ import httpx
 
 MAIN = "我目前稳定V3，最近冲V4，主要问题是脚法和静态平衡。我周三、周五晚上和周末下午有时间，帮我安排这周练两到三次，优先使用现有次卡，额外总预算不超过100元。"
 PREF = "guide/preferences"
-OUT = Path(".run/v2-integration.json")
+ROOT = Path(__file__).resolve().parents[1]
+OUT = Path(os.getenv("CH_ACCEPTANCE_DIR", ROOT / ".run")) / "v2-integration.json"
 profile = {
     "enabled": True,
     "grade": "V3",
@@ -205,7 +207,10 @@ def after(user):
 
 
 if __name__ == "__main__":
-    if not __debug__ or sys.argv[1:] not in (["before"], ["after"]):
+    if (not __debug__ or sys.argv[1:] not in (["before"], ["after"])
+            or os.getenv("CH_RUNTIME_ROOT") != str(ROOT)
+            or not os.getenv("CH_RUN_ID")
+            or OUT.parent.resolve() != ROOT / "acceptance" / os.environ["CH_RUN_ID"]):
         raise SystemExit("使用 ./demo v2-test --yes")
     assert (
         httpx.get("http://127.0.0.1:18741/health", trust_env=False).json()["mode"]

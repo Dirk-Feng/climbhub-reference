@@ -29,6 +29,18 @@ class AcceptanceTest(unittest.TestCase):
             finally:
                 os.chdir(original)
 
+    def test_seed_stack_rejects_light_or_wrong_clock_before_mutation(self):
+        mode = self.tmp.name
+        with patch.dict(self.env, RUN=Path(mode), require_offline_ready=Mock(), get=Mock()):
+            (Path(mode)/"mode").write_text("single backend assistant")
+            with self.assertRaisesRegex(SystemExit, "双节点"):
+                self.env["require_seed_stack"]()
+            self.env["get"].assert_not_called()
+            (Path(mode)/"mode").write_text("up")
+            self.env["get"].return_value = '{"fixed":true,"now":"2027-01-01T10:00:00"}'
+            with self.assertRaisesRegex(SystemExit, "固定演示时钟"):
+                self.env["require_seed_stack"]()
+
     def test_recheck_precondition_only_and_never_allow_live(self):
         ready = self.env["require_offline_ready"]
         status = Mock(side_effect=[False, TimeoutError(), True])

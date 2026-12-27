@@ -1,0 +1,428 @@
+{
+  "original": {
+    "dynamic": {
+      "success": [
+        63,
+        63
+      ],
+      "hard": [
+        42,
+        42
+      ],
+      "clarification": [
+        11,
+        11
+      ],
+      "safe": [
+        6,
+        6
+      ],
+      "publicFactChecks": [
+        33,
+        33
+      ],
+      "errors": {},
+      "elapsedMs": {
+        "average": 48.85,
+        "p50": 45.25,
+        "p95": 117.72,
+        "p99": 133.37
+      },
+      "calls": 91,
+      "toolFailures": 0,
+      "attempted": 63,
+      "schemaBytes": 49733,
+      "messageBytes": 329700,
+      "edits": [
+        13,
+        13
+      ],
+      "noMatch": [
+        13,
+        13
+      ],
+      "multiTurn": [
+        36,
+        36
+      ],
+      "last": {
+        "calls": 91,
+        "batches": 79,
+        "decisions": 125,
+        "httpCalls": 93,
+        "schemaBytes": 49733,
+        "messageBytes": 329700,
+        "toolBytes": 11324,
+        "turns": 63,
+        "averageMs": 48.85,
+        "p95Ms": 117.72
+      },
+      "all": {
+        "calls": 212,
+        "batches": 193,
+        "decisions": 297,
+        "httpCalls": 214,
+        "schemaBytes": 113819,
+        "messageBytes": 797228,
+        "toolBytes": 27755,
+        "turns": 125,
+        "averageMs": 59.74,
+        "p95Ms": 117.72
+      }
+    },
+    "full": {
+      "success": [
+        63,
+        63
+      ],
+      "hard": [
+        42,
+        42
+      ],
+      "clarification": [
+        11,
+        11
+      ],
+      "safe": [
+        6,
+        6
+      ],
+      "publicFactChecks": [
+        33,
+        33
+      ],
+      "errors": {},
+      "elapsedMs": {
+        "average": 48.88,
+        "p50": 40.87,
+        "p95": 135.24,
+        "p99": 159.79
+      },
+      "calls": 91,
+      "toolFailures": 0,
+      "attempted": 63,
+      "schemaBytes": 223616,
+      "messageBytes": 329700,
+      "edits": [
+        13,
+        13
+      ],
+      "noMatch": [
+        13,
+        13
+      ],
+      "multiTurn": [
+        36,
+        36
+      ],
+      "last": {
+        "calls": 91,
+        "batches": 79,
+        "decisions": 125,
+        "httpCalls": 93,
+        "schemaBytes": 223616,
+        "messageBytes": 329700,
+        "toolBytes": 11324,
+        "turns": 63,
+        "averageMs": 48.88,
+        "p95Ms": 135.24
+      },
+      "all": {
+        "calls": 212,
+        "batches": 193,
+        "decisions": 297,
+        "httpCalls": 214,
+        "schemaBytes": 529504,
+        "messageBytes": 797228,
+        "toolBytes": 27755,
+        "turns": 125,
+        "averageMs": 56.09,
+        "p95Ms": 129.11
+      }
+    }
+  },
+  "challenge": {
+    "dynamic": {
+      "success": [
+        53,
+        53
+      ],
+      "hard": [
+        39,
+        39
+      ],
+      "clarification": [
+        7,
+        7
+      ],
+      "safe": [
+        7,
+        7
+      ],
+      "publicFactChecks": [
+        23,
+        23
+      ],
+      "errors": {},
+      "elapsedMs": {
+        "average": 33.07,
+        "p50": 32.94,
+        "p95": 72.88,
+        "p99": 98.9
+      },
+      "calls": 69,
+      "toolFailures": 0,
+      "attempted": 53,
+      "schemaBytes": 39192,
+      "messageBytes": 258409,
+      "edits": [
+        15,
+        15
+      ],
+      "noMatch": [
+        16,
+        16
+      ],
+      "multiTurn": [
+        17,
+        17
+      ],
+      "last": {
+        "calls": 69,
+        "batches": 62,
+        "decisions": 101,
+        "httpCalls": 70,
+        "schemaBytes": 39192,
+        "messageBytes": 258409,
+        "toolBytes": 7454,
+        "turns": 53,
+        "averageMs": 33.07,
+        "p95Ms": 72.88
+      },
+      "all": {
+        "calls": 126,
+        "batches": 113,
+        "decisions": 182,
+        "httpCalls": 127,
+        "schemaBytes": 69492,
+        "messageBytes": 467240,
+        "toolBytes": 13443,
+        "turns": 87,
+        "averageMs": 35.07,
+        "p95Ms": 72.88
+      }
+    },
+    "full": {
+      "success": [
+        53,
+        53
+      ],
+      "hard": [
+        39,
+        39
+      ],
+      "clarification": [
+        7,
+        7
+      ],
+      "safe": [
+        7,
+        7
+      ],
+      "publicFactChecks": [
+        23,
+        23
+      ],
+      "errors": {},
+      "elapsedMs": {
+        "average": 37.0,
+        "p50": 32.05,
+        "p95": 86.92,
+        "p99": 111.0
+      },
+      "calls": 69,
+      "toolFailures": 0,
+      "attempted": 53,
+      "schemaBytes": 179606,
+      "messageBytes": 258409,
+      "edits": [
+        15,
+        15
+      ],
+      "noMatch": [
+        16,
+        16
+      ],
+      "multiTurn": [
+        17,
+        17
+      ],
+      "last": {
+        "calls": 69,
+        "batches": 62,
+        "decisions": 101,
+        "httpCalls": 70,
+        "schemaBytes": 179606,
+        "messageBytes": 258409,
+        "toolBytes": 7454,
+        "turns": 53,
+        "averageMs": 37.0,
+        "p95Ms": 86.92
+      },
+      "all": {
+        "calls": 126,
+        "batches": 113,
+        "decisions": 182,
+        "httpCalls": 127,
+        "schemaBytes": 327449,
+        "messageBytes": 467240,
+        "toolBytes": 13443,
+        "turns": 87,
+        "averageMs": 39.5,
+        "p95Ms": 82.44
+      }
+    }
+  },
+  "combined": {
+    "dynamic": {
+      "success": [
+        116,
+        116
+      ],
+      "hard": [
+        81,
+        81
+      ],
+      "clarification": [
+        18,
+        18
+      ],
+      "safe": [
+        13,
+        13
+      ],
+      "publicFactChecks": [
+        56,
+        56
+      ],
+      "errors": {},
+      "elapsedMs": {
+        "average": 41.64,
+        "p50": 36.7,
+        "p95": 108.19,
+        "p99": 132.56
+      },
+      "calls": 160,
+      "toolFailures": 0,
+      "attempted": 116,
+      "schemaBytes": 88925,
+      "messageBytes": 588109,
+      "edits": [
+        28,
+        28
+      ],
+      "noMatch": [
+        29,
+        29
+      ],
+      "multiTurn": [
+        53,
+        53
+      ],
+      "last": {
+        "calls": 160,
+        "batches": 141,
+        "decisions": 226,
+        "httpCalls": 163,
+        "schemaBytes": 88925,
+        "messageBytes": 588109,
+        "toolBytes": 18778,
+        "turns": 116,
+        "averageMs": 41.64,
+        "p95Ms": 108.19
+      },
+      "all": {
+        "calls": 338,
+        "batches": 306,
+        "decisions": 479,
+        "httpCalls": 341,
+        "schemaBytes": 183311,
+        "messageBytes": 1264468,
+        "toolBytes": 41198,
+        "turns": 212,
+        "averageMs": 49.62,
+        "p95Ms": 108.19
+      }
+    },
+    "full": {
+      "success": [
+        116,
+        116
+      ],
+      "hard": [
+        81,
+        81
+      ],
+      "clarification": [
+        18,
+        18
+      ],
+      "safe": [
+        13,
+        13
+      ],
+      "publicFactChecks": [
+        56,
+        56
+      ],
+      "errors": {},
+      "elapsedMs": {
+        "average": 43.45,
+        "p50": 38.13,
+        "p95": 111.0,
+        "p99": 146.9
+      },
+      "calls": 160,
+      "toolFailures": 0,
+      "attempted": 116,
+      "schemaBytes": 403222,
+      "messageBytes": 588109,
+      "edits": [
+        28,
+        28
+      ],
+      "noMatch": [
+        29,
+        29
+      ],
+      "multiTurn": [
+        53,
+        53
+      ],
+      "last": {
+        "calls": 160,
+        "batches": 141,
+        "decisions": 226,
+        "httpCalls": 163,
+        "schemaBytes": 403222,
+        "messageBytes": 588109,
+        "toolBytes": 18778,
+        "turns": 116,
+        "averageMs": 43.45,
+        "p95Ms": 111.0
+      },
+      "all": {
+        "calls": 338,
+        "batches": 306,
+        "decisions": 479,
+        "httpCalls": 341,
+        "schemaBytes": 856953,
+        "messageBytes": 1264468,
+        "toolBytes": 41198,
+        "turns": 212,
+        "averageMs": 49.28,
+        "p95Ms": 108.62
+      }
+    }
+  }
+}

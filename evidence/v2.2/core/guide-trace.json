@@ -1,0 +1,28 @@
+{
+  "guide": {
+    "trace": "a46d3333-cc98-4986-b542-fd33d8599d5f",
+    "httpCalls": 2,
+    "reads": [
+      {
+        "traceId": "95f3c39f-3f78-43a7-8d06-9a2b6b5023d8",
+        "parentTrace": "a46d3333-cc98-4986-b542-fd33d8599d5f",
+        "status": 200,
+        "instance": "19740",
+        "readId": "5bd28793ebfc4ed7b118ff41c263a8a6",
+        "route": "/api/public/shops",
+        "ms": 81.734407
+      },
+      {
+        "traceId": "a9897f5a-71df-4288-ad6e-bed6f40e5759",
+        "parentTrace": "a46d3333-cc98-4986-b542-fd33d8599d5f",
+        "status": 200,
+        "instance": "19744",
+        "readId": "9ec303467ff64c258235a7e5c930044e",
+        "route": "/api/public/shops/{id}",
+        "ms": 29.889833
+      }
+    ],
+    "entry": "19740",
+    "route": "/api/chat"
+  }
+}

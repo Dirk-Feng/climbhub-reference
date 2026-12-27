@@ -122,7 +122,7 @@ class Harness:
         # Freeze user edits *before* optional model additions and before reading any facts.
         # Only a new explicit grant can authorize another personal read.
         self.recovery = Memory(
-            plan=self.plan.model_copy(update={"card": False}),
+            plan=self.plan.model_copy(deep=True),
             turns=self.turn.memory.turns + 1,
             revoked=self.turn.memory.revoked,
         )

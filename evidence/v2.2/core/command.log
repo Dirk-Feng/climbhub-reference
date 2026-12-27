@@ -1,0 +1,184 @@
+V2.2 {'project': 'ch11-v22-fb394699798e18bf', 'port': 19740, 'schema': 'ch11_v22'} /workspace/climbhub-reference/.run/v22
+验收编号 20261227T161949Z-e2948524a6c0 test /workspace/climbhub-reference/.run/v22/acceptance/20261227T161949Z-e2948524a6c0
+Python 3.12.14 · /workspace/climbhub-reference/.run/v22
+curl curl 8.14.1 (x86_64-pc-linux-gnu) libcurl/8.14.1 OpenSSL/3.5.7 zlib/1.3.1 brotli/1.1.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.64.0 nghttp3/1.8.0 librtmp/2.3 OpenLDAP/2.6.10
+java openjdk version "21.0.8" 2025-07-15 LTS
+javac javac 21.0.8
+mvn Apache Maven 3.9.11 (3e54c93a704957b63ee3494413a2b544fd3d825b)
+node v24.22.3
+npm 11.19.1
+docker Docker Compose version v2.40.3
+docker 29.9.2
+Chromium /usr/bin/chromium
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.996 s -- in hub.CommerceRevisionTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.281 s -- in hub.GuideBridgeTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.075 s -- in hub.messaging.DeliveryHeaderTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.064 s -- in hub.messaging.BoardWorkersTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.135 s -- in hub.VenueCacheTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.177 s -- in hub.CommerceAdmissionTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.236 s -- in hub.GuideReadDeadlineTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.032 s -- in hub.ScheduleTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in hub.DiagnosticsTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.030 s -- in hub.OrderSubmissionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.135 s -- in hub.security.PurchaseAdmissionTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.067 s -- in hub.CommerceTest
+[INFO] Tests run: 34, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+✓ 2379 modules transformed.
+✓ built in 5.76s
+Ran 4 tests in 0.031s
+OK
+Ran 9 tests in 0.800s
+OK
+Ran 9 tests in 0.011s
+OK
+Ran 11 tests in 0.003s
+OK
+✔ guide failure still runs both later cases and still fails the suite (2.909805ms)
+✔ two independent fixtures wait only for their own events and submit payment once each (339.495312ms)
+✔ a payment refusal cannot be replaced with a historical order (11.655978ms)
+✔ order-specific drill-down rejects data from another order (6.875035ms)
+✔ browser output is namespaced by the current acceptance directory (3.562923ms)
+✔ 旧行的卡号与新流水同号时不允许撤销旧行 (1688.640812ms)
+✔ closing a tab retains the quote for this buyer only and preserves independent requests (3.522793ms)
+✔ older session quote can be recovered and corrupt storage cannot supply a new request (0.929374ms)
+✔ only explicit ordinary business decisions can retire an uncertain payment (2.843156ms)
+✔ malformed success and a different order never confirm the pending quote (0.612225ms)
+✔ 店长退出后迟到的门店列表和注销响应不得覆盖新负责人 (2217.683428ms)
+✔ 切换助手版本不重用旧会话、原话、工具发现策略或读卡授权 (1520.832551ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5133.469329
+V14 -> [14.1, 14.2, 14.3, 14.4], preserved issued order and scopes
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 36.54 s -- in hub.MigrationIT
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.44 s -- in hub.messaging.MessagingIT
+shop-list bytes details=338171 summary=6237 compact=4112
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.75 s -- in hub.CheckoutIT
+V22 EMPTY -> 16 backfill=0 ordered=20 repeat=0 data=null
+V22 BACKEND -> 16 backfill=0 ordered=2 repeat=0 data=seed-jiangwan/101/5/2/old/撤销/NOTICE/DONE/it/7/杭州
+V22 AGENT15 -> 16 backfill=4 ordered=1 repeat=0 data=seed-jiangwan/101/5/2/old/撤销/NOTICE/DONE/it/7/杭州
+V22 AGENT16 -> 16 backfill=4 ordered=0 repeat=0 data=seed-jiangwan/101/5/2/old/撤销/NOTICE/DONE/it/7/杭州
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.69 s -- in hub.BranchMigrationIT
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.399 s -- in hub.SecurityIT
+[INFO] Tests run: 32, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+Ran 135 tests in 7.991s
+OK (skipped=1)
+PASS · seeded Java + MySQL / Python offline model. No remote model call.
+PASS consent
+PASS context
+PASS unpublished locations absent from public/authorized recommendations, shared catalog and new sales
+✓ 移动端按价格找馆、位置图、墙区与月历
+✓ 负责人和店长并行编辑周三，旧表单收到 409，重载后保留输入，核对变更后恢复原计划
+✓ 新对话切换全量工具，追加停车场改选乙，再追加一公里要求时先澄清出发点，切回原对话
+✓ 真实商家页面变更换线，离线模型 + Java 查询依次返回甲、乙、甲，授权和改期后为乙，可直达详情
+✓ 岩友 02 模拟购卡、甲核销、评价治理、销售与到店、原店撤销恢复余额并失去评价资格
+response.json: Protocol error (Network.getResponseBody): No data found for resource with given identifier
+Response body is not available for a response that was navigated away from. Read response.body() before triggering any navigation.
+    at followRequest (/workspace/climbhub-reference/.run/v22/web/e2e.mjs:109:14)
+    at async leave (/workspace/climbhub-reference/.run/v22/web/e2e.mjs:77:14)
+    at async journey (/workspace/climbhub-reference/.run/v22/web/e2e.mjs:312:3)
+    at async file:///workspace/climbhub-reference/.run/v22/web/e2e.mjs:655:3 {
+  log: [],
+  name: 'Error'
+}
+
+Node.js v24.22.3
+FAIL browser CalledProcessError exit 1
+✓ explore-mobile
+✓ compare-mobile
+✓ explore-desktop
+✓ location
+✓ detail
+✓ calendar
+✓ market
+✓ consent
+✓ recommendation
+✓ assistant
+✓ passes
+✓ merchant
+✓ platform
+✓ order-impact
+PASS server-side event filters, order drill-down, report check and audited rebuild {
+PASS payment after tab close and account switch {
+PASS 服务器已提交，浏览器未收到回包 [4, 1, 1, 1]
+PASS 换会员、切店、刷新与重开只查原结果 [4, 1, 1, 1]
+PASS 合法下一次到店独立计账 [3, 2, 2, 2]
+PASS 请求未送达，无额外流水 [3, 2, 2, 2]
+PASS 原编号重试仅扣一次 [2, 3, 3, 3]
+PASS 撤销后恢复显示已撤销，不再扣减 [2, 3, 4, 4]
+PASS 两笔同编号请求均等待同一卡行锁，查询暂未可见 [2, 3, 4, 4]
+PASS 释放锁后共享一张回执与一次扣减 [1, 4, 5, 5]
+PASS 最后一次已扣完，刷新后仍能核对 [0, 5, 6, 6]
+PASS 已用完的卡片不能发起新核销 [0, 5, 6, 6]
+PASS 浏览器存储不可写，未发送核销 [0, 5, 6, 6]
+PASS 跨店余次被用尽，拒绝响应丢失后查回并原号重试 [0, 5, 6, 6]
+PASS 主动取消后同号不能再核销，即使另一家店撤销恢复余额 [0, 5, 6, 6]
+PASS locked verify/cancel /merchant/1/verify/cancel first, CANCELLED [5, 0, 0, 0]
+PASS locked verify/cancel /merchant/1/verify first, SUCCEEDED [5, 0, 1, 1]
+PASS shop/owner/platform/user isolation, targeted reset, [start,end), overlapping closure, restoration
+PASS separate staff / appointment / grant, same shop account, revocation, forced change, historical audit name
+PASS city canonicalized on platform registration, correction and indexed public lookup
+PASS unknown schedule, partial closure, split shift, overnight spill, special date replaces carry, announcement ignored
+PASS owner/manager CAS on two JVMs [200, 409] version 7 -> 8 stale mutations refused, audit unchanged, invalid edits rolled back, carry 17 -> special 1
+PASS suspension removes visibility and logins, hierarchical recovery does not publish, secrets absent from audit
+PASS FK failure during final scope write → unchanged member/order/card/scope counts: ['0', '0', '0', '0']
+PASS concurrent payment confirmation → one order/card, second purchase → same member, different card
+PASS last credit card=12 shop1/2 HTTP=[200, 409] winner=1 visit=11 replay=true DB(remaining, effective, total)=(0, 1, 1)
+PASS original shop reverses once, original request stays reversed, other shop concurrent retry replays
+PASS frozen order/scope, shop3 read-only, shop4 isolated, reversal recomputes activation, sales Δ(167,0) net visits Δ(0,0)
+PASS time card, own visit only, sample/tag counts, hide/restore, reversal invalidates review and eligibility
+PASS activation deadline is exclusive, expired request leaves no visit
+PASS concurrent reversal restores once, review/reversal race retains no visible feedback
+PASS business hours do not gate sale or verification
+PASS same-price change of scope and uses rejects stale web checkout and update
+PASS unavailable payment storage sends no POST and leaves the original quote visible
+PASS unchanged price, stale merchant and shopper both receive 409, latest terms reloaded, zero sales
+PASS purchase recovery, two client outcomes remained unknown until lookup, 5 orders, 5 cards, 10 receipts, daily (5, 300)
+PASS ordinary stock of one, quote revision, sold-out search freshness, role and order isolation
+PASS independent campaign pool, eligibility, spoof rejection, SQL pagination, ledger & reporting
+PASS platform hides product or campaign independently, blocks new claims, preserves replay
+PASS 10:00 boundary accepts start=10:00, rejects end=10:00 or start=10:00:01
+PASS injected FK error during scope copy rolled back stock, payment and card before Outbox; other JVM retried, then replayed
+PASS limit=2 allows exactly 2 of 12 requests; MySQL refuses excess slot and retroactive limit update
+PASS different-users 2 JVMs 100 requests 1516 ms {'sold_out': 90, 'issued': 10} MySQL {'stock': 10, 'sold': 10, 'remaining': 0, 'orders': 10, 'buyers': 10, 'cards': 10, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 20, 'missingScope': 0, 'duplicateBuyers': 0}
+PASS per-user 2 JVMs 50 requests 853 ms {'quota': 49, 'issued': 1} MySQL {'stock': 20, 'sold': 1, 'remaining': 19, 'orders': 1, 'buyers': 1, 'cards': 1, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 2, 'missingScope': 0, 'duplicateBuyers': 0}
+PASS replay 2 JVMs 50 requests 635 ms {'replay': 49, 'issued': 1} MySQL {'stock': 20, 'sold': 1, 'remaining': 19, 'orders': 1, 'buyers': 1, 'cards': 1, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 2, 'missingScope': 0, 'duplicateBuyers': 0}
+PASS shared Redis Lua gate 299+2 → 1 issued, 1 throttled, committed replay allowed, TTL retry succeeded
+PASS cross-store last credit 19740/19744 HTTP [200, 409] winner replay on opposite JVM, original shop reversal, losing shop retries → DB (remaining,valid,total) (0, 1, 2)
+PASS last-unit 2 JVMs 2 requests 75 ms {'issued': 1, 'sold_out': 1} MySQL {'stock': 1, 'sold': 1, 'remaining': 0, 'orders': 1, 'buyers': 1, 'cards': 1, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 2, 'missingScope': 0, 'duplicateBuyers': 0}
+PASS metrics 20261227T161949Z-e2948524a6c0
+PASS guide-trace 20261227T161949Z-e2948524a6c0
+BLOCKED purchase-trace ['browser']
+PASS cross-store-trace 20261227T161949Z-e2948524a6c0
+PASS lost reply after commit, repeated JVM recovery and concurrent reversal SUCCEEDED {'inFlight': [1, 0, 0, 0], 'committedNoReply': [0, 1, 1, 1], 'replayed': [0, 1, 1, 1], 'afterConcurrentReverse': [0, 1, 2, 2], 'restored': [1, 0, 2, 2]}
+PASS durable checkpoint across both JVMs {'campaign': 13, 'order': 48} {'stock': 1, 'sold': 1, 'remaining': 0, 'orders': 1, 'buyers': 1, 'cards': 1, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 2, 'missingScope': 0, 'duplicateBuyers': 0}
+PASS redemption decisions
+PASS order/card/member
+PASS debit/reversal
+PASS ordinary stock
+PASS campaign stock
+PASS buyer quota
+PASS outbox/receipt
+PASS outbox clock and routing
+PASS notifications
+PASS projection
+reconciled {'orders': 46, 'cards': 46, 'visits': 29, 'reversals': 15, 'sale_events': 90, 'event_receipts': 90, 'notices': 45}
+PASS full stop/start, ordered MySQL rows identical {'members': 16, 'orders': 46, 'cards': 46, 'card_scope': 63, 'visits': 29, 'reversals': 15, 'reviews': 3, 'campaigns': 13, 'sale_events': 90, 'event_receipts': 90, 'notices': 45, 'daily_sales': 6, 'redemption_attempts': 34}
+PASS durable checkpoint across both JVMs {'campaign': 13, 'order': 48} {'stock': 1, 'sold': 1, 'remaining': 0, 'orders': 1, 'buyers': 1, 'cards': 1, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 2, 'missingScope': 0, 'duplicateBuyers': 0}
+PASS redemption decisions
+PASS order/card/member
+PASS debit/reversal
+PASS ordinary stock
+PASS campaign stock
+PASS buyer quota
+PASS outbox/receipt
+PASS outbox clock and routing
+PASS notifications
+PASS projection
+reconciled {'orders': 46, 'cards': 46, 'visits': 29, 'reversals': 15, 'sale_events': 90, 'event_receipts': 90, 'notices': 45}

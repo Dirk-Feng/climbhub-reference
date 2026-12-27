@@ -14,7 +14,7 @@ from assistant.runtime import harness
 from assistant.runtime.api import app
 from assistant.runtime.schema import Turn
 from assistant.test_guide import QUESTION
-from assistant.test_runtime import Synthetic
+from assistant.test_runtime import SECRET, Synthetic
 
 
 class Recovery(unittest.IsolatedAsyncioTestCase):
@@ -62,6 +62,41 @@ class Recovery(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(clear["memory"].get("plan", {}).get("city"))
                 fresh = await self.ask(version, "必须有停车场。")
                 self.assertEqual("clarify", fresh["data"]["trace"]["status"])
+
+    async def test_wallet_filter_is_an_intent_not_a_grant(self):
+        v1 = Synthetic()
+        v1.special["public/shops/90"] = httpx.Response(408)
+        async with httpx.AsyncClient(transport=httpx.MockTransport(v1)) as client:
+            first = await harness.execute(Turn(message=QUESTION + "只去我现有次卡能用的馆。",grant=SECRET),client)
+            self.assertEqual("timeout", first["data"]["trace"]["status"])
+            memory = first["recovery"]
+            self.assertTrue(memory["plan"]["card"])
+            v1.special.clear()
+            v1.hits.clear()
+            denied = await harness.execute(Turn(message="还要停车场",memory=memory),client)
+            self.assertEqual("denied", denied["data"]["trace"]["status"])
+            self.assertNotIn("guide/cards",v1.hits)
+            again = await harness.execute(Turn(message="还要停车场",memory=memory,grant=SECRET),client)
+            self.assertEqual(90,again["data"]["shopId"])
+            self.assertIn("guide/cards",v1.hits)
+
+        f = Fixture(1,[card("COUNT",[1])])
+        f.rows[0]["facilities"] = ["停车场"]
+        get = f.get
+        f.get = lambda req: httpx.Response(408) if req.url.path.endswith("/shops/1") else get(req)
+        first = await f.ask("杭州明天下午练抱石，只使用次数卡。")
+        self.assertEqual("timeout",first["data"]["trace"]["status"])
+        memory = first["recovery"]
+        self.assertEqual(("required","COUNT"),(memory["pay"],memory["kind"]))
+        self.assertNotIn("opted_in",memory)
+        f.get = get
+        reads = f.reads
+        denied = await f.ask("必须有停车场",memory,grant=False)
+        self.assertEqual("denied",denied["data"]["trace"]["status"])
+        self.assertEqual(reads,f.reads)
+        again = await f.ask("必须有停车场",memory,grant=True)
+        self.assertEqual(1,again["data"]["candidates"][0]["remaining"])
+        self.assertGreater(f.reads,reads)
 
     async def test_city_is_default_only_and_cannot_grant_access(self):
         f = Fixture(1, [card("COUNT", [1])])

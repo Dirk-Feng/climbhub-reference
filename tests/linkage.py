@@ -30,6 +30,7 @@ def record(stage, result):
 
 
 def outage():
+    assert not api("/wallet", token=login("user2"))["cards"], "需要初始空票夹，未执行付款"
     user, desk = login("user1"), login("shop2")
     api("/chat", {"version": 2, "message": QUESTION}, user, 503)
     card = api("/pay", dict(requestId=uuid4().hex, revision=1, price=88, productId=1), user)["card"]

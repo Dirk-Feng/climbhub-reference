@@ -25,6 +25,19 @@ class Contract(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ValidationError):
             Venue.model_validate(row)
 
+    def test_display_rounding_keeps_database_distance_filter_and_order(self):
+        plan = Plan(city="杭州", day=date(2026, 6, 11), km=1.236, preferences=["near"])
+        facts = Evidence(None, plan, datetime(2026, 6, 10), None)
+        rows = []
+        for key, distance in [(9,1.24),(1,1.24),(3,1.25)]:
+            row = venue(key)
+            row.update(distanceKm=distance, walls=[{"id":8, "name":"南墙", "sport":"抱石",
+                "style":"平衡", "status":"OPEN", "lastReset":None}])
+            rows.append(Venue.model_validate(row))
+        facts.apply("find_gyms", None, rows)
+        self.assertEqual([9,1], [r.id for r,_ in facts.ranked])
+        self.assertEqual(1, facts.excluded["距离超限"])
+
     async def test_exactly_full_page_vs_extra_candidate(self):
         for count in (25, 26):
             class Catalog:

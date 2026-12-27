@@ -20,6 +20,8 @@ def new_run(root, command):
 
 def plan(command, capture):
     steps = ['prepare']
+    if command == 'journey':
+        return steps + ['browser','purchase-trace']
     if command == 'recovery':
         return steps + ['timeout','resume']
     if command == 'linkage':

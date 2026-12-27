@@ -329,11 +329,10 @@ class Evidence:
         return (
             len(set(p.prefer_facilities) & set(shop.facilities)),
             p.prefer_budget is not None and shop.minPrice is not None and shop.minPrice <= p.prefer_budget,
-            -shop.distanceKm if "near" in p.preferences else 0,
+            -self.distance_order[shop.id] if "near" in p.preferences else 0,
             -(shop.minPrice if shop.minPrice is not None else 1000001) if "cheap" in p.preferences else 0,
             *self.wall_score(wall),
-            -shop.distanceKm,
-            -shop.id,
+            -self.distance_order[shop.id],
         )
 
     def check(self, shop):
@@ -352,7 +351,8 @@ class Evidence:
             ]
             if not usable:
                 return "墙型不符", None
-        if p.km is not None and shop.distanceKm > p.km:
+        # Java already filters at full precision. Its displayed 0.01 km can round up by 5 m.
+        if p.km is not None and shop.distanceKm > p.km + 0.005:
             return "距离超限", None
         if not set(p.facilities).issubset(shop.facilities):
             return "缺少要求的设施", None
@@ -372,6 +372,9 @@ class Evidence:
     def rank(self):
         self.excluded.clear()
         self.ranked.clear()
+        # The API orders by unrounded distance, then ID. Re-sorting on the displayed number
+        # reverses valid near-ties when the closer shop happens to have a larger ID.
+        self.distance_order = {row.id: i for i, row in enumerate(self.venues)}
         for row in self.venues:
             reason, wall = self.check(row)
             if reason:

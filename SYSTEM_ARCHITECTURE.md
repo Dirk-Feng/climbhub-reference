@@ -139,7 +139,7 @@ sequenceDiagram
 
 ## 案例五与六 · 隔离和定位失败
 
-5. [桥接层](src/main/java/hub/GuideBridge.java) 每个 JVM 最多 6 轮，[FastAPI](assistant/runtime/api.py) 12 轮、24 个 HTTP 连接。Java 不跨模型调用持有数据库事务。桥接上限 30 秒，预留清理时间。[子读](assistant/runtime/io.py) 默认单读 2 秒，工具 3 秒，预算取较严者。个人读取不因预读超时再发。Python 异常时取消同组任务，Java 检查终帧和 EOF。显式退化帧只允许白名单意图进入 [recover](src/main/java/hub/GuideAccess.java)，不保存推测或新授权。彻底断链无法回传新意图。练习运行 `./demo recovery --yes`，查看两个实例之间 408 后的停车追问。并发上限降低挤占风险，共用 Servlet 和数据库仍须监测。
+5. [桥接层](src/main/java/hub/GuideBridge.java) 每个 JVM 最多 6 轮，[FastAPI](assistant/runtime/api.py) 12 轮、24 个 HTTP 连接。Java 不跨模型调用持有数据库事务。桥接上限 30 秒，预留清理时间。[子读](assistant/runtime/io.py) 默认单读 2 秒，V1 工具 3 秒，V2 工具 8 秒，预算取较严者。个人读取不因预读超时再发。Python 异常时取消同组任务，Java 检查终帧和 EOF。显式退化帧只允许白名单意图进入 [recover](src/main/java/hub/GuideAccess.java)，不保存推测或新授权。彻底断链无法回传新意图。练习运行 `./demo recovery --yes`，查看两个实例之间 408 后的停车追问。并发上限降低挤占风险，共用 Servlet 和数据库仍须监测。
 6. 在 [Diagnostics](src/main/java/hub/Diagnostics.java)、[观测脚本](evidence/verification/observe.py) 跟踪入口 X-Request-Id、Python trace.id、Java 子请求 parentTrace、readId 和新 traceId。支付侧追 sale_events.trace_id、审计和 event_receipts，查投递积压与死信。平台有权限读指标，计数按节点区分。练习从 [联动记录](evidence/v2.2/linkage/correlation.jsonl) 任选一个入口，核对工具数量、节点与响应耗时，留意 HTTP 200 内的业务 timeout。
 
 ## 延伸阅读

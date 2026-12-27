@@ -34,7 +34,8 @@ const transport={mcp:'MCP',direct:'内部函数'}
         <span class="tag">{{statuses[trace.status]||trace.status}}</span>
         <span v-if="trace.grounding" class="tag">{{grounding[trace.grounding]||trace.grounding}}</span>
         <span v-if="trace.transport" class="tag">工具模式 · {{transport[trace.transport]||trace.transport}}</span>
-        <span v-if="trace.fallback" class="badge RESET">回退 · {{statuses[trace.fallback]||trace.fallback}}</span>
+        <span v-if="trace.fallback==='request_correction'" class="badge RESET">请求纠正</span>
+        <span v-else-if="trace.fallback" class="badge RESET">回退 · {{statuses[trace.fallback]||trace.fallback}}</span>
       </div>
       <p v-if="trace.failure" class="error">失败原因 · {{trace.failure}}</p>
       <div class="facts">
@@ -111,7 +112,7 @@ const transport={mcp:'MCP',direct:'内部函数'}
       <div v-if="trace.model.length">
         <b>候选工具与模型请求</b>
         <div v-for="(step,i) in trace.model" :key="i" class="tool">
-          第 {{i+1}} 轮 · {{phases[step.phase]||step.phase}} · {{step.mode?modes[step.mode]:'未标注'}} · 输入 {{step.inputBytes}} B · 定义 {{step.schemaBytes}} B · {{step.ms}} ms
+          第 {{i+1}} 轮 · {{phases[step.phase]||step.phase}} · {{modes[step.mode??reply.mode]}} · 输入 {{step.inputBytes}} B · 定义 {{step.schemaBytes}} B · {{step.ms}} ms
           <p>{{step.tools.join('、')}}</p>
           <p v-if="step.tokens">模型报告用量 · {{Object.entries(step.tokens).map(([k,v])=>k+' '+v).join(' · ')}}</p>
         </div>

@@ -33,11 +33,13 @@ async function open(path, mobile=false) {
   })
   // CDP getResponseBody is unreliable for a streamed fetch. Tee the exact NDJSON
   // response inside the test browser while the product continues reading its own stream.
-  if(path==='/')await page.addInitScript(()=>{
+  await page.addInitScript(()=>{
     const send=window.fetch.bind(window)
     window.fetch=async(...args)=>{
       const response=await send(...args)
       if(new URL(response.url).pathname==='/api/chat/stream')window.testStream=response.clone().text()
+      // Logout resets the route. CDP may drop the body before Playwright reads it.
+      if(new URL(response.url).pathname==='/api/logout')window.testLogout=response.clone().json()
       return response
     }
   })
@@ -74,7 +76,14 @@ async function sign(p,account,secret){
   return actor
 }
 async function leave(p){
-  const {ok}=await followRequest(p,'/logout',()=>button(p,'退出'))
+  await p.evaluate(()=>{window.testLogout=null})
+  const [response]=await Promise.all([
+    p.waitForResponse(r=>new URL(r.url()).pathname==='/api/logout' && r.request().method()==='POST'),
+    button(p,'退出')
+  ])
+  assert.equal(response.status(),200)
+  await p.waitForFunction(()=>!!window.testLogout)
+  const {ok}=await p.evaluate(()=>window.testLogout)
   assert.equal(ok,true)
   await p.locator('.admin, dialog').waitFor({state:'detached'})
   await loginForm(p).getByRole('button',{name:'登录',exact:true}).waitFor()

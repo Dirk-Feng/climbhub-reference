@@ -19,7 +19,7 @@ export CLIMB_INSTANCE=v22 CLIMB_PORT_BASE=19740
 ./demo status
 ```
 
-`up` 构建并启动双实例，空库自动执行 Flyway。已有本项目数据会保留并迁移。`./demo logs` 看最近日志，`./demo down` 停止进程和容器并保留卷。应用和数据库只监听本机。Java 仅在启动器下开启演示身份。请勿公开部署，演示密码没有生产用途。
+`up` 构建并启动双实例，空库自动执行 Flyway。正常顺序升级保留本项目数据。若旧 Agent 库已到 V15/V16 却缺 14.1–14.4，先停机备份，在独立副本按 [迁移演练](src/test/java/hub/BranchMigrationIT.java) 补齐并校验，再决定是否切换。普通启动不启用乱序迁移。`./demo logs` 看最近日志，`./demo down` 停止进程和容器并保留卷。应用和数据库只监听本机。Java 仅在启动器下开启演示身份。请勿公开部署，演示密码没有生产用途。
 
 | 入口 | 初始演示身份 |
 |---|---|
@@ -52,6 +52,15 @@ mvn verify
 ```
 
 在全新固定时钟双节点 `./demo up` 后，`CAPTURE=1 ./demo check --yes` 独立运行普通购买恢复、关标签登录查回、消息、商品、前台核销和核账。需要 Chromium，会写入虚构数据，不清卷。该命令用来验证没有主浏览器订单的情形。若已手动购买或改过种子数据，请换新实例，避免污染验收前提。完整命令另见下文。
+
+以下专项共用 `./demo up` 启动的离线双节点，在各自干净的测试实例上串行选择。都保留卷，均写入演示数据。先保存有价值的数据，切换实例前先停止当前实例。
+
+| 命令 | 作用 |
+|---|---|
+| `./demo journey --yes` | 仅三端主浏览器流程与三笔新订单追踪，自动采集截图 |
+| `./demo recovery --yes` | 临时替换本实例助手，给一次真实单馆读取设置过期时限，验证跨节点追问，随后恢复助手 |
+| `./demo linkage --yes` | 暂停助手完成交易，再恢复，用 user2 空票夹验证新购卡、跨店核销、撤销与规划 |
+| `./demo v2-check --yes` | 仅 V2 的接口与持久化部分，含写入与整栈重启 |
 
 ## 助手实验
 
@@ -89,7 +98,7 @@ CAPTURE=1 ./demo test --yes  # Java、MockMvc、独立 MySQL、离线评测、Pl
 ./demo reset --yes           # 恢复初始演示
 ```
 
-验收类命令 test、check、eval、concurrency 各自在 `.run/$CLIMB_INSTANCE/acceptance/<运行号>/` 保存结果。命令会打印编号，`report.json` 列出每步 passed、failed、blocked 或 not_run。running 表示尚无最终结论。即使后续步骤通过，前面失败仍令整轮退出非零。浏览器与追踪记录见该目录下的 evidence，CAPTURE=1 启用原有采集检查。独立性能与故障实验仍写入实例的 evidence/performance 和 .run，同实例下一次实验可能覆盖这些文件，请先另存。实验后可用 `./demo up` 保留数据并退出故障注入模式。统一入口依赖当前 checkout 的 `.run`，不要同时从另一个目录启动同名 Compose 项目。端口冲突先检查 `./demo status`。
+以上各专项和 test、check、eval、concurrency、v2-test 各自在 `.run/$CLIMB_INSTANCE/acceptance/<运行号>/` 保存结果。命令会打印编号，`report.json` 列出每步 passed、failed、blocked 或 not_run。running 表示尚无最终结论。即使后续步骤通过，前面失败仍令整轮退出非零。浏览器与追踪记录见该目录下的 evidence，CAPTURE=1 启用原有采集检查。独立性能与故障实验仍写入实例的 evidence/performance 和 .run，同实例下一次实验可能覆盖这些文件，请先另存。实验后可用 `./demo up` 保留数据并退出故障注入模式。统一入口依赖当前 checkout 的 `.run`，不要同时从另一个目录启动同名 Compose 项目。端口冲突先检查 `./demo status`。
 
 每个终端沿用相同的两个变量。实例名以小写字母开头，最多 16 位小写字母或数字。起始端口取 19000 至 49000 的整十数，保留连续 10 个。多个 checkout 要选不同端口段。启动器以实例和路径计算 Compose 项目名，检查容器、网络与卷标签，渲染 V1 的本机端口和脚本，构建、PID、进程日志均在实例目录。不要直接在根目录执行 compose、故障脚本或把实例目录移到别处复用。示例和 V1 历史文档若出现 1874x，须按实际实例换算。使用本机 Unix socket 的 Docker context，Mac 上先确认 `docker info`，如 Testcontainers 无法发现 Desktop，可按本机 context 设置 `export DOCKER_HOST="$(docker context inspect --format '{{.Endpoints.docker.Host}}')"`。
 
@@ -104,6 +113,13 @@ Vue 3 / TypeScript / Vite 19742 → Caddy 19749 → Java 21 / Spring Boot 4 / Se
 - [架构和数据流](ARCHITECTURE.md) · [工程决策](ENGINEERING_DECISIONS.md) · [接口](CONTRACT.md) · [交易](COMMERCE.md) · [商城](MARKET.md)
 - [助手实现与模型接入](AGENT_DESIGN.md) · [性能与原始数据](PERFORMANCE.md) · [缺陷记录](BUG_AND_EXPERIMENT_LOG.md)
 - [面试学习](INTERVIEW_GUIDE.md) · [验收矩阵](ACCEPTANCE.md) · [进度](PROGRESS.md) · [三端交互](WEB.md) · [第二轮截图](evidence/screens)
+
+| 目录 | 从这里开始 |
+|---|---|
+| `src/main/java/hub`、`src/main/resources/db/migration` | Java 领域、权限、消息与版本化 SQL |
+| `assistant/runtime`、`copilot`、`rag`、`arena*`（均在 assistant 下） | V1、V2 决策、检索与评测 |
+| `web/src`、`web/*.mjs` | Vue 三端、Arena、浏览器验收 |
+| `infra`、`tests`、`src/test`、`experiments` | 隔离启动、跨服务验证、Java 测试和可选实验 |
 
 ## 历史基线
 

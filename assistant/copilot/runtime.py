@@ -241,7 +241,7 @@ class Copilot:
             # validated user constraints, never proposals, shop references or a quote.
             self.recovery = Summary.model_validate(m.model_dump(include={
                 "plan", "turns", "windows", "minimum", "maximum", "total", "extra_limit",
-                "wall_type", "ignore", "topics", "task", "lesson_goals", "revoked",
+                "wall_type", "ignore", "topics", "task", "lesson_goals", "revoked", "pay", "kind",
             }))
             if self.reading:
                 self.reading.augment(t, self.plan, slots)

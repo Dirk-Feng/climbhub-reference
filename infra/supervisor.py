@@ -402,16 +402,17 @@ def verify(checks, cmd):
         checks.check(sys.executable,'tests/reconcile.py',name='final-ledger',needs=('restart',))
 
 
+def require_seed_stack():
+    if not (RUN/'mode').exists() or (RUN/'mode').read_text()!='up':
+        raise SystemExit('定点回归需要双节点 ./demo up 实例')
+    require_offline_ready()
+    clock=json.loads(get(18740,'/api/public/clock'))
+    if not clock['fixed'] or clock['now']!='2026-06-10T10:00:00':
+        raise SystemExit('定点回归需要固定演示时钟')
+
+
 def focused(checks):
-    # Exercise new fixtures without relying on the main journey or running a capacity test.
-    def ready():
-        if not (RUN/'mode').exists() or (RUN/'mode').read_text()!='up':
-            raise SystemExit('定点回归需要双节点 ./demo up 实例')
-        require_offline_ready()
-        clock=json.loads(get(18740,'/api/public/clock'))
-        if not clock['fixed'] or clock['now']!='2026-06-10T10:00:00':
-            raise SystemExit('定点回归需要固定演示时钟')
-    if checks.step('prepare',ready):
+    if checks.step('prepare',require_seed_stack):
         checks.check(PYTHON,'-m','pip','install','-q','-r','experiments/requirements.txt',name='driver-deps')
         checks.check(PYTHON,'tests/purchase_recovery.py',name='purchase',needs=('driver-deps',))
         for feature in ('payment','events','product'):
@@ -453,7 +454,7 @@ def main():
         return v2(sys.argv[1],sys.argv[2:])
     parser=argparse.ArgumentParser(description=__doc__)
     rebuild={'reset','v2-test','test','concurrency','perf','faults','eval','soak','gateway','levels','contention'}
-    parser.add_argument('command',choices=sorted(extensions|rebuild|{'v2-check','linkage','recovery','check','dev','single','up','down','doctor','status','logs','live'}))
+    parser.add_argument('command',choices=sorted(extensions|rebuild|{'journey','v2-check','linkage','recovery','check','dev','single','up','down','doctor','status','logs','live'}))
     parser.add_argument('--yes',action='store_true',help='确认执行写入测试，重建类命令将清空本参考项目专用卷')
     parser.add_argument('--assistant', action='store_true',help='轻量模式额外启动离线助手')
     args=parser.parse_args()
@@ -486,18 +487,28 @@ def main():
     elif cmd=='down':
         stop()
         run(*COMPOSE,'stop')
+    elif cmd=='journey':
+        if not args.yes or not __debug__ or os.getenv('PYTHONOPTIMIZE'):
+            parser.error('会建馆、写入订单并核销，请启用断言并加 --yes')
+        os.environ['CAPTURE']='1'
+        checks=new_checks(cmd,True)
+        checks.step('prepare',require_seed_stack)
+        checks.check('npm','run','e2e',cwd=WEB,name='browser',needs=('prepare',))
+        checks.check(sys.executable,'evidence/verification/observe.py','purchase-trace',
+                     name='purchase-trace',needs=('browser',))
+        checks.finish()
     elif cmd=='v2-check':
         if not args.yes or not __debug__ or os.getenv('PYTHONOPTIMIZE'):
             parser.error('会写入订单、核销并重启当前实例，请启用断言并加 --yes')
         checks=new_checks(cmd)
-        checks.step('prepare',require_offline_ready)
+        checks.step('prepare',require_seed_stack)
         copilot_checks(checks)
         checks.finish()
     elif cmd in ('linkage','recovery'):
         if not args.yes or not __debug__ or os.getenv('PYTHONOPTIMIZE'):
             parser.error('会临时停止助手，linkage 另写入订单和核销记录，请启用断言并加 --yes')
-        require_offline_ready()
-        if not owned('assistant') or not json.loads(get(18740,'/api/public/clock'))['fixed']:
+        require_seed_stack()
+        if not owned('assistant'):
             sys.exit('请先启动本实例固定演示栈')
         checks=new_checks(cmd)
         checks.step('prepare',lambda: stop(['assistant']))
@@ -510,7 +521,7 @@ def main():
             if not owned('assistant'):
                 checks.step('resume',lambda: start('assistant'))
         if cmd=='linkage':
-            checks.check(PYTHON,'tests/linkage.py','exercise',name='exercise',needs=('resume',))
+            checks.check(PYTHON,'tests/linkage.py','exercise',name='exercise',needs=('outage','resume'))
         checks.finish()
     elif cmd=='check':
         if not args.yes or not __debug__ or os.getenv('PYTHONOPTIMIZE'):
@@ -540,7 +551,7 @@ def main():
         reset()
         if cmd=='v2-test':
             checks=new_checks(cmd,os.getenv('CAPTURE')=='1')
-            checks.step('prepare',require_offline_ready)
+            checks.step('prepare',require_seed_stack)
             for script in ('e2e:v2','e2e:v21'):
                 checks.check('npm','run',script,cwd=WEB,name=script,needs=('prepare',))
             checks.check('node','copilot-v21.e2e.mjs','--arena',cwd=WEB,name='arena',needs=('prepare',))

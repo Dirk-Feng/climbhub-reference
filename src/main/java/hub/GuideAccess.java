@@ -2,6 +2,7 @@ package hub;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -139,12 +140,19 @@ class GuideAccess {
             next.set("turns",intent.path("turns"));
             if (intent.path("plan") instanceof ObjectNode plan) {
                 ObjectNode constraints=next.putObject("plan");
+                // A payment constraint is not a capability. Every new read still needs a fresh grant.
+                if (!v2 && !revoked && plan.path("card").asBoolean(false)) constraints.put("card",true);
                 for (String key : List.of("city","day","start","minutes","origin","km","facilities",
                         "sport","grade","budget","prefer_budget","avoid_overhang","preferences",
                         "prefer_facilities","compare","unsupported"))
                     if (plan.has(key)) constraints.set(key,plan.get(key));
             }
             if (v2) {
+                if (!revoked && Set.of("required","prefer").contains(intent.path("pay").asString(""))) {
+                    next.set("pay",intent.get("pay"));
+                    if (Set.of("COUNT","TIME","SINGLE","ANY").contains(intent.path("kind").asString("")))
+                        next.set("kind",intent.get("kind"));
+                }
                 for (String key : List.of("windows","minimum","maximum","total","extra_limit",
                         "wall_type","ignore","topics","task","lesson_goals"))
                     if (intent.has(key)) next.set(key,intent.get(key));

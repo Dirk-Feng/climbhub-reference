@@ -5,6 +5,11 @@ export function decision(reply:Reply) {
   const {trace,mode}=reply
   if(mode==='offline'||trace.decisionSource==='offline')return modes.offline
   const label=modes[mode]||mode
+  // V1 records provider attempts without per-step modes. Correction asks the same provider again.
+  if(!trace.decisionSource){
+    if(!trace.model.length)return '本轮未调用模型'
+    return label+(trace.usage?'参与决策':'已尝试调用')
+  }
   if(trace.fallback||trace.decisionSource==='fallback')return label+' → 离线回退'
   if(trace.decisionSource==='policy'||!trace.model.some(step=>step.mode&&step.mode!=='offline'))return '本轮未调用模型'
   return label+'参与决策'
@@ -14,6 +19,7 @@ export function limitation({trace,plan,shopId}:Reply) {
   const {status,scope,grounding}=trace
   if(status==='denied')return '未执行这项请求'
   if(status==='clarify')return '还需确认条件'
+  if(status==='timeout')return '查询超时，请重新核对'
   if(status==='error')return '本次核对未完成'
   if(scope?.truncated)return plan||shopId?'仅比较已核对的场馆':'搜索范围有限，未能确认是否有解'
   if(plan&&(grounding==='insufficient'||plan.sessions.some(s=>s.supported===false))){

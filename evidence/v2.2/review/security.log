@@ -1,0 +1,19 @@
+mvn -B -ntp test-compile failsafe:integration-test failsafe:verify -Dit.test=SecurityIT
+[INFO] Running hub.SecurityIT
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 57.05 s -- in hub.SecurityIT
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+filterAndExpiry
+probesAreAnonymousAndPrivateTimingsStayDisabledInNormalMode
+recoveryKeepsOnlyExplicitConstraintsAndDoesNotRenewConsent
+recoveredCardConstraintCannotMintAnotherGrant
+publicPagingAndValidation
+guideCapabilityIsReadOnlyAndShortLived
+compactProjectsTheSameCalendarWallsAndFloorAcrossPages
+discoveryCapacityAndPagination
+preferencesAreExplicitAndPrivate
+onlyCurrentlyLiveCardsUseTheProjectionBudget
+noDemoOrGuessing
+staleScheduleCannotOverwriteOrAudit
+freshThreadStartsAtOneAndSupersededGuestCannotCommit
+guideSummaryMatchesCandidateAndAnExpiredReadCannotBecomeARecommendation
