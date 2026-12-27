@@ -1,0 +1,13 @@
+Sun Dec 27 09:13:06 UTC 2026
+bb3dabeb68ec760affce9785e06471f586a6e4e1
+CLIMB_INSTANCE=final111 CLIMB_PORT_BASE=29740 CAPTURE=1 ./demo down
+V1.1 {'project': 'ch11-final111-8457d419d6be7571', 'port': 29740, 'schema': 'ch11_final111'} /workspace/lab111/final/.run/final111
++ docker compose -f /workspace/lab111/final/.run/final111/compose.yaml -p ch11-final111-8457d419d6be7571 stop
+ Container ch11-final111-8457d419d6be7571-db-1  Stopping
+ Container ch11-final111-8457d419d6be7571-redis-1  Stopping
+ Container ch11-final111-8457d419d6be7571-kafka-1  Stopping
+ Container ch11-final111-8457d419d6be7571-redis-1  Stopped
+ Container ch11-final111-8457d419d6be7571-db-1  Stopped
+ Container ch11-final111-8457d419d6be7571-kafka-1  Stopped
+Sun Dec 27 09:13:31 UTC 2026
+exit=0
