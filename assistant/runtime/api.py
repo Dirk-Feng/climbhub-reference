@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 
 from .harness import execute, mode
 from .schema import Turn
+from assistant import copilot
 
 
 @asynccontextmanager
@@ -42,7 +43,8 @@ def event(data):
 
 async def outcomes(turn, state):
     queue = asyncio.Queue()
-    task = asyncio.create_task(execute(turn, state.client, queue.put_nowait))
+    runner = copilot.execute if isinstance(turn, copilot.Turn) else execute
+    task = asyncio.create_task(runner(turn, state.client, queue.put_nowait))
     task.add_done_callback(lambda _: queue.put_nowait(None))
     try:
         while (stage := await queue.get()) is not None:
@@ -85,3 +87,7 @@ async def chat(turn: Turn, request: Request):
         async for item in outcomes(turn, request.app.state):
             if item["type"] == "result":
                 return item["data"]
+
+@app.post("/v2/chat/stream")
+async def copilot_stream(turn: copilot.Turn, request: Request):
+    return await stream(turn, request)

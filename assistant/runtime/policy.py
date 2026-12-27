@@ -181,6 +181,9 @@ class Live:
             for k, v in (data.get("usage") or {}).items()
             if type(v) is int and v >= 0 and k in ("prompt_tokens", "completion_tokens", "total_tokens")
         }
+        cached = ((data.get("usage") or {}).get("prompt_tokens_details") or {}).get("cached_tokens")
+        if type(cached) is int and cached >= 0:
+            usage["cached_tokens"] = cached
         calls = msg.get("tool_calls") or []
         # Never copy model reasoning, free text or metadata into traces or subsequent requests.
         if calls and not tools:

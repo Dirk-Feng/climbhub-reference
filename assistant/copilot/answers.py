@@ -1,0 +1,163 @@
+"""Render cited passages and deterministic, verified Java facts, never model assertions."""
+
+import re
+
+from assistant.rag import search
+from assistant.runtime.answer import compose
+from assistant.runtime.schema import Proposal
+
+from .state import Previous
+
+UNSUPPORTED = re.compile(
+    r"处方|确诊|诊断|韧带撕裂|用药|治疗方案|剂量|冠军|世界纪录|海拔|珠穆|论文|参考文献|比赛成绩|股票|天气|世界杯|医生|骨折|手术|食谱|配方|补剂|教练电话"
+)
+
+
+def retrieve(text, task, topics, hint):
+    """Separate practice from venue filters. Return only text directly from the index."""
+    if UNSUPPORTED.search(text):
+        return []
+    query = hint or text
+    focus = " ".join(topics)
+    if task in ("joint", "plan"):
+        query = hint or focus or "训练 练习 分配多次训练"
+    if (
+        task == "plan"
+        and not focus
+        or (task == "plan" and re.search("脚法|平衡|小脚点|精准|踩点", focus))
+    ):
+        # Retrieve the different stages separately; never infer a drill from a wall name.
+        queries = [
+            ("第一阶段练精准", ["drill"]),
+            ("第二阶段练平衡", ["drill"]),
+            ("第三阶段检验迁移", ["drill"]),
+            ("从稳定V3到尝试V4 拆解难点", ["project"]),
+        ]
+    elif re.search("小脚点|不敢踩|脚尖站不住", query):
+        queries = [
+            ("小脚点 看清受力边", ["tiny"]),
+            ("小脚点 渐进加载", ["tiny"]),
+            ("安静脚 悬停再落脚", ["silent"]),
+            ("缓板 小脚点与平面", ["slab"]),
+        ]
+    elif task == "joint" and re.search("平衡|脚法|重心", query):
+        queries = [
+            (query, None),
+            ("静态平衡 三点支撑练习", ["balance"]),
+            ("缓板 练习静态平衡", ["slab"]),
+            ("直墙 静态与精准", ["vertical"]),
+        ]
+    else:
+        hits = search(query, k=3, previous=focus, max_chars=700)
+        return hits[:2]
+    results = {}
+    for q, ids in queries:
+        for item in search(q, k=1, doc_ids=ids):
+            results[item["id"]] = item
+    return list(results.values())
+
+
+def teaching(run):
+    if not run.citations:
+        return "知识库里没有足够依据，无法可靠回答这部分问题。"
+    grade = run.plan.grade
+    intro = (f"按你提到的 {grade} 水平，" if grade else "") + "可以从下面几项开始。"
+    if re.search("不敢|踩不|滑|掉脚|总是", run.turn.message):
+        intro = (
+            f"按你提到的 {grade} 水平，" if grade else ""
+        ) + "先在可控的易线上观察。下面是可能的原因和练法，仅凭描述不能确定是哪一项。"
+    paragraphs = [
+        f"{hit['section']} [{i}]\n{hit['text']}"
+        for i, hit in enumerate(run.citations, 1)
+    ]
+    return "\n\n".join([intro, *paragraphs])
+
+
+def explain_visit(run):
+    f = run.days[0]
+    v = run.visits[0]
+    proposal = Proposal(
+        decision="recommend", shopId=v.shop, priority=[], missing=None, wording=""
+    )
+    answer, shop, cards = compose(f, proposal, run.trace)
+    run.shop = shop
+    by_id = {visit.shop: visit for visit in run.visits}
+    for card in cards:
+        card.update(by_id[card["id"]].quote())
+    run.candidates = (
+        cards[:1] if re.search("只.{0,4}一家|只.{0,4}一个", run.turn.message) else cards
+    )
+    if v.expires:
+        left = f"，本场后预计还剩 {v.remaining} 次" if v.remaining is not None else ""
+        answer += f"\n预计用{v.payment}{left}，预计有效至 {v.expires:%Y-%m-%d %H:%M}。仅模拟用卡。"
+    elif f.memory.pay == "prefer" and run.read_passes:
+        answer += "\n这家馆没有适用的已查权益，按单次票计算。"
+    answer += f"\n本次预计新增 {v.cost} 元。"
+    if run.task == "joint":
+        answer += "\n\n" + teaching(run)
+    return answer
+
+
+def schedule(run):
+    m = run.turn.memory
+    sessions = []
+    remembered = []
+    changes = []
+    for i, v in enumerate(run.visits):
+        item = v.describe()
+        source = run.citations[i % len(run.citations)] if run.citations else None
+        item.update(
+            topic=source["section"] if source else "自主练习",
+            exercise=source["text"]
+            if source
+            else "缺少匹配资料，请先确认适合自己的练习。",
+            citationId=source["id"] if source else None,
+        )
+        sessions.append(item)
+        ref = Previous(
+            slot=v.choices.slot, shop=v.shop, wall=item["wallId"], payment=v.payment
+        )
+        remembered.append(ref)
+        if i < len(m.previous_plan):
+            old = m.previous_plan[i]
+            details = []
+            if old.slot != ref.slot:
+                details.append(f"从 {old.slot.label()} 改到 {ref.slot.label()}")
+            if old.shop != ref.shop or old.wall != ref.wall:
+                details.append(f"按新条件和可用墙区改到{item['shop']}的{item['wall']}")
+            if old.payment != ref.payment:
+                details.append(f"按最新可用权益从{old.payment}改用{ref.payment}")
+            if details:
+                changes.append(f"第 {i + 1} 场" + "，".join(details))
+    if m.previous_plan and not changes:
+        changes.append("已复查各日场馆与费用，原时段、场地和支付方式仍可行。")
+    if m.previous_plan and len(m.previous_plan) != len(sessions):
+        changes.append(f"可行场次由 {len(m.previous_plan)} 调整为 {len(sessions)}。")
+    m.previous_plan = remembered
+    total = sum(s["cost"] for s in sessions)
+    spare = [
+        f.slot.label()
+        for f in run.days
+        if f.slot not in [v.slot for v in remembered] and f.ranked
+    ]
+    alternatives = ["可改到 " + d + "，改期后需重算费用。" for d in spare[:2]]
+    if not alternatives:
+        alternatives = ["可以指定某一场改期，或调整总预算后重新查询。"]
+    run.schedule = {
+        "sessions": sessions,
+        "total": total,
+        "budget": m.total,
+        "changes": changes,
+        "alternatives": alternatives,
+    }
+    limit = f" / 总预算 {m.total} 元" if m.total is not None else "，未设总预算"
+    used = sum(s["payment"] != "单次票" for s in sessions)
+    body = f"安排 {len(sessions)} 场，预计新增 {total} 元{limit}。"
+    if used:
+        body += f"其中 {used} 场模拟使用已有权益。"
+    elif run.read_passes:
+        body += "已逐日核对票夹，当前方案按单次票计费。"
+    body += "\n按入场时间和当前排期估算，不购票、不扣次。墙型来自商家标注，无法保证具体等级线路。"
+    if not run.citations:
+        body += "\n暂无适用的训练资料，日程只供选馆。"
+    return body

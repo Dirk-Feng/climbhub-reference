@@ -1,0 +1,505 @@
+"""Small bounded plan-and-execute loop with a fresh evidence set for every turn."""
+
+import asyncio
+import os
+import re
+from collections import Counter
+from datetime import datetime
+from time import monotonic
+
+import httpx
+
+from assistant.intent import Clarify
+from assistant.runtime.constraints import RESET, forbidden
+from assistant.runtime.harness import ms
+from assistant.runtime.io import Java, size
+from assistant.runtime.policy import redact
+from assistant.runtime.quantities import GRADE
+from assistant.runtime.schema import Fault
+
+from . import answers
+from .planner import Choices, shortlist, solve, wallet
+from .provider import CAPABILITIES, EXTRAS, Decisions, build_context, mode
+from .skills import ROUTES
+from .state import REVOKE, TECH, Summary, Turn, bind, profile_draft, question, route
+
+
+async def parallel(*jobs):
+    tasks = [asyncio.create_task(job) for job in jobs]
+    try:
+        return await asyncio.gather(*tasks)
+    finally:
+        for task in tasks:
+            if not task.done():
+                task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+
+
+STAGES = {
+    "knowledge": "查找相关教材与练习",
+    "find_gyms": "逐日核对营业、票价和墙区",
+    "my_passes": "按入场日期核对本人权益",
+    "confirm_gym": "复核方案和最新价格",
+    "market": "核对在售商品与活动",
+    "calendar": "读取营业日历",
+    "peer_samples": "按项目汇总岩友反馈",
+    "discover": "按需加载工具定义",
+}
+
+
+class Copilot:
+    def __init__(self, turn, client, emit, context, rag):
+        self.start = monotonic()
+        self.turn = turn.model_copy(deep=True)
+        self.emit = emit
+        self.java = Java(client, self.turn)
+        self.context = context
+        self.rag = rag
+        self.task = "search"
+        self.trace = {
+            "id": turn.traceId,
+            "strategy": turn.strategy,
+            "mode": mode(),
+            "modelName": (
+                os.getenv("CLIMBHUB_MODEL_NAME")
+                or ("Qwen3-0.6B-Q4_K_M" if mode() == "local" else mode())
+            ),
+            "rounds": 0,
+            "calls": [],
+            "model": [],
+            "schemaBytes": 0,
+            "toolCount": 0,
+            "status": "ok",
+            "excluded": {},
+            "evidence": [],
+            "constraints": {},
+            "skills": [],
+            "retrieval": [],
+            "knowledgeBytes": 0,
+            "contextBytes": 0,
+            "context": context,
+        }
+        self.answer = ""
+        self.plan = self.turn.memory.plan
+        self.schedule = self.shop = self.draft = None
+        self.days = []
+        self.citations = []
+        self.candidates = []
+        self.visits = []
+        self.follow = []
+        self.read_passes = False
+        self.repaired = False
+        self.cheapest = None
+        self.notice = []
+        self.results = {}
+
+    def stop(self, status, answer):
+        self.answer = answer
+        self.trace["status"] = status
+
+    async def prepare(self):
+        t = self.turn
+        text = t.message
+        if RESET.search(text):
+            t.memory = Summary(revoked=t.memory.revoked, opted_in=t.memory.opted_in)
+            self.plan = t.memory.plan
+            t.history = []
+        m = t.memory
+        self.emit("解析本轮条件和上次的修改")
+        if REVOKE.search(text):
+            m.revoked = True
+            m.pay = "off"
+            return self.stop(
+                "clarify", "已停止本对话的权益查询。需要时请重新勾选授权。"
+            )
+        if m.revoked:
+            m.pay = "off"
+        if reject := forbidden(text):
+            return self.stop("denied", reject)
+        self.task = route(text, m)
+        if self.task == "profile":
+            self.draft = profile_draft(text)
+            return self.stop(
+                "ok", "已整理成偏好草稿。请检查内容，只有点击保存后才会用于下次对话。"
+            )
+        if self.task == "feedback":
+            good = not re.search("不满意|不喜欢|没帮助|不合适", text)
+            m.feedback = min(m.feedback + 1, 3) if good else 0
+            if (
+                m.feedback >= 2
+                and "停车场" in self.plan.facilities + self.plan.prefer_facilities
+            ):
+                self.draft = {"parking": True, "enabled": True}
+            return self.stop(
+                "ok",
+                "谢谢你的反馈。本次不会自动修改长期偏好。"
+                if good
+                else "收到。可以告诉我想换时间、场地还是费用，我会重新核对。",
+            )
+        self.now = datetime.fromisoformat((await self.java.get("public/clock"))["now"])
+        topics = list(dict.fromkeys(TECH.findall(text)))
+        if topics:
+            m.topics = topics[:8]
+        if self.task == "knowledge":
+            m.task = self.task
+            if grade := GRADE.search(text):
+                m.plan.grade = grade[0].upper()
+        else:
+            self.plan, slots = bind(t, self.task, self.now)
+            if m.pay != "off" and not t.grant:
+                if m.pay == "required":
+                    m.pending_card = True
+                    return self.stop(
+                        "denied", "需要先登录并勾选授权查询本人票卡，或取消用卡条件。"
+                    )
+                self.notice.append("未获本轮读卡授权，按单次票估算。")
+            if issue := question(self.plan, slots, m, self.now):
+                raise Clarify(issue)
+            self.read_passes = bool(m.pay != "off" and t.grant and not m.revoked)
+            self.days = [Choices(self.java, self.plan, self.now, t, s) for s in slots]
+            if self.task != "plan":
+                self.trace.update(**self.days[0].plan.window())
+        self.trace["skills"] = ROUTES[self.task]
+        self.messages = build_context(t, self.context, self.trace["skills"], self.now)
+        self.trace["contextBytes"] = size(self.messages)
+        self.needs = []
+        if self.task != "search" and self.rag:
+            self.needs.append("knowledge")
+        if self.days:
+            self.needs.append("find_gyms")
+        if self.read_passes:
+            self.needs.append("my_passes")
+        self.policy = Decisions(self)
+        self.trace["required"] = list(self.needs)
+        await self.loop()
+
+    def select(self):
+        m = self.turn.memory
+        if self.task == "plan":
+            self.visits, self.cheapest, count = solve(
+                self.days,
+                m,
+                "其他" in self.turn.message
+                and "不变" in self.turn.message
+                or "不要变" in self.turn.message,
+            )
+            self.trace["allocations"] = count
+        else:
+            self.visits = shortlist(self.days[0])
+            ids = {v.shop for v in self.visits}
+            self.days[0].ranked = [p for p in self.days[0].ranked if p[0].id in ids]
+        self.trace["excluded"] = dict(sum((f.excluded for f in self.days), Counter()))
+
+    async def confirm(self):
+        compare = self.plan.compare
+        chosen = (
+            self.visits if self.task == "plan" else self.visits[: 2 if compare else 1]
+        )
+
+        async def verify(v):
+            f = v.choices
+            await f.fetch("confirm_gym", v.shop)
+            if (
+                self.read_passes
+                and await wallet(self.java, f.plan.window()) != f.benefits
+            ):
+                raise Fault("conflict")
+            f.apply("confirm_gym", v.shop, None)
+
+        await parallel(*(verify(v) for v in chosen))
+        self.trace["evidence"].append(f"已复核 {len(chosen)} 个场地时段")
+        return {"verified": len(chosen)}
+
+    async def fetch(self, name, args, catalog):
+        if name == "discover":
+            requested = args.get("names") or sorted(set(self.pending) & catalog)
+            if not requested or not set(requested) <= catalog:
+                raise Fault("bad_arguments")
+            self.policy.unlocked.update(requested)
+            return {"loaded": requested}
+        if name == "knowledge":
+            topics = self.turn.memory.topics
+            if not topics and self.turn.profile.enabled and self.turn.profile.goal:
+                topics = TECH.findall(self.turn.profile.goal)
+            hint = args.get("query", "")
+            if not isinstance(hint, str) or len(hint) > 120:
+                raise Fault("bad_arguments")
+            try:
+                self.citations = await asyncio.to_thread(
+                    answers.retrieve, self.turn.message, self.task, topics, redact(hint)
+                )
+            except (RuntimeError, OSError, ValueError, ImportError):
+                self.notice.append("本地教材暂不可用。")
+            self.trace.update(
+                retrieval=self.citations, knowledgeBytes=size(self.citations)
+            )
+            return [
+                {"source": i + 1, "section": c["section"], "text": c["text"][:160]}
+                for i, c in enumerate(self.citations)
+            ]
+        if name == "find_gyms":
+            venues = await parallel(*(f.fetch(name, None) for f in self.days))
+            for f, rows in zip(self.days, venues):
+                f.apply(name, None, rows)
+            return [
+                {"date": str(f.slot.day), "count": len(f.ranked)} for f in self.days
+            ]
+        if name == "my_passes":
+            rows = await parallel(
+                *(wallet(self.java, f.plan.window()) for f in self.days)
+            )
+            for f, benefits in zip(self.days, rows):
+                f.benefits = benefits
+            return {"checked": len(self.days)}
+        if not self.visits:
+            raise Fault("bad_arguments")
+        if (shop := args.get("shop")) is not None:
+            if type(shop) is not int or shop not in [v.shop for v in self.visits]:
+                raise Fault("bad_arguments")
+            if self.task != "plan" and not EXTRAS.intersection(self.results):
+                self.visits.sort(key=lambda v: v.shop != shop)
+        if name == "confirm_gym":
+            return await self.confirm()
+        v = self.visits[0]
+        result = await v.choices.fetch(name, v.shop)
+        v.choices.apply(name, v.shop, result)
+        v.choices.seen.add((name, v.shop))
+        return result
+
+    async def perform(self, name, args, catalog):
+        trace = self.trace
+        entry = {
+            "name": name,
+            "batch": trace["rounds"],
+            "status": "error",
+            "summary": STAGES[name],
+        }
+        trace["calls"].append(entry)
+        if self.visits and name in EXTRAS | {"confirm_gym"}:
+            entry["shopId"] = self.visits[0].shop
+        self.emit(STAGES[name])
+        start = monotonic()
+        try:
+            output = await asyncio.wait_for(self.fetch(name, args, catalog), 8)
+            entry["bytes"] = size(output)
+            if entry["bytes"] > 4096:
+                raise Fault("too_large")
+            self.results[name] = output
+            entry["status"] = "ok"
+        except Fault as exc:
+            entry["status"] = str(exc)
+            raise
+        finally:
+            entry["ms"] = ms(start)
+
+    async def loop(self):
+        limits = self.policy.limits
+        allowed = set(CAPABILITIES) - {"discover"}
+        if not self.read_passes:
+            allowed.discard("my_passes")
+        if not self.rag:
+            allowed.discard("knowledge")
+        if not self.days:
+            allowed &= {"knowledge"}
+        planned = False
+        for _ in range(limits.rounds):
+            pending = [n for n in self.needs if n not in self.results]
+            if not pending and self.days:
+                if not planned:
+                    self.emit(
+                        "计算跨日余次与总费用"
+                        if self.task == "plan"
+                        else "筛选场地和可用票卡"
+                    )
+                    self.select()
+                    planned = True
+                    self.results["候选"] = [
+                        {"shop": v.shop, "cost": v.cost, "rank": i + 1}
+                        for i, v in enumerate(self.visits)
+                    ]
+                if self.visits:
+                    required = (
+                        sorted(self.days[0].required) if self.task != "plan" else []
+                    )
+                    pending = [
+                        name
+                        for name in [*required, "confirm_gym"]
+                        if name not in self.results
+                    ]
+            if not pending:
+                return self.finish()
+            self.pending = pending
+            batch, names, catalog = await self.policy.decide(
+                allowed, pending, self.results, planned
+            )
+            if not batch or len(batch) + len(self.trace["calls"]) > limits.tools:
+                raise Fault("limit")
+            seen = set()
+            jobs = []
+            for name, args in batch:
+                if (
+                    not isinstance(name, str)
+                    or name not in names
+                    or not isinstance(args, dict)
+                    or set(args) - {"query", "names", "shop"}
+                    or name != "discover"
+                    and (name in seen or name in self.results)
+                    or name in EXTRAS | {"confirm_gym"}
+                    and not planned
+                ):
+                    self.policy.degrade("invalid_or_duplicate_action")
+                    self.trace["calls"].append(
+                        {
+                            "name": name
+                            if isinstance(name, str) and name in names
+                            else "unknown",
+                            "batch": self.trace["rounds"],
+                            "ms": 0,
+                            "status": "duplicate"
+                            if isinstance(name, str) and name in self.results
+                            else "bad_arguments",
+                        }
+                    )
+                    continue
+                seen.add(name)
+                jobs.append((name, args))
+            try:
+                await parallel(*(self.perform(n, a, catalog) for n, a in jobs))
+            except Fault as e:
+                if str(e) == "bad_arguments":
+                    self.policy.degrade("bad_arguments")
+                    continue
+                if str(e) != "conflict" or self.repaired:
+                    raise
+                self.repaired = True
+                self.results = {
+                    k: v for k, v in self.results.items() if k == "knowledge"
+                }
+                self.visits = []
+                planned = False
+                self.days = [
+                    Choices(self.java, self.plan, self.now, self.turn, f.slot)
+                    for f in self.days
+                ]
+                self.notice.append("复核时排期或权益发生变化，已重新计算。")
+            if "confirm_gym" in self.results and all(
+                n in self.results for n in pending
+            ):
+                return self.finish()
+        raise Fault("limit")
+
+    def finish(self):
+        m = self.turn.memory
+        if self.task == "knowledge":
+            self.follow = ["我在杭州，明天下午能去哪里练？", "怎么记录练习效果？"]
+            if not self.citations:
+                self.trace["status"] = "none"
+            self.answer = answers.teaching(self)
+        elif not self.visits:
+            reasons = (
+                "、".join(self.trace["excluded"]) or "当前日期、门店范围或票卡不适用"
+            )
+            if self.cheapest is not None:
+                reasons = f"按当前余次和票价，至少还需 {self.cheapest} 元，超过总预算 {m.total} 元"
+                self.follow = [
+                    f"额外总预算改为{self.cheapest}元",
+                    "取消预算限制，重新规划",
+                ]
+            else:
+                self.follow = ["取消预算限制", "取消次卡要求", "改到后天下午"]
+            m.previous = []
+            self.stop(
+                "none",
+                f"没有满足全部条件的方案。{reasons}。可调整预算、日期或设施，再查一次。",
+            )
+        elif self.task == "plan":
+            self.answer = answers.schedule(self)
+            self.follow = [
+                "重新核对计划",
+                "周三改到周四，其他不变",
+                "必须有停车场",
+                "取消预算限制",
+            ]
+        else:
+            self.answer = answers.explain_visit(self)
+            m.previous = [c["id"] for c in self.candidates]
+            m.selected = self.shop
+            m.wall = self.days[0].pair(self.shop)[1].id
+            self.follow = [
+                "再查一次",
+                "必须有停车场。",
+                "看看岩友评价",
+                "如果只去我现有次卡能用的馆呢？",
+            ]
+
+    def result(self):
+        m = self.turn.memory
+        m.turns += 1
+        m.opted_in = bool(self.turn.grant and not m.revoked)
+        memory = m.model_dump(mode="json", exclude_defaults=True)
+        conditions = self.plan.hints
+        if self.task == "plan":
+            conditions += [d.slot.label() for d in self.days]
+            if m.total is not None:
+                conditions.append(f"新增总预算 ≤ {m.total} 元")
+        if m.pay != "off":
+            conditions.append("优先用卡" if m.pay == "prefer" else "必须用卡")
+        self.trace.update(
+            task=self.task,
+            summaryBytes=size(memory),
+            httpCalls=self.java.requests,
+            retries=self.java.retries,
+            callCount=len(self.trace["calls"]),
+            ms=ms(self.start),
+            constraints=dict(
+                self.plan.model_dump(mode="json", exclude_defaults=True),
+                windows=[d.slot.label() for d in self.days],
+                payment=m.pay,
+                total=m.total,
+            ),
+        )
+        if self.java.pass_instance:
+            self.trace["passInstance"] = self.java.pass_instance
+        if self.trace.get("fallback"):
+            self.notice.append("模型未完成本轮决策，已切换到离线规则。")
+        data = {
+            "answer": "\n".join([self.answer, *self.notice]),
+            "conditions": conditions,
+            "mode": mode(),
+            "shopId": self.shop,
+            "candidates": self.candidates,
+            "plan": self.schedule,
+            "citations": self.citations,
+            "access": {"allowed": m.opted_in, "revoked": m.revoked},
+            "trace": self.trace,
+            "followUps": self.follow,
+            "suggestedProfile": self.draft,
+        }
+        return {"type": "result", "data": data, "memory": memory}
+
+
+async def execute(
+    turn: Turn, client, emit=lambda _: None, *, context="selective", rag=True
+):
+    run = Copilot(turn, client, emit, context, rag)
+    try:
+        await asyncio.wait_for(run.prepare(), timeout=25 if mode() != "offline" else 14)
+    except Clarify as issue:
+        run.stop("clarify", str(issue))
+    except (TimeoutError, httpx.TimeoutException):
+        run.stop("error", "本轮查询超时，未完成最新核对，请稍后重查。")
+    except Fault as error:
+        run.trace["failure"] = str(error)
+        run.stop(
+            "denied" if str(error) == "denied" else "error",
+            {
+                "conflict": "排期或权益持续变化，请稍后重查。",
+                "denied": "请登录并重新授权本人票卡。",
+                "limit": "超过本轮查询预算，请缩小条件后重试。",
+            }.get(str(error), "暂时无法取得完整业务依据，请稍后再试。"),
+        )
+    except (ValueError, OverflowError):
+        run.stop("clarify", "请核对日期、时间和预算后再试。")
+    except (httpx.HTTPError, TypeError, KeyError, IndexError, AttributeError):
+        run.stop("error", "读取的证据不完整，请稍后再查。")
+    return run.result()

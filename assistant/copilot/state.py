@@ -1,0 +1,417 @@
+"""Conversation state is a list of constraints and references, never an authorization."""
+
+import re
+from datetime import date, datetime, timedelta
+from typing import Literal
+
+from pydantic import Field
+
+from assistant.intent import PERIOD, RANGE, SINGLE, Clarify, _times
+from assistant.runtime.constraints import clarification, extract
+from assistant.runtime.quantities import GRADE, normalized, prices
+from assistant.runtime.schema import (
+    Grade,
+    Identifier,
+    Memory,
+    Money,
+    Plan,
+    Sport,
+    Strict,
+)
+from assistant.runtime.schema import Turn as BaseTurn
+
+
+class Profile(Strict):
+    enabled: bool = False
+    grade: Grade | None = None
+    sport: Sport | None = None
+    goal: str | None = Field(None, max_length=60)
+    wall: str | None = Field(None, max_length=60)
+    availability: str | None = Field(None, max_length=60)
+    avoidOverhang: bool = False
+    parking: bool = False
+    budget: Money | None = None
+
+
+class Slot(Strict):
+    day: date
+    start: int = Field(ge=0, lt=1440)
+    minutes: int = Field(60, ge=1, le=1440)
+
+    def bind(self, plan):
+        return plan.model_copy(update=self.model_dump())
+
+    def label(self):
+        w = self.bind(Plan()).window()
+        return w["at"].replace("T", " ") + "–" + w["until"][-5:]
+
+
+class Previous(Strict):
+    slot: Slot
+    shop: Identifier
+    wall: Identifier
+    payment: Literal["次卡", "时间卡", "单次票", "已有单次票"]
+
+
+class Summary(Memory):
+    task: Literal["knowledge", "joint", "plan", "search"] | None = None
+    topics: list[str] = Field(default_factory=list, max_length=8)
+    windows: list[Slot] = Field(default_factory=list, max_length=7)
+    minimum: int = Field(1, ge=1, le=7)
+    maximum: int = Field(1, ge=1, le=7)
+    total: Money | None = None
+    pay: Literal["off", "prefer", "required"] = "off"
+    kind: Literal["COUNT", "TIME", "ANY"] = "ANY"
+    previous_plan: list[Previous] = Field(default_factory=list, max_length=7)
+    wall_type: str | None = Field(None, max_length=12)
+    ignore: list[Literal["budget", "parking", "wall", "sport"]] = Field(
+        default_factory=list, max_length=4
+    )
+    feedback: int = Field(0, ge=0, le=3)
+
+
+class Turn(BaseTurn):
+    memory: Summary = Field(default_factory=Summary)
+    strategy: Literal["dynamic", "full", "discover"] = "dynamic"
+    profile: Profile = Field(default_factory=Profile)
+
+
+NUM = "一二三四五六七八九"
+
+
+def number(s):
+    return int(s) if s.isdigit() else NUM.index(s.replace("两", "二")) + 1
+
+
+DATE = re.compile(
+    r"(?:(?:这|本|下)?(?:周|星期|礼拜)[一二三四五六日天末])|今天|明天|后天|[今明][晚早午]|\d{4}-\d{1,2}-\d{1,2}"
+)
+COUNT = re.compile(
+    r"(?<![第\d])([一二两三四五六七八九\d])(?:\s*(?:到|至|[-~–]|或)?\s*([一二两三四五六七八九\d]))?\s*(?:次|场)(?!卡|票)"
+)
+EDIT = re.compile(r"第([一二两三四五六七\d])(?:次|场)")
+TECH = re.compile(
+    "小脚点|脚点|脚法|安静脚|踩点|落脚|平衡|缓板|重心|髋|横移|仰角|热身|恢复|张力|读线|掉脚|耐力|发力|摆荡|侧身|压脚|落地|换脚|冲V[0-9]+|技巧|训练|拉伸|动作|静态|动态|新手"
+)
+CARD = re.compile(
+    "次卡|次数卡|时间卡|月卡|年卡|我的卡|自己的卡|现有卡|我的票|票夹|已有票|权益|卡券|余次|刷卡|票卡抵"
+)
+REVOKE = re.compile(
+    r"(?:撤回|撤销|收回|取消|不再?|停止|拒绝)(?:本次|查询)?授权|(?:不再|不要再?|别再?|停止|拒绝|禁止|不允许|不想).{0,6}(?:查询?|使用|读取|访问|调取|用).{0,8}(?:卡|票夹|权益)"
+)
+CLEAR_BUDGET = re.compile(
+    r"(?:取消|撤销|不限|去掉|不设|不考虑|不要|放开|忽略).{0,5}(?:预算|价格|票价)|预算.{0,3}(?:不限|取消|随意|不限制)"
+)
+WALL = re.compile("大仰角|缓板|垂壁|直壁|仰角|先锋|顶绳")
+NEG = re.compile("避开|讨厌|不想|不太喜欢|不爱|不喜欢|不要|怕|排除")
+
+
+def profile_draft(text):
+    draft = {"enabled": True}
+    if grade := GRADE.search(text):
+        draft["grade"] = grade[0].upper()
+    if re.search("抱石|[vV]\\d", text):
+        draft["sport"] = "抱石"
+    elif re.search("顶绳|难度|先锋", text):
+        draft["sport"] = "难度"
+    if "停车" in text or "车位" in text:
+        draft["parking"] = not bool(re.search("不需要停车|不要停车", text))
+    if wall := WALL.search(text):
+        if NEG.search(text[: wall.start()]):
+            draft["avoidOverhang"] = "仰角" in wall[0]
+        else:
+            draft["wall"] = wall[0]
+    if when := re.search(
+        r"(?:这|下)?(?:周|星期)[一二三四五六日天末](?:早上|下午|上午|晚上)?", text
+    ):
+        draft["availability"] = when[0]
+    goals = list(dict.fromkeys(TECH.findall(text)))
+    if goals:
+        draft["goal"] = (
+            "、".join(g for g in goals if g not in ("大仰角", "仰角", "缓板"))[:60]
+            or None
+        )
+    for _, value in prices(normalized(text)):
+        draft["budget"] = value
+    return draft
+
+
+def route(text, m):
+    if re.search("记住|帮我记下|保存.{0,5}偏好|记一下", text):
+        return "profile"
+    if re.search(
+        "满意|不错|谢谢|喜欢这家|推荐得好|不喜欢这家|有帮助|没帮助|不合适", text
+    ) and not DATE.search(text):
+        return "feedback"
+    multi = COUNT.search(text)
+    if (
+        (multi and (number(multi[1]) > 1 or multi[2]))
+        or (EDIT.search(text) and m.task == "plan")
+        or re.search("训练计划|训练安排|安排.{0,5}训练|这周练|排个计划|训练日程", text)
+        and not re.search("怎么|如何|原则", text)
+    ):
+        return "plan"
+    business = bool(
+        DATE.search(text)
+        or re.search(
+            r"找.{0,7}馆|推荐.{0,5}(?:馆|店|家)|哪.{0,4}馆|营业|查.{0,4}价格|杭州|停车|预算|票价|评价|优惠|对比|换线|场馆|哪家|次卡能用",
+            text,
+        )
+    )
+    teaching = bool(TECH.search(text) or re.search("练习|怎么练|教我|如何练", text))
+    if m.task == "plan" and not (
+        re.search("单独找|只找|只推荐一家", text)
+        or (teaching and not business and re.search("怎么|如何|为什么", text))
+    ):
+        return "plan"
+    if not business and (
+        teaching or not m.task or m.task == "knowledge" and not m.plan.city
+    ):
+        return "knowledge"
+    return "joint" if teaching or m.task == "joint" else "search"
+
+
+def days(word, now, next_week=False):
+    if word[0].isdigit():
+        return [datetime.strptime(word, "%Y-%m-%d").date()]
+    if word[0] in "今明后":
+        return [now.date() + timedelta(days="今明后".index(word[0]))]
+    monday = now.date() - timedelta(days=now.weekday())
+    if word.startswith("下") or next_week and not word.startswith(("这", "本")):
+        monday += timedelta(days=7)
+    offsets = (
+        [5, 6]
+        if word.endswith("末")
+        else ["一二三四五六日".index(word[-1].replace("天", "日"))]
+    )
+    return [monday + timedelta(days=i) for i in offsets]
+
+
+def windows(text, now, plan, old):
+    markers = list(DATE.finditer(text))
+    if not markers:
+        return []
+    result = []
+    period = None
+    for i in reversed(range(len(markers))):
+        d = markers[i]
+        seg = text[d.end() : markers[i + 1].start() if i + 1 < len(markers) else None]
+        seg = COUNT.sub("", seg)
+        clock = RANGE.search(seg) or SINGLE.search(seg) or re.search(PERIOD, d[0] + seg)
+        if clock:
+            period = _times(clock[0], None, None)
+        start, end = period or (None, None)
+        on = (
+            start.hour * 60 + start.minute
+            if start
+            else old.start
+            if old
+            else plan.start
+        )
+        length = (
+            end.hour * 60 + end.minute - on
+            if end
+            else old.minutes
+            if old
+            else plan.minutes
+        )
+        for day in days(d[0], now, "下周" in text or "下星期" in text):
+            result.append(Slot(day=day, start=on, minutes=length))
+    return sorted(result, key=lambda x: (x.day, x.start))
+
+
+def update_schedule(text, m, now, p):
+    count = COUNT.search(text)
+    order = EDIT.search(text)
+    change = re.search("改到|改为|换成|换到|挪到|移到|改成|改至|调整到", text)
+    dates = list(DATE.finditer(text))
+    before = m.windows
+    if count:
+        lo, hi = number(count[1]), number(count[2] or count[1])
+        if not 1 <= lo <= hi <= 7:
+            raise Clarify("一次可以安排 1 到 7 场，请确认次数。")
+        m.minimum, m.maximum = lo, hi
+    if order or (
+        before and len(dates) >= 2 and change and dates[0].start() < change.start()
+    ):
+        slots = (
+            [item.slot for item in m.previous_plan]
+            if order and m.previous_plan
+            else before.copy()
+        )
+        if order:
+            idx = number(order[1]) - 1
+        else:
+            source = days(dates[0][0], now)
+            idx = next((i for i, s in enumerate(slots) if s.day in source), -1)
+        if idx < 0 or idx >= len(slots):
+            raise Clarify("找不到要调整的那场，请确认原日期和目标时段。")
+        new = windows(text[change.end() :] if change else text, now, p, slots[idx])
+        if len(new) != 1:
+            raise Clarify("请为这次训练指定一个日期和时段。")
+        slots[idx] = new[0]
+        m.windows = sorted(slots, key=lambda s: (s.day, s.start))
+    elif dates and (
+        not before
+        or len(dates) > 1
+        or re.search("新增|再加|增加|都改|还可以|开放时间|也有空", text)
+    ):
+        new = windows(text, now, p, None)
+        m.windows = (
+            before + new if re.search("新增一天|再加|增加周|也有空", text) else new
+        )
+    if not count and not before and len(m.windows) > 1:
+        m.minimum = m.maximum = len(m.windows)
+    if len(m.windows) > 7 or len({s.day for s in m.windows}) != len(m.windows):
+        raise Clarify("请提供最多七个不同日期，每天选择一个训练时段。")
+    if CLEAR_BUDGET.search(text):
+        m.total = None
+    for clause in re.split("[，。；,;]", text):
+        if re.search("单次票|每次|单场", clause):
+            continue
+        for _, amount in prices(COUNT.sub("", clause)):
+            m.total = amount
+
+
+def bind(turn, task, now):
+    """Merge explicit edits first. Apply optional preferences to a fresh projection only."""
+    m = turn.memory
+    text = normalized(turn.message.replace(" ", ""))
+
+    text = text.replace("不能超过", "不超过")
+    if task == "plan":
+        # The single-visit parser may consume a session count as money or a time range.
+        clauses = [c for c in re.split("[，。；,;]", text)]
+        scrub = []
+        for c in clauses:
+            if not re.search("单次票|每次|单场", c):
+                c = re.sub(
+                    r"(?:额外|新增|总|预算|不超过|最多|改为|改到|价钱|限制|在|为|不高于)*\d+(?:[.]\d+)?(?:元|块|以内)",
+                    "",
+                    c,
+                )
+                c = re.sub("总?预算(?:限制)?", "", c)
+            scrub.append(COUNT.sub("", DATE.sub("", c)))
+        simple = "，".join(scrub)
+        simple = re.sub(PERIOD, "", RANGE.sub("", SINGLE.sub("", simple)))
+    else:
+        simple = text
+    # Preserve city on terse follow-ups. Do not interpret a bare imperative as a new city.
+    p = extract(turn.history, simple, now, m)
+    if "杭州" in text:
+        p.city = "杭州"
+    elif m.plan.city and not re.search("我在|人在|改到|换到|城市|^在", text):
+        p.city = m.plan.city
+    elif (
+        not m.plan.city
+        and p.city
+        and re.search(
+            "练|帮|要|喜欢|稳定|晚上|空|时间|周|日程|训练|想|安排|我的|有空|这次",
+            p.city,
+        )
+    ):
+        p.city = None
+    if (dates := DATE.findall(text)) and task != "plan" and not p.day:
+        p.day = days(dates[-1], now)[0]
+    if task == "plan":
+        update_schedule(text, m, now, p)
+        p.day = None
+        p.reference = None
+    if not m.turns and p.card:
+        m.pay = "required"
+    if CARD.search(text) and not (
+        m.pay != "off" and re.search("余次|变了|用完|余额", text)
+    ):
+        m.pay = (
+            "off"
+            if re.search(
+                r"(?:不必|不用|不查|取消|不考虑|无需).{0,6}(?:卡|票夹|权益)", text
+            )
+            else (
+                "prefer"
+                if re.search("最好|优先|尽量|能否|可以用|如果能|能用就", text)
+                else "required"
+            )
+        )
+        m.kind = (
+            "TIME"
+            if re.search("月卡|年卡|时间卡", text)
+            else "COUNT"
+            if "次卡" in text
+            else "ANY"
+        )
+    p.card = False
+    if CLEAR_BUDGET.search(text):
+        p.budget = p.prefer_budget = None
+        if "budget" not in m.ignore:
+            m.ignore.append("budget")
+    if "停车" in text and "parking" not in m.ignore:
+        m.ignore.append("parking")
+    if "仰角" in text:
+        if "wall" not in m.ignore:
+            m.ignore.append("wall")
+        p.avoid_overhang = bool(NEG.search(text))
+        m.wall_type = (
+            None if p.avoid_overhang else ("大仰角" if "大仰角" in text else "仰角")
+        )
+    if (
+        re.search("只要|必须|专门练|一定要", text)
+        and (wall := WALL.search(text))
+        and not NEG.search(text)
+    ):
+        m.wall_type = wall[0]
+        if not re.search("免费|安静|人少|不排队|地铁|轮椅", text):
+            p.unsupported = False
+    if re.search("类型不限|不限类型|都能爬", text) and "sport" not in m.ignore:
+        m.ignore.append("sport")
+    if (
+        re.search("口碑|评价|反馈|怎么看|怎么说", text)
+        and not re.search("不看|不用|取消", text)
+        and "reviews" not in p.preferences
+    ):
+        p.preferences.append("reviews")
+    m.plan = p
+    m.task = task
+    p = p.model_copy(deep=True)
+    pref = turn.profile
+    if pref.enabled:
+        if "sport" not in m.ignore:
+            if not p.sport:
+                p.sport = pref.sport
+            if not p.grade and (not p.sport or p.sport == pref.sport):
+                p.grade = pref.grade
+        if (
+            pref.parking
+            and "parking" not in m.ignore
+            and "停车场" not in p.facilities + p.prefer_facilities
+        ):
+            p.prefer_facilities.append("停车场")
+        if "budget" not in m.ignore and p.budget is None and p.prefer_budget is None:
+            p.prefer_budget = pref.budget
+        if task == "plan" and not m.windows and pref.availability:
+            saved = windows(pref.availability, now, p, None)
+        else:
+            saved = []
+    else:
+        saved = []
+    slots = (
+        (m.windows or saved)
+        if task == "plan"
+        else [Slot(day=p.day, start=p.start, minutes=p.minutes)]
+        if p.day
+        else []
+    )
+    return p, slots
+
+
+def question(p, slots, m, now):
+    if not p.city:
+        return "你想在哪座城市训练？可以直接回复城市名，例如「杭州」。"
+    if not slots or (m.task == "plan" and len(slots) < m.minimum):
+        return (
+            "还需要哪些日期和时段可以训练？请给出足够的可用时间，例如周三、周五晚上。"
+        )
+    for s in slots:
+        if issue := clarification(s.bind(p), now):
+            return issue
+    return ""

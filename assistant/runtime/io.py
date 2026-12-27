@@ -45,7 +45,7 @@ class Java:
 
     async def get(self, path, **params):
         headers = {"X-Request-Id": self._turn.traceId}
-        if path == "guide/cards":
+        if path in ("guide/cards", "guide/benefits"):
             if not self._turn.grant or set(params) != {"at"}:
                 raise Fault("denied")
             headers["Authorization"] = "Bearer " + self._turn.grant.get_secret_value()
@@ -65,7 +65,7 @@ class Java:
                 if trace := response.get("X-Request-Id"):
                     if re.fullmatch("[a-fA-F0-9-]{36}", trace):
                         self.linked.append(trace)
-                if path == "guide/cards":
+                if path in ("guide/cards", "guide/benefits"):
                     instance = response.get("X-Guide-Instance")
                     if instance in ("18740", "18744"):
                         self.pass_instance = instance
