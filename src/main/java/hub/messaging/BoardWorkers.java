@@ -3,10 +3,13 @@ package hub.messaging;
 import hub.Fault;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.annotation.PreDestroy;
+import java.sql.SQLException;
 import java.util.concurrent.*;
 import java.util.function.Supplier;
 import org.slf4j.MDC;
+import org.springframework.dao.DataAccessException;
 import org.springframework.dao.TransientDataAccessException;
+import org.springframework.jdbc.CannotGetJdbcConnectionException;
 import org.springframework.stereotype.Component;
 
 /** Only the expensive aggregate can be omitted. Rows are always required. */
@@ -52,24 +55,35 @@ class BoardWorkers {
             try {
                 T counts=task==null ? totals.get() : task.get(deadline-System.nanoTime(),TimeUnit.NANOSECONDS);
                 return new Result<>(page,counts);
-            } catch (TimeoutException|TransientDataAccessException e) {
+            } catch (TimeoutException e) {
                 return partial(page,mode);
+            } catch (DataAccessException e) {
+                if (temporary(e)) return partial(page,mode);
+                throw e;
             } catch (ExecutionException e) {
-                if (e.getCause() instanceof TransientDataAccessException || e.getCause() instanceof TimeoutException)
-                    return partial(page,mode);
+                if (temporary(e.getCause())) return partial(page,mode);
                 throw new IllegalStateException("event totals unavailable",e.getCause());
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new Fault(503,"消息查询中断");
-        } catch (TransientDataAccessException e) {
-            throw new Fault(503,"消息查询超时，请稍后重试");
+        } catch (DataAccessException e) {
+            if (temporary(e)) throw new Fault(503,"消息查询超时，请稍后重试");
+            throw e;
         } finally {
             // Cancellation may only discard late JDBC results. Each SELECT also has a server-side time limit.
             if (task!=null && !task.isDone()) task.cancel(false);
             requests.release();
             meters.timer("climb.board.read","mode",mode.name()).record(System.nanoTime()-start,TimeUnit.NANOSECONDS);
         }
+    }
+
+    private static boolean temporary(Throwable error) {
+        if (error instanceof TimeoutException || error instanceof TransientDataAccessException
+            || error instanceof CannotGetJdbcConnectionException) return true;
+        // MySQL MAX_EXECUTION_TIME may surface as SQLState HY000 (uncategorized by Spring).
+        return error instanceof DataAccessException db && db.getMostSpecificCause() instanceof SQLException sql
+            && sql.getErrorCode()==3024;
     }
 
     private <T> T aggregate(Mode mode,Supplier<T> totals,String trace,long deadline) {

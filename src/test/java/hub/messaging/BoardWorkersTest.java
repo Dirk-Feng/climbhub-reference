@@ -2,10 +2,12 @@ package hub.messaging;
 
 import hub.Fault;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import java.sql.SQLException;
 import java.util.concurrent.*;
 import org.junit.jupiter.api.*;
 import org.slf4j.MDC;
 import org.springframework.dao.QueryTimeoutException;
+import org.springframework.jdbc.UncategorizedSQLException;
 import static org.junit.jupiter.api.Assertions.*;
 
 class BoardWorkersTest {
@@ -36,6 +38,16 @@ class BoardWorkersTest {
             assertNull(partial.totals());
             assertEquals(1,meters.get("climb.board.partial").tag("mode",mode.name()).counter().count());
             assertThrows(Fault.class,() -> board.read(mode,() -> {throw new QueryTimeoutException("rows");},() -> 0));
+        }
+    }
+
+    @Test void mysqlStatementBudgetOmitsOnlyTheAggregate() {
+        for (var mode : BoardWorkers.Mode.values()) {
+            var result=board.read(mode,() -> 42,() -> {
+                throw new UncategorizedSQLException("aggregate","SELECT",new SQLException("budget","HY000",3024));
+            });
+            assertEquals(42,result.rows());
+            assertNull(result.totals());
         }
     }
 
