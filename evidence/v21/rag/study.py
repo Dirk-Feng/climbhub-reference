@@ -46,15 +46,15 @@ def adaptive(case):
     start = perf_counter()
     run.citations = answers.retrieve(q, "knowledge", state.focus_terms(q), "", run)
     answer = answers.teaching(run)
-    return dict(
-        id=case["id"],
-        query=q,
-        method="adaptive",
-        hits=run.citations,
-        answer=answer,
-        trace=run.trace,
-        ms=round((perf_counter() - start) * 1000, 3),
-    )
+    return {
+        "id": case["id"],
+        "query": q,
+        "method": "adaptive",
+        "hits": run.citations,
+        "answer": answer,
+        "trace": run.trace,
+        "ms": round((perf_counter() - start) * 1000, 3),
+    }
 
 
 def collect(out):
@@ -103,15 +103,15 @@ def audit(out):
                 for i, h in enumerate(hits, 1)
             )
         scored.append(
-            dict(
-                id=key,
-                method=r["method"],
-                focus=rule["question_focus"],
-                sections=[h["section"] for h in hits],
-                labels=labels,
-                first=labels[0] if labels else "insufficient",
-                ms=r["ms"],
-            )
+            {
+                "id": key,
+                "method": r["method"],
+                "focus": rule["question_focus"],
+                "sections": [h["section"] for h in hits],
+                "labels": labels,
+                "first": labels[0] if labels else "insufficient",
+                "ms": r["ms"],
+            }
         )
     summaries = []
     assert len(scored) == len(questions) * len(METHODS)

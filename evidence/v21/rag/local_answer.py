@@ -62,13 +62,13 @@ def generate(question, rows):
 def probe(case):
     start = perf_counter()
     hits = search(case["query"], k=4, method="rewrite")
-    row = dict(
-        id=case["id"],
-        query=case["query"],
-        method="local",
-        candidates=[h["id"] for h in hits],
-        model=MODEL,
-    )
+    row = {
+        "id": case["id"],
+        "query": case["query"],
+        "method": "local",
+        "candidates": [h["id"] for h in hits],
+        "model": MODEL,
+    }
     try:
         body, model_ms = generate(case["query"], hits)
         choice = body["choices"][0]
