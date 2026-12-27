@@ -1,5 +1,7 @@
 # ClimbHub Reference V1.1.1 稳定性调查
 
+**结论**　[最后的干净副本验收](evidence/v1.1.1/logs/core9.log)退出 1。两轮正式混合负载均未通过，独立数据库核账正常。第三次完整故障命令退出 0。建议保留 PR #3 等待复核，暂缓冻结。先读[中文交付报告](V1_1_1_DELIVERY.md)与[Mac M3 本地复测](MAC_M3_REPRODUCTION.md)。
+
 ## 复查历史现象
 
 起点是 [8473a98 的交付记录](V1_1_DELIVERY.md)。历史长测实际使用 8b05f71，后续证据提交没有改变当次运行时。[原始负载](evidence/v1.1/performance/soak.json.gz)、[网关日志](evidence/v1.1/logs/soak-gateway.jsonl)、[业务复核](evidence/v1.1/logs/soak-ledger.log) 分别回答客户端看到了什么、代理选到了谁、数据库最终提交了什么。
@@ -238,8 +240,24 @@ G1 有一个看板部分结果、17 次助手超时、1 次应用 503。Serial �
 | [core6](evidence/v1.1.1/logs/core6.log) | c77a1b8 | 0 / 1 | 62、61 | 503 中断 | Java 28+23、驱动 18、Python 55 成功。reset 超时，consent 断言和 context 超时。三端主流程通过，独立票卡版本页保存等待超时。并发、追踪、滚动、停启、总账成功 |
 | [core7](evidence/v1.1.1/logs/core7.log) | c77a1b8 | 0 / 1 | — | — | Java 单测 28 通过，第二节点首查及重读均超 20 s，未进入集成 |
 | [core8](evidence/v1.1.1/logs/core8.log) | c77a1b8 | 0 / 1 | 62、63 | 114、116 | 补测。Java 28+23 通过，新增取消单测 1 项失败，授权与上下文通过。浏览器主流程、产品、事件与追踪检查失败。核销、并发、两次原号重放和持久化通过 |
+| [core9](evidence/v1.1.1/logs/core9.log) | bd78203 | 0 / 1 | 63、63 | 116、116 | GitHub 新副本。Java 28+23、驱动 18、Python 56、授权、上下文、市场、跨节点核销、重启与对账通过。浏览器及前台检查未通过 |
 
 - 早期 [afc116](evidence/v1.1.1/afc116) 为 core3 之后的独立单次，两种策略均 116/116。没有据此改变 core3 的退出码。
 - c77a1b8 的第一组连续命令为 core6、core7。随后在专项栈独立运行 [eval1](evidence/v1.1.1/eval1/round3.json.gz) 得到 115、116，dynamic 的 r3-remove-two 失败。后续 core8 的 dynamic 错在 supply-city 和 rope-park。冻结题、预期、评分器与 8473a98 对比没有文件差异。即便同题单独成功，也无法证明多轮稳定。
 - core6 在滚动与整栈重启后，均用活动 14 和订单 42 复核。前后 41 单、41 卡、30 次核销、16 次撤销、80 个事件和回执。core8 两次复核活动 13、订单 38，前后 37 单、37 卡、27 次核销、14 次撤销、72 事件和回执。观察脚本依赖当轮浏览器真实流水。若浏览器未完成，旧实例的历史截图和关联记录不得当作本轮成功。core8 未引用旧 browser.json。
 - core8 专项单测的真实预算 400 ms，日志记录 5345 ms、httpCalls=0。它要求在途读取执行 finally，但事件循环尚未启动该读取就已到期。测试修订 bd78203 将发出前过期与在途取消分开，用可控时钟让后者在模拟读取开始后才跨过截止点。断言仍检查确有一次读取、取消清理、会话无写入和敏感字段未回传。没有改业务超时或对话评分。该模块单独 10 项通过。
+
+
+### 最终一次从 GitHub 获取的副本
+
+[doctor](evidence/v1.1.1/logs/doctorcore9.log) 和 [core9](evidence/v1.1.1/logs/core9.log) 使用 proof111、31740–31749。新增测试验证发出前预算耗尽及在途取消。真实离线 [63 题](evidence/v1.1.1/core9/original.json.gz) 与 [116 题](evidence/v1.1.1/core9/round3.json.gz) 各自两种策略全部通过。历史已有超时，单次成功不能消除这些失败。
+
+命令自然执行至末尾，退出 1。五处失败中有明确的前置依赖。
+
+1. 浏览器主流程 e2e.mjs 的 find_gyms 约 3140 ms 后超时，问答未得到预期推荐。
+2. product.e2e.mjs 未找到本应由主流程创建的新订单。
+3. events.e2e.mjs 未满足初始已投递事件至少两条的前提。
+4. tests/desk.py 的锁观察会话在 SELECT DATABASE() 阶段超时，清理 docker exec 又超过等待期，未完成 13 步前台断网流程。
+5. observe.py 找不到主流程未生成的 browser.json，未能完成三端关联。
+
+本轮商品版本更新与冲突验证通过。不同买家 100 次抢购为 10 成交和 90 售罄，同一买家不同编号 1 成交和 49 限购，同号 1 成交和 49 重放。跨店最后一次权益只成功一笔。[额外核销恢复](evidence/v1.1.1/core9/redeem-recovery.json.gz)在丢弃响应后换节点重新查回，独立于失败的浏览器脚本。活动 13、订单 36 在双节点滚动和整栈停启后均能原号查回。[13 表摘要](evidence/v1.1.1/core9/persistence.json.gz)一致，最终 35 单、35 张卡、19 次核销、11 次撤销、68 事件、68 回执、34 通知。已[停止该实例](evidence/v1.1.1/logs/proofdown.log)，保留专用数据。此后只做交付与证据核对。

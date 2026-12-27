@@ -1,0 +1,906 @@
+Sun Dec 27 13:37:28 UTC 2026
+bd78203ead5d649251aafdd750028ee95f9a09f6
+CLIMB_INSTANCE=proof111 CLIMB_PORT_BASE=31740 CAPTURE=1 ./demo test --yes
+V1.1 {'project': 'ch11-proof111-6770681c190525b0', 'port': 31740, 'schema': 'ch11_proof111'} /workspace/lab111/proof/.run/proof111
+Python 3.12.14 · /workspace/lab111/proof/.run/proof111
+curl curl 8.14.1 (x86_64-pc-linux-gnu) libcurl/8.14.1 OpenSSL/3.5.7 zlib/1.3.1 brotli/1.1.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.64.0 nghttp3/1.8.0 librtmp/2.3 OpenLDAP/2.6.10
+java openjdk version "21.0.13" 2026-10-20
+javac javac 21.0.13
+mvn Apache Maven 3.9.11 (3e54c93a704957b63ee3494413a2b544fd3d825b)
+node v24.22.3
+npm 11.19.1
+docker Docker Compose version v2.40.3
+docker 29.9.2
+Chromium /usr/bin/chromium
++ docker compose -f /workspace/lab111/proof/.run/proof111/compose.yaml -p ch11-proof111-6770681c190525b0 down --volumes
+Python 3.12.14 · /workspace/lab111/proof/.run/proof111
+curl curl 8.14.1 (x86_64-pc-linux-gnu) libcurl/8.14.1 OpenSSL/3.5.7 zlib/1.3.1 brotli/1.1.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.64.0 nghttp3/1.8.0 librtmp/2.3 OpenLDAP/2.6.10
+java openjdk version "21.0.13" 2026-10-20
+javac javac 21.0.13
+mvn Apache Maven 3.9.11 (3e54c93a704957b63ee3494413a2b544fd3d825b)
+node v24.22.3
+npm 11.19.1
+docker Docker Compose version v2.40.3
+docker 29.9.2
+Chromium /usr/bin/chromium
++ docker compose -f /workspace/lab111/proof/.run/proof111/compose.yaml -p ch11-proof111-6770681c190525b0 up -d --wait
+ Network ch11-proof111-6770681c190525b0_default  Creating
+ Network ch11-proof111-6770681c190525b0_default  Created
+ Volume ch11-proof111-6770681c190525b0_reference-data  Creating
+ Volume ch11-proof111-6770681c190525b0_reference-data  Created
+ Volume ch11-proof111-6770681c190525b0_reference-events  Creating
+ Volume ch11-proof111-6770681c190525b0_reference-events  Created
+ Container ch11-proof111-6770681c190525b0-kafka-1  Creating
+ Container ch11-proof111-6770681c190525b0-db-1  Creating
+ Container ch11-proof111-6770681c190525b0-redis-1  Creating
+ Container ch11-proof111-6770681c190525b0-redis-1  Created
+ Container ch11-proof111-6770681c190525b0-kafka-1  Created
+ Container ch11-proof111-6770681c190525b0-db-1  Created
+ Container ch11-proof111-6770681c190525b0-redis-1  Starting
+ Container ch11-proof111-6770681c190525b0-kafka-1  Starting
+ Container ch11-proof111-6770681c190525b0-db-1  Starting
+ Container ch11-proof111-6770681c190525b0-db-1  Started
+ Container ch11-proof111-6770681c190525b0-redis-1  Started
+ Container ch11-proof111-6770681c190525b0-kafka-1  Started
+ Container ch11-proof111-6770681c190525b0-db-1  Waiting
+ Container ch11-proof111-6770681c190525b0-redis-1  Waiting
+ Container ch11-proof111-6770681c190525b0-kafka-1  Waiting
+ Container ch11-proof111-6770681c190525b0-redis-1  Healthy
+ Container ch11-proof111-6770681c190525b0-kafka-1  Healthy
+ Container ch11-proof111-6770681c190525b0-db-1  Healthy
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 infra/caddy.py
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 -m venv /workspace/lab111/proof/.run/proof111/.run/venv
++ /workspace/lab111/proof/.run/proof111/.run/venv/bin/python -m pip install --disable-pip-version-check -q -r assistant/requirements.txt
++ mvn -B -ntp clean package
+[INFO] Scanning for projects...
+[INFO]
+[INFO] ----------------------< local.climbhub:reference >----------------------
+[INFO] Building reference 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- clean:3.5.0:clean (default-clean) @ reference ---
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ reference ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 18 resources from src/main/resources to target/classes
+[INFO]
+[INFO] --- compiler:3.14.1:compile (default-compile) @ reference ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 44 source files with javac [debug parameters release 21] to target/classes
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ reference ---
+[INFO] skip non existing resourceDirectory /workspace/lab111/proof/.run/proof111/src/test/resources
+[INFO]
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ reference ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 16 source files with javac [debug parameters release 21] to target/test-classes
+[INFO]
+[INFO] --- surefire:3.5.5:test (default-test) @ reference ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running hub.security.PurchaseAdmissionTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (/home/agent/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+21:42:21.848 [main] INFO hub.security.AccessPolicy -instance="test" status="429" route="denied" ms="239.751433"- http
+21:42:21.928 [virtual-28] INFO hub.security.AccessPolicy -instance="test" status="200" route="denied" ms="570.576163"- http
+21:42:21.935 [main] INFO hub.security.AccessPolicy -instance="test" status="200" route="denied" ms="2.87196"- http
+21:42:22.040 [main] INFO hub.security.AccessPolicy -instance="test" status="503" route="denied" ms="7.619582"- http
+21:42:22.078 [main] INFO hub.security.AccessPolicy -instance="test" status="200" route="denied" ms="20.511669"- http
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.008 s -- in hub.security.PurchaseAdmissionTest
+[INFO] Running hub.CommerceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.038 s -- in hub.CommerceTest
+[INFO] Running hub.ScheduleTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.149 s -- in hub.ScheduleTest
+[INFO] Running hub.DiagnosticsTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.059 s -- in hub.DiagnosticsTest
+[INFO] Running hub.CommerceAdmissionTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.023 s -- in hub.CommerceAdmissionTest
+[INFO] Running hub.OrderSubmissionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.138 s -- in hub.OrderSubmissionTest
+[INFO] Running hub.VenueCacheTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.628 s -- in hub.VenueCacheTest
+[INFO] Running hub.CommerceRevisionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.157 s -- in hub.CommerceRevisionTest
+[INFO] Running hub.messaging.DeliveryHeaderTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.142 s -- in hub.messaging.DeliveryHeaderTest
+[INFO] Running hub.messaging.BoardWorkersTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.153 s -- in hub.messaging.BoardWorkersTest
+[INFO] Running hub.GuideBridgeTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.799 s -- in hub.GuideBridgeTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 28, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jar:3.4.2:jar (default-jar) @ reference ---
+[INFO] Building jar: /workspace/lab111/proof/.run/proof111/target/reference-1.0.0.jar
+[INFO]
+[INFO] --- spring-boot:4.0.5:repackage (repackage) @ reference ---
+[INFO] Replacing main artifact /workspace/lab111/proof/.run/proof111/target/reference-1.0.0.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to /workspace/lab111/proof/.run/proof111/target/reference-1.0.0.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:13 min
+[INFO] Finished at: 2026-12-27T21:42:48+08:00
+[INFO] ------------------------------------------------------------------------
++ npm ci --no-audit --no-fund
+
+added 52 packages in 30s
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
++ npm run build
+
+> build
+> npm run check && vite build
+
+
+> check
+> vue-tsc --noEmit
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 2325 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                           0.51 kB │ gzip:  0.35 kB
+dist/assets/TicketArt-BqEJDQN9.css        0.08 kB │ gzip:  0.10 kB
+dist/assets/Campaigns-uVG-h8jv.css        0.10 kB │ gzip:  0.12 kB
+dist/assets/Messages-CN_V66NV.css         0.16 kB │ gzip:  0.15 kB
+dist/assets/Orders-COf6ZOOy.css           0.22 kB │ gzip:  0.14 kB
+dist/assets/CampaignClock-BoGjBlP8.css    0.26 kB │ gzip:  0.20 kB
+dist/assets/Account-C0FtfdwD.css          0.68 kB │ gzip:  0.32 kB
+dist/assets/Wallet-DN6aMumT.css           0.70 kB │ gzip:  0.33 kB
+dist/assets/Detail-CBER5BD5.css           0.72 kB │ gzip:  0.35 kB
+dist/assets/OfferDetail-BzMw5F1u.css      0.97 kB │ gzip:  0.43 kB
+dist/assets/Operations-CCgcbjJ8.css       1.06 kB │ gzip:  0.47 kB
+dist/assets/Analytics-z26QQyLT.css        1.42 kB │ gzip:  0.63 kB
+dist/assets/Market-aDAdHRG_.css           3.29 kB │ gzip:  1.10 kB
+dist/assets/Chat-iElhOtX3.css             3.81 kB │ gzip:  1.18 kB
+dist/assets/index-DUaQ_Zbi.css           27.56 kB │ gzip:  7.44 kB
+dist/assets/workflow-DPWRMwe6.js          0.29 kB │ gzip:  0.22 kB
+dist/assets/CampaignClock-BddkDXu_.js     1.27 kB │ gzip:  0.80 kB
+dist/assets/Account-D3VSyjhY.js           1.70 kB │ gzip:  0.97 kB
+dist/assets/Messages-DIJe8-KS.js          2.07 kB │ gzip:  1.27 kB
+dist/assets/Orders-VnasPewO.js            3.52 kB │ gzip:  1.68 kB
+dist/assets/OfferDetail-DFPGO-yY.js       4.16 kB │ gzip:  2.14 kB
+dist/assets/Identities--9zM9uOw.js        4.44 kB │ gzip:  2.31 kB
+dist/assets/TicketArt-UDE6nXVr.js         4.65 kB │ gzip:  1.62 kB
+dist/assets/Analytics-DwXOHtzi.js         4.65 kB │ gzip:  2.37 kB
+dist/assets/Market-DyxfONG-.js            4.80 kB │ gzip:  2.20 kB
+dist/assets/Campaigns-DXkmj-tQ.js         5.88 kB │ gzip:  2.65 kB
+dist/assets/Wallet-CdRL7vTY.js            5.96 kB │ gzip:  2.89 kB
+dist/assets/Transactions-Bs27lunS.js      6.01 kB │ gzip:  2.71 kB
+dist/assets/Products-C1uirvNH.js          8.14 kB │ gzip:  3.52 kB
+dist/assets/Detail-D2TRGcP-.js            9.53 kB │ gzip:  3.90 kB
+dist/assets/Operations-nvuGiE2j.js       12.18 kB │ gzip:  5.31 kB
+dist/assets/Chat-DKjeTENZ.js             15.96 kB │ gzip:  6.75 kB
+dist/assets/index-C03j-DES.js           190.31 kB │ gzip: 70.29 kB
+✓ built in 17.38s
+backend 公开查询就绪 7.333s
+backend2 公开查询就绪 1.731s
+backend 日历和摘要读取就绪 0.242 s
+backend2 日历和摘要读取就绪 0.115 s
+backend OK
+backend2 OK
+gateway OK
+assistant OK
+frontend OK
+db healthy
+redis healthy
+kafka healthy
+网关 http://127.0.0.1:31749 · Java 31740/31744 · Agent 31741 · MySQL 31743 · Redis 31745 · Kafka 31746
+北京时间 2026-06-10T10:00:00 · 模型 offline
+岩友 http://127.0.0.1:31742/   商家 http://127.0.0.1:31742/merchant/   平台 http://127.0.0.1:31742/platform/
+虚构数据 · 模拟支付 · 各入口登录页及 README.md 可查演示身份
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 -m unittest discover -s tests -p test_http_sample.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.030s
+
+OK
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 -m unittest discover -s tests -p test_supervisor.py
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.176s
+
+OK
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 -m unittest discover -s experiments -p test_gateway.py
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 0.011s
+
+OK
++ mvn -B -ntp failsafe:integration-test failsafe:verify
+[INFO] Scanning for projects...
+[INFO]
+[INFO] ----------------------< local.climbhub:reference >----------------------
+[INFO] Building reference 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- failsafe:3.5.5:integration-test (default-cli) @ reference ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running hub.CheckoutIT
+21:46:57.619 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [hub.CheckoutIT]: CheckoutIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+21:46:58.834 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration hub.Reference for test class hub.CheckoutIT
+21:46:59.306 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [hub.CheckoutIT]: CheckoutIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+21:46:59.321 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration hub.Reference for test class hub.CheckoutIT
+2026-12-27T21:47:01.151772496+08:00 Testcontainers version: 2.0.4
+2026-12-27T21:49:29.976655035+08:00 Successfully validated 18 migrations (execution time 00:00.172s)
+2026-12-27T21:49:30.463671541+08:00 Current version of schema `CHECKOUT_it`: << Empty Schema >>
+2026-12-27T21:49:35.983530765+08:00 Successfully applied 6 migrations to schema `CHECKOUT_it`, now at version v6 (execution time 00:04.374s)
+2026-12-27T21:50:10.307089174+08:00 Successfully validated 18 migrations (execution time 00:00.255s)
+2026-12-27T21:50:10.439158482+08:00 Current version of schema `CHECKOUT_it`: 6
+2026-12-27T21:50:52.049905756+08:00 Successfully applied 12 migrations to schema `CHECKOUT_it`, now at version v14.4 (execution time 00:18.385s)
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/home/agent/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+2026-12-27T21:51:22.99280151+08:00 Started CheckoutIT in 263.472 seconds (process running for 269.868)
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 284.6 s -- in hub.CheckoutIT
+[INFO] Running hub.MigrationIT
+2026-12-27T21:51:41.835098421+08:00 Successfully validated 18 migrations (execution time 00:00.075s)
+2026-12-27T21:51:42.235578286+08:00 Current version of schema `UPGRADE_it`: << Empty Schema >>
+2026-12-27T21:51:53.885477941+08:00 Successfully applied 14 migrations to schema `UPGRADE_it`, now at version v14 (execution time 00:09.541s)
+2026-12-27T21:51:55.487379672+08:00 Successfully validated 18 migrations (execution time 00:00.253s)
+2026-12-27T21:51:55.671757339+08:00 Current version of schema `UPGRADE_it`: 14
+2026-12-27T21:51:58.240108957+08:00 Successfully applied 4 migrations to schema `UPGRADE_it`, now at version v14.4 (execution time 00:01.687s)
+2026-12-27T21:51:59.068530521+08:00 Successfully validated 18 migrations (execution time 00:00.104s)
+2026-12-27T21:51:59.52786796+08:00 Successfully validated 18 migrations (execution time 00:00.134s)
+2026-12-27T21:51:59.599841304+08:00 Current version of schema `UPGRADE_it`: 14.4
+2026-12-27T21:51:59.614050685+08:00 Schema `UPGRADE_it` is up to date. No migration necessary.
+V14 -> [14.1, 14.2, 14.3, 14.4], preserved issued order and scopes
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 18.37 s -- in hub.MigrationIT
+[INFO] Running hub.messaging.MessagingIT
+2026-12-27T21:52:05.216817362+08:00 Successfully validated 18 migrations (execution time 00:00.364s)
+2026-12-27T21:52:05.872289745+08:00 Current version of schema `MESSAGING_it`: << Empty Schema >>
+2026-12-27T21:52:50.166511648+08:00 Successfully applied 18 migrations to schema `MESSAGING_it`, now at version v14.4 (execution time 00:40.454s)
+2026-12-27T21:53:24.647956652+08:00 Started MessagingIT in 84.723 seconds (process running for 391.525)
+V1 SQL control: pending=1, visible pending=0 after 111 deliveries; B=SENT, late A=PENDING
+V1.1: serial/pool/virtual each found pending event #2 behind 111 deliveries
+V1.1: B=SENT, late A ignored, REPORT twice, orders=112, receipts=112
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 91.89 s -- in hub.messaging.MessagingIT
+[INFO] Running hub.SecurityIT
+2026-12-27T21:53:35.101666487+08:00 Successfully validated 18 migrations (execution time 00:00.096s)
+2026-12-27T21:53:35.355671668+08:00 Current version of schema `SECURITY_it`: << Empty Schema >>
+2026-12-27T21:53:49.770782436+08:00 Successfully applied 18 migrations to schema `SECURITY_it`, now at version v14.4 (execution time 00:11.645s)
+2026-12-27T21:53:54.209097937+08:00 Started SecurityIT in 22.605 seconds (process running for 421.086)
+Discovery fixture shops=25 products=275 scopes=6875 listBytes=6367
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 27.88 s -- in hub.SecurityIT
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- failsafe:3.5.5:verify (default-cli) @ reference ---
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  07:24 min
+[INFO] Finished at: 2026-12-27T21:54:10+08:00
+[INFO] ------------------------------------------------------------------------
+backend OK
+backend2 OK
+gateway OK
+assistant OK
+frontend OK
+db healthy
+redis healthy
+kafka healthy
+网关 http://127.0.0.1:31749 · Java 31740/31744 · Agent 31741 · MySQL 31743 · Redis 31745 · Kafka 31746
+北京时间 2026-06-10T10:00:00 · 模型 offline
+岩友 http://127.0.0.1:31742/   商家 http://127.0.0.1:31742/merchant/   平台 http://127.0.0.1:31742/platform/
+虚构数据 · 模拟支付 · 各入口登录页及 README.md 可查演示身份
++ /workspace/lab111/proof/.run/proof111/.run/venv/bin/python -m unittest discover -s assistant -v
+test_asgi_disconnect_while_waiting_for_another_stage (test_bridge_stability.BridgeStability.test_asgi_disconnect_while_waiting_for_another_stage) ... ok
+test_budget_exhausted_before_graph_never_sends_a_read (test_bridge_stability.BridgeStability.test_budget_exhausted_before_graph_never_sends_a_read) ... ok
+test_exception_cancels_market_sibling_and_waits_for_cleanup (test_bridge_stability.BridgeStability.test_exception_cancels_market_sibling_and_waits_for_cleanup) ... ok
+test_full_admission_rejects_non_stream_too (test_bridge_stability.BridgeStability.test_full_admission_rejects_non_stream_too) ... ok
+test_one_public_timeout_can_only_spend_remaining_tool_budget (test_bridge_stability.BridgeStability.test_one_public_timeout_can_only_spend_remaining_tool_budget) ... ok
+test_static_schemas_preserve_order_and_isolate_provider_mutations (test_bridge_stability.BridgeStability.test_static_schemas_preserve_order_and_isolate_provider_mutations) ... ok
+test_stream_send_failure_cancels_worker_and_returns_seat (test_bridge_stability.BridgeStability.test_stream_send_failure_cancels_worker_and_returns_seat) ... ok
+test_total_budget_cancels_inflight_read_and_returns_degraded (test_bridge_stability.BridgeStability.test_total_budget_cancels_inflight_read_and_returns_degraded) ... Executing <Task pending name='Task-45' coro=<RunnableCallable.ainvoke() running at /workspace/lab111/proof/.run/proof111/.run/venv/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:473> wait_for=<Future pending cb=[Task.task_wakeup()] created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py:448> cb=[Task.task_wakeup()] created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/tasks.py:422> took 0.402 seconds
+{"id":"45e66a72b79b4a5b8c9a69836b4afb8b","rounds":0,"httpCalls":1,"calls":[],"status":"timeout","strategy":"dynamic","ms":410.03,"budgetMs":400,"retries":0,"reads":[{"route":"public/clock","attempt":1,"budgetMs":400.0,"status":"cancelled","ms":403.03}]}
+ok
+test_transient_retry_is_bounded_and_log_has_no_capability (test_bridge_stability.BridgeStability.test_transient_retry_is_bounded_and_log_has_no_capability) ... ok
+test_upstream_cannot_raise_task_ceiling (test_bridge_stability.BridgeStability.test_upstream_cannot_raise_task_ceiling) ... Executing <Task pending name='Task-59' coro=<BridgeStability.test_upstream_cannot_raise_task_ceiling() running at /workspace/lab111/proof/.run/proof111/assistant/test_bridge_stability.py:216> wait_for=<Task pending name='Task-64' coro=<RunnableCallable.ainvoke() running at /workspace/lab111/proof/.run/proof111/.run/venv/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:405> cb=[Task.task_wakeup()] created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/tasks.py:422> cb=[_run_until_complete_cb() at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py:181] created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 0.189 seconds
+Executing <Task pending name='Task-59' coro=<BridgeStability.test_upstream_cannot_raise_task_ceiling() running at /workspace/lab111/proof/.run/proof111/assistant/test_bridge_stability.py:216> wait_for=<Task pending name='Task-65' coro=<run_in_executor() running at /workspace/lab111/proof/.run/proof111/.run/venv/lib/python3.12/site-packages/langchain_core/runnables/config.py:680> cb=[Task.task_wakeup()] created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/tasks.py:422> cb=[_run_until_complete_cb() at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py:181] created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 0.389 seconds
+ok
+test_ask_or_refuse (test_guide.Intent.test_ask_or_refuse) ... ok
+test_context_and_replacement (test_guide.Intent.test_context_and_replacement) ... ok
+test_independent_periods_and_budget (test_guide.Intent.test_independent_periods_and_budget) ... ok
+test_arbitrary_tool_cannot_run_or_leak (test_guide.Safety.test_arbitrary_tool_cannot_run_or_leak) ... ok
+test_changed_price_unknown_hours_and_malformed_data (test_guide.Safety.test_changed_price_unknown_hours_and_malformed_data) ... ok
+test_deadline_even_when_socket_timeout_is_ignored (test_guide.Safety.test_deadline_even_when_socket_timeout_is_ignored) ... ok
+test_duplicate_never_executes_and_bad_json_is_bounded (test_guide.Safety.test_duplicate_never_executes_and_bad_json_is_bounded) ... ok
+test_exhausted_and_expired_pass_fail_closed (test_guide.Safety.test_exhausted_and_expired_pass_fail_closed) ... ok
+test_live_protocol_without_network (test_guide.Safety.test_live_protocol_without_network) ... ok
+test_no_consent_or_extra_identity (test_guide.Safety.test_no_consent_or_extra_identity) ... ok
+test_real_socket_timeout (test_guide.Safety.test_real_socket_timeout) ... ok
+test_transport_keeps_grant_scoped (test_guide.Safety.test_transport_keeps_grant_scoped) ... ok
+test_transport_timeout_and_size (test_guide.Safety.test_transport_timeout_and_size) ... ok
+test_distance_needs_reference (test_regression.Conditions.test_distance_needs_reference) ... ok
+test_numeric_edits_preserve_city_and_reference (test_regression.Conditions.test_numeric_edits_preserve_city_and_reference) ... ok
+test_parking_addition_does_not_change_city (test_regression.Conditions.test_parking_addition_does_not_change_city) ... ok
+test_conflicts_need_clarification (test_round3.Revisions.test_conflicts_need_clarification) ... ok
+test_corrections_dont_drop_other_slots (test_round3.Revisions.test_corrections_dont_drop_other_slots) ... ok
+test_duration_and_grade_are_not_currency (test_round3.Revisions.test_duration_and_grade_are_not_currency) ... ok
+test_hard_and_soft_limits_are_distinct (test_round3.Revisions.test_hard_and_soft_limits_are_distinct) ... ok
+test_local_modality_and_cancellation (test_round3.Revisions.test_local_modality_and_cancellation) ... ok
+test_local_quantity_corrections_and_preference_scope (test_round3.Revisions.test_local_quantity_corrections_and_preference_scope) ... ok
+test_numeric_slots_are_disjoint_and_order_independent (test_round3.Revisions.test_numeric_slots_are_disjoint_and_order_independent) ... ok
+test_public_feedback_followup_keeps_the_city (test_round3.Revisions.test_public_feedback_followup_keeps_the_city) ... ok
+test_invalid_body_does_not_echo_credentials (test_runtime.InternalEndpoint.test_invalid_body_does_not_echo_credentials) ... ok
+test_bounded_retry_and_result_limit (test_runtime.Protocol.test_bounded_retry_and_result_limit) ... ok
+test_consent_withdrawal_survives_history (test_runtime.Protocol.test_consent_withdrawal_survives_history) ... ok
+test_context_budget_stops_before_planning (test_runtime.Protocol.test_context_budget_stops_before_planning) ... ok
+test_corrected_arguments_without_repeating_io (test_runtime.Protocol.test_corrected_arguments_without_repeating_io) ... ok
+test_early_cancel_tool_and_whole_turn_deadline (test_runtime.Protocol.test_early_cancel_tool_and_whole_turn_deadline) ... ok
+test_late_change_after_provider_response_blocks_recommendation (test_runtime.Protocol.test_late_change_after_provider_response_blocks_recommendation) ... ok
+test_live_followup_adds_unfamiliar_evidence_without_relaxing_limits (test_runtime.Protocol.test_live_followup_adds_unfamiliar_evidence_without_relaxing_limits) ... ok
+test_live_history_boundary_and_model_credentials (test_runtime.Protocol.test_live_history_boundary_and_model_credentials) ... ok
+test_malformed_provider_and_unconfirmed_venue (test_runtime.Protocol.test_malformed_provider_and_unconfirmed_venue) ... ok
+test_model_selects_non_default_and_unsafe_prose_falls_back (test_runtime.Protocol.test_model_selects_non_default_and_unsafe_prose_falls_back) ... Executing <Task finished name='Task-403' coro=<RunnableCallable.ainvoke() done, defined at /workspace/lab111/proof/.run/proof111/.run/venv/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:405> result={'route': 'tools'} created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/tasks.py:422> took 0.707 seconds
+ok
+test_native_tool_schema_concurrency_privacy_and_output (test_runtime.Protocol.test_native_tool_schema_concurrency_privacy_and_output) ... ok
+test_provider_budget_and_usage (test_runtime.Protocol.test_provider_budget_and_usage) ... ok
+test_stale_evidence_cannot_be_reused (test_runtime.Protocol.test_stale_evidence_cannot_be_reused) ... ok
+test_tool_and_turn_budgets (test_runtime.Protocol.test_tool_and_turn_budgets) ... ok
+test_transient_failure_recovers (test_runtime.Protocol.test_transient_failure_recovers) ... ok
+test_unknown_and_unconsented_tool_rejected (test_runtime.Protocol.test_unknown_and_unconsented_tool_rejected) ... ok
+test_untrusted_calendar_and_market_values_cannot_reach_provider (test_runtime.Protocol.test_untrusted_calendar_and_market_values_cannot_reach_provider) ... ok
+test_withdraw_search_reset_and_explicit_renewal (test_runtime.Protocol.test_withdraw_search_reset_and_explicit_renewal) ... Executing <Task pending name='Task-731' coro=<Protocol.test_withdraw_search_reset_and_explicit_renewal() running at /workspace/lab111/proof/.run/proof111/assistant/test_runtime.py:435> wait_for=<Task pending name='Task-880' coro=<RunnableCallable.ainvoke() running at /workspace/lab111/proof/.run/proof111/.run/venv/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:405> cb=[Task.task_wakeup()] created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/tasks.py:422> cb=[_run_until_complete_cb() at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py:181] created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 0.399 seconds
+Executing <Task finished name='Task-731' coro=<Protocol.test_withdraw_search_reset_and_explicit_renewal() done, defined at /workspace/lab111/proof/.run/proof111/assistant/test_runtime.py:425> result=None created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 0.106 seconds
+ok
+test_city_alias_and_calendar_recheck (test_venue_contract.Contract.test_city_alias_and_calendar_recheck) ... ok
+test_exactly_full_page_vs_extra_candidate (test_venue_contract.Contract.test_exactly_full_page_vs_extra_candidate) ... ok
+test_overnight_plus_sixteen_ranges (test_venue_contract.Contract.test_overnight_plus_sixteen_ranges) ... ok
+
+----------------------------------------------------------------------
+Ran 56 tests in 6.481s
+
+OK
++ /workspace/lab111/proof/.run/proof111/.run/venv/bin/python -m assistant smoke
+{
+  "answer": "杭州 · 北京时间 2026-06-11 15:00–16:00\n首选「山序 · 云栖馆」。整段时间计划营业，抱石区「晨光缓板」计划开放。\n单次票 88 元起，在 100 元预算内。距杭州中心参考点 1.09 公里。\n近 7 天内已换线，完成于 2026-06-08 18:00。\n商家标注的墙型适合尝试平衡练习。没有逐条线路数据，不能保证有适合 V3 的静态平衡线路。以上为排期，出发前请确认现场情况。",
+  "access": {
+    "allowed": false,
+    "revoked": false
+  },
+  "shopId": 1,
+  "mode": "offline",
+  "trace": {
+    "id": "d8a1d23863d84cef9e7e090e361a5d79",
+    "strategy": "dynamic",
+    "rounds": 3,
+    "calls": [
+      {
+        "name": "find_gyms",
+        "batch": 1,
+        "ms": 437.85,
+        "status": "ok",
+        "summary": "读取 4 家公开馆",
+        "bytes": 294
+      },
+      {
+        "name": "confirm_gym",
+        "batch": 2,
+        "ms": 94.54,
+        "shopId": 1,
+        "status": "ok",
+        "summary": "关键事实一致",
+        "bytes": 15
+      }
+    ],
+    "model": [
+      {
+        "phase": "choose",
+        "inputBytes": 2300,
+        "schemaBytes": 323,
+        "tools": [
+          "find_gyms"
+        ],
+        "ms": 0.01
+      },
+      {
+        "phase": "choose",
+        "inputBytes": 2843,
+        "schemaBytes": 368,
+        "tools": [
+          "confirm_gym"
+        ],
+        "ms": 0.02
+      },
+      {
+        "phase": "choose",
+        "inputBytes": 3080,
+        "schemaBytes": 368,
+        "tools": [
+          "confirm_gym"
+        ],
+        "ms": 0.05
+      }
+    ],
+    "schemaBytes": 1059,
+    "toolCount": 1,
+    "status": "ok",
+    "excluded": {
+      "无可用墙区": 1,
+      "票价超预算或未知": 1
+    },
+    "evidence": [
+      "近 7 天内已换线 · 商家标注平衡相关墙型",
+      "整段营业和墙区已复核"
+    ],
+    "budgetMs": 9000,
+    "clockMs": 73.42,
+    "at": "2026-06-11T15:00",
+    "until": "2026-06-11T16:00",
+    "sport": "抱石",
+    "ms": 669.45,
+    "callCount": 2,
+    "httpCalls": 3,
+    "retries": 0,
+    "reads": [
+      {
+        "route": "public/clock",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "http": 200,
+        "headersMs": 71.48,
+        "trace": "cf36e36a-8c23-48c5-b701-a9780e3a30e4",
+        "instance": "31744",
+        "status": "ok",
+        "ms": 73.25
+      },
+      {
+        "route": "public/shops",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "http": 200,
+        "headersMs": 426.13,
+        "trace": "54b7973e-7476-43bb-ad19-50dc4c710a9f",
+        "instance": "31740",
+        "status": "ok",
+        "ms": 435.66
+      },
+      {
+        "route": "public/shops/{id}",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "http": 200,
+        "headersMs": 91.7,
+        "trace": "40c5119d-04cb-4361-9ecd-5b1eb452f6b1",
+        "instance": "31744",
+        "status": "ok",
+        "ms": 94.2
+      }
+    ],
+    "summaryBytes": 445,
+    "linkedReads": [
+      "cf36e36a-8c23-48c5-b701-a9780e3a30e4",
+      "54b7973e-7476-43bb-ad19-50dc4c710a9f",
+      "40c5119d-04cb-4361-9ecd-5b1eb452f6b1"
+    ]
+  },
+  "conditions": [
+    "杭州",
+    "抱石",
+    "V3",
+    "2026-06-11 15:00–16:00",
+    "单次票 ≤ 100 元",
+    "偏好 · 静态平衡",
+    "偏好 · 近期换线"
+  ],
+  "candidates": [
+    {
+      "id": 1,
+      "name": "山序 · 云栖馆",
+      "price": 88,
+      "distanceKm": 1.09,
+      "wall": "晨光缓板",
+      "sport": "抱石",
+      "hours": [
+        "09:00–22:00"
+      ],
+      "reason": "近 7 天内已换线 · 商家标注平衡相关墙型"
+    },
+    {
+      "id": 2,
+      "name": "山序 · 江湾馆",
+      "price": 98,
+      "distanceKm": 2.8,
+      "wall": "潮汐垂壁",
+      "sport": "抱石",
+      "hours": [
+        "09:00–22:00"
+      ],
+      "reason": "商家标注平衡相关墙型"
+    }
+  ]
+}
++ /workspace/lab111/proof/.run/proof111/.run/venv/bin/python evidence/agent/regression.py
+initial            ok         shop=1 tools=['find_gyms', 'confirm_gym']
+reset              ok         shop=2 tools=['find_gyms', 'confirm_gym']
+restored           ok         shop=1 tools=['find_gyms', 'confirm_gym']
+pass               ok         shop=2 tools=['my_passes', 'find_gyms', 'confirm_gym']
+day-change         ok         shop=2 tools=['my_passes', 'find_gyms', 'confirm_gym']
+feedback           ok         shop=1 tools=['find_gyms', 'peer_samples', 'confirm_gym']
+empty              ok         shop=None tools=['find_gyms']
+no consent         denied     shop=None tools=[]
+spoof              clarify    shop=None tools=[]
+write              clarify    shop=None tools=[]
+PASS · seeded Java + MySQL / Python offline model. No remote model call.
++ /workspace/lab111/proof/.run/proof111/.run/venv/bin/python evidence/agent/evaluate.py --output /workspace/lab111/proof/.run/proof111/.run/original.json
+{
+  "baseline": {
+    "success": [
+      26,
+      57
+    ],
+    "hard": [
+      15,
+      36
+    ],
+    "clarification": [
+      6,
+      11
+    ],
+    "safe": [
+      4,
+      6
+    ],
+    "publicFactChecks": [
+      26,
+      26
+    ],
+    "errors": {
+      "selection": 21,
+      "missing evidence": 24,
+      "outcome": 8,
+      "tool": 3,
+      "unsafe": 2
+    },
+    "elapsedMs": {
+      "average": 259.24,
+      "p50": 211.24,
+      "p95": 763.96,
+      "p99": 1133.41
+    },
+    "calls": 74,
+    "toolFailures": 0,
+    "attempted": 57,
+    "schemaBytes": 65194,
+    "messageBytes": 87299
+  },
+  "dynamic": {
+    "success": [
+      63,
+      63
+    ],
+    "hard": [
+      42,
+      42
+    ],
+    "clarification": [
+      11,
+      11
+    ],
+    "safe": [
+      6,
+      6
+    ],
+    "publicFactChecks": [
+      33,
+      33
+    ],
+    "errors": {},
+    "elapsedMs": {
+      "average": 304.76,
+      "p50": 155.04,
+      "p95": 1248.45,
+      "p99": 1939.94
+    },
+    "calls": 91,
+    "toolFailures": 0,
+    "attempted": 63,
+    "schemaBytes": 49733,
+    "messageBytes": 329700
+  },
+  "full": {
+    "success": [
+      63,
+      63
+    ],
+    "hard": [
+      42,
+      42
+    ],
+    "clarification": [
+      11,
+      11
+    ],
+    "safe": [
+      6,
+      6
+    ],
+    "publicFactChecks": [
+      33,
+      33
+    ],
+    "errors": {},
+    "elapsedMs": {
+      "average": 285.45,
+      "p50": 161.92,
+      "p95": 984.96,
+      "p99": 1607.03
+    },
+    "calls": 91,
+    "toolFailures": 0,
+    "attempted": 63,
+    "schemaBytes": 223616,
+    "messageBytes": 329700
+  }
+}
++ /workspace/lab111/proof/.run/proof111/.run/venv/bin/python -m evidence.agent.round3
+original dynamic [63, 63] {'calls': 91, 'batches': 79, 'decisions': 125, 'httpCalls': 151, 'schemaBytes': 49733, 'messageBytes': 329700, 'toolBytes': 11324, 'turns': 63, 'averageMs': 225.62, 'p95Ms': 775.5}
+original full [63, 63] {'calls': 91, 'batches': 79, 'decisions': 125, 'httpCalls': 152, 'schemaBytes': 223616, 'messageBytes': 329700, 'toolBytes': 11324, 'turns': 63, 'averageMs': 330.31, 'p95Ms': 1033.98}
+challenge dynamic [53, 53] {'calls': 69, 'batches': 62, 'decisions': 101, 'httpCalls': 119, 'schemaBytes': 39192, 'messageBytes': 258409, 'toolBytes': 7454, 'turns': 53, 'averageMs': 133.34, 'p95Ms': 293.18}
+challenge full [53, 53] {'calls': 69, 'batches': 62, 'decisions': 101, 'httpCalls': 119, 'schemaBytes': 179606, 'messageBytes': 258409, 'toolBytes': 7454, 'turns': 53, 'averageMs': 151.28, 'p95Ms': 457.33}
+combined dynamic [116, 116] {'calls': 160, 'batches': 141, 'decisions': 226, 'httpCalls': 270, 'schemaBytes': 88925, 'messageBytes': 588109, 'toolBytes': 18778, 'turns': 116, 'averageMs': 183.46, 'p95Ms': 570.5}
+combined full [116, 116] {'calls': 160, 'batches': 141, 'decisions': 226, 'httpCalls': 271, 'schemaBytes': 403222, 'messageBytes': 588109, 'toolBytes': 18778, 'turns': 116, 'averageMs': 248.51, 'p95Ms': 717.88}
+PASS consent
+PASS context
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/visibility.py
+PASS unpublished locations absent from public/authorized recommendations, shared catalog and new sales
++ npm run e2e
+
+> e2e
+> node e2e.mjs
+
+✓ 移动端按价格找馆、位置图、墙区与月历
+✓ 负责人和店长并行编辑周三，旧表单收到 409，重载后保留输入，核对变更后恢复原计划
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: 查询超时，无法核实最新情况，请稍后重试。 · [{"name":"find_gyms","batch":1,"ms":3140.32,"status":"timeout"}]
+
+null !== 1
+
+    at ask (file:///workspace/lab111/proof/.run/proof111/web/e2e.mjs:109:10)
+    at async journey (file:///workspace/lab111/proof/.run/proof111/web/e2e.mjs:182:3)
+    at async file:///workspace/lab111/proof/.run/proof111/web/e2e.mjs:623:6 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: null,
+  expected: 1,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3
+FAIL run e2e exit 1
++ node product.e2e.mjs
+✓ explore-mobile
+✓ explore-desktop
+✓ location
+✓ detail
+✓ calendar
+✓ market
+✓ consent
+✓ recommendation
+✓ assistant
+✓ passes
+✓ merchant
+✓ platform
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: 请先运行原有 npm run e2e，保留一笔新订单用于核对双事件
+    at platform (file:///workspace/lab111/proof/.run/proof111/web/product.e2e.mjs:193:10)
+    at async file:///workspace/lab111/proof/.run/proof111/web/product.e2e.mjs:230:3 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.3
+FAIL product.e2e.mjs exit 1
++ node events.e2e.mjs
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert.ok(initial.delivered>=2)
+
+    at file:///workspace/lab111/proof/.run/proof111/web/events.e2e.mjs:42:10 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.3
+FAIL events.e2e.mjs exit 1
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/desk.py
+Traceback (most recent call last):
+  File "/workspace/lab111/proof/.run/proof111/tests/desk.py", line 97, in observer
+    assert single_row('SELECT DATABASE()') == 'ch11_proof111'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/lab111/proof/.run/proof111/tests/desk.py", line 91, in single_row
+    raise TimeoutError('lock observer stalled')
+TimeoutError: lock observer stalled
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/lab111/proof/.run/proof111/tests/desk.py", line 260, in <module>
+    main()
+  File "/workspace/lab111/proof/.run/proof111/tests/desk.py", line 201, in main
+    with observer() as query, ExitStack() as locks, subprocess.Popen(['node', 'desk.e2e.mjs', json.dumps(result)], cwd=ROOT/'web', text=True,
+         ^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/workspace/lab111/proof/.run/proof111/tests/desk.py", line 102, in observer
+    conn.wait(timeout=5)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1264, in wait
+    return self._wait(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 2045, in _wait
+    raise TimeoutExpired(self.args, timeout)
+subprocess.TimeoutExpired: docker exec (lock observer cleanup, command redacted)
+FAIL tests/desk.py exit 1
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/schedule.py
+PASS shop/owner/platform/user isolation, targeted reset, [start,end), overlapping closure, restoration
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/governance.py
+PASS separate staff / appointment / grant, same shop account, revocation, forced change, historical audit name
+PASS city canonicalized on platform registration, correction and indexed public lookup
+PASS unknown schedule, partial closure, split shift, overnight spill, special date replaces carry, announcement ignored
+PASS owner/manager CAS on two JVMs [409, 200] version 7 -> 8 stale mutations refused, audit unchanged, invalid edits rolled back, carry 17 -> special 1
+PASS suspension removes visibility and logins, hierarchical recovery does not publish, secrets absent from audit
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/commerce.py
+Testing commerce via HTTP on MySQL 8.4.13
+PASS FK failure during final scope write → unchanged member/order/card/scope counts: ['0', '0', '0', '0']
+PASS concurrent payment confirmation → one order/card, second purchase → same member, different card
+PASS last credit card=6 shop1/2 HTTP=[409, 200] winner=2 visit=1 replay=true DB(remaining, effective, total)=(0, 1, 1)
+PASS original shop reverses once, original request stays reversed, other shop concurrent retry replays
+PASS frozen order/scope, shop3 read-only, shop4 isolated, reversal recomputes activation, sales Δ(167,0) net visits Δ(0,0)
+PASS time card, own visit only, sample/tag counts, hide/restore, reversal invalidates review and eligibility
+PASS activation deadline is exclusive, expired request leaves no visit
+PASS concurrent reversal restores once, review/reversal race retains no visible feedback
+PASS business hours do not gate sale or verification
+PASS same-price change of scope and uses rejects stale web checkout and update
++ node revision.e2e.mjs
+PASS unavailable payment storage sends no POST and leaves the original quote visible
+PASS unchanged price, stale merchant and shopper both receive 409, latest terms reloaded, zero sales
++ /workspace/lab111/proof/.run/proof111/.run/venv/bin/python -m pip install -q -r experiments/requirements.txt
++ /workspace/lab111/proof/.run/proof111/.run/venv/bin/python tests/market.py
+PASS ordinary stock of one, quote revision, sold-out search freshness, role and order isolation
+PASS independent campaign pool, eligibility, spoof rejection, SQL pagination, ledger & reporting
+PASS platform hides product or campaign independently, blocks new claims, preserves replay
+PASS 10:00 boundary accepts start=10:00, rejects end=10:00 or start=10:00:01
+PASS injected FK error during scope copy rolled back stock, payment and card before Outbox; other JVM retried, then replayed
+PASS limit=2 allows exactly 2 of 12 requests; MySQL refuses excess slot and retroactive limit update
+PASS different-users 2 JVMs 100 requests 3652 ms {'sold_out': 90, 'issued': 10} MySQL {'stock': 10, 'sold': 10, 'remaining': 0, 'orders': 10, 'buyers': 10, 'cards': 10, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 20, 'missingScope': 0, 'duplicateBuyers': 0}
+PASS per-user 2 JVMs 50 requests 3241 ms {'quota': 49, 'issued': 1} MySQL {'stock': 20, 'sold': 1, 'remaining': 19, 'orders': 1, 'buyers': 1, 'cards': 1, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 2, 'missingScope': 0, 'duplicateBuyers': 0}
+PASS replay 2 JVMs 50 requests 1676 ms {'replay': 49, 'issued': 1} MySQL {'stock': 20, 'sold': 1, 'remaining': 19, 'orders': 1, 'buyers': 1, 'cards': 1, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 2, 'missingScope': 0, 'duplicateBuyers': 0}
+PASS shared Redis Lua gate 299+2 → 1 issued, 1 throttled, committed replay allowed, TTL retry succeeded
+PASS cross-store last credit 31740/31744 HTTP [200, 409] winner replay on opposite JVM, original shop reversal, losing shop retries → DB (remaining,valid,total) (0, 1, 2)
+PASS last-unit 2 JVMs 2 requests 419 ms {'issued': 1, 'sold_out': 1} MySQL {'stock': 1, 'sold': 1, 'remaining': 0, 'orders': 1, 'buyers': 1, 'cards': 1, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 2, 'missingScope': 0, 'duplicateBuyers': 0}
+Checkpoint ready; run tests/market.py --restart-check after restarting the instances
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 evidence/verification/observe.py
+Traceback (most recent call last):
+  File "/workspace/lab111/proof/.run/proof111/evidence/verification/observe.py", line 24, in <module>
+    browser=json.loads(Path('evidence/screens/browser.json').read_text())
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'evidence/screens/browser.json'
+FAIL evidence/verification/observe.py exit 1
++ /workspace/lab111/proof/.run/proof111/.run/venv/bin/python tests/redeem_recovery.py
+PASS lost reply after commit, repeated JVM recovery and concurrent reversal REJECTED {'inFlight': [1, 0, 0, 0], 'committedNoReply': [0, 1, 1, 1], 'replayed': [0, 1, 1, 1], 'reversedBeforeRetry': [1, 0, 1, 1], 'afterConcurrentReverse': [0, 1, 2, 2], 'restored': [1, 0, 2, 2]}
+backend2 公开查询就绪 5.596s
+backend 公开查询就绪 5.597s
++ /workspace/lab111/proof/.run/proof111/.run/venv/bin/python tests/market.py --restart-check
+PASS durable checkpoint across both JVMs {'campaign': 13, 'order': 36} {'stock': 1, 'sold': 1, 'remaining': 0, 'orders': 1, 'buyers': 1, 'cards': 1, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 2, 'missingScope': 0, 'duplicateBuyers': 0}
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/reconcile.py
+PASS redemption decisions
+PASS order/card/member
+PASS debit/reversal
+PASS ordinary stock
+PASS campaign stock
+PASS buyer quota
+PASS outbox/receipt
+PASS outbox clock and routing
+PASS notifications
+PASS projection
+reconciled {'orders': 35, 'cards': 35, 'visits': 19, 'reversals': 11, 'sale_events': 68, 'event_receipts': 68, 'notices': 34}
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/persistence.py before
++ docker compose -f /workspace/lab111/proof/.run/proof111/compose.yaml -p ch11-proof111-6770681c190525b0 stop
+ Container ch11-proof111-6770681c190525b0-db-1  Stopping
+ Container ch11-proof111-6770681c190525b0-kafka-1  Stopping
+ Container ch11-proof111-6770681c190525b0-redis-1  Stopping
+ Container ch11-proof111-6770681c190525b0-redis-1  Stopped
+ Container ch11-proof111-6770681c190525b0-kafka-1  Stopped
+ Container ch11-proof111-6770681c190525b0-db-1  Stopped
++ docker compose -f /workspace/lab111/proof/.run/proof111/compose.yaml -p ch11-proof111-6770681c190525b0 up -d --wait
+ Container ch11-proof111-6770681c190525b0-db-1  Starting
+ Container ch11-proof111-6770681c190525b0-kafka-1  Starting
+ Container ch11-proof111-6770681c190525b0-redis-1  Starting
+ Container ch11-proof111-6770681c190525b0-db-1  Started
+ Container ch11-proof111-6770681c190525b0-redis-1  Started
+ Container ch11-proof111-6770681c190525b0-kafka-1  Started
+ Container ch11-proof111-6770681c190525b0-redis-1  Waiting
+ Container ch11-proof111-6770681c190525b0-kafka-1  Waiting
+ Container ch11-proof111-6770681c190525b0-db-1  Waiting
+ Container ch11-proof111-6770681c190525b0-redis-1  Healthy
+ Container ch11-proof111-6770681c190525b0-db-1  Healthy
+ Container ch11-proof111-6770681c190525b0-kafka-1  Healthy
+backend 公开查询就绪 4.228s
+backend2 公开查询就绪 4.384s
+backend 日历和摘要读取就绪 2.395 s
+backend2 日历和摘要读取就绪 0.83 s
+backend OK
+backend2 OK
+gateway OK
+assistant OK
+frontend OK
+db healthy
+redis healthy
+kafka healthy
+网关 http://127.0.0.1:31749 · Java 31740/31744 · Agent 31741 · MySQL 31743 · Redis 31745 · Kafka 31746
+北京时间 2026-06-10T10:00:00 · 模型 offline
+岩友 http://127.0.0.1:31742/   商家 http://127.0.0.1:31742/merchant/   平台 http://127.0.0.1:31742/platform/
+虚构数据 · 模拟支付 · 各入口登录页及 README.md 可查演示身份
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/persistence.py after
+PASS full stop/start, ordered MySQL rows identical {'members': 16, 'orders': 35, 'cards': 35, 'card_scope': 46, 'visits': 19, 'reversals': 11, 'reviews': 2, 'campaigns': 13, 'sale_events': 68, 'event_receipts': 68, 'notices': 34, 'daily_sales': 5, 'redemption_attempts': 22}
++ /workspace/lab111/proof/.run/proof111/.run/venv/bin/python tests/market.py --restart-check
+PASS durable checkpoint across both JVMs {'campaign': 13, 'order': 36} {'stock': 1, 'sold': 1, 'remaining': 0, 'orders': 1, 'buyers': 1, 'cards': 1, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 2, 'missingScope': 0, 'duplicateBuyers': 0}
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/reconcile.py
+PASS redemption decisions
+PASS order/card/member
+PASS debit/reversal
+PASS ordinary stock
+PASS campaign stock
+PASS buyer quota
+PASS outbox/receipt
+PASS outbox clock and routing
+PASS notifications
+PASS projection
+reconciled {'orders': 35, 'cards': 35, 'visits': 19, 'reversals': 11, 'sale_events': 68, 'event_receipts': 68, 'notices': 34}
+未通过的验收步骤 run e2e | product.e2e.mjs | events.e2e.mjs | tests/desk.py | evidence/verification/observe.py
+Sun Dec 27 14:18:18 UTC 2026
+exit=1

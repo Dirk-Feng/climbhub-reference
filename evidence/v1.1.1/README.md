@@ -38,3 +38,5 @@ faults1 冷启失败，faults2 的助手故障检查完成后，coherence 开始
 kafka2 完成且全库核账后额外运行 gccontrol1 和 gcserial1，分别是一次 300 秒 G1 与 Serial GC 单因素诊断。保存的 gc_trial.py 是仅供核验当时试验过程的程序，不由 demo 安装或执行。它需要已经确认归属的项目专用 LAB 栈，从相应实例根目录用其虚拟环境执行，固定 CLIMB_SOAK_SECONDS=300，入参依次为 g1、serial，每组后运行 tests/reconcile.py。使用本实例启动器检查 PID、以原 JVM 参数加显式 GC 选项重启两节点，核对 GC 日志首行。双节点的切换只作用在本次实验，后续标准命令重新构建默认实例。用户复现实测以 README 规定的独立标准命令为准。
 
 faults3 是另一次全新的标准 ./demo faults --yes 命令，重建全部数据并恢复默认 JVM 配置。包含同一次运行的 assistant-faults.json、coherence.json、faults.json 和独立核账。退出 0，未与其他轮次拼接。所有历史失败均保留。
+
+core8 为 c77a1b8 的补充整轮，core9 来自 bd78203 全新 GitHub 单分支克隆。整条命令分别退出 1，保留本次真实产生的文件。最后浏览器主流程未能产生 browser.json。proofdown 退出 0。若在 Mac 使用启动器生成原始 soak.json 或 levels.json，可直接用 local_summary.py 加一个文件路径离线复算，无需 Linux 主机计数。该脚本同样支持新版压缩 JSON。
