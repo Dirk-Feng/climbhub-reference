@@ -2,6 +2,7 @@
 
 import json
 import sys
+from contextlib import closing
 from pathlib import Path
 from uuid import uuid4
 
@@ -64,7 +65,7 @@ def days(r):
 
 
 def start(user):
-    with client("user2") as other, client("shop2") as shop:
+    with closing(client("user2")) as other, closing(client("shop2")) as shop:
         assert not user.get(PREF).raise_for_status().json()["enabled"]
         assert shop.get(PREF).status_code == 403
         assert user.get("guide/benefits?at=2026-06-12T10:00").status_code == 403
@@ -206,5 +207,7 @@ if __name__ == "__main__":
         httpx.get("http://127.0.0.1:18741/health", trust_env=False).json()["mode"]
         == "offline"
     )
-    with client("user1", 18740 if sys.argv[1] == "before" else 18744) as account:
+    with closing(
+        client("user1", 18740 if sys.argv[1] == "before" else 18744)
+    ) as account:
         (start if sys.argv[1] == "before" else after)(account)

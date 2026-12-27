@@ -9,7 +9,8 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse
 
-from .harness import execute, mode
+from .harness import execute
+from assistant.copilot.provider import mode
 from .schema import Turn
 from assistant import copilot
 

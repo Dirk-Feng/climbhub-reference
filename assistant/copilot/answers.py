@@ -9,7 +9,7 @@ from assistant.runtime.schema import Proposal
 from .state import Previous
 
 UNSUPPORTED = re.compile(
-    r"处方|确诊|诊断|韧带撕裂|用药|治疗方案|剂量|冠军|世界纪录|海拔|珠穆|论文|参考文献|比赛成绩|股票|天气|世界杯|医生|骨折|手术|食谱|配方|补剂|教练电话"
+    r"伤病|治愈|赔付|保险理赔|临床|椎间盘|处方|确诊|诊断|韧带撕裂|用药|治疗方案|剂量|冠军|世界纪录|海拔|珠穆|论文|参考文献|比赛成绩|股票|天气|世界杯|医生|骨折|手术|食谱|配方|补剂|教练电话"
 )
 
 
@@ -50,7 +50,13 @@ def retrieve(text, task, topics, hint):
                 ("drill", "第二阶段练平衡"),
                 ("drill", "第三阶段检验迁移"),
             ]
+        if "冲V4" in focus and stages[0][0] == "drill":
+            stages[2] = ("project", "把练习带回线路")
         stages.append(("recovery", "按负荷分开安排"))
+    elif "旗式" in query:
+        stages = [("flag", "识别旗式"), ("flag", "侧向伸腿")]
+    elif re.search("不(?:想|要|练).{0,2}小脚点", text):
+        stages = [("balance", "静态平衡的三点支撑练习"), ("balance", "悬停检查")]
     elif re.search("小脚点|不敢踩|脚尖站不住|精准踩点", query) and not re.search(
         "不(?:想|要|练).{0,2}小脚点", text
     ):

@@ -107,6 +107,24 @@ WALL = re.compile("大仰角|缓板|垂壁|直壁|仰角|先锋|顶绳")
 NEG = re.compile("避开|讨厌|不想|不太喜欢|不爱|不喜欢|不要|怕|排除")
 
 
+def negated(text, match):
+    return bool(
+        re.search(
+            r"(?:"
+            + NEG.pattern
+            + r")(?:再|去|选|练习?|爬|在|用|带|有|很|太|的|大){0,4}$",
+            text[: match.start()],
+        )
+    )
+
+
+def focus_terms(text):
+    text = text.replace(" ", "")
+    return list(
+        dict.fromkeys(hit[0] for hit in TECH.finditer(text) if not negated(text, hit))
+    )
+
+
 def profile_draft(text):
     draft = {"enabled": True}
     if grade := GRADE.search(text):
@@ -118,7 +136,7 @@ def profile_draft(text):
     if "停车" in text or "车位" in text:
         draft["parking"] = not bool(re.search("不需要停车|不要停车", text))
     if wall := WALL.search(text):
-        if NEG.search(text[: wall.start()]):
+        if negated(text, wall):
             draft["avoidOverhang"] = "仰角" in wall[0]
         else:
             draft["wall"] = wall[0]
@@ -126,7 +144,7 @@ def profile_draft(text):
         r"(?:这|下)?(?:周|星期)[一二三四五六日天末](?:早上|下午|上午|晚上)?", text
     ):
         draft["availability"] = when[0]
-    goals = list(dict.fromkeys(TECH.findall(text)))
+    goals = focus_terms(text)
     if goals:
         draft["goal"] = (
             "、".join(g for g in goals if g not in ("大仰角", "仰角", "缓板"))[:60]
@@ -171,7 +189,12 @@ def route(text, m):
         and (teaching or not m.task or m.task == "knowledge" and not m.plan.city)
     ):
         return "knowledge"
-    return "joint" if teaching or m.task == "joint" else "search"
+    continuation = (
+        m.task == "knowledge"
+        and m.topics
+        and re.search("这个|这些|这种|刚才|怎么去|去哪里练|能练", text)
+    )
+    return "joint" if teaching or m.task == "joint" or continuation else "search"
 
 
 def days(word, now, next_week=False):
@@ -229,6 +252,8 @@ def update_schedule(text, m, now, p):
     change = re.search("改到|改为|换成|换到|挪到|移到|改成|改至|调整到", text)
     dates = list(DATE.finditer(text))
     before = m.windows or [v.slot for v in m.previous_plan]
+    if order and m.previous_plan:
+        before = [v.slot for v in m.previous_plan]
     if (
         before
         and not dates
@@ -277,6 +302,8 @@ def update_schedule(text, m, now, p):
         new = windows(text[change.end() :] if change else text, now, p, slots[idx])
         if len(new) != 1:
             raise Clarify("请为这次训练指定一个日期和时段。")
+        if any(s.day == new[0].day for i, s in enumerate(slots) if i != idx):
+            raise Clarify("同一天已有安排，请换一个日期。")
         slots[idx] = new[0]
         m.windows = sorted(slots, key=lambda s: (s.day, s.start))
     elif dates and (
@@ -285,9 +312,12 @@ def update_schedule(text, m, now, p):
         or re.search("新增|再加|增加|都改|还可以|开放时间|也有空", text)
     ):
         new = windows(text, now, p, None)
-        m.windows = (
+        proposed = (
             before + new if re.search("新增一天|再加|增加周|也有空", text) else new
         )
+        if len(proposed) > 7 or len({s.day for s in proposed}) != len(proposed):
+            raise Clarify("请提供最多七个不同日期，每天选择一个训练时段。")
+        m.windows = sorted(proposed, key=lambda s: (s.day, s.start))
     if not count and not before and len(m.windows) > 1 and m.minimum == m.maximum == 1:
         m.minimum = m.maximum = len(m.windows)
     if len(m.windows) > 7 or len({s.day for s in m.windows}) != len(m.windows):
@@ -388,17 +418,22 @@ def bind(turn, task, now):
     if re.search("墙型不限|不限制墙型|取消墙型|不要限制墙型", text):
         m.wall_type = None
         p.avoid_overhang = False
-    if "仰角" in text:
+    if re.search("换成抱石|只要抱石|改成抱石|不限类型", text) and m.wall_type in (
+        "顶绳",
+        "先锋",
+    ):
+        m.wall_type = None
+    if overhang := re.search("大?仰角", text):
         if "wall" not in m.ignore:
             m.ignore.append("wall")
-        p.avoid_overhang = bool(NEG.search(text))
+        p.avoid_overhang = negated(text, overhang)
         m.wall_type = (
             None if p.avoid_overhang else ("大仰角" if "大仰角" in text else "仰角")
         )
     if (
-        re.search("只要|必须|专门练|一定要", text)
+        re.search("只要|必须|专门练|一定要|练顶绳|练先锋", text)
         and (wall := WALL.search(text))
-        and not NEG.search(text)
+        and not negated(text, wall)
     ):
         m.wall_type = wall[0]
         if not re.search("免费|安静|人少|不排队|地铁|轮椅", text):
@@ -406,7 +441,7 @@ def bind(turn, task, now):
     if re.search("类型不限|不限类型|都能爬", text) and "sport" not in m.ignore:
         m.ignore.append("sport")
     if (
-        re.search("口碑|评价|反馈|怎么看|怎么说", text)
+        re.search("口碑|评价|反馈|怎么看|怎么说|印象|口耳相传|岩友.{0,6}感受", text)
         and not re.search("不看|不用|取消", text)
         and "reviews" not in p.preferences
     ):

@@ -12,10 +12,11 @@ import httpx
 
 from assistant.runtime.io import receive, size
 from assistant.runtime.policy import Limits, Live, redact
-from assistant.runtime.schema import Fault, Strict
+from assistant.runtime.schema import City, Facility, Fault, Interest, Sport, Strict
 from assistant.runtime.tools import TOOLS
 
 from .skills import load
+from .state import Slot
 
 CAPABILITIES = {name: spec[1] for name, spec in TOOLS.items()}
 CAPABILITIES.update(
@@ -129,6 +130,42 @@ def definitions(names, catalog):
     return items
 
 
+class Reading(Strict):
+    task: Literal["knowledge", "search", "joint", "plan"]
+    city: City | None
+    sport: Sport | None
+    facilities: list[Facility]
+    interests: list[Interest]
+    windows: list[Slot]
+
+    def augment(self, turn, plan, slots):
+        if not plan.city and self.city and self.city in turn.message:
+            turn.memory.plan.city = plan.city = self.city
+        if not plan.sport and self.sport and self.sport in turn.message:
+            turn.memory.plan.sport = plan.sport = self.sport
+        for item in self.facilities:
+            if (
+                item not in plan.facilities + plan.prefer_facilities
+                and item in turn.message
+            ):
+                plan.prefer_facilities.append(item)
+        for item in self.interests:
+            if item not in plan.preferences:
+                plan.preferences.append(item)
+        # Only supplement a literal date lost by the parser. Never invent a visit.
+        if (
+            not slots
+            and 1 <= len(self.windows) <= 7
+            and all(
+                str(w.day) in turn.message and w.start + w.minutes <= 1440
+                for w in self.windows
+            )
+            and len({w.day for w in self.windows}) == len(self.windows)
+            and (turn.memory.task == "plan" or len(self.windows) == 1)
+        ):
+            slots.extend(sorted(self.windows, key=lambda w: w.day))
+
+
 class Done(Strict):
     status: Literal["complete", "clarify"]
 
@@ -159,7 +196,19 @@ def local_url():
 async def local(client, messages, tools, limits):
     """Use a small constrained decoder even if the server lacks native tool calls."""
     url = local_url()
+    # Keep the discovery treatment visible in the prompt, but never decode a
+    # duplicate call or a candidate-bound action before the candidate exists.
+    info = json.loads(messages[-1]["content"])
+    completed = info["已有证据"]
     names = [t["function"]["name"] for t in tools]
+    names = [
+        n
+        for n in names
+        if (n not in completed or n == "discover")
+        and (n not in EXTRAS | {"confirm_gym"} or "候选" in completed)
+    ]
+    if not names:
+        raise Fault("bad_arguments")
     schema = {
         "type": "object",
         "properties": {"tool": {"enum": names}, "shop": {"type": ["integer", "null"]}},
@@ -224,11 +273,68 @@ class Decisions:
         self.client = run.client
         self.start = monotonic()
 
+    def record(self, stage, tokens):
+        if tokens:
+            stage["tokens"] = tokens
+            total = self.trace.setdefault("usage", {})
+            for k, v in tokens.items():
+                total[k] = total.get(k, 0) + v
+        self.trace.setdefault(
+            "firstResponseMs", round((monotonic() - self.start) * 1000, 2)
+        )
+        budget = self.limits.reported_tokens
+        if budget and (
+            "total_tokens" not in tokens
+            or self.trace["usage"]["total_tokens"] >= budget
+        ):
+            raise Fault("token_budget")
+
+    async def interpret(self):
+        if self.limits.rounds < 2:
+            return None
+        run = self.run
+        messages = build_context(run.turn, run.context, [], run.now)
+        messages[0]["content"] = (
+            "只分析本轮需求。knowledge 为技术咨询，search 为查馆，joint 为两者结合，plan 为跨日训练。"
+            "根据原话补充兴趣，岩友印象为 reviews，活动优惠为 offers。只写用户给定的城市、运动、设施和日期时段。"
+            "缺数据填 null 或空数组。时间按北京时间，start 是日内分钟，minutes 为时长，默认60。不得猜测位置或授权。"
+        )
+        stage = {
+            "phase": "understand",
+            "inputBytes": size(messages),
+            "schemaBytes": 0,
+            "tools": [],
+            "mode": "live",
+        }
+        self.trace["model"].append(stage)
+        self.trace["rounds"] += 1
+        start = monotonic()
+        try:
+            _, reading, tokens = await Live(self.client).request(messages, Reading)
+            self.record(stage, tokens)
+            return reading
+        except (
+            Fault,
+            httpx.HTTPError,
+            TimeoutError,
+            ValueError,
+            TypeError,
+            KeyError,
+            IndexError,
+            AttributeError,
+        ) as exc:
+            self.degrade(str(exc) if isinstance(exc, Fault) else "provider_unavailable")
+            return None
+        finally:
+            stage["ms"] = round((monotonic() - start) * 1000, 2)
+
     def degrade(self, reason):
         self.trace["fallback"] = reason
         self.active = "offline"
 
     async def decide(self, allowed, missing, results, ready):
+        if self.active != "offline" and monotonic() - self.run.start > 19:
+            self.degrade("time_budget")
         strategy = self.run.turn.strategy
         names = visible(strategy, allowed, missing, self.unlocked, ready)
         catalog = allowed - names
@@ -259,8 +365,6 @@ class Decisions:
         self.trace["schemaBytes"] += size(tools)
         self.trace["toolCount"] = max(self.trace["toolCount"], len(names))
         start = monotonic()
-        if self.active != "offline" and monotonic() - self.run.start > 19:
-            self.degrade("time_budget")
         try:
             async with asyncio.timeout(max(0.1, 21 - (monotonic() - self.run.start))):
                 return await self._request(
@@ -293,20 +397,7 @@ class Decisions:
                 fn = action["function"]
                 remote.append((fn["name"], json.loads(fn["arguments"])))
         if self.active != "offline":
-            if tokens:
-                stage["tokens"] = tokens
-                total = self.trace.setdefault("usage", {})
-                for k, v in tokens.items():
-                    total[k] = total.get(k, 0) + v
-            self.trace.setdefault(
-                "firstResponseMs", round((monotonic() - self.start) * 1000, 2)
-            )
-            budget = self.limits.reported_tokens
-            if budget and (
-                "total_tokens" not in tokens
-                or self.trace["usage"]["total_tokens"] >= budget
-            ):
-                raise Fault("token_budget")
+            self.record(stage, tokens)
             if not remote or len(remote) > 5 or size(remote) > 2048:
                 raise Fault("bad_output")
             return remote, names, catalog

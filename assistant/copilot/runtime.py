@@ -21,7 +21,17 @@ from . import answers
 from .planner import Choices, shortlist, solve, wallet
 from .provider import CAPABILITIES, EXTRAS, Decisions, build_context, mode
 from .skills import ROUTES
-from .state import REVOKE, TECH, Summary, Turn, bind, profile_draft, question, route
+from .state import (
+    REVOKE,
+    TECH,
+    Summary,
+    Turn,
+    bind,
+    focus_terms,
+    profile_draft,
+    question,
+    route,
+)
 
 
 async def parallel(*jobs):
@@ -51,8 +61,10 @@ class Copilot:
     def __init__(self, turn, client, emit, context, rag):
         self.start = monotonic()
         self.turn = turn.model_copy(deep=True)
+        self.prior = turn.memory
         self.emit = emit
         self.client = client
+        self.reading = None
         self.java = Java(client, self.turn)
         self.context = context
         self.rag = rag
@@ -144,7 +156,19 @@ class Copilot:
                 else "收到。可以告诉我想换时间、场地还是费用，我会重新核对。",
             )
         self.now = datetime.fromisoformat((await self.java.get("public/clock"))["now"])
-        topics = list(dict.fromkeys(TECH.findall(text)))
+        self.policy = Decisions(self)
+        if self.policy.active == "live":
+            self.reading = await self.policy.interpret()
+            if self.reading:
+                # Allow novel phrasing to request more evidence, never suppress
+                # a known business dependency or confer authorization.
+                if self.task == "knowledge" and self.reading.task != "knowledge":
+                    self.task = self.reading.task
+                elif self.task == "search" and self.reading.task == "joint":
+                    self.task = "joint"
+        topics = focus_terms(text)
+        if "仰角" in text and "仰角" not in topics:
+            m.topics = [k for k in m.topics if k != "仰角"]
         if topics:
             substantive = [x for x in topics if x not in {"训练", "动作", "技巧"}]
             if substantive or not m.topics:
@@ -155,6 +179,8 @@ class Copilot:
                 m.plan.grade = grade[0].upper()
         else:
             self.plan, slots = bind(t, self.task, self.now)
+            if self.reading:
+                self.reading.augment(t, self.plan, slots)
             if m.pay != "off" and (m.revoked or not t.grant):
                 if m.pay == "required":
                     m.pending_card = True
@@ -178,7 +204,6 @@ class Copilot:
             self.needs.append("find_gyms")
         if self.read_passes:
             self.needs.append("my_passes")
-        self.policy = Decisions(self)
         self.trace["required"] = list(self.needs)
         await self.loop()
 
@@ -367,7 +392,7 @@ class Copilot:
         if not self.days:
             allowed &= {"knowledge"}
         planned = False
-        for _ in range(limits.rounds):
+        for _ in range(limits.rounds - self.trace["rounds"]):
             pending = [n for n in self.needs if n not in self.results]
             if not pending and self.days:
                 if not planned:
@@ -461,6 +486,8 @@ class Copilot:
             else:
                 self.follow = ["取消预算限制", "取消次卡要求", "改到后天下午"]
             m.previous = []
+            if m.wall_type and "墙型不符" in self.trace["excluded"]:
+                reasons += f"。无法同时确认{m.wall_type}墙区和其他硬条件"
             self.stop(
                 "none",
                 f"没有满足全部条件的方案。{reasons}。可调整预算、日期或设施，再查一次。",
@@ -487,6 +514,12 @@ class Copilot:
 
     def result(self):
         m = self.turn.memory
+        try:
+            Summary.model_validate(m.model_dump())
+        except ValueError:
+            m = self.prior.model_copy(deep=True, update={"revoked": m.revoked})
+            self.plan = m.plan
+            self.stop("clarify", "修改超出限制，请确认后重试，之前的条件已保留。")
         m.turns += 1
         if self.trace["status"] == "error":
             self.shop = self.schedule = None
