@@ -1,0 +1,13 @@
+Sun Dec 27 06:48:23 UTC 2026
+13bbfc646212e8eb46c22d588ab428f09d028999
+CLIMB_INSTANCE=stability CLIMB_PORT_BASE=26740 CAPTURE=1 ./demo down
+V1.1 {'project': 'ch11-stability-e94ea835057a57c8', 'port': 26740, 'schema': 'ch11_stability'} /workspace/lab111/base/.run/stability
++ docker compose -f /workspace/lab111/base/.run/stability/compose.yaml -p ch11-stability-e94ea835057a57c8 stop
+ Container ch11-stability-e94ea835057a57c8-kafka-1  Stopping
+ Container ch11-stability-e94ea835057a57c8-db-1  Stopping
+ Container ch11-stability-e94ea835057a57c8-redis-1  Stopping
+ Container ch11-stability-e94ea835057a57c8-redis-1  Stopped
+ Container ch11-stability-e94ea835057a57c8-db-1  Stopped
+ Container ch11-stability-e94ea835057a57c8-kafka-1  Stopped
+Sun Dec 27 06:48:43 UTC 2026
+exit=0
