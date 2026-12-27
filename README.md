@@ -2,9 +2,13 @@
 
 本地运行的多商家攀岩参考系统。岩友找馆、咨询助手、抢票、收通知，商家在不同门店核销同一张卡，平台治理主体与内容。全部主体、坐标、权益、订单均为虚构，支付只模拟成功确认。项目由 AI 在独立参考仓库实现，用于演示、复现实验与源码学习。
 
-**第三轮交付** · [中文报告](ROUND3_DELIVERY.md) · [实测矩阵](ACCEPTANCE.md) · [三端截图](evidence/round3/screens) · [技术栈与源码](TECHNOLOGY.md) · [现场演示](DEMO_GUIDE.md)
+**V2 攀岩助手** · [交付报告](AGENT_V2_DELIVERY.md) · [图解架构](AGENT_V2_ARCHITECTURE.md) · [界面与截图](WEB_V2.md) · [知识检索](RAG_DESIGN.md) · [独立评测](AGENT_EVALUATION.md) · [源码与面试](AGENT_INTERVIEW_GUIDE.md)
 
-建议先从[前台断网恢复](evidence/round3/desk/after.json)、[下单提交前回滚](src/test/java/hub/CheckoutIT.java)或[助手的 116 例对照](AGENT_DESIGN.md#冻结的-116-个场景)挑一条路径，按测试进入源码。所有模型评测使用离线决策和本地业务接口，真实供应商尚未验证。
+ClimbHub Copilot 可以陪你从“为什么小脚点踩不稳”走到“这周哪几天、在哪面墙练、还需花多少钱”。在浏览器里可以展开教材原文、改一场训练、核对整周费用或停用个性化。所有主体和交易均为虚构。默认离线决策，真实查询本地 Java 和中文教材。已实测本地 BGE、成对精排和小规模 Qwen 工具决策，未调用外部生成服务。
+
+![演示账号按次卡规划一周训练](evidence/v2/web/weekly.png)
+
+**V1 归档** · [中文报告](ROUND3_DELIVERY.md) · [实测矩阵](ACCEPTANCE.md) · [三端截图](evidence/round3/screens) · [技术栈与源码](TECHNOLOGY.md) · [现场演示](DEMO_GUIDE.md)
 
 ## 从零启动
 
@@ -28,19 +32,44 @@ cd climbhub-reference
 
 管理端点击演示账号填入初始密码 `Climb123!`。新开户或重置时只显示一次临时凭证，首次登录强制改密。各入口独立登录退出，可同时开三个标签页。
 
-## 先体验这三件事
+## 用三分钟走完一次改期
+
+1. 打开 [Copilot](http://127.0.0.1:18742/#chat)，输入“稳定 V3，缓板上的小脚点总踩不稳，重点练什么？”。点引文可查看原文与适用边界。
+2. 登录 user1，新建对话，勾选读卡授权，输入“稳定 V3，最近冲 V4，主要练脚法和静态平衡。周三、周五晚上和周末下午有空，帮我这周排两到三次，优先用现有次卡，额外总预算 100 元。”追问城市时回复“杭州”。
+3. 初始数据可排三场，预计新增 0 元。把第三场改到周日下午，观察前两场和整周余次。到票夹检查原卡，规划不扣次。取消授权后再问，留意估价依据。
+4. [评测看板](http://127.0.0.1:18742/arena.html) 可独立查看首次试验，展开失败项时对应查阅 [Arena 报告](AGENT_EVALUATION.md)。看板中的本地生成结果保留首测，修复后的同题重跑另见 [复测记录](evidence/v2/checks/local-retest)。
+
+## V2 可选能力与只读实验
+
+在根目录按需运行。神经检索和 MCP 的依赖独立安装。Qwen 权重与服务都可省略。下列指令不重建交易数据。
+
+```bash
+./demo rag-build
+./demo rag-query '小脚点经常打滑' -k 3
+./demo rag-eval --lexical --split dev
+./demo rag-models
+./demo rag-build --neural
+./demo rag-eval --split all
+./demo agent-eval --split dev
+./demo mcp-test
+```
+
+跨服务实验需要先启动默认时钟的演示库。评测会在 .run 下新建记录。只读归档可直接执行 `python3 -m evidence.v2.rag.verify` 和 `.run/venv/bin/python -m assistant.arena.audit`。真实本地模型的下载、服务启动、用量和失败分析见 [模型与权限](AGENT_V2_ARCHITECTURE.md)。仓库不附带权重或密钥。V2 模型与长期偏好分别开关。
+
+## 三端联动
 
 1. 打开岩友端助手，采用示例问题。在甲馆给「晨光缓板」安排明天 14–18 点换线，再问一次。观察推荐从甲变为乙，展开轨迹核对依据。
 2. user2 在商城买双馆特惠票。看订单、票夹和异步站内通知。owner1 切到乙馆按卡号核销，评价后再撤销。销售记在甲，到店记在乙。
 3. 平台查看订单、审计和消息投递。用同品牌另一主体的 shop4 查询这张卡，验证主体隔离。完整路线见 [现场演示](DEMO_GUIDE.md)。
 
-业务时间默认固定在北京时间 2026-06-10 10:00。可通过 `CLIMB_TIME=live ./demo up` 切换实时时钟，届时种子活动和卡可能已经过期。会话、授权、缓存与重试一直使用真实时钟。常规体验使用离线模型模拟器，读取真实本地 Java API，无需密钥。经授权且自行配置后，`./demo live` 单独验证真实模型，可能产生费用。本次没有调用真实模型。
+业务时间默认固定在北京时间 2026-06-10 10:00。可通过 `CLIMB_TIME=live ./demo up` 切换实时时钟，届时种子活动和卡可能已经过期。会话、授权、缓存与重试一直使用真实时钟。常规体验使用离线模型模拟器，读取真实本地 Java API，无需密钥。经授权且自行配置后，`./demo live` 单独验证真实模型，可能产生费用。该命令沿用 V1 模型探针。V2 批量入口为 `./demo agent-eval`，外部模式需要单独授权。
 
 ## 复现实验
 
 下列命令均须显式传 `--yes`，会删除 **此 Compose 项目专用 MySQL / Kafka 卷及缓存**，从空库重新启动。不要并行运行。完整测试需要系统 Chromium，可设 `CHROMIUM_PATH` 或先执行 `(cd web && npm ci && npx playwright install chromium)`。Testcontainers 还需要 Docker API 可访问。
 
 ```bash
+./demo v2-test --yes         # V2 浏览器、跨实例授权、换线、余次与偏好持久化
 CAPTURE=1 ./demo test --yes  # Java、MockMvc、独立 MySQL、离线评测、Playwright、竞争与总账
 ./demo concurrency --yes     # 限购、回滚、双实例跨店竞争、滚动重启
 ./demo perf --yes            # SQL、抢购、消息、缓存与线程池
@@ -55,7 +84,7 @@ CAPTURE=1 ./demo test --yes  # Java、MockMvc、独立 MySQL、离线评测、Pl
 
 ## 工程入口
 
-Vue 3 / TypeScript / Vite 18742 → Caddy 18749 → Java 21 / Spring Boot 4 / Security / MyBatis 18740 与 18744。Python FastAPI / Pydantic / LangGraph 18741。Compose 管理 MySQL 8.4 18743、Redis 7.4 18745 与 Apache Kafka 3.9.1 18746。平台可访问 `/api/platform/metrics` 和直连 Java 或网关的 `/actuator/prometheus`，需平台 Bearer。
+Vue 3 / TypeScript / Vite 18742 → Caddy 18749 → Java 21 / Spring Boot 4 / Security / MyBatis 18740 与 18744。Python FastAPI / Pydantic 18741，V1 用 LangGraph，V2 用异步决策循环。Compose 管理 MySQL 8.4 18743、Redis 7.4 18745 与 Apache Kafka 3.9.1 18746。平台可访问 `/api/platform/metrics` 和直连 Java 或网关的 `/actuator/prometheus`，需平台 Bearer。
 
 - [架构和数据流](ARCHITECTURE.md) · [工程决策](ENGINEERING_DECISIONS.md) · [接口](CONTRACT.md) · [交易](COMMERCE.md) · [商城](MARKET.md)
 - [助手实现与模型接入](AGENT_DESIGN.md) · [性能与原始数据](PERFORMANCE.md) · [缺陷记录](BUG_AND_EXPERIMENT_LOG.md)

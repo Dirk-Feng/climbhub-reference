@@ -1,0 +1,82 @@
+{
+  "clock": "2026-06-10T10:00",
+  "model": "local",
+  "runs": [
+    {
+      "split": "dev",
+      "experiment": "B",
+      "variant": "dynamic",
+      "n": 1,
+      "turns": 1,
+      "passed": 1,
+      "finalOnly": 1,
+      "meanMs": 3757.11,
+      "p50Ms": 3757.11,
+      "p95Ms": 3757.11,
+      "issues": {},
+      "reportedUsageTurns": 1,
+      "fallbackTurns": 0,
+      "providerOnly": [
+        1,
+        1
+      ],
+      "usage": {
+        "completion_tokens": 12,
+        "prompt_tokens": 326,
+        "total_tokens": 338
+      },
+      "schemaBytes": 355,
+      "messageBytes": 1130,
+      "knowledgeBytes": 1978,
+      "calls": 1,
+      "rounds": 1,
+      "duplicates": 0,
+      "providerCalls": 1,
+      "toolMs": 943.62,
+      "httpReads": 1,
+      "contextBytes": 1047,
+      "hard": [
+        0,
+        0
+      ],
+      "followup": [
+        0,
+        0
+      ],
+      "clarification": [
+        0,
+        0
+      ],
+      "schedule": [
+        0,
+        0
+      ],
+      "fees": [
+        0,
+        0
+      ],
+      "benefits": [
+        0,
+        0
+      ],
+      "topic": [
+        1,
+        1
+      ],
+      "sourceChecks": [
+        4,
+        4
+      ],
+      "publicChecks": [
+        0,
+        0
+      ],
+      "factErrors": 0,
+      "businessOutcome": [
+        0,
+        0
+      ],
+      "model": "Qwen3-0.6B-Q4_K_M"
+    }
+  ]
+}
