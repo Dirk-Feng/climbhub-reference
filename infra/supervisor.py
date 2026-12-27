@@ -235,11 +235,12 @@ def restart_stack():
 
 
 def verify():
-    run('mvn','-B','-ntp','verify')
+    run('mvn','-B','-ntp','failsafe:integration-test','failsafe:verify')
     verify_offline()
     run(sys.executable,'tests/visibility.py')
     run('npm','run','e2e',cwd=WEB)
     run('node','product.e2e.mjs',cwd=WEB)
+    run('node','events.e2e.mjs',cwd=WEB)
     run(sys.executable,'tests/desk.py')
     for script in ('tests/schedule.py','tests/governance.py','tests/commerce.py'):
         run(sys.executable,script)
@@ -251,7 +252,7 @@ def verify():
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    rebuild={'reset','test','concurrency','perf','faults','eval'}
+    rebuild={'reset','test','concurrency','perf','faults','eval','soak'}
     parser.add_argument('command',choices=sorted(rebuild|{'up','down','doctor','status','logs','live'}))
     parser.add_argument('--yes',action='store_true',help='确认清空本参考项目专用卷并重建虚构数据')
     args=parser.parse_args()
@@ -285,7 +286,7 @@ def main():
         if not __debug__ or os.getenv('PYTHONOPTIMIZE'):
             parser.error('请启用 Python 断言')
         doctor()
-        os.environ['CLIMB_LAB']='true' if cmd in ('faults','perf') else 'false'
+        os.environ['CLIMB_LAB']='true' if cmd in ('faults','perf','soak') else 'false'
         if cmd!='reset':
             os.environ.update(CLIMB_TIME='2026-06-10T10:00',CLIMBHUB_MODEL_MODE='offline',
                               CLIMBHUB_JAVA_URL=GATEWAY+'/api/',CLIMB_CACHE_ENABLED='true')
@@ -296,15 +297,19 @@ def main():
             verify_offline()
         elif cmd=='concurrency':
             concurrency()
-        elif cmd in ('perf','faults'):
+        elif cmd in ('perf','faults','soak'):
             run(PYTHON,'-m','pip','install','-q','-r','experiments/requirements.txt')
-            if cmd=='perf':
+            if cmd=='soak':
+                run(PYTHON,'experiments/soak.py')
+            elif cmd=='perf':
+                run(PYTHON,'tests/member_capacity.py','--variant','after','--output',str(RUN/'member-after.json'))
                 run(PYTHON,'experiments/hotspot.py')
                 run(PYTHON,'experiments/database.py','--generate')
                 run(PYTHON,'tests/flash_benchmark.py','--extended')
                 run(PYTHON,'experiments/delivery.py')
                 run(PYTHON,'experiments/reads.py')
             else:
+                run(PYTHON,'experiments/assistant_faults.py')
                 run(PYTHON,'experiments/coherence.py')
                 run(PYTHON,'experiments/faults.py')
             run(sys.executable,'tests/reconcile.py')

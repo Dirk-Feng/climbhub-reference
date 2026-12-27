@@ -14,6 +14,8 @@ CREATE TABLE members LIKE climbhub_reference.members;
 CREATE TABLE products LIKE climbhub_reference.products;
 CREATE TABLE orders LIKE climbhub_reference.orders;
 CREATE TABLE cards LIKE climbhub_reference.cards;
+CREATE TABLE card_scope LIKE climbhub_reference.card_scope;
+CREATE TABLE reversals LIKE climbhub_reference.reversals;
 CREATE TABLE visits LIKE climbhub_reference.visits;
 CREATE TABLE reviews LIKE climbhub_reference.reviews;
 CREATE TABLE schedule_rules LIKE climbhub_reference.schedule_rules;
@@ -28,18 +30,26 @@ INSERT INTO members SELECT id,1,id,'2025-06-01' FROM accounts;
 INSERT INTO products(id,shop_id,name,type,price,uses,days,enabled,sold)
 SELECT id,id,'单次票','SINGLE',60+id%35,1,1,1,100 FROM shops;
 INSERT INTO orders(id,member_id,consumer_id,request_id,product_id,shop_id,name,type,price,uses,days,purchased_at)
-SELECT n,1+(n-1)%10000,1+(n-1)%10000,n,1+(n-1)%1000,1+(n-1)%1000,'单次票','SINGLE',
-  60+(1+(n-1)%1000)%35,1,1,TIMESTAMPADD(MINUTE,n*5,'2025-06-01') FROM seq;
+SELECT n,IF(n<=10000,1,1+(n-1)%10000),IF(n<=10000,1,1+(n-1)%10000),n,
+  IF(n<=20000,1,1+(n-1)%1000),IF(n<=20000,1,1+(n-1)%1000),'单次票','SINGLE',
+  60+IF(n<=20000,1,1+(n-1)%1000)%35,1,1,TIMESTAMPADD(MINUTE,n*5,'2025-06-01') FROM seq;
 INSERT INTO cards SELECT id,id,IF(id%2=0,0,1),purchased_at+INTERVAL 30 DAY,
     IF(id%2=0,purchased_at+INTERVAL 1 HOUR,NULL) FROM orders;
-INSERT INTO visits SELECT id,id,shop_id,1,request_id,purchased_at+INTERVAL 1 HOUR FROM orders WHERE id%2=0;
+UPDATE products p JOIN (SELECT product_id, COUNT(*) n FROM orders GROUP BY product_id) t
+ON p.id=t.product_id SET p.sold=t.n;
+INSERT INTO card_scope SELECT id,shop_id FROM orders;
+INSERT INTO card_scope SELECT id,1+shop_id%1000 FROM orders;
+INSERT INTO visits(id,card_id,shop_id,operator_id,request_id,used_at,member_id)
+SELECT id,id,shop_id,1,request_id,purchased_at+INTERVAL 1 HOUR,member_id FROM orders WHERE id%2=0;
+INSERT INTO reversals SELECT id,1,used_at+INTERVAL 1 MINUTE,'模拟操作纠正' FROM visits WHERE id%10=0;
+UPDATE cards SET remaining=1,activated_at=NULL WHERE id%10=0;
 INSERT INTO reviews SELECT id,id,'BOULDER','V3',JSON_ARRAY('平衡'),'体验样本',0,used_at FROM visits WHERE id%4=0;
 INSERT INTO walls SELECT id,id,'东区','抱石','平衡' FROM shops;
 INSERT INTO schedule_rules SELECT id,d+1,'10:00-22:00' FROM shops,digit WHERE d<7;
 INSERT INTO events SELECT n,1+(n-1)%1000,1+(n-1)%1000,
   TIMESTAMPADD(DAY,n DIV 1000,'2026-01-01 10:00'),TIMESTAMPADD(DAY,n DIV 1000,'2026-01-01 12:00'),'换线'
   FROM seq WHERE n<=20000;
-ANALYZE TABLE orders,visits,shops,events,schedule_rules;
+ANALYZE TABLE card_scope,reversals,orders,visits,shops,events,schedule_rules;
 -- 两类事件共 200,000 行，保留少量失败与发送中状态。只用于排序实验，绝不交给真实消费者。
 CREATE TABLE sale_events LIKE climbhub_reference.sale_events;
 INSERT INTO sale_events(order_id,kind,routing_key,trace_id,created_at,status,retry_at)

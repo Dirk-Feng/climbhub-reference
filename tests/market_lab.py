@@ -26,7 +26,9 @@ def digest(token):
 
 def request(port, path, token, body=None):
     assert port in (18740, 18744, 18749)
-    headers = {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token}
+    headers = {'Content-Type': 'application/json'}
+    if token:
+        headers['Authorization']='Bearer '+token
     data = json.dumps(body).encode() if body is not None else None
     conn = HTTPConnection('127.0.0.1', port, timeout=30)
     try:

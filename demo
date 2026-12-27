@@ -87,6 +87,8 @@ def prepare():
 
 
 def main():
+    if not output("docker","context","inspect","--format","{{.Endpoints.docker.Host}}").startswith("unix://"):
+        sys.exit("仅允许本机 Docker socket")
     ROOT.mkdir(parents=True, exist_ok=True)
     with (ROOT/"launch.lock").open("w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -104,7 +106,8 @@ def main():
         env = os.environ.copy()
         env.update(CLIMB_INSTANCE=INSTANCE, CLIMB_GUIDE_PORT=str(BASE+1),
                    CLIMBHUB_MODEL_MODE="offline", CH_RUNTIME_ROOT=str(ROOT))
-        env.pop("CH_WEB_PORT",None)
+        for key in ("CH_WEB_PORT","JAVA_TOOL_OPTIONS","_JAVA_OPTIONS","JDK_JAVA_OPTIONS","SERVER_PORT"):
+            env.pop(key,None)
         # Do not let workstation Spring overrides redirect local tests to other databases.
         env = {k:v for k,v in env.items() if not k.startswith(("SPRING_", "COMPOSE_", "CLIMBHUB_MODEL_KEY"))}
         sys.exit(subprocess.call([sys.executable, "demo", *sys.argv[1:]],cwd=ROOT,env=env))

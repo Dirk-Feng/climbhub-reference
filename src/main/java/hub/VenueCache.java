@@ -46,6 +46,8 @@ class VenueCache {
     private final MeterRegistry meters;
     private final String namespace;
     private final boolean enabled;
+    @Value("${climb.cache.distributed:true}")
+    private boolean distributed = true;
     private volatile long retryAt;
     private final ConcurrentMap<String,CompletableFuture<Snapshot>> inFlight=new ConcurrentHashMap<>();
 
@@ -96,7 +98,13 @@ class VenueCache {
         try {
             if (leader!=null) {
                 try {
-                    var shared=leader.get(200,TimeUnit.MILLISECONDS);
+                    long wait=System.nanoTime();
+                    Snapshot shared;
+                    try {
+                        shared=leader.get(200,TimeUnit.MILLISECONDS);
+                    } finally {
+                        meters.timer("climb.cache.wait","scope","local").record(System.nanoTime()-wait,TimeUnit.NANOSECONDS);
+                    }
                     count("shared",1);
                     return shared;
                 } catch (TimeoutException | ExecutionException | CancellationException e) {
@@ -123,8 +131,15 @@ class VenueCache {
         RLock held=null;
         try {
             try {
-                var lock=locks.getLock(k+":fill");
-                if (lock.tryLock(150,3000,TimeUnit.MILLISECONDS)) held=lock;
+                if (distributed) {
+                    var lock=locks.getLock(k+":fill");
+                    long wait=System.nanoTime();
+                    try {
+                        if (lock.tryLock(150,3000,TimeUnit.MILLISECONDS)) held=lock;
+                    } finally {
+                        meters.timer("climb.cache.wait","scope","distributed").record(System.nanoTime()-wait,TimeUnit.NANOSECONDS);
+                    }
+                }
                 // 超时也再读一次，另一节点可能已经写回，不必排队串行拿锁。
                 String value=redis.opsForValue().get(k);
                 if (value!=null) {
@@ -135,13 +150,14 @@ class VenueCache {
                 outage();
                 return fallback(rows).get(p.id());
             }
-            return (held==null ? fallback(rows) : fill(rows)).get(p.id());
+            return (distributed && held==null ? fallback(rows) : fill(rows)).get(p.id());
         } finally {
             if (held!=null) try { held.unlock(); } catch (RuntimeException ex) {outage();}
         }
     }
 
     private Map<Long,Snapshot> fill(List<Place> missing) {
+        count("fill",missing.size());
         var loaded=load(missing);
         try {
             redis.executePipelined((org.springframework.data.redis.core.RedisCallback<Object>) connection->{

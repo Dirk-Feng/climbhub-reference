@@ -1,5 +1,7 @@
 """Experiment B and event dashboard fan-out. Compare identical JSON through the same proxy."""
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
 import hashlib
 import json
 import time
@@ -75,14 +77,33 @@ def dashboard(operator):
     expected=fetch(base,operator)
     assert expected['pending']==expected['sent']==expected['failed']==0
     data=dict(meta=metadata(),records=expected['delivered'],returned=len(expected['events']),
-              preheat='8 each, alternate trial order, compare every field',trials=[])
-    modes=['false','true']
+              preheat='8 each, rotate trial order, compare every field',trials=[])
+    modes=['serial','pool','virtual']
+    def with_sample(mode,workers):
+        ending=Event()
+        points=[]
+        def sampler():
+            while not ending.is_set():
+                points.append({port:[m['sqlActive'],m['sqlWaiting']] for port,m in metrics(operator).items()})
+                ending.wait(.08)
+        with ThreadPoolExecutor(1) as pool:
+            job=pool.submit(sampler)
+            try:
+                result=profile(operator,'mode='+mode,base+'?mode='+mode,expected,72,workers)
+            finally:
+                ending.set()
+            job.result()
+        result['activeAndWaitingByNode']=points
+        return result
     for mode in modes:
         for _ in range(8):
-            assert expected==fetch(base+'?parallel='+mode,operator)
-    for i in range(3):
-        for mode in modes[::1 if i%2==0 else -1]:
-            data['trials'].append(profile(operator,'parallel='+mode,base+'?parallel='+mode,expected,72,6))
+            assert expected==fetch(base+'?mode='+mode,operator)
+    for legacy in ['false','true']:
+        assert expected==fetch(base+'?parallel='+legacy,operator)
+    for workers in (1,6):
+        for i in range(3):
+            for mode in modes[i:]+modes[:i]:
+                data['trials'].append(with_sample(mode,workers))
     save('juc.json',data)
 
 if __name__=='__main__':

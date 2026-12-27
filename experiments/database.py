@@ -5,7 +5,7 @@ import math
 from bench import ROOT,connect,db,metadata,run,save
 
 schema='climbhub_reference_perf'
-tables='shops accounts schedule_rules walls events products members orders cards visits reviews sale_events'.split()
+tables='shops accounts schedule_rules walls events products members orders cards visits card_scope reversals reviews sale_events'.split()
 columns='shop_id,id,wall_id,start_at,end_at,reason'
 distance='12742*ASIN(SQRT(LEAST(1,POW(SIN(RADIANS(s.lat-30.25)/2),2)+COS(RADIANS(30.25))*COS(RADIANS(s.lat))*POW(SIN(RADIANS(s.lng-120.16)/2),2))))'
 where="FROM shops s JOIN orgs o ON s.org_id=o.id WHERE s.published AND o.active AND s.city='测试城1'"
@@ -16,7 +16,26 @@ def closest(rows):
         return (math.sin(lat/2)**2+math.cos(math.radians(30.25))*math.cos(math.radians(x))*math.sin(lng/2)**2,i)
     return [r[0] for r in sorted(rows,key=rank)[:20]]
 
-def cases():
+def cases(cur):
+    def anchor(sql):
+        cur.execute(sql)
+        return int(cur.fetchone()[0])
+    # Same 20 ids. Anchor obtained from the preceding page, never by guessing a row number.
+    member = "FROM visits {} WHERE member_id=1 {} ORDER BY id DESC LIMIT 20 {}"
+    yield 'member-history', (
+        ["SELECT id " + member.format("IGNORE INDEX(ix_member_visit)","","OFFSET 4000")],list), (
+        ["SELECT id " + member.format("", "AND id<%d" % anchor("SELECT id FROM visits WHERE member_id=1 ORDER BY id DESC LIMIT 1 OFFSET 3999"),"")],list)
+    order = "SELECT id,price FROM orders WHERE shop_id=1 {} ORDER BY id DESC LIMIT 20 {}"
+    yield 'deep-shop-page', (
+        [order.format("","OFFSET 15000")],list), (
+        [order.format("AND id<%d" % anchor("SELECT id FROM orders WHERE shop_id=1 ORDER BY id DESC LIMIT 1 OFFSET 14999"),"")],list)
+    scope = """SELECT c.id FROM cards c JOIN orders o ON c.order_id=o.id
+        WHERE o.member_id=1 AND {} ORDER BY c.id DESC LIMIT 20"""
+    yield 'card-scope', (
+        [scope.format("EXISTS (SELECT 1 FROM card_scope s WHERE s.card_id=c.id AND s.shop_id=2)")],list), (
+        ["""SELECT c.id FROM orders o JOIN cards c ON c.order_id=o.id
+        JOIN card_scope s ON s.card_id=c.id AND s.shop_id=2 WHERE o.member_id=1
+        ORDER BY c.id DESC LIMIT 20"""],list)
     events = """SELECT id,order_id,trace_id,kind,status,attempts,failure AS error,created_at
                 FROM sale_events {} ORDER BY {} DESC,id DESC LIMIT 100"""
     yield 'event-priority', (
@@ -72,7 +91,7 @@ def main():
             cur.execute('SELECT COUNT(*) FROM '+table)
             data['scale'][table]=cur.fetchone()[0]
         assert data['scale']['orders']==100000
-        for title,old,new in cases():
+        for title,old,new in cases(cur):
             before=measure(cur,*old)
             after=measure(cur,*new)
             assert before['fingerprint']==after['fingerprint'],title

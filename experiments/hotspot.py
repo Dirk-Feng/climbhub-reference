@@ -1,4 +1,5 @@
 """Repeat one-key expiry on two JVMs. Run with identical fixed fixtures on each revision."""
+import os
 import hashlib
 import json
 from threading import Barrier
@@ -8,11 +9,11 @@ import redis
 
 from bench import ROOT, db, metadata
 from common import login
-from nodes import ensure_lab, fetch
+from nodes import ensure_lab, fetch, restart, instances
 from reads import profile
 
 
-def measure():
+def measure(mode):
     ensure_lab()
     operator = login("platform")
     path = "/public/shops/1"
@@ -34,9 +35,19 @@ def measure():
         assert trial["counters"]["venueQueries"] >= 3 and cache.exists(key)
         data["trials"].append(trial)
         time.sleep(.15)
-    output = ROOT / ".run/hotspot.json"
+    data['mode']=mode
+    output = ROOT / (".run/hotspot-"+mode+".json")
     output.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
 
 
 if __name__ == "__main__":
-    measure()
+    ensure_lab()
+    for mode in ('distributed','local'):
+        os.environ['CLIMB_CACHE_DISTRIBUTED']='true' if mode=='distributed' else 'false'
+        for node in instances:
+            restart(node)
+        time.sleep(3)
+        measure(mode)
+    os.environ['CLIMB_CACHE_DISTRIBUTED']='true'
+    for node in instances:
+        restart(node)

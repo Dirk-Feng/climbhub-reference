@@ -90,6 +90,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--variant', choices=['before','after'], required=True)
     parser.add_argument('--samples', type=int, default=100)
+    parser.add_argument('--output')
     args = parser.parse_args()
     if not __debug__ or not 1 <= args.samples <= 500:
         raise SystemExit('Enable Python assertions and use 1..500 samples')
@@ -116,7 +117,12 @@ def main():
                     ids = [v['id'] for v in entries]
                     assert len(ids) == 40 and ids == sorted(set(ids), reverse=True)
                     assert name != 'reversals' or all(v['reversed'] for v in entries)
-        print(json.dumps(result, ensure_ascii=False, indent=2))
+        report=json.dumps(result,ensure_ascii=False,indent=2)
+        if args.output:
+            with open(args.output,'w') as result_file:
+                result_file.write(report+'\n')
+        else:
+            print(report)
 
 
 if __name__ == '__main__':

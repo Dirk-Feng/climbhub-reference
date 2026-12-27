@@ -12,12 +12,12 @@ def snapshot():
         "members": "id", "orders": "id", "cards": "id", "card_scope": "card_id,shop_id",
         "visits": "id", "reversals": "visit_id", "reviews": "id", "campaigns": "id",
         "sale_events": "id", "event_receipts": "event_id", "notices": "id",
-        "daily_sales": "shop_id,sales_day",
+        "daily_sales": "shop_id,sales_day", "redemption_attempts": "operator_id,request_id",
     }
     assert db("SELECT COUNT(*) FROM sale_events WHERE status <> 'DONE'") == "0"
     # 主键顺序固定，排除可过期会话和服务启动时自然变化的运行指标。
     sql = "START TRANSACTION WITH CONSISTENT SNAPSHOT;\n" + "\n".join(
-        f"SELECT '{table}', t.* FROM {table} t ORDER BY {order};" for table, order in keys.items()
+        f"SELECT '{table}', t.*" + (", t.member_id" if table=="visits" else "") + f" FROM {table} t ORDER BY {order};" for table, order in keys.items()
     ) + "\nCOMMIT;"
     rows = {table: [] for table in keys}
     for line in db(sql).splitlines():
