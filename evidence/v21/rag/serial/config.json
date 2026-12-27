@@ -1,0 +1,28 @@
+{
+  "python": "3.12.14",
+  "platform": "Linux x86_64",
+  "versions": {
+    "numpy": "2.4.3",
+    "onnxruntime": "1.24.4",
+    "tokenizers": "0.22.2"
+  },
+  "sqlite": "3.53.1",
+  "model": "Xenova/bge-small-zh-v1.5@75c43b0-int8-cls-l2-v1",
+  "quota": "400000 100000",
+  "nice": 12,
+  "cpu_count": 5,
+  "rows": 204,
+  "onnx_threads": 1,
+  "query_set": "V2 dev[::6]",
+  "repetitions": 3,
+  "scale_repeats": 6,
+  "initial_snapshot": {
+    "ms": 216.02859,
+    "cpu_ms": 132.12239
+  },
+  "first_hybrid": {
+    "ms": 667.06414,
+    "cpu_ms": 434.59506
+  },
+  "cold_question": "r-d01"
+}
