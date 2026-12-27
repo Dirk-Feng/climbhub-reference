@@ -16,6 +16,7 @@
 | 最终运行时代码 | `3eccd1051e1baac03653207ea1edb327c62936ad` | 包括实例启动器、定点模式、可选单 JVM、CI 配置、浏览器与前台驱动 |
 | 完整验收 | `f9168dd06b661637caa9efa8240201f1478813f4` | 在干净工作树启动，距上一项仅有文档和离线证据。实际进程从按实例渲染的副本运行 |
 | 最后驱动修订 | `5ac2598bd0afa366cfca3344875cd3bc0b7b05de` | 仅改前台测试定位器、回归用例及进度，已单独复测，未在此提交重跑整轮 |
+| 交付代码、报告与证据 | [`d138e96136216f87761d727adc88ac2bcebd5d03`](https://github.com/Dirk-Feng/climbhub-reference/commit/d138e96136216f87761d727adc88ac2bcebd5d03) | 之后仅回填本提交编号和进度。PR 页给出最终分支头 |
 
 main 与 v1.0.0 为 `757559f73d24ab0522f79882a8c246d1457392b7`。只读比较 [PR #2](https://github.com/Dirk-Feng/climbhub-reference/pull/2) 的 `b30e2b26f22f8de57fac5d5f7929c8cec6fbd835`，核得 16 个共同修改路径，包括新增重叠的 web/src/hub.ts。未引入 Agent 实现、V15/V16 或新业务。将 [PR #3](https://github.com/Dirk-Feng/climbhub-reference/pull/3) 留给独立审查。
 
