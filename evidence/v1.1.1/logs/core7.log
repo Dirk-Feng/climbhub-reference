@@ -1,0 +1,287 @@
+Sun Dec 27 10:53:53 UTC 2026
+c77a1b8adab0497465c664ebb7658e2fa11479a9
+CLIMB_INSTANCE=verify111 CLIMB_PORT_BASE=30740 CAPTURE=1 ./demo test --yes
+V1.1 {'project': 'ch11-verify111-3aabf234b659a969', 'port': 30740, 'schema': 'ch11_verify111'} /workspace/lab111/review/.run/verify111
+Python 3.12.14 · /workspace/lab111/review/.run/verify111
+curl curl 8.14.1 (x86_64-pc-linux-gnu) libcurl/8.14.1 OpenSSL/3.5.7 zlib/1.3.1 brotli/1.1.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.64.0 nghttp3/1.8.0 librtmp/2.3 OpenLDAP/2.6.10
+java openjdk version "21.0.13" 2026-10-20
+javac javac 21.0.13
+mvn Apache Maven 3.9.11 (3e54c93a704957b63ee3494413a2b544fd3d825b)
+node v24.22.3
+npm 11.19.1
+docker Docker Compose version v2.40.3
+docker 29.9.2
+Chromium /usr/bin/chromium
++ docker compose -f /workspace/lab111/review/.run/verify111/compose.yaml -p ch11-verify111-3aabf234b659a969 down --volumes
+ Container ch11-verify111-3aabf234b659a969-redis-1  Stopping
+ Container ch11-verify111-3aabf234b659a969-kafka-1  Stopping
+ Container ch11-verify111-3aabf234b659a969-db-1  Stopping
+ Container ch11-verify111-3aabf234b659a969-redis-1  Stopped
+ Container ch11-verify111-3aabf234b659a969-redis-1  Removing
+ Container ch11-verify111-3aabf234b659a969-redis-1  Removed
+ Container ch11-verify111-3aabf234b659a969-db-1  Stopped
+ Container ch11-verify111-3aabf234b659a969-db-1  Removing
+ Container ch11-verify111-3aabf234b659a969-kafka-1  Stopped
+ Container ch11-verify111-3aabf234b659a969-kafka-1  Removing
+ Container ch11-verify111-3aabf234b659a969-kafka-1  Removed
+ Container ch11-verify111-3aabf234b659a969-db-1  Removed
+ Volume ch11-verify111-3aabf234b659a969_reference-events  Removing
+ Volume ch11-verify111-3aabf234b659a969_reference-data  Removing
+ Network ch11-verify111-3aabf234b659a969_default  Removing
+ Volume ch11-verify111-3aabf234b659a969_reference-events  Removed
+ Volume ch11-verify111-3aabf234b659a969_reference-data  Removed
+ Network ch11-verify111-3aabf234b659a969_default  Removed
+Python 3.12.14 · /workspace/lab111/review/.run/verify111
+curl curl 8.14.1 (x86_64-pc-linux-gnu) libcurl/8.14.1 OpenSSL/3.5.7 zlib/1.3.1 brotli/1.1.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.64.0 nghttp3/1.8.0 librtmp/2.3 OpenLDAP/2.6.10
+java openjdk version "21.0.13" 2026-10-20
+javac javac 21.0.13
+mvn Apache Maven 3.9.11 (3e54c93a704957b63ee3494413a2b544fd3d825b)
+node v24.22.3
+npm 11.19.1
+docker Docker Compose version v2.40.3
+docker 29.9.2
+Chromium /usr/bin/chromium
++ docker compose -f /workspace/lab111/review/.run/verify111/compose.yaml -p ch11-verify111-3aabf234b659a969 up -d --wait
+ Network ch11-verify111-3aabf234b659a969_default  Creating
+ Network ch11-verify111-3aabf234b659a969_default  Created
+ Volume ch11-verify111-3aabf234b659a969_reference-events  Creating
+ Volume ch11-verify111-3aabf234b659a969_reference-events  Created
+ Volume ch11-verify111-3aabf234b659a969_reference-data  Creating
+ Volume ch11-verify111-3aabf234b659a969_reference-data  Created
+ Container ch11-verify111-3aabf234b659a969-db-1  Creating
+ Container ch11-verify111-3aabf234b659a969-kafka-1  Creating
+ Container ch11-verify111-3aabf234b659a969-redis-1  Creating
+ Container ch11-verify111-3aabf234b659a969-redis-1  Created
+ Container ch11-verify111-3aabf234b659a969-kafka-1  Created
+ Container ch11-verify111-3aabf234b659a969-db-1  Created
+ Container ch11-verify111-3aabf234b659a969-redis-1  Starting
+ Container ch11-verify111-3aabf234b659a969-kafka-1  Starting
+ Container ch11-verify111-3aabf234b659a969-db-1  Starting
+ Container ch11-verify111-3aabf234b659a969-db-1  Started
+ Container ch11-verify111-3aabf234b659a969-redis-1  Started
+ Container ch11-verify111-3aabf234b659a969-kafka-1  Started
+ Container ch11-verify111-3aabf234b659a969-db-1  Waiting
+ Container ch11-verify111-3aabf234b659a969-redis-1  Waiting
+ Container ch11-verify111-3aabf234b659a969-kafka-1  Waiting
+ Container ch11-verify111-3aabf234b659a969-redis-1  Healthy
+ Container ch11-verify111-3aabf234b659a969-kafka-1  Healthy
+ Container ch11-verify111-3aabf234b659a969-db-1  Healthy
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 infra/caddy.py
++ /workspace/lab111/review/.run/verify111/.run/venv/bin/python -m pip install --disable-pip-version-check -q -r assistant/requirements.txt
++ mvn -B -ntp clean package
+[INFO] Scanning for projects...
+[INFO]
+[INFO] ----------------------< local.climbhub:reference >----------------------
+[INFO] Building reference 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- clean:3.5.0:clean (default-clean) @ reference ---
+[INFO] Deleting /workspace/lab111/review/.run/verify111/target
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ reference ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 18 resources from src/main/resources to target/classes
+[INFO]
+[INFO] --- compiler:3.14.1:compile (default-compile) @ reference ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 44 source files with javac [debug parameters release 21] to target/classes
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ reference ---
+[INFO] skip non existing resourceDirectory /workspace/lab111/review/.run/verify111/src/test/resources
+[INFO]
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ reference ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 16 source files with javac [debug parameters release 21] to target/test-classes
+[INFO]
+[INFO] --- surefire:3.5.5:test (default-test) @ reference ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running hub.security.PurchaseAdmissionTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (/home/agent/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+18:58:50.166 [main] INFO hub.security.AccessPolicy -instance="test" status="429" route="denied" ms="203.943864"- http
+18:58:50.234 [virtual-28] INFO hub.security.AccessPolicy -instance="test" status="200" route="denied" ms="414.530367"- http
+18:58:50.250 [main] INFO hub.security.AccessPolicy -instance="test" status="200" route="denied" ms="5.129946"- http
+18:58:50.860 [main] INFO hub.security.AccessPolicy -instance="test" status="503" route="denied" ms="35.659615"- http
+18:58:50.884 [main] INFO hub.security.AccessPolicy -instance="test" status="200" route="denied" ms="7.085956"- http
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.291 s -- in hub.security.PurchaseAdmissionTest
+[INFO] Running hub.CommerceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.156 s -- in hub.CommerceTest
+[INFO] Running hub.ScheduleTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.386 s -- in hub.ScheduleTest
+[INFO] Running hub.DiagnosticsTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.144 s -- in hub.DiagnosticsTest
+[INFO] Running hub.CommerceAdmissionTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.167 s -- in hub.CommerceAdmissionTest
+[INFO] Running hub.OrderSubmissionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.163 s -- in hub.OrderSubmissionTest
+[INFO] Running hub.VenueCacheTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.017 s -- in hub.VenueCacheTest
+[INFO] Running hub.CommerceRevisionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.235 s -- in hub.CommerceRevisionTest
+[INFO] Running hub.messaging.DeliveryHeaderTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.075 s -- in hub.messaging.DeliveryHeaderTest
+[INFO] Running hub.messaging.BoardWorkersTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.060 s -- in hub.messaging.BoardWorkersTest
+[INFO] Running hub.GuideBridgeTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.633 s -- in hub.GuideBridgeTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 28, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jar:3.4.2:jar (default-jar) @ reference ---
+[INFO] Building jar: /workspace/lab111/review/.run/verify111/target/reference-1.0.0.jar
+[INFO]
+[INFO] --- spring-boot:4.0.5:repackage (repackage) @ reference ---
+[INFO] Replacing main artifact /workspace/lab111/review/.run/verify111/target/reference-1.0.0.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to /workspace/lab111/review/.run/verify111/target/reference-1.0.0.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  55.466 s
+[INFO] Finished at: 2026-12-27T18:59:17+08:00
+[INFO] ------------------------------------------------------------------------
++ npm run build
+
+> build
+> npm run check && vite build
+
+
+> check
+> vue-tsc --noEmit
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 2325 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                           0.51 kB │ gzip:  0.35 kB
+dist/assets/TicketArt-BqEJDQN9.css        0.08 kB │ gzip:  0.10 kB
+dist/assets/Campaigns-uVG-h8jv.css        0.10 kB │ gzip:  0.12 kB
+dist/assets/Messages-CN_V66NV.css         0.16 kB │ gzip:  0.15 kB
+dist/assets/Orders-COf6ZOOy.css           0.22 kB │ gzip:  0.14 kB
+dist/assets/CampaignClock-BoGjBlP8.css    0.26 kB │ gzip:  0.20 kB
+dist/assets/Account-C0FtfdwD.css          0.68 kB │ gzip:  0.32 kB
+dist/assets/Wallet-DN6aMumT.css           0.70 kB │ gzip:  0.33 kB
+dist/assets/Detail-CBER5BD5.css           0.72 kB │ gzip:  0.35 kB
+dist/assets/OfferDetail-BzMw5F1u.css      0.97 kB │ gzip:  0.43 kB
+dist/assets/Operations-CCgcbjJ8.css       1.06 kB │ gzip:  0.47 kB
+dist/assets/Analytics-z26QQyLT.css        1.42 kB │ gzip:  0.63 kB
+dist/assets/Market-aDAdHRG_.css           3.29 kB │ gzip:  1.10 kB
+dist/assets/Chat-iElhOtX3.css             3.81 kB │ gzip:  1.18 kB
+dist/assets/index-DUaQ_Zbi.css           27.56 kB │ gzip:  7.44 kB
+dist/assets/workflow-DPWRMwe6.js          0.29 kB │ gzip:  0.22 kB
+dist/assets/CampaignClock-BddkDXu_.js     1.27 kB │ gzip:  0.80 kB
+dist/assets/Account-D3VSyjhY.js           1.70 kB │ gzip:  0.97 kB
+dist/assets/Messages-DIJe8-KS.js          2.07 kB │ gzip:  1.27 kB
+dist/assets/Orders-VnasPewO.js            3.52 kB │ gzip:  1.68 kB
+dist/assets/OfferDetail-DFPGO-yY.js       4.16 kB │ gzip:  2.14 kB
+dist/assets/Identities--9zM9uOw.js        4.44 kB │ gzip:  2.31 kB
+dist/assets/TicketArt-UDE6nXVr.js         4.65 kB │ gzip:  1.62 kB
+dist/assets/Analytics-DwXOHtzi.js         4.65 kB │ gzip:  2.37 kB
+dist/assets/Market-DyxfONG-.js            4.80 kB │ gzip:  2.20 kB
+dist/assets/Campaigns-DXkmj-tQ.js         5.88 kB │ gzip:  2.65 kB
+dist/assets/Wallet-CdRL7vTY.js            5.96 kB │ gzip:  2.89 kB
+dist/assets/Transactions-Bs27lunS.js      6.01 kB │ gzip:  2.71 kB
+dist/assets/Products-C1uirvNH.js          8.14 kB │ gzip:  3.52 kB
+dist/assets/Detail-D2TRGcP-.js            9.53 kB │ gzip:  3.90 kB
+dist/assets/Operations-nvuGiE2j.js       12.18 kB │ gzip:  5.31 kB
+dist/assets/Chat-DKjeTENZ.js             15.96 kB │ gzip:  6.75 kB
+dist/assets/index-C03j-DES.js           190.31 kB │ gzip: 70.29 kB
+✓ built in 33.60s
+backend 公开查询就绪 12.348s
+30744 启动只读查询超时，重试一次
+Traceback (most recent call last):
+  File "/workspace/lab111/review/.run/verify111/demo", line 144, in prepare_query
+    return json.loads(get(port,path,timeout=20))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/lab111/review/.run/verify111/demo", line 71, in get
+    with LOCAL.open(f'http://127.0.0.1:{port}{path}', timeout=timeout) as response:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/urllib/request.py", line 515, in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/urllib/request.py", line 532, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/urllib/request.py", line 1373, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/urllib/request.py", line 1348, in do_open
+    r = h.getresponse()
+        ^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/client.py", line 1478, in getresponse
+    response.begin()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/client.py", line 343, in begin
+    version, status, reason = self._read_status()
+                              ^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/client.py", line 304, in _read_status
+    line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socket.py", line 720, in readinto
+    return self._sock.recv_into(b)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: timed out
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/lab111/review/.run/verify111/demo", line 439, in <module>
+    main()
+  File "/workspace/lab111/review/.run/verify111/demo", line 398, in main
+    reset()
+  File "/workspace/lab111/review/.run/verify111/demo", line 244, in reset
+    up()
+  File "/workspace/lab111/review/.run/verify111/demo", line 233, in up
+    start(name)
+  File "/workspace/lab111/review/.run/verify111/demo", line 174, in start
+    page=prepare_query(SERVICES[name][0],'/api/public/shops?size=5')
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/lab111/review/.run/verify111/demo", line 147, in prepare_query
+    return json.loads(get(port,path,timeout=20))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/lab111/review/.run/verify111/demo", line 71, in get
+    with LOCAL.open(f'http://127.0.0.1:{port}{path}', timeout=timeout) as response:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/urllib/request.py", line 515, in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/urllib/request.py", line 532, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/urllib/request.py", line 1373, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/urllib/request.py", line 1348, in do_open
+    r = h.getresponse()
+        ^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/client.py", line 1478, in getresponse
+    response.begin()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/client.py", line 343, in begin
+    version, status, reason = self._read_status()
+                              ^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/client.py", line 304, in _read_status
+    line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socket.py", line 720, in readinto
+    return self._sock.recv_into(b)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: timed out
+Sun Dec 27 11:06:53 UTC 2026
+exit=1
