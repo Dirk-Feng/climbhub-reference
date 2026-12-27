@@ -81,3 +81,11 @@ CAPTURE=1 ./demo test --yes
 | [第三次](evidence/v1.1/logs/agent-116-final.json) | 116/116 | 116/116 | 各 212 轮，同一批次全部通过，[退出 0](evidence/v1.1/logs/round-retest.log) |
 
 结果说明固定案例在此提交上可以完整通过，也明确留下时间稳定性问题。仅凭这一组共享主机实验不能确定调度、网关或数据库各占多少。下次应给每一轮而非仅最后一轮保存分段耗时和失败类型，同时控制主机竞争，不能用放宽冻结标准消除红测。
+
+### 8b05f71 三端、库存与整栈
+
+[浏览器及交易操作记录](evidence/v1.1/logs/browser-final.log) 接续 consent、context 和 visibility，按 verify 的原顺序执行 Playwright、独立数据库断言、排班、治理、交易、报价及 market。两种持锁顺序、重复取消、拒绝重试、过期表单、同价变更均通过。[报价请求与状态](evidence/v1.1/browser/revision-final.json) 和控制台共同记录商户与消费者 409、存储故障时没有付款 POST。100 个独立买家成交 10 个，其余售罄，50 个同号请求为 1 成交 49 重放，50 个同人不同号为 1 成交 49 限购。分别从两个实例读取指标，复核[最后一轮三条关联](evidence/v1.1/traces/final.json)。
+
+滚动重启已启动第二节点，第一个节点在 Flyway 建立连接时出现 SocketException，超出连接时间，前段因此退出 1。确认存活节点可用、失败节点已退出后，仅对失败节点重新调用原启动器的 start。保留原数据和相同 jar。[同一测试的后续日志](evidence/v1.1/logs/resume-rolling.log) 包含第一次的异常原因、恢复后的 restart-check、全库 reconcile 和完整 restart_stack，退出 0。重启前后两次都按活动 14、订单 42 核验原号重放。全栈停启后，[13 张表的有序摘要](evidence/v1.1/logs/persistence-final.json) 一致，40 单、40 卡、57 范围、28 到店、14 撤销、32 核销意图、78 事件、78 回执、39 通知。这里验证了显式重试后的恢复能力。启动器不会自动重试该连接异常。
+
+复测的 Java、Python、Web、MySQL 与中间件用同一份 8b05f71 运行代码，整个核心流程没有重置业务库或修改脚本。此后单独运行 [会员容量](evidence/v1.1/logs/member-final.log)，再由 faults 命令重建该隔离环境。性能对照中断和重试详见[容量报告](CAPACITY_REPORT.md)。

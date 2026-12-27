@@ -1,0 +1,39 @@
+{
+  "steps": [
+    {
+      "path": "/api/merchant/1/products",
+      "status": 200,
+      "instance": "21744",
+      "trace": "7e0a8f95-9174-44bc-abe4-87c00e003a9e"
+    },
+    {
+      "storage": "QuotaExceededError",
+      "payments": 0
+    },
+    {
+      "path": "/api/merchant/1/products",
+      "status": 200,
+      "instance": "21740",
+      "trace": "94a9b7fd-647a-4ca7-9bfd-2d228ce2e34c"
+    },
+    {
+      "path": "/api/merchant/1/products",
+      "status": 409,
+      "instance": "21744",
+      "trace": "eef5b33c-1636-4046-8078-a0e04548cb7e"
+    },
+    {
+      "path": "/api/pay",
+      "status": 409,
+      "instance": "21744",
+      "trace": "96257889-8ed7-4ad1-9aaf-9bb00cc7d6e2"
+    },
+    {
+      "path": "/api/merchant/1/products",
+      "status": 200,
+      "instance": "21740",
+      "trace": "ecd1b00d-bc85-48a0-a9a8-e50520784a7a"
+    }
+  ],
+  "sold": 0
+}
