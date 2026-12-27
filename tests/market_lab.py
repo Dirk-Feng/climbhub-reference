@@ -55,10 +55,10 @@ def burst(path, calls, via_proxy=False, *, phase="burst"):
     return rows, elapsed
 
 
-def reconcile(id_):
+def reconcile(id_, *, cursor=None):
     """Only committed transactions exist. The outbox may still be dispatching after this check."""
     assert type(id_) is int
-    row = db(f"""
+    sql = f"""
         SELECT c.stock,c.sold,c.stock-c.sold,COUNT(o.id),COUNT(DISTINCT o.consumer_id),COUNT(k.id),
                COUNT(o.id)-COUNT(k.id),COALESCE(SUM(o.quota_no>c.per_user),0),
                COALESCE(SUM(o.price<>c.price),0),
@@ -72,10 +72,15 @@ def reconcile(id_):
                 ) excessive)
         FROM campaigns c LEFT JOIN orders o ON o.campaign_id=c.id LEFT JOIN cards k ON k.order_id=o.id
         WHERE c.id={id_} GROUP BY c.id
-    """)
+    """
+    if cursor is None:
+        row = db(sql).split()
+    else:
+        cursor.execute(sql)
+        row = cursor.fetchone()
     names = ('stock sold remaining orders buyers cards incomplete overLimitSlots priceMismatch '
              'outbox missingScope duplicateBuyers').split()
-    return dict(zip(names, map(int, row.split()), strict=True))
+    return dict(zip(names, map(int, row), strict=True))
 
 
 def check(state, stock, orders, buyers):
