@@ -11,6 +11,7 @@ from .runner import STRATEGIES, model_env
 
 async def omission(client):
     from assistant.copilot import execute, Turn
+    from assistant.copilot.provider import Reading
 
     q = "杭州明天下午找抱石馆。"
     results = []
@@ -19,6 +20,9 @@ async def omission(client):
 
         async def synthetic(self, messages, output, tools=None):
             """Deliberately seek corroboration independent of extracted intent."""
+            if not tools:
+                return [], Reading(task="search", city="杭州", sport="抱石",
+                                   facilities=[], interests=[], windows=[]), {}
             names = {t["function"]["name"] for t in tools}
             info = json.loads(messages[-1]["content"])
             if "find_gyms" in info["当前缺少"]:
@@ -39,6 +43,7 @@ async def omission(client):
         results.append(dict(
             strategy=strategy, status=trace["status"], shop=data["shopId"],
             selections=selections, offered=[r["tools"] for r in trace["model"]],
+            phases=[r["phase"] for r in trace["model"]], fallback=trace.get("fallback"),
             schemaBytes=trace["schemaBytes"], messageBytes=sum(r["inputBytes"] for r in trace["model"]),
             reviewInAnswer="有效评价" in data["answer"], tools=trace["calls"], ms=trace["ms"],
         ))

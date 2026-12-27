@@ -111,6 +111,31 @@ class JudgeTests(unittest.IsolatedAsyncioTestCase):
         errors, _ = await judge(dict(outcome="empty"), data, snap, 0)
         self.assertFalse(errors)
 
+    async def test_synthetic_provider_isolated(self):
+        from .probe import omission
+
+        venue = dict(id=1, city="杭州", name="虚构馆", status="OPEN", distanceKm=1,
+                     minPrice=88, facilities=[], walls=[dict(
+                         id=1, name="垂壁", style="垂壁", sport="抱石", lastReset=None, status="OPEN"
+                     )])
+
+        async def demo(req):
+            self.assertEqual((req.method, req.url.host), ("GET", "127.0.0.1"))
+            paths = {
+                "/api/public/clock": {"now": "2026-06-10T10:00:00"},
+                "/api/public/shops": [venue],
+                "/api/public/shops/1": venue,
+                "/api/shops/1/reviews": {"groups": []},
+            }
+            return httpx.Response(200, json=paths[req.url.path])
+
+        with patch.dict(os.environ, {}, clear=True):
+            async with httpx.AsyncClient(transport=httpx.MockTransport(demo)) as client:
+                rows = (await omission(client))["rows"]
+        self.assertEqual([r["reviewInAnswer"] for r in rows], [False, True, True])
+        self.assertTrue(all(r["phases"][0] == "understand" and not r["fallback"] for r in rows))
+        self.assertEqual(rows[-1]["selections"], ["find_gyms", "discover", "peer_samples", "confirm_gym"])
+
     async def test_no_shadow_pass(self):
         snap = Snapshot(None)
         snap.start({"wallet": "one"}, 0)
