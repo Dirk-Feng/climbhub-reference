@@ -1,0 +1,15 @@
++ /workspace/scratch/v21-final/.run/venv/bin/python -m assistant.rag build
+{
+  "chunking": "heading",
+  "docs": 48,
+  "chunks": 204,
+  "duplicates": 0,
+  "upserted": 0,
+  "removed": 0,
+  "encoded": 0,
+  "vectors": 0,
+  "model": null,
+  "bytes": 126976,
+  "build_ms": 44.35,
+  "fingerprint": "b204242426bb00e5c0d5059fb5f716539c6c6837f35b412d9a467ca4083de73e"
+}
