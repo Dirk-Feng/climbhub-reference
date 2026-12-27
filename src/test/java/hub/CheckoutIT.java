@@ -36,6 +36,19 @@ class CheckoutIT {
     @MockitoSpyBean Timebox clock;
     @Autowired JdbcClient db;
     @Autowired ConfigurableTransactionManager transactions;
+    @Autowired CommerceCatalog catalog;
+
+    @Test @org.springframework.transaction.annotation.Transactional
+    void experimentalAdmissionOnlySelectsTheMarkedLabCampaign() {
+        assertEquals(CommerceCatalog.Strategy.GUARDED, catalog.strategy(1, true));
+        db.sql("INSERT INTO lab_switches(point) VALUES('PAIR_1')").update();
+        assertEquals(CommerceCatalog.Strategy.PAIRED, catalog.strategy(1, true));
+        assertEquals(CommerceCatalog.Strategy.GUARDED, catalog.strategy(1, false));
+        assertEquals(CommerceCatalog.Strategy.GUARDED, catalog.strategy(2, true));
+        db.sql("UPDATE campaigns SET strategy='DIRECT' WHERE id=1").update();
+        assertEquals(CommerceCatalog.Strategy.DIRECT, catalog.strategy(1, true));
+        assertNull(catalog.strategy(-1, true));
+    }
 
     @Test void upgradeRetainsBalanceAndBackfillsSalesWithoutSendingHistoricalNotices() {
         assertEquals("seed-jiangwan/5/2/1/398/1", db.sql("""

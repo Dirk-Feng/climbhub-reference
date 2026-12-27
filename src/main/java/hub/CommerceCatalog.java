@@ -124,8 +124,19 @@ interface CommerceCatalog {
         """)
     int claim(long id, LocalDateTime now);
 
-    @Select("SELECT strategy='DIRECT' FROM campaigns WHERE id=#{id}")
-    Boolean baseline(long id);
+    enum Strategy { DIRECT, GUARDED, PAIRED }
+
+    // Keep the lab selector in the original single lookup. HTTP cannot select the strategy.
+    @Select("""
+        <script>
+        SELECT CASE WHEN c.strategy='DIRECT' THEN 'DIRECT'
+        <if test="lab">
+          WHEN EXISTS (SELECT 1 FROM lab_switches WHERE point=CONCAT('PAIR_',c.id)) THEN 'PAIRED'
+        </if>
+        ELSE 'GUARDED' END FROM campaigns c WHERE c.id=#{id}
+        </script>
+        """)
+    Strategy strategy(long id, boolean lab);
 
     // This reads a consistent committed snapshot. A request with a receipt *always* enters replay handling.
     @Select("SELECT COUNT(*) " + PROMO_FROM + " WHERE " + PROMO_VISIBLE + """

@@ -59,8 +59,12 @@ class CommerceRedeem {
 
     private Balance lockCard(long shop, Actor actor, Redemption in) {
         checkRequest(in.requestId());
-        var b = store.lockBalance(in.cardId(), actor.orgId());
+        Balance b;
+        try (var ignored = Diagnostics.stage("balance")) {
+            b = store.lockBalance(in.cardId(), actor.orgId());
+        }
         if (b == null) throw new Fault(404, "未找到本主体卡券");
+        Diagnostics.mark("cardlocked");
         // Older clients can omit these immutable identifiers but cannot contradict the card.
         if ((in.memberId() != null && in.memberId() != b.memberId()) ||
                 (in.orderId() != null && in.orderId() != b.orderId()))
