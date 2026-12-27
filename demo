@@ -247,10 +247,33 @@ def verify():
     print('PASS · 端到端验收已完成。测试会留下业务记录，使用 ./demo reset --yes 恢复初始演示。')
 
 
+def v2(command, args):
+    if not Path(PYTHON).exists():
+        run(sys.executable,'-m','venv',str(RUN/'venv'))
+        run(PYTHON,'-m','pip','install','-r','assistant/requirements.txt')
+    if command in ('rag-models','mcp-test','mcp-install'):
+        spec='assistant/rag/requirements.txt' if command=='rag-models' else 'assistant/mcp-requirements.txt'
+        run(PYTHON,'-m','pip','install','--disable-pip-version-check','-q','-r',spec)
+    if command=='mcp-install':
+        return
+    if command.startswith('rag-'):
+        action={'rag-build':'build','rag-models':'models','rag-eval':'evaluate','rag-query':'query'}[command]
+        run(PYTHON,'-m','assistant.rag',action,*args)
+    else:
+        module={'agent-eval':'arena','local-model':'local_model','mcp-test':'mcp_check','mcp':'mcp_server'}[command]
+        # The MCP stdout pipe is reserved for JSON-RPC.
+        os.execv(PYTHON,[PYTHON,'-m','assistant.'+module,*args])
+
+
 def main():
+    extensions={'agent-eval','rag-models','rag-build','rag-eval','rag-query','local-model','mcp-install','mcp-test','mcp'}
+    if sys.argv[1:2] and sys.argv[1] in extensions:
+        if sys.argv[1]=='mcp' and not Path(PYTHON).exists():
+            sys.exit('请先 ./demo mcp-install')
+        return v2(sys.argv[1],sys.argv[2:])
     parser=argparse.ArgumentParser(description=__doc__)
     rebuild={'reset','test','concurrency','perf','faults','eval'}
-    parser.add_argument('command',choices=sorted(rebuild|{'up','down','doctor','status','logs','live'}))
+    parser.add_argument('command',choices=sorted(extensions|rebuild|{'up','down','doctor','status','logs','live'}))
     parser.add_argument('--yes',action='store_true',help='确认清空本参考项目专用卷并重建虚构数据')
     args=parser.parse_args()
     cmd=args.command

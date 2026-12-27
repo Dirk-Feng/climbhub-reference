@@ -70,7 +70,7 @@ def build_context(turn, context, skills, now):
         else m.model_dump(
             mode="json",
             exclude_defaults=True,
-            exclude={"revoked", "opted_in", "pending_card", "feedback"},
+            exclude={"revoked", "opted_in", "pending_card", "feedback", "quoted_total"},
         )
     )
     if context == "selective" and m.task == "knowledge":
@@ -144,8 +144,7 @@ def visible(strategy, allowed, missing, unlocked, ready):
     return names
 
 
-async def local(client, messages, tools, limits):
-    """Use a small constrained decoder even if the server lacks native tool calls."""
+def local_url():
     url = os.getenv("CLIMBHUB_MODEL_URL", "http://127.0.0.1:18748/v1/chat/completions")
     address = urlparse(url)
     if (
@@ -154,6 +153,12 @@ async def local(client, messages, tools, limits):
         or address.username
     ):
         raise Fault("configuration")
+    return url
+
+
+async def local(client, messages, tools, limits):
+    """Use a small constrained decoder even if the server lacks native tool calls."""
+    url = local_url()
     names = [t["function"]["name"] for t in tools]
     schema = {
         "type": "object",

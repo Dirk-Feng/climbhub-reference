@@ -62,6 +62,7 @@ class Summary(Memory):
     total: Money | None = None
     pay: Literal["off", "prefer", "required"] = "off"
     kind: Literal["COUNT", "TIME", "ANY"] = "ANY"
+    quoted_total: int | None = Field(None, ge=0, le=7000000)
     previous_plan: list[Previous] = Field(default_factory=list, max_length=7)
     wall_type: str | None = Field(None, max_length=12)
     ignore: list[Literal["budget", "parking", "wall", "sport"]] = Field(
@@ -329,7 +330,11 @@ def bind(turn, task, now):
         r"(?:改到|换到|改去|城市改为)([一-鿿]{2,5}?)(?:市)?(?=明天|后天|今天|，|。|$)",
         text,
     ):
-        if not re.search("周|时间|星期|下午|上午|晚上|预算|今天|明天|后天", edit[1]):
+        if DATE.search(edit[1]) or re.search(
+            "周|时间|星期|下午|上午|晚上|预算|今天|明天|后天|今早|明早|傍晚|点", edit[1]
+        ):
+            p.city = m.plan.city or p.city
+        else:
             p.city = edit[1]
     elif "杭州" in text:
         p.city = "杭州"
@@ -339,7 +344,7 @@ def bind(turn, task, now):
         not m.plan.city
         and p.city
         and re.search(
-            "练|帮|要|喜欢|稳定|晚上|空|时间|周|日程|训练|想|安排|我的|有空|这次",
+            "练|帮|要|喜欢|稳定|晚上|空|时间|周|日程|训练|想|安排|我的|有空|这次|再查|改成|听说|一家|一次|重查|帮忙",
             p.city,
         )
     ):

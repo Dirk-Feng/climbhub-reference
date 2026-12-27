@@ -21,31 +21,50 @@ def retrieve(text, task, topics, hint):
     focus = " ".join(topics)
     if task in ("joint", "plan"):
         query = hint or focus or "训练 练习 分配多次训练"
-    if (
-        task == "plan"
-        and not focus
-        or (task == "plan" and re.search("脚法|平衡|小脚点|精准|踩点", focus))
+    if task == "plan":
+        # Follow ordered sections in a reviewed lesson. Missing anchors are not
+        # replaced with unrelated nearest neighbours from other disciplines.
+        if re.search("仰角|张力|掉脚", focus):
+            stages = [
+                ("overhang", "脚尖主动发力"),
+                ("overhang", "侧身减少摆动"),
+                ("overhang", "安排练习"),
+            ]
+        elif re.search("读线|分段|冲V", focus) and not re.search(
+            "脚法|平衡|小脚点", focus
+        ):
+            stages = [
+                ("project", "选择目标"),
+                ("project", "拆解难点"),
+                ("project", "把练习带回线路"),
+            ]
+        elif "横移" in focus:
+            stages = [
+                ("traverse", "选对练习空间"),
+                ("traverse", "确定起止点"),
+                ("traverse", "改变脚法任务"),
+            ]
+        else:
+            stages = [
+                ("drill", "第一阶段练精准"),
+                ("drill", "第二阶段练平衡"),
+                ("drill", "第三阶段检验迁移"),
+            ]
+        stages.append(("recovery", "按负荷分开安排"))
+    elif re.search("小脚点|不敢踩|脚尖站不住|精准踩点", query) and not re.search(
+        "不(?:想|要|练).{0,2}小脚点", text
     ):
-        # Retrieve the different stages separately; never infer a drill from a wall name.
-        queries = [
-            ("第一阶段练精准", ["drill"]),
-            ("第二阶段练平衡", ["drill"]),
-            ("第三阶段检验迁移", ["drill"]),
-            ("从稳定V3到尝试V4 拆解难点", ["project"]),
-        ]
-    elif re.search("小脚点|不敢踩|脚尖站不住|精准踩点", query):
-        queries = [
-            ("小脚点 看清受力边", ["tiny"]),
-            ("小脚点 渐进加载", ["tiny"]),
-            ("安静脚 悬停再落脚", ["silent"]),
-            ("缓板 小脚点与平面", ["slab"]),
+        stages = [
+            ("tiny", "看清受力边"),
+            ("tiny", "不敢踩小脚点时渐进加载"),
+            ("silent", "悬停再落脚"),
+            ("tiny", "怎样选训练场地") if task == "joint" else ("slab", "小脚点与平面"),
         ]
     elif task == "joint" and re.search("平衡|脚法|重心", query):
-        queries = [
-            (query, None),
-            ("静态平衡 三点支撑练习", ["balance"]),
-            ("缓板 练习静态平衡", ["slab"]),
-            ("直墙 静态与精准", ["vertical"]),
+        stages = [
+            ("balance", "静态平衡的三点支撑练习"),
+            ("slab", "练习静态平衡"),
+            ("vertical", "静态与精准"),
         ]
     else:
         # Boost a technical noun, avoiding incidental overlap from conversational filler.
@@ -60,11 +79,10 @@ def retrieve(text, task, topics, hint):
                     h for h in hits if h["doc_id"] != related[0]["doc_id"]
                 ]
         return hits[:2]
-    results = {}
-    for q, ids in queries:
-        for item in search(q, k=1, doc_ids=ids):
-            results[item["id"]] = item
-    return list(results.values())
+    results = []
+    for doc, section in stages:
+        results.extend(search(section, k=1, doc_ids=[doc], section=section))
+    return results
 
 
 def teaching(run):
@@ -115,7 +133,8 @@ def schedule(run):
     changes = []
     for i, v in enumerate(run.visits):
         item = v.describe()
-        source = run.citations[i % len(run.citations)] if run.citations else None
+        exercises = [c for c in run.citations if c["doc_id"] != "recovery"]
+        source = exercises[i % len(exercises)] if exercises else None
         item.update(
             topic=source["section"] if source else "自主练习",
             exercise=source["text"]
@@ -143,8 +162,13 @@ def schedule(run):
         changes.append("已复查各日场馆与费用，原时段、场地和支付方式仍可行。")
     if m.previous_plan and len(m.previous_plan) != len(sessions):
         changes.append(f"可行场次由 {len(m.previous_plan)} 调整为 {len(sessions)}。")
-    m.previous_plan = remembered
     total = sum(s["cost"] for s in sessions)
+    if m.previous_plan and m.quoted_total is not None and m.quoted_total != total:
+        changes.append(
+            f"按本轮票价、场次和可用权益重算，新增费用由 {m.quoted_total} 元变为 {total} 元。"
+        )
+    m.quoted_total = total
+    m.previous_plan = remembered
     spare = [
         f.slot.label()
         for f in run.days
@@ -168,6 +192,9 @@ def schedule(run):
     elif run.read_passes:
         body += "已逐日核对票夹，当前方案按单次票计费。"
     body += "\n按入场时间和当前排期估算，不购票、不扣次。墙型来自商家标注，无法保证具体等级线路。"
+    for i, source in enumerate(run.citations, 1):
+        if source["doc_id"] == "recovery":
+            body += f"\n{source['text']} [{i}]"
     if not run.citations:
         body += "\n暂无适用的训练资料，日程只供选馆。"
     return body
