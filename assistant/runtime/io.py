@@ -60,6 +60,7 @@ class Java:
         self.requests = self.retries = 0
         self.reads = []
         self.deadline = float("inf")
+        self._retried_slow_read = False
 
     async def get(self, path, **params):
         headers = {"X-Request-Id": self._turn.traceId}
@@ -115,8 +116,16 @@ class Java:
             except asyncio.CancelledError:
                 read["status"] = "cancelled"
                 raise
-            except (httpx.TimeoutException, asyncio.TimeoutError):
+            except (httpx.TimeoutException, asyncio.TimeoutError) as exc:
                 read["status"] = "timeout"
+                # Only one pre-header public timeout per turn can consume the unused tool budget.
+                # No retries of partial responses, pool timeouts or personal reads on this path.
+                if (not attempt and not self._retried_slow_read and "http" not in read
+                        and isinstance(exc, (httpx.ReadTimeout, asyncio.TimeoutError))
+                        and re.fullmatch(r"public/(clock|shops(/\d+)?)", path)
+                        and deadline - monotonic() >= 0.35):
+                    self._retried_slow_read = True
+                    continue
                 raise Fault("timeout") from None
             except (httpx.HTTPError, Fault) as exc:
                 read["status"] = str(exc) if isinstance(exc, Fault) else "unavailable"

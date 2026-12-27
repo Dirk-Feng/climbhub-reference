@@ -1,0 +1,11 @@
+Sun Dec 27 07:55:55 UTC 2026
+afc93dce1f56c505b9625960950a96fc70a59a59
+CLIMB_INSTANCE=release111 CLIMB_PORT_BASE=28740 CAPTURE=1 bash ../inside -m evidence.agent.round3
+original dynamic [63, 63] {'calls': 91, 'batches': 79, 'decisions': 125, 'httpCalls': 151, 'schemaBytes': 49733, 'messageBytes': 329700, 'toolBytes': 11324, 'turns': 63, 'averageMs': 218.72, 'p95Ms': 478.82}
+original full [63, 63] {'calls': 91, 'batches': 79, 'decisions': 125, 'httpCalls': 151, 'schemaBytes': 223616, 'messageBytes': 329700, 'toolBytes': 11324, 'turns': 63, 'averageMs': 218.72, 'p95Ms': 940.72}
+challenge dynamic [53, 53] {'calls': 69, 'batches': 62, 'decisions': 101, 'httpCalls': 119, 'schemaBytes': 39192, 'messageBytes': 258409, 'toolBytes': 7454, 'turns': 53, 'averageMs': 147.05, 'p95Ms': 382.41}
+challenge full [53, 53] {'calls': 69, 'batches': 62, 'decisions': 101, 'httpCalls': 119, 'schemaBytes': 179606, 'messageBytes': 258409, 'toolBytes': 7454, 'turns': 53, 'averageMs': 140.72, 'p95Ms': 383.86}
+combined dynamic [116, 116] {'calls': 160, 'batches': 141, 'decisions': 226, 'httpCalls': 270, 'schemaBytes': 88925, 'messageBytes': 588109, 'toolBytes': 18778, 'turns': 116, 'averageMs': 185.97, 'p95Ms': 452.17}
+combined full [116, 116] {'calls': 160, 'batches': 141, 'decisions': 226, 'httpCalls': 270, 'schemaBytes': 403222, 'messageBytes': 588109, 'toolBytes': 18778, 'turns': 116, 'averageMs': 183.08, 'p95Ms': 615.6}
+Sun Dec 27 07:58:40 UTC 2026
+exit=0

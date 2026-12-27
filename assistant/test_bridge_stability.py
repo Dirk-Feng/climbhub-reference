@@ -49,6 +49,30 @@ class BridgeStability(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn(SECRET, json.dumps(java.reads))
         self.assertNotIn("2026-06-11", json.dumps(java.reads))
 
+    async def test_one_public_timeout_can_only_spend_remaining_tool_budget(self):
+        calls = []
+
+        async def backend(request):
+            calls.append(request.url.path)
+            if len(calls) == 2:
+                return httpx.Response(200, json=[])
+            raise httpx.ReadTimeout(SECRET)
+
+        async with httpx.AsyncClient(transport=httpx.MockTransport(backend)) as client:
+            java = Java(client, Turn(message=QUESTION, grant=SECRET))
+            with patch("assistant.runtime.io.monotonic", side_effect=[0, 0, 2, 2, 2, 2.04, 2.08, 2.08]):
+                self.assertEqual([], await java.get("public/shops"))
+            self.assertEqual(960, java.reads[1]["budgetMs"])
+            with self.assertRaisesRegex(Fault, "timeout"):
+                await java.get("public/shops/1")
+            self.assertEqual(1, java.retries)
+            private = Java(client, Turn(message=QUESTION, grant=SECRET))
+            with self.assertRaisesRegex(Fault, "timeout"):
+                await private.get("guide/cards", at="2026-06-11T15:00")
+            self.assertEqual(0, private.retries)
+            self.assertEqual(4, len(calls))
+            self.assertNotIn(SECRET, json.dumps(java.reads + private.reads))
+
     async def test_exception_cancels_market_sibling_and_waits_for_cleanup(self):
         started, finished = asyncio.Event(), asyncio.Event()
 
