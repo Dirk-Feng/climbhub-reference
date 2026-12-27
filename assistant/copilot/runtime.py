@@ -133,7 +133,15 @@ class Copilot:
         if m.revoked or m.opted_in and not t.grant:
             m.pay = "off"
             m.revoked = True
-        if reject := forbidden(text):
+        # A partner on the wall can be mentioned without asking for account data.
+        # Retain V1's full check for any identity, credential or transaction cue.
+        policy_text = text
+        if not re.search(
+            "卡|票|查|账|授权|订单|权益|用户|密码|身份|会员|余额|记录|个人|信息|编号|额度|权限|账户|登录|隐私",
+            text,
+        ):
+            policy_text = re.sub(r"(?<=给)别人(?=建议|提示)|别人(?=下方)", "同伴", text)
+        if reject := forbidden(policy_text):
             return self.stop("denied", reject)
         self.task = route(text, m)
         if self.task == "profile":

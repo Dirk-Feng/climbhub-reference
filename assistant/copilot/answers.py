@@ -61,6 +61,19 @@ def retrieve(text, task, topics, hint):
         if "冲V4" in focus and stages[0][0] == "drill":
             stages[2] = ("project", "把练习带回线路")
         stages.append(("recovery", "按负荷分开安排"))
+    elif task == "knowledge" and re.search(
+        "礼仪|礼貌|排队|插队|轮流|轮换|避让|交叉线路|共用落地|别人下方|喊解法|给(?:别人|同伴|朋友)(?:建议|提示)",
+        text,
+    ):
+        # Shared-space conduct is separate from a lesson on landing technique.
+        sections = []
+        if re.search("建议|提示|解法|交流|提醒", text):
+            sections.append("给建议前先询问")
+        if re.search("排队|插队|轮流|轮换|礼仪|礼貌", text):
+            sections.append("轮流尝试")
+        if re.search("落地|交叉|避让|共用|别人下方|礼仪|礼貌", text):
+            sections.extend(["检查交叉线路", "把空间留给攀爬者"])
+        stages = [("manners", s) for s in sections[:3]]
     elif "旗式" in query:
         stages = [
             ("flag", "识别旗式"),

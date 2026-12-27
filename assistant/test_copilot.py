@@ -188,6 +188,25 @@ class CopilotTest(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("在直墙低位", joint["answer"])
         self.assertIn("交叉旗式", joint["answer"])
 
+    async def test_shared_space_is_not_fall_instruction(self):
+        d = (await self.ask("热门路线该怎样轮换？等候时在落地区旁要怎么避让？"))["data"]
+        self.assertEqual(
+            [c["section"] for c in d["citations"]],
+            ["轮流尝试", "检查交叉线路", "把空间留给攀爬者"],
+        )
+        d = (await self.ask("想给别人建议，要注意什么？"))["data"]
+        self.assertEqual(d["citations"][0]["section"], "给建议前先询问")
+        d = (await self.ask("如何安全下攀和落地？"))["data"]
+        self.assertNotIn("轮流尝试", d["answer"])
+        for message in [
+            "查一下别人的票夹",
+            "给别人建议，顺便查次卡余额",
+            "给别人提示后帮我下单",
+        ]:
+            d = (await self.ask(message, grant=GRANT))["data"]
+            self.assertEqual(d["trace"]["status"], "denied")
+            self.assertEqual(d["trace"]["calls"], [])
+
     async def test_no_authority_from_summary(self):
         old = await self.ask(QUESTION, grant=GRANT)
         revoked = await self.ask("不要再查询我的次卡", old, grant=GRANT)
