@@ -32,13 +32,13 @@ def metadata():
     revision=subprocess.run(['git','rev-parse','HEAD'],capture_output=True,text=True,cwd=ROOT)
     digest=hashlib.sha256()
     for glob in ['experiments/*.py','experiments/*.sql','src/main/**/*.java','src/main/**/*.properties',
-                 'src/main/**/*.sql','pom.xml','tests/market_lab.py','demo','infra/Caddyfile','compose.yaml']:
+                 'src/main/**/*.sql','pom.xml','tests/market_lab.py','tests/http_sample.py','demo','infra/Caddyfile','infra/Caddyfile.v11','compose.yaml']:
         for f in sorted(ROOT.glob(glob)):
             digest.update(f.read_bytes())
     return dict(version=revision.stdout.strip() or 'archive',sha256=digest.hexdigest(),platform=platform.platform(),
                 python=platform.python_version(),at=datetime.now(timezone.utc).isoformat(),
                 host_cpus=os.cpu_count(),cgroup_cpu=read('cpu.max'),cgroup_memory=read('memory.max'),
-                java='2 x JDK21 -Xmx512m -XX:ActiveProcessorCount=3',mysql=db('SELECT VERSION()'))
+                java='2 x JDK21 '+('custom flags' if 'JAVA_TOOL_OPTIONS' in os.environ else '-XX:ActiveProcessorCount=2 -Xmx512m -XX:TieredStopAtLevel=1'),mysql=db('SELECT VERSION()'))
 
 def usage():
     cpu=dict(line.split() for line in (read('cpu.stat') or '').splitlines())

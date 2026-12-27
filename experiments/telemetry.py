@@ -40,7 +40,13 @@ def proc(pid):
 
 def host(pids):
     row=dict(at=micros(),cpu={k:int(v) for k,v in (s.split() for s in (read('cpu.stat') or '').splitlines())},
-             process={},rssBytes=usage()['memory_bytes'])
+             process={},cgroupBytes=usage()['memory_bytes'])
+    try:
+        # All guest vCPUs, not the application alone. Keep steal separate from cgroup throttling.
+        line=Path('/proc/stat').read_text().splitlines()[0].split()
+        row['cpuTicks']=dict(zip(('user','nice','system','idle','iowait','irq','softirq','steal'),map(int,line[1:9])))
+    except (OSError,IndexError,ValueError):
+        pass
     for name,pid in pids.items():
         try:
             row['process'][name]=proc(pid)

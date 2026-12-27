@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Local-only supervisor for this checkout. Requires Python 3.11+."""
 import argparse
+from datetime import datetime, timedelta
+from urllib.parse import urlencode
 import hashlib
 import json
 import os
@@ -136,14 +138,25 @@ def ensure_free():
                 raise SystemExit(f'端口 {port} 已被占用，未接管外部进程。请检查 ./demo status')
 
 
-def start(name):
+def prepare_query(port, path):
+    # One repeat for a read-only startup timeout. Keep the first failure visible.
+    try:
+        return json.loads(get(port,path,timeout=20))
+    except TimeoutError:
+        print(port,'启动只读查询超时，重试一次',flush=True)
+        return json.loads(get(port,path,timeout=20))
+
+
+def start(name, *, retry_connection=True):
     cmd = SERVICES[name][2]
     log = RUN/(name+'.log')
     env = os.environ.copy()
     env.update(CLIMB_DEMO_LOGIN='true',CLIMBHUB_JAVA_URL=GATEWAY+'/api/',CLIMBHUB_GATEWAY=GATEWAY,
                XDG_CONFIG_HOME=str(RUN/'config'),XDG_DATA_HOME=str(RUN/'data'))
     if name.startswith('backend'):
-        env.setdefault('JAVA_TOOL_OPTIONS','-XX:ActiveProcessorCount=3 -Xmx512m')
+        # Local demo shares its CPU budget with a second JVM, Docker and the request driver.
+        env.setdefault('JAVA_TOOL_OPTIONS','-XX:ActiveProcessorCount=2 -Xmx512m -XX:TieredStopAtLevel=1'
+                       +f' -Xlog:gc,safepoint:file=.run/{name}-gc.log:utctime,uptimemillis:filecount=3,filesize=4M')
     if name!='assistant':
         env = {k:v for k,v in env.items() if not k.startswith('CLIMBHUB_MODEL_')}
     with log.open('w') as f:
@@ -158,13 +171,44 @@ def start(name):
                 # The SQL ping alone does not initialize MyBatis mappings, Redis or JSON serializers.
                 # Boot readiness must include a real public query before the guide's bounded first read.
                 begin=time.monotonic()
-                page=json.loads(get(SERVICES[name][0],'/api/public/shops?size=5',timeout=20))
+                page=prepare_query(SERVICES[name][0],'/api/public/shops?size=5')
                 if not isinstance(page,list):
                     raise SystemExit(name+' 公开查询未就绪')
                 print(f'{name} 公开查询就绪 {time.monotonic()-begin:.3f}s',flush=True)
             return
         time.sleep(.5)
+    # Retry only a terminated startup process with a positively identified transient DB error.
+    # Never repeat migrations on validation errors, in-flight business requests or a live JVM.
+    if name.startswith('backend') and retry_connection and p.poll() is not None:
+        raw=log.read_text(errors='replace')
+        if ('FlywaySqlUnableToConnectToDbException' in raw and
+                ('Communications link failure' in raw or 'SQLTransientConnectionException' in raw)):
+            previous=log.with_suffix('.connect-failed.log')
+            log.replace(previous)
+            print(name,'启动时数据库连接失败，保留日志并在两秒后重启一次',previous,flush=True)
+            time.sleep(2)
+            return start(name,retry_connection=False)
     raise SystemExit(f'{name} 未就绪，请检查 {log}')
+
+
+def prepare_reads():
+    # Read-only readiness. Do not issue a guide grant, run a model or warm any frozen answer.
+    for node in ('backend','backend2'):
+        port=SERVICES[node][0]
+        then=time.monotonic()
+        today=datetime.fromisoformat(json.loads(get(port,'/api/public/clock'))['now'])
+        at=(today+timedelta(days=1)).replace(hour=15,minute=0,second=0,microsecond=0)
+        window=dict(at=at.isoformat(timespec='minutes'),until=(at+timedelta(hours=1)).isoformat(timespec='minutes'))
+        page=prepare_query(port,'/api/public/shops?'+urlencode(dict(window,page=1,size=26)))
+        if not isinstance(page,list):
+            raise SystemExit('找馆摘要未就绪')
+        if page:
+            path='/api/public/shops/'+str(page[0]['id'])+'?'+urlencode(dict(window,summary='true'))
+            if prepare_query(port,path)['id']!=page[0]['id']:
+                raise SystemExit('找馆详情未就绪')
+        print(node,'日历和摘要读取就绪',round(time.monotonic()-then,3),'s',flush=True)
+    for _ in range(2):
+        prepare_query(18749,'/api/public/shops?page=1&size=5')
 
 
 def up():
@@ -187,6 +231,7 @@ def up():
     run('npm','run','build',cwd=WEB)
     for name in SERVICES:
         start(name)
+    prepare_reads()
     if not status():
         raise SystemExit(1)
 
@@ -223,6 +268,7 @@ def concurrency(capture=False):
     run(PYTHON,'tests/market.py')
     if capture:
         run(sys.executable,'evidence/verification/observe.py')
+    run(PYTHON,'tests/redeem_recovery.py')
     for name in ('backend2','backend'):
         stop([name])
         start(name)
@@ -236,13 +282,17 @@ def restart_stack():
     run(*COMPOSE,'up','-d','--wait')
     for name in SERVICES:
         start(name)
+    prepare_reads()
     if not status():
         raise SystemExit('整栈重启未就绪')
     run(sys.executable,'tests/persistence.py','after')
     run(PYTHON,'tests/market.py','--restart-check')
+    run(sys.executable,'tests/reconcile.py')
 
 
 def verify():
+    run(sys.executable,'-m','unittest','discover','-s','tests','-p','test_http_sample.py')
+    run(sys.executable,'-m','unittest','discover','-s','experiments','-p','test_gateway.py')
     run('mvn','-B','-ntp','failsafe:integration-test','failsafe:verify')
     verify_offline()
     run(sys.executable,'tests/visibility.py')
@@ -261,7 +311,7 @@ def verify():
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    rebuild={'reset','test','concurrency','perf','faults','eval','soak'}
+    rebuild={'reset','test','concurrency','perf','faults','eval','soak','gateway','levels','contention'}
     parser.add_argument('command',choices=sorted(rebuild|{'up','down','doctor','status','logs','live'}))
     parser.add_argument('--yes',action='store_true',help='确认清空本参考项目专用卷并重建虚构数据')
     args=parser.parse_args()
@@ -295,7 +345,7 @@ def main():
         if not __debug__ or os.getenv('PYTHONOPTIMIZE'):
             parser.error('请启用 Python 断言')
         doctor()
-        os.environ['CLIMB_LAB']='true' if cmd in ('faults','perf','soak') else 'false'
+        os.environ['CLIMB_LAB']='true' if cmd in ('faults','perf','soak','levels','gateway','contention') else 'false'
         if cmd!='reset':
             os.environ.update(CLIMB_TIME='2026-06-10T10:00',CLIMBHUB_MODEL_MODE='offline',
                               CLIMBHUB_JAVA_URL=GATEWAY+'/api/',CLIMB_CACHE_ENABLED='true')
@@ -306,10 +356,17 @@ def main():
             verify_offline()
         elif cmd=='concurrency':
             concurrency()
-        elif cmd in ('perf','faults','soak'):
+        elif cmd in ('perf','faults','soak','levels','gateway','contention'):
             run(PYTHON,'-m','pip','install','-q','-r','experiments/requirements.txt')
-            if cmd=='soak':
-                run(PYTHON,'experiments/soak.py')
+            if cmd in ('soak','levels','contention','gateway'):
+                script='soak' if cmd=='levels' else cmd
+                try:
+                    run(PYTHON,'experiments/'+script+'.py',*(['--levels'] if cmd=='levels' else []))
+                finally:
+                    # Keep a failed driver exit nonzero and independently verify the original database.
+                    run(sys.executable,'tests/reconcile.py')
+                print('已完成隔离实验，结果位于 evidence/performance。请用 ./demo up 退出实验模式。')
+                return
             elif cmd=='perf':
                 with (RUN/'discovery-after.json').open('w') as out:
                     sp.run([PYTHON,'tests/discovery_capacity.py','--variant','after'],stdout=out,check=True)
