@@ -65,3 +65,19 @@ CAPTURE=1 ./demo test --yes
 - 77724f4 修订支付存储异常。不能持久保存编号时先提示用户，不发送请求，也不创建假的未决状态。浏览器用存储配额错误模拟这种环境。
 - cca2fa9 与 464b25d 补充查询计划、修正实验指纹和聚合口径，把会员到店页的宽表关联放到游标限页之后。较早的 c.json 保留原驱动元数据，源版本以同一轮控制台的 git rev-parse 为准。
 - 8b05f71 加入认证前的抢购保护，见[入口瓶颈](CAPACITY_REPORT.md#抢购入口为何需要提前保护)。新克隆取此完整提交 `8b05f7175a2065953b12b6007544f8801c406068`，Maven 和工具链参数与首轮相同。两个实例启动后[18 个版本的空库迁移和第二节点核对](evidence/v1.1/logs/final-start.jsonl)符合预期。新验收的 [Java 测试方法和耗时](evidence/v1.1/logs/java-final.json) 包含 24 个单元测试及 20 个真实 MySQL 集成测试，跳过 0。Checkout 5、Migration 1、Messaging 8、Security 6。
+
+### 8b05f71 分段复测与间歇性超时
+
+此检查点的单条 test 命令没有全程返回 0。保留原失败、同一工作副本后续逐段运行的前后顺序与退出码。没有清库或跳过失败用例，业务与测试代码、时限、断言均未在过程中修改。日志里的 /workspace/scratch 路径表示本机续跑脚本，只用于设置相同的实例、记录命令及调用启动器原有步骤。复现整套流程时从本页顶部的标准 test 命令开始。
+
+1. [首次完整命令](evidence/v1.1/logs/finalcore.log) 从空目录编译到 46 个 Python 单测均通过。首次 smoke 的 find_gyms 用时 2,026.39 ms，触发 [io.py 的两秒保护](assistant/runtime/io.py)，助手告知未核实，命令退出 1。
+2. [同栈从 verify_offline 开始](evidence/v1.1/logs/finalresume.log)，46 个单测和 smoke 重跑通过。找馆 378.11 ms，确认 372.09 ms。联动回归和[原题](evidence/v1.1/logs/agent-63-final.json)两种策略各 63/63，早期 baseline 26/57。随后完整扩展测试未通过。
+3. 直接执行 `python -m evidence.agent.round3` 的相同入口，两次均为全量 116 题 × 两种策略。确认同时通过后，再用原 consent 和 context 模块，校验输出可解析并继续浏览器。相对 757559f 的 cases.py、challenge.py、evaluate.py、round3.py 没有评分逻辑变更。运行时只渲染本机实例号和端口。
+
+| 扩展集 | dynamic | full | 复核 |
+|---|---:|---:|---|
+| [第一次](evidence/v1.1/logs/agent-115.json) | 115/116 | 116/116 | hypothesis 的第一轮 2,673.96 ms，没有工具返回字节，后续失去条件并要求补充。该行只保存首轮计数，不能从末轮推断确切异常 |
+| [第二次](evidence/v1.1/logs/agent-retry.json) | 116/116 | 115/116 | partial-window 超时，3,443.13 ms，[退出 1](evidence/v1.1/logs/round-again.log) |
+| [第三次](evidence/v1.1/logs/agent-116-final.json) | 116/116 | 116/116 | 各 212 轮，同一批次全部通过，[退出 0](evidence/v1.1/logs/round-retest.log) |
+
+结果说明固定案例在此提交上可以完整通过，也明确留下时间稳定性问题。仅凭这一组共享主机实验不能确定调度、网关或数据库各占多少。下次应给每一轮而非仅最后一轮保存分段耗时和失败类型，同时控制主机竞争，不能用放宽冻结标准消除红测。

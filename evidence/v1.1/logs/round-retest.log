@@ -1,0 +1,11 @@
+Sun Dec 27 05:05:26 UTC 2026
+8b05f7175a2065953b12b6007544f8801c406068
+CLIMB_INSTANCE=final11 CLIMB_PORT_BASE=21740 CAPTURE=1 .run/venv/bin/python -m evidence.agent.round3
+original dynamic [63, 63] {'calls': 91, 'batches': 79, 'decisions': 125, 'httpCalls': 151, 'schemaBytes': 49733, 'messageBytes': 329700, 'toolBytes': 11324, 'turns': 63, 'averageMs': 99.41, 'p95Ms': 282.81}
+original full [63, 63] {'calls': 91, 'batches': 79, 'decisions': 125, 'httpCalls': 151, 'schemaBytes': 223616, 'messageBytes': 329700, 'toolBytes': 11324, 'turns': 63, 'averageMs': 113.03, 'p95Ms': 247.03}
+challenge dynamic [53, 53] {'calls': 69, 'batches': 62, 'decisions': 101, 'httpCalls': 119, 'schemaBytes': 39192, 'messageBytes': 258409, 'toolBytes': 7454, 'turns': 53, 'averageMs': 183.13, 'p95Ms': 491.96}
+challenge full [53, 53] {'calls': 69, 'batches': 62, 'decisions': 101, 'httpCalls': 119, 'schemaBytes': 179606, 'messageBytes': 258409, 'toolBytes': 7454, 'turns': 53, 'averageMs': 204.01, 'p95Ms': 628.63}
+combined dynamic [116, 116] {'calls': 160, 'batches': 141, 'decisions': 226, 'httpCalls': 270, 'schemaBytes': 88925, 'messageBytes': 588109, 'toolBytes': 18778, 'turns': 116, 'averageMs': 137.66, 'p95Ms': 397.08}
+combined full [116, 116] {'calls': 160, 'batches': 141, 'decisions': 226, 'httpCalls': 270, 'schemaBytes': 403222, 'messageBytes': 588109, 'toolBytes': 18778, 'turns': 116, 'averageMs': 154.6, 'p95Ms': 542.69}
+Sun Dec 27 05:07:52 UTC 2026
+exit=0
