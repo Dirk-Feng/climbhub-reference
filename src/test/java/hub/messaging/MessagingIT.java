@@ -1,6 +1,9 @@
 package hub.messaging;
 
 import hub.Auth;
+import java.util.concurrent.*;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +34,7 @@ class MessagingIT {
     @Autowired MockMvc mvc;
     @Autowired JdbcClient db;
     @Autowired EventStore store;
+    @Autowired PlatformTransactionManager tx;
     @Autowired MeterRegistry meters;
     String platform;
     @BeforeEach void seed() {
@@ -51,6 +55,7 @@ class MessagingIT {
         db.sql("INSERT INTO daily_sales VALUES(1,'2026-06-10',111,9768)").update();
     }
     @AfterEach void clear() {
+        db.sql("DELETE FROM audit WHERE action='REPORT_REBUILD'").update();
         db.sql("DELETE FROM event_receipts").update();
         db.sql("DELETE FROM sale_events").update();
         db.sql("DELETE FROM orders WHERE id>1").update();
@@ -135,5 +140,75 @@ class MessagingIT {
         for (String invalid : new String[]{"status=OTHER","kind=BAD","size=101","page=0","from=2026-01-02&to=2026-01-01"})
             mvc.perform(get("/api/platform/events?"+invalid).header("Authorization",platform))
                 .andExpect(status().isBadRequest());
+    }
+
+    private static final String REPORT="/api/platform/reports/1/";
+    private static final String DATE="?day=2026-06-10";
+
+    @Test void rebuildSeparatesBacklogAndRetainsHistoricalSales() throws Exception {
+        db.sql("UPDATE daily_sales SET n=7, amount=9 WHERE shop_id=1").update();
+        mvc.perform(get(REPORT+"check"+DATE).header("Authorization",platform))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.consistent").value(false))
+            .andExpect(jsonPath("$.sales.orders").value(112))
+            .andExpect(jsonPath("$.deferred.orders").value(1))
+            .andExpect(jsonPath("$.expected.amount").value(9768));
+        mvc.perform(post(REPORT+"rebuild"+DATE).header("Authorization",platform))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.consistent").value(true))
+            .andExpect(jsonPath("$.before.amount").value(9))
+            .andExpect(jsonPath("$.after.amount").value(9768));
+        assertEquals(1, db.sql("SELECT COUNT(*) FROM audit WHERE action='REPORT_REBUILD'").query(Integer.class).single());
+        mvc.perform(post("/api/platform/reports/2/rebuild?day=2026-06-09").header("Authorization",platform))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.after.amount").value(398))
+            .andExpect(jsonPath("$.deferred.orders").value(0));
+        String token=Auth.secret(32);
+        db.sql("INSERT INTO sessions VALUES(?,101,UTC_TIMESTAMP()+INTERVAL 1 HOUR)").param(Auth.digest(token)).update();
+        mvc.perform(post(REPORT+"rebuild"+DATE).header("Authorization","Bearer "+token))
+            .andExpect(status().isForbidden());
+    }
+
+    @Test void inFlightReportAndNewOrderCanCommitAlongsideRebuild() throws Exception {
+        db.sql("DELETE FROM daily_sales WHERE shop_id=1").update();
+        var lockHeld = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        var transactions = new TransactionTemplate(tx);
+        try (var workers=Executors.newVirtualThreadPerTaskExecutor()) {
+            // Keep the rebuild transaction open after rewriting the daily row. New orders can
+            // commit. Consumers waiting on that row must each add exactly one amount afterwards.
+            var rebuild = workers.submit(() -> transactions.executeWithoutResult(status -> {
+                try {
+                    mvc.perform(post(REPORT+"rebuild"+DATE).header("Authorization",platform))
+                        .andExpect(status().isOk()).andExpect(jsonPath("$.after.orders").value(111));
+                    lockHeld.countDown();
+                    assertTrue(release.await(30,TimeUnit.SECONDS));
+                } catch (Exception e) {
+                    throw new AssertionError(e);
+                }
+            }));
+            try {
+                assertTrue(lockHeld.await(20,TimeUnit.SECONDS));
+                transactions.executeWithoutResult(status -> {
+                    db.sql("""
+                        INSERT INTO orders(id,member_id,consumer_id,request_id,product_id,shop_id,name,type,price,uses,days,purchased_at)
+                        VALUES(114,1,101,'new-order',1,1,'测试','SINGLE',88,1,1,'2026-06-10 10:01:00')
+                        """).update();
+                    store.enqueue(114,"new-order");
+                });
+                long newer=db.sql("SELECT id FROM sale_events WHERE order_id=114 AND kind='REPORT'").query(Long.class).single();
+                var first=workers.submit(() -> store.apply(2,"REPORT"));
+                var second=workers.submit(() -> store.apply(newer,"REPORT"));
+                assertThrows(TimeoutException.class,() -> first.get(250,TimeUnit.MILLISECONDS));
+                release.countDown();
+                rebuild.get(20,TimeUnit.SECONDS);
+                first.get(20,TimeUnit.SECONDS);
+                second.get(20,TimeUnit.SECONDS);
+                store.apply(newer,"REPORT");
+                mvc.perform(get(REPORT+"check"+DATE).header("Authorization",platform))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.consistent").value(true))
+                    .andExpect(jsonPath("$.after.orders").value(113))
+                    .andExpect(jsonPath("$.after.amount").value(9944));
+            } finally {
+                release.countDown();
+            }
+        }
     }
 }

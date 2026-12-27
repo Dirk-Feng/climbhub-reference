@@ -16,10 +16,12 @@ class EventConsole {
     private final Auth auth;
     private final Projections views;
     private final EventBoard board;
-    EventConsole(Auth auth,Projections views,EventBoard board) {
+    private final ReportRecovery recovery;
+    EventConsole(Auth auth,Projections views,EventBoard board,ReportRecovery recovery) {
         this.auth=auth;
         this.views=views;
         this.board=board;
+        this.recovery=recovery;
     }
 
     @GetMapping("/notifications")
@@ -55,6 +57,14 @@ class EventConsole {
     @PostMapping("/platform/events/{id}/replay")
     Map<String,Boolean> replay(@PathVariable long id) {
         views.replay(id);return Map.of("ok",true);
+    }
+    @GetMapping("/platform/reports/{shop}/check")
+    ReportRecovery.Comparison check(@PathVariable long shop,@RequestParam LocalDate day) {
+        return recovery.check(shop,day);
+    }
+    @PostMapping("/platform/reports/{shop}/rebuild")
+    ReportRecovery.Comparison rebuild(@PathVariable long shop,@RequestParam LocalDate day) {
+        return recovery.rebuild(shop,day);
     }
     @GetMapping("/platform/metrics")
     Projections.Metrics metrics() {

@@ -4,6 +4,7 @@ import {Activity,AlertTriangle,Bell,CheckCircle,Clock,Database,RefreshCw,RotateC
 import {api,busy,dialog,go,show,submit,time,useQuery} from '../hub'
 import {priceText} from '../market/types'
 import Modal from '../Modal.vue'
+import ReportRepair from './ReportRepair.vue'
 import PageHeading from '../PageHeading.vue'
 import QueryState from '../QueryState.vue'
 
@@ -120,6 +121,7 @@ function replay() {
         <h3>{{impact.reportOrders}} 笔 · {{priceText(impact.reportAmount)}}</h3>
       </div>
     </div>
+    <ReportRepair :key="impact.orderId" :day="impact.day" :shop-id="impact.shopId" :shop-name="impact.shopName" @rebuilt="reload"/>
     <a class="drill" :href="'#transactions/shop/'+impact.shopId">查询该店全部交易 →</a>
   </section>
   <QueryState v-else-if="data&&orderId" empty="未查到该订单，请核对编号"/>
