@@ -23,7 +23,7 @@ def parallel(*requests):
 
 
 def pay(product=1, price=88, request=None, status=200):
-    return api('/pay', dict(productId=product, price=price, requestId=request or key()), user, status)
+    return api('/pay', dict(productId=product, price=price, revision=1, requestId=request or key()), user, status)
 
 
 def wallet_card(card):
@@ -243,11 +243,21 @@ def change_at_checkout():
         merchant(2, 'products', offer | dict(shopIds=bad, price=120), 403)
         original = next(p for p in merchant(2, 'products') if p['id'] == offer['id'])
         assert original == offer, (bad, original)
-    changed = merchant(2, 'products', offer | dict(shopIds=[2], uses=3))
+    merchant(2, 'products', {k:v for k,v in offer.items() if k != 'revision'}, 400)
+    confirmed = dict(productId=offer['id'], price=offer['price'], requestId=key(), revision=offer['revision'])
+    original = api('/pay', confirmed, user)
+    changed = merchant(2, 'products', offer | dict(shopIds=[2], uses=3, days=6))
     assert changed['revision'] == offer['revision'] + 1
     merchant(2, 'products', offer, 409)
     attempt = dict(productId=offer['id'], price=offer['price'], requestId=key(), revision=offer['revision'])
     api('/pay', attempt, user, 409)
+    api('/pay', {k:v for k,v in attempt.items() if k != 'revision'}, user, 400)
+    for replay in (confirmed, {k:v for k,v in confirmed.items() if k != 'revision'}):
+        fetched = api('/pay', replay, user)
+        assert fetched['replay'] and fetched['card'] == original['card']
+        assert fetched['card']['shopIds'] == [1,2] and fetched['card']['days'] == 8 and fetched['card']['uses'] == 4
+    for _ in range(4):
+        verify(2, original['card']['id'])
     assert db("SELECT COUNT(*) FROM orders WHERE request_id='%s'" % attempt['requestId']) == '0'
     merchant(2, 'products', changed | dict(enabled=False))
     print('PASS same-price change of scope and uses rejects stale web checkout and update')

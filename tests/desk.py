@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def buy(token):
-    return api('/pay', dict(productId=2, price=368, requestId=key()), token)['card']
+    return api('/pay', dict(productId=2, price=368, revision=1, requestId=key()), token)['card']
 
 
 def collision():

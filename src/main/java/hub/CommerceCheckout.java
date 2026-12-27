@@ -58,7 +58,8 @@ class CommerceCheckout {
         var product = catalog.ordinary(in.productId());
         if (product == null) throw new Fault(404, "该票卡暂不可购买");
         if (product.price() != in.price()) throw new Fault(409, "票价已变化，请刷新后重新确认");
-        if (in.revision() != null && product.revision() != in.revision()) throw new Fault(409, "权益已变化，请刷新后重新确认");
+        Fault.check(in.revision() != null, "缺少商品版本，请刷新后重新确认权益");
+        if (product.revision() != in.revision()) throw new Fault(409, "权益已变化，请刷新后重新确认");
         if (catalog.sell(product.id()) != 1) throw soldOut();
         return issue(buyer, product, in.requestId(), product.price(), clock.now(), null, null);
     }

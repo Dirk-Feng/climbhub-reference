@@ -99,6 +99,19 @@ export async function pay() {
     }
   } finally {busy.value=false}
 }
+export async function refreshTerms() {
+  const current=selection.value, buyer=actor.value
+  if(!current||current.campaign||busy.value||!ready.value)return
+  busy.value=true
+  try{
+    const item=await api<PublicItem>('/public/products/'+current.item.id)
+    if(actor.value!==buyer)return
+    if(item.remaining===0)throw new Error('票卡已售罄')
+    checkout(item,undefined,current.quick)
+  }catch(e){
+    if(actor.value===buyer)issue.value=errorText(e)
+  }finally{busy.value=false}
+}
 export async function queryResult() {
   if(!pending.value||busy.value)return
   const buyer=actor.value

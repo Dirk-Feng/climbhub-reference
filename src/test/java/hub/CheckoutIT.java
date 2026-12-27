@@ -130,7 +130,7 @@ class CheckoutIT {
     private long purchase(int product, int price) throws Exception {
         String request = Auth.secret(16);
         submit(session(101), "pay", """
-            {"productId":%d,"price":%d,"requestId":"%s"}
+            {"productId":%d,"revision":1,"price":%d,"requestId":"%s"}
             """.formatted(product,price,request), 200);
         return db.sql("SELECT c.id FROM cards c JOIN orders o ON o.id=c.order_id WHERE o.request_id=?")
                 .param(request).query(Long.class).single();
