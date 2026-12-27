@@ -4,7 +4,7 @@ import {existsSync} from 'node:fs'
 import {createInterface} from 'node:readline'
 import {chromium} from 'playwright'
 
-const {card,member,otherCard,otherMember,baseline}=JSON.parse(process.argv[2])
+const {card,member,otherCard,otherMember,baseline,extraCard}=JSON.parse(process.argv[2])
 const replies=createInterface({input:process.stdin})[Symbol.asyncIterator]()
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||
   ['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync)})
@@ -196,6 +196,40 @@ async function recover(){
   await waitText(modal,'无法保存核销编号')
   assert.equal(posts.length,8)
   await checkpoint('浏览器存储不可写，未发送核销',[0,5,6,6])
+
+  // Store 2 consumes the only credit while store 1 still sees the stale card. Discard the 409.
+  await page.reload()
+  await search('CARD',extraCard)
+  await page.route(verify,async route=>{
+    const command=route.request().postDataJSON()
+    const winner=await route.fetch({
+      url:route.request().url().replace('/1/verify','/2/verify'),
+      postData:{...command,requestId:'other-'+command.requestId}
+    })
+    assert.equal(winner.status(),200)
+    const refused=await route.fetch()
+    assert.equal(refused.status(),409)
+    assert.equal((await refused.json()).status,'REJECTED')
+    await route.abort('failed')
+  },{times:1})
+  await click(row(extraCard),'核销')
+  await button('确认核销')
+  await modal.getByRole('alert').waitFor()
+  await page.reload()
+  await button('查询原结果')
+  await waitText(modal,'上次核销已拒绝')
+  await button('用原编号重试')
+  await waitText(modal,'上次核销已拒绝')
+  assert.deepEqual(posts.at(-1),posts.at(-2))
+  await capture('rejected')
+  await checkpoint('跨店余次被用尽，拒绝响应丢失后查回并原号重试',[0,5,6,6],false,'rejected')
+  await button('结束本次核销')
+  await waitText(modal,'本次核销已取消')
+  await capture('cancelled')
+  await checkpoint('主动取消后同号不能再核销，即使另一家店撤销恢复余额',[0,5,6,6],false,'cancelled')
+  await button('已核对')
+  await closed()
+  assert.equal(await page.locator('.recovery').count(),0)
 }
 try{
   await run()

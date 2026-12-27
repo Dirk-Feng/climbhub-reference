@@ -15,15 +15,24 @@ def fixture(lab):
     card = api('/pay', dict(productId=offer['id'], price=300, revision=offer['revision'],
                             requestId=key()), lab.users[0])['card']
     cid = card['id']
+    indexed = db("""SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE()
+                    AND table_name='visits' AND column_name='member_id'""") == '1'
+    member_column = ',member_id' if indexed else ''
+    member_value = f",{card['memberId']}" if indexed else ''
+    attempts = f"""
+        INSERT INTO redemption_attempts(operator_id,request_id,card_id,shop_id,visit_id,cancelled,decided_at)
+        SELECT operator_id,request_id,card_id,shop_id,id,FALSE,used_at FROM visits WHERE card_id={cid};
+    """ if indexed else ''
     # The card and shop are unique to this run. Never reset global statistics or existing records.
     db(f"""
         START TRANSACTION;
         SET @staff=(SELECT id FROM accounts WHERE shop_id={lab.shop});
-        INSERT INTO visits(card_id,shop_id,operator_id,request_id,used_at)
+        INSERT INTO visits(card_id,shop_id,operator_id,request_id,used_at{member_column})
         WITH digits(n) AS (SELECT 0 UNION SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4
                            UNION SELECT 5 UNION SELECT 6 UNION SELECT 7 UNION SELECT 8 UNION SELECT 9)
-        SELECT {cid},{lab.shop},@staff,CONCAT('fixture-',a.n,b.n,c.n,d.n),'2026-06-10 10:00:00'
+        SELECT {cid},{lab.shop},@staff,CONCAT('fixture-',a.n,b.n,c.n,d.n),'2026-06-10 10:00:00'{member_value}
         FROM digits a CROSS JOIN digits b CROSS JOIN digits c CROSS JOIN digits d;
+        {attempts}
         INSERT INTO reversals(visit_id,operator_id,reversed_at,reason)
         SELECT id,@staff,used_at,'高频会员模拟撤销' FROM visits WHERE card_id={cid} AND MOD(id,10)=0;
         UPDATE cards SET activated_at='2026-06-10 10:00:00' WHERE id={cid};

@@ -9,9 +9,12 @@ type Attempt = {
   cardId:number
   requestId:string
 }
-type Receipt = {
+type Decision = Pick<Attempt,'memberId'|'cardId'|'orderId'> & {
   replay:boolean
   remaining:number|null
+}
+type Receipt = Decision & {
+  status:'SUCCEEDED'|'REVERSED'
   visit:{
     id:number
     memberId:number
@@ -25,6 +28,9 @@ type Receipt = {
   }
 }
 
+type Outcome = Receipt | (Decision & {status:'REJECTED'|'CANCELLED',visit:null,message:string})
+type Action = 'query'|'verify'|'cancel'
+
 // 只保存本标签页、当前操作员待核对的请求，不缓存会员姓名或服务端余额。
 export function useRedemption(shopId:number, refresh:()=>Promise<void>) {
   const operator=actor.value!
@@ -33,6 +39,8 @@ export function useRedemption(shopId:number, refresh:()=>Promise<void>) {
   const draft=ref<{memberName:string,card:Card}>()
   const pending=ref<Attempt>()
   const found=ref<Receipt>()
+  const rejected=ref('')
+  const cancelled=ref(false)
   const last=ref<Receipt>()
   const missing=ref(false)
   const blocked=ref(false)
@@ -65,14 +73,14 @@ export function useRedemption(shopId:number, refresh:()=>Promise<void>) {
     if(find(card.id)||busy.value||blocked.value)return
     draft.value={card,memberName}
     pending.value=undefined
-    found.value=undefined
-    missing.value=false
+    resetResult()
     show('verify')
   }
   function acknowledge() {
-    if(!found.value||!pending.value||!active())return
+    if((!found.value&&!cancelled.value)||!pending.value||!active())return
     if(!forget(pending.value))return
     last.value=found.value
+    if(cancelled.value)notify('已取消，本编号不会扣减权益')
     show('')
   }
   function resume(a:Attempt) {
@@ -80,12 +88,12 @@ export function useRedemption(shopId:number, refresh:()=>Promise<void>) {
     draft.value=undefined
     pending.value=a
     show('verify')
-    return resolve(a,false)
+    return resolve(a,'query')
   }
   function confirm() {
     if(!active()||busy.value||blocked.value)return
     if(pending.value){
-      if(missing.value)return resolve(pending.value,true)
+      if(missing.value||rejected.value)return resolve(pending.value,'verify')
       return
     }
     const card=draft.value!.card
@@ -93,39 +101,65 @@ export function useRedemption(shopId:number, refresh:()=>Promise<void>) {
     const a={shopId,requestId:crypto.randomUUID(),cardId:card.id,memberId:card.memberId,orderId:card.orderId}
     // 必须先落盘再发 POST，页面在发送后任意时刻刷新都能取回原编号。
     if(!persist([...attempts.value,a]))return
-    return resolve(a,true)
+    return resolve(a,'verify')
   }
-  async function resolve(a:Attempt, write:boolean) {
-    const {requestId,cardId,memberId,orderId}=a
-    const recovering=!!pending.value
+  function cancel(){
+    if(!active()||busy.value||!pending.value||found.value||cancelled.value)return
+    return resolve(pending.value,'cancel')
+  }
+  function resetResult(){
     found.value=undefined
     missing.value=false
+    rejected.value=''
+    cancelled.value=false
+  }
+  async function send(a:Attempt, action:Action):Promise<Outcome>{
+    const {requestId,cardId,memberId,orderId}=a
+    const query=()=>api<Outcome>(path+'/'+requestId)
+    if(action==='query')return query()
+    try{
+      return await api<Outcome>(path+(action==='cancel'?'/cancel':''),{requestId,cardId,memberId,orderId})
+    }catch(e){
+      // A conflict alone is not a terminal result. Recover the durable decision, including a
+      // concurrent success, instead of guessing from the text of an HTTP error.
+      if(action==='verify'&&e instanceof ApiError&&e.status===409)return query()
+      throw e
+    }
+  }
+  async function resolve(a:Attempt, action:Action) {
+    const recovering=!!pending.value
+    resetResult()
     busy.value=true
     issue.value=''
     try {
-      const result=write
-        ? await api<Receipt>(path,{requestId,cardId,memberId,orderId})
-        : await api<Receipt>(path+'/'+requestId)
+      const result=await send(a,action)
       if(!active())return
-      const v=result.visit
-      if(v.shopId!==shopId||v.cardId!==cardId||v.memberId!==memberId)
-        throw new Error('核销结果与原请求不符，请联系负责人核对流水。')
       pending.value=a
-      found.value=result
+      draft.value=undefined
+      if(result.cardId!==a.cardId||result.memberId!==a.memberId||result.orderId!==a.orderId)
+        throw new Error('核销结果与原请求不符，请联系负责人核对流水。')
+      if(result.visit){
+        const v=result.visit
+        if(v.shopId!==shopId||v.cardId!==a.cardId||v.memberId!==a.memberId)
+          throw new Error('核销流水与原请求不符，请联系负责人核对。')
+        found.value=result
+      }else if(result.status==='CANCELLED'){
+        cancelled.value=true
+      }else if(result.status==='REJECTED'){
+        rejected.value=result.message
+      }else throw new Error('响应不完整，请重新查询原结果。')
       await refresh()
-      if(active()&&!recovering&&!result.replay){
+      if(active()&&!recovering&&result.visit&&!result.replay){
         acknowledge()
-        notify('核销成功 · 到店流水 #'+v.id)
+        notify('核销成功 · 到店流水 #'+result.visit.id)
       }
     }catch(e){
       if(!active())return
       pending.value=a
       draft.value=undefined
-      if(!write&&e instanceof ApiError&&e.status===404){
-        // 查询不到不能证明失败，允许等待或显式重发同一份载荷。
+      if(action==='query'&&e instanceof ApiError&&e.status===404){
         missing.value=true
-      // 重发的失败无法排除原请求仍在运行，绝不由此换号。
-      }else if(write&&!recovering&&e instanceof ApiError&&[400,403,404,409,422].includes(e.status)){
+      }else if(action==='verify'&&!recovering&&e instanceof ApiError&&[400,403,422].includes(e.status)){
         forget(a)
         show('')
         notify(errorText(e),true)
@@ -135,5 +169,5 @@ export function useRedemption(shopId:number, refresh:()=>Promise<void>) {
       }
     }finally{busy.value=false}
   }
-  return {draft,pending,found,last,missing,blocked,outstanding,find,open,confirm,resume,acknowledge}
+  return {draft,pending,found,last,missing,rejected,cancelled,blocked,outstanding,find,open,confirm,resume,cancel,acknowledge}
 }

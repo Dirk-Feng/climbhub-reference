@@ -1,5 +1,6 @@
 """Playwright + InnoDB on the isolated, fixed-clock ClimbHub demo only."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, contextmanager
 import json
 import os
@@ -88,6 +89,48 @@ def await_writers(card, count):
         time.sleep(.1)
 
 
+def cancel_in_flight(owner):
+    """Two JVMs wait on the same row. InnoDB may select either writer first."""
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        for cancel_first in (True, False):
+            card = buy(login('user1'))
+            cid = card['id']
+            rid = key()
+            body = dict(cardId=cid, memberId=card['memberId'], orderId=card['orderId'], requestId=rid)
+            route = '/merchant/1/verify'
+            paths = [route + '/cancel', route] if cancel_first else [route, route + '/cancel']
+            with hold_card(cid):
+                first = pool.submit(request, 18740, paths[0], owner, body)
+                await_writers(cid, 1)
+                assert request(18744, route + '/' + rid, owner)[1] == 404
+                second = pool.submit(request, 18744, paths[1], owner, body)
+                await_writers(cid, 2)
+                assert request(18740, route + '/' + rid, owner)[1] == 404
+                assert balance(cid) == [5,0,0,0]
+            results = [first.result(), second.result()]
+            assert [r[0] for r in results] == [18740, 18744]
+            _, cancel_code, cancelled = results[0 if cancel_first else 1]
+            _, post_code, posted = results[1 if cancel_first else 0]
+            assert cancel_code == 200 and cancelled['status'] == posted['status']
+            assert api(route + '/cancel', body, owner)['replay']
+            if post_code == 200:
+                assert cancelled['status'] == 'SUCCEEDED' and cancelled['visit'] == posted['visit']
+                assert balance(cid) == [4,1,1,1]
+                undo = dict(visitId=posted['visit']['id'], reason='并发核对后纠错')
+                api('/merchant/1/reverse', undo, owner)
+                for path in paths:
+                    result = api(path, body, owner)
+                    assert result['status'] == 'REVERSED' and result['visit']['id'] == undo['visitId']
+                assert balance(cid) == [5,0,1,1]
+            else:
+                assert post_code == 409 and cancelled['status'] == 'CANCELLED' and posted['visit'] is None
+                assert api(route, body, owner, 409)['status'] == 'CANCELLED'
+                assert balance(cid) == [5,0,0,0]
+            assert db(f"SELECT activated_at IS NULL FROM cards WHERE id={cid}") == '1'
+            assert db(f"SELECT COUNT(*) FROM redemption_attempts WHERE request_id='{rid}'") == '1'
+            print('PASS locked verify/cancel', paths[0], 'first,', cancelled['status'], balance(cid))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--baseline', action='store_true', help='Only against the unmodified R2 release')
@@ -116,6 +159,9 @@ def main():
 
     result = dict(card=card, member=target['memberId'], otherCard=other['id'], otherMember=other['memberId'],
                   baseline=baseline)
+    if not baseline:
+        extra = api('/pay', dict(productId=1, price=88, requestId=key(), revision=1), login('user1'))['card']
+        result['extraCard'] = extra['id']
     # Check MySQL at each stop before Playwright proceeds to another action.
     snapshots = []
     with ExitStack() as locks, subprocess.Popen(['node', 'desk.e2e.mjs', json.dumps(result)], cwd=ROOT/'web', text=True,
@@ -136,6 +182,26 @@ def main():
                     assert request(18744, path, owner)[1] == (404 if checkpoint['missing'] else 200)
                     api(path, token=shop, status=404)
                     api(f'/merchant/2/verify/{rid}', token=owner, status=404)
+                if checkpoint.get('phase') in ('rejected','cancelled'):
+                    expected = checkpoint['phase'].upper()
+                    receipt = api(path, token=owner)
+                    assert receipt['status'] == expected and receipt['visit'] is None
+                    cid = extra['id']
+                    assert balance(cid) == [0,1,1,1]
+                    body = dict(cardId=cid, memberId=extra['memberId'], orderId=extra['orderId'], requestId=rid)
+                    for change in (dict(cardId=card, orderId=target['orderId']), dict(memberId=other['memberId']),
+                                   dict(orderId=target['orderId'])):
+                        for suffix in ('','/cancel'):
+                            api('/merchant/1/verify'+suffix, body | change, owner, 409)
+                    if expected == 'CANCELLED':
+                        assert api('/merchant/1/verify/cancel', body, owner)['replay']
+                        assert api('/merchant/1/verify', body, owner, 409)['status'] == expected
+                        visit = int(db(f'SELECT id FROM visits WHERE card_id={cid} AND shop_id=2'))
+                        api('/merchant/2/reverse', dict(visitId=visit, reason='跨店冲突演示'), owner)
+                        assert api('/merchant/1/verify', body, owner, 409)['status'] == expected
+                        assert db(f"SELECT COUNT(*) FROM audit WHERE action='VERIFY_CANCEL' AND detail LIKE '%request={rid}%'") == '1'
+                        assert balance(cid) == [1,0,1,1]
+                        assert db(f"SELECT activated_at IS NULL FROM cards WHERE id={cid}") == '1'
                 if checkpoint.get('phase') == 'release':
                     locks.close()
                 snapshots.append({'step': checkpoint['step'], 'balance': actual})
@@ -145,7 +211,9 @@ def main():
         finally:
             child.stdin.close()
         assert child.wait(timeout=20) == 0
-    assert len(snapshots) == (2 if baseline else 11)
+    assert len(snapshots) == (2 if baseline else 13)
+    if not baseline:
+        cancel_in_flight(owner)
     if os.getenv('CAPTURE') == '1':
         folder = ROOT/'evidence/round3/desk'
         folder.mkdir(parents=True, exist_ok=True)

@@ -151,9 +151,6 @@ interface CommerceStore {
         LEFT JOIN reversals r ON r.visit_id=v.id LEFT JOIN reviews w ON w.visit_id=v.id
         """;
 
-    @Select(VISITS + " WHERE v.shop_id=#{shop} AND v.operator_id=#{actor} AND v.request_id=#{request}")
-    Visit submitted(long shop, long actor, String request);
-
     @Select("SELECT remaining FROM cards WHERE id=#{card}")
     Integer remaining(long card);
 
@@ -175,19 +172,35 @@ interface CommerceStore {
     @Select(VISITS + " WHERE v.shop_id=#{shop} ORDER BY v.id DESC LIMIT #{size} OFFSET #{offset}")
     List<Visit> shopVisits(long shop, int size, long offset);
 
-    record Receipt(long id, long cardId, long shopId, long operatorId) {}
+    record Attempt(long cardId, long shopId, long memberId, long orderId, Integer remaining,
+                   Long visitId, String rejection, boolean cancelled) {}
 
     @Select("""
-        SELECT id,card_id,shop_id,operator_id FROM visits
-        WHERE (card_id=#{card} OR operator_id=#{actor}) AND request_id=#{request}
+        SELECT a.card_id,a.shop_id,o.member_id,c.order_id,c.remaining,a.visit_id,a.rejection,a.cancelled
+        FROM redemption_attempts a JOIN cards c ON c.id=a.card_id JOIN orders o ON o.id=c.order_id
+        WHERE a.operator_id=#{actor} AND a.request_id=#{request}
         """)
-    List<Receipt> receipts(long card, long actor, String request);
+    Attempt attempt(long actor, String request);
 
     @Insert("""
-        INSERT INTO visits(card_id,shop_id,operator_id,request_id,used_at)
-        VALUES(#{card},#{shop},#{actor},#{request},#{now})
+        INSERT INTO redemption_attempts(operator_id,request_id,card_id,shop_id,visit_id,rejection,cancelled,decided_at)
+        VALUES(#{actor},#{request},#{a.cardId},#{a.shopId},#{a.visitId},#{a.rejection},#{a.cancelled},#{now})
         """)
-    void use(long card, long shop, long actor, String request, LocalDateTime now);
+    void decide(long actor, String request, Attempt a, LocalDateTime now);
+
+    @Update("""
+        UPDATE redemption_attempts SET visit_id=#{a.visitId},rejection=#{a.rejection},
+            cancelled=#{a.cancelled},decided_at=#{now}
+        WHERE operator_id=#{actor} AND request_id=#{request} AND card_id=#{a.cardId}
+          AND shop_id=#{a.shopId} AND rejection IS NOT NULL
+        """)
+    int retry(long actor, String request, Attempt a, LocalDateTime now);
+
+    @Insert("""
+        INSERT INTO visits(card_id,shop_id,operator_id,request_id,used_at,member_id)
+        VALUES(#{card},#{shop},#{actor},#{request},#{now},#{member})
+        """)
+    void use(long card, long shop, long actor, String request, LocalDateTime now, long member);
 
     @Select("SELECT card_id FROM visits WHERE id=#{id} AND shop_id=#{shop}")
     Long originalCard(long id, long shop);

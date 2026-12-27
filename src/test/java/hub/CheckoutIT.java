@@ -17,6 +17,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.*;
 import org.testcontainers.mysql.MySQLContainer;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -140,6 +141,31 @@ class CheckoutIT {
         submit(staff, "merchant/" + shop + "/verify", """
             {"cardId":%d,"requestId":"%s"}
             """.formatted(card,Auth.secret(16)), status);
+    }
+
+    @Test void absentRequestCanBeCancelledAndCannotBeRepurposed() throws Exception {
+        long card = purchase(2,368);
+        var owner = session(2);
+        var route = "/api/merchant/1/verify";
+        var request = Auth.secret(16);
+        var body = "{\"cardId\":" + card + ",\"requestId\":\"" + request + "\"}";
+        var lookup = get(route + "/" + request).header("Authorization", owner);
+        mvc.perform(lookup).andExpect(status().isNotFound());
+        for (boolean replay : List.of(false,true)) {
+            mvc.perform(post(route + "/cancel").header("Authorization", owner)
+                    .contentType("application/json").content(body)).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.replay").value(replay)).andExpect(jsonPath("$.status").value("CANCELLED"));
+        }
+        mvc.perform(lookup).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("CANCELLED"));
+        mvc.perform(post(route).header("Authorization", owner).contentType("application/json").content(body))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.status").value("CANCELLED"))
+                .andExpect(jsonPath("$.traceId").isString());
+        // Both unique domains are reserved. Trying a different actor cannot leave a visit behind.
+        submit(session(11), "merchant/1/verify", body, 409);
+        submit(owner, "merchant/2/verify/cancel", body, 409);
+        assertEquals(0,db.sql("SELECT COUNT(*) FROM visits WHERE card_id=?").param(card).query(Integer.class).single());
+        assertEquals(5,db.sql("SELECT remaining FROM cards WHERE id=? AND activated_at IS NULL")
+                .param(card).query(Integer.class).single());
     }
 
     @Test void undoOutOfOrderRecomputesRealActivationInstants() throws Exception {

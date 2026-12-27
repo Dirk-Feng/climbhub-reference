@@ -47,7 +47,7 @@ const cards=computed(()=>{
 })
 const history=computed(()=>desk?member.value?.visits:data.value?.visits)
 const visit=ref({}),reason=ref('')
-const {draft,pending,found,last,missing,blocked,outstanding,find,open,confirm,resume,acknowledge}
+const {draft,pending,found,last,missing,rejected,cancelled,blocked,outstanding,find,open,confirm,resume,cancel,acknowledge}
   =useRedemption(props.shop.id,reload)
 const canUse=c=>['UNUSED','ACTIVE'].includes(c.status)&&c.shopIds.includes(props.shop.id)
 const balance=n=>n==null?'不限次':'余 '+n+' 次'
@@ -208,11 +208,18 @@ function undo() {
         <p>本次操作已有记录。下次到店请重新核销。</p>
         <button :disabled="busy" @click="acknowledge">已核对</button>
       </template>
+      <template v-else-if="cancelled">
+        <p class="confirmed" role="status">本次核销已取消。原编号不会再扣减权益，下次到店请重新核销。</p>
+        <button :disabled="busy" @click="acknowledge">已核对</button>
+      </template>
       <template v-else>
-        <p class="notice" v-if="missing">暂未查到流水，原请求可能仍在处理。若确认本次到店，请使用原编号重试。</p>
+        <p class="notice" v-if="rejected">上次核销已拒绝 · {{rejected}}。余额恢复后可用原编号重试。</p>
+        <p class="notice" v-else-if="missing">暂未查到流水，原请求可能仍在处理。若确认本次到店，请使用原编号重试。</p>
         <p v-else>正在核对或暂未获得结果，请勿重复登记。</p>
         <button class="outline" :disabled="busy" @click="resume(pending)"><RefreshCw/>再次查询</button>
-        <button v-if="missing" :disabled="busy||blocked" @click="confirm">用原编号重试</button>
+        <button v-if="missing||rejected" :disabled="busy||blocked" @click="confirm">用原编号重试</button>
+        <small>结束时若已核销，将返回真实流水。否则将永久取消这个编号。</small>
+        <button class="outline" :disabled="busy" @click="cancel">结束本次核销</button>
       </template>
     </div>
     <div class="stack" v-else>

@@ -1,6 +1,8 @@
 package hub;
 
+import io.micrometer.core.instrument.MeterRegistry;
 import java.util.List;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import hub.Commerce.*;
 import hub.CommerceReports.TicketOrder;
@@ -15,15 +17,17 @@ class CommerceApi {
     private final CommerceAdmission admission;
     private final CommerceAnalytics analytics;
     private final CommerceRedeem redeem;
+    private final MeterRegistry metrics;
 
     CommerceApi(Commerce catalog, CommerceManagement management, CommerceCheckout checkout,
-                CommerceAdmission admission, CommerceAnalytics analytics, CommerceRedeem redeem) {
+                CommerceAdmission admission, CommerceAnalytics analytics, CommerceRedeem redeem, MeterRegistry metrics) {
         this.catalog = catalog;
         this.management = management;
         this.checkout = checkout;
         this.admission = admission;
         this.analytics = analytics;
         this.redeem = redeem;
+        this.metrics = metrics;
     }
 
     @GetMapping("/shops/{shop}/products")
@@ -90,8 +94,22 @@ class CommerceApi {
     }
 
     @PostMapping("/merchant/{shop}/verify")
-    CommerceRedeem.ReceiptView verify(@PathVariable long shop, @RequestBody CommerceRedeem.Redemption in) {
-        return redeem.verify(shop, in);
+    ResponseEntity<CommerceRedeem.ReceiptView> verify(@PathVariable long shop, @RequestBody CommerceRedeem.Redemption in) {
+        var receipt = redeem.verify(shop, in);
+        count(receipt.replay() ? "replay" : receipt.retry() ? "retry" : "verify", receipt);
+        return ResponseEntity.status(receipt.visit() == null ? 409 : 200).body(receipt);
+    }
+
+    @PostMapping("/merchant/{shop}/verify/cancel")
+    CommerceRedeem.ReceiptView cancel(@PathVariable long shop, @RequestBody CommerceRedeem.Redemption in) {
+        var receipt = redeem.cancel(shop, in);
+        count("cancel", receipt);
+        return receipt;
+    }
+
+    private void count(String operation, CommerceRedeem.ReceiptView receipt) {
+        metrics.counter("climbhub.redemption.requests", "operation", operation,
+                        "result", receipt.status().name()).increment();
     }
 
     @PostMapping("/merchant/{shop}/reverse")
