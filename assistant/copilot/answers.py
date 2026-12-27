@@ -6,14 +6,17 @@ from assistant.rag import search
 from assistant.runtime.answer import compose
 from assistant.runtime.schema import Proposal
 
+from .lessons import curriculum, prepare_goals, session
 from .state import Previous
+
+__all__ = ["explain_visit", "prepare_goals", "retrieve", "schedule", "teaching"]
 
 UNSUPPORTED = re.compile(
     r"伤病|治愈|赔付|保险理赔|临床|椎间盘|处方|确诊|诊断|韧带撕裂|用药|治疗方案|剂量|冠军|世界纪录|海拔|珠穆|论文|参考文献|比赛成绩|股票|天气|世界杯|医生|骨折|手术|食谱|配方|补剂|教练电话"
 )
 
 
-def retrieve(text, task, topics, hint):
+def retrieve(text, task, topics, hint, run=None, prefetched=None):
     """Separate practice from venue filters. Return only text directly from the index."""
     if UNSUPPORTED.search(text):
         return []
@@ -22,46 +25,8 @@ def retrieve(text, task, topics, hint):
     if task in ("joint", "plan"):
         query = hint or focus or "训练 练习 分配多次训练"
     if task == "plan":
-        # Follow ordered sections in a reviewed lesson. Missing anchors are not
-        # replaced with unrelated nearest neighbours from other disciplines.
-        if re.search("仰角|张力|掉脚", focus):
-            stages = [
-                ("overhang", "脚尖主动发力"),
-                ("overhang", "侧身减少摆动"),
-                ("overhang", "安排练习"),
-            ]
-        elif "旗式" in focus:
-            stages = [("flag", s) for s in ("识别旗式", "交叉旗式", "什么时候换方法")]
-        elif "耐力" in focus:
-            stages = [
-                ("pacing", "标记快慢段落"),
-                ("pacing", "用易线比较"),
-                ("rest", "把休息纳入节奏"),
-            ]
-        elif "读线" in focus and "冲V" not in focus:
-            stages = [("read", s) for s in ("先读规则", "从脚开始预演", "更新解法")]
-        elif re.search("分段|冲V", focus) and not re.search("脚法|平衡|小脚点", focus):
-            stages = [
-                ("project", "选择目标"),
-                ("project", "拆解难点"),
-                ("project", "把练习带回线路"),
-            ]
-        elif "横移" in focus:
-            stages = [
-                ("traverse", "选对练习空间"),
-                ("traverse", "确定起止点"),
-                ("traverse", "改变脚法任务"),
-            ]
-        else:
-            stages = [
-                ("drill", "第一阶段练精准"),
-                ("drill", "第二阶段练平衡"),
-                ("drill", "第三阶段检验迁移"),
-            ]
-        if "冲V4" in focus and stages[0][0] == "drill":
-            stages[2] = ("project", "把练习带回线路")
-        stages.append(("recovery", "按负荷分开安排"))
-    elif task == "knowledge" and re.search(
+        return curriculum(text, topics, run)
+    if task == "knowledge" and re.search(
         "礼仪|礼貌|排队|插队|轮流|轮换|避让|交叉线路|共用落地|别人下方|喊解法|给(?:别人|同伴|朋友)(?:建议|提示)",
         text,
     ):
@@ -125,6 +90,7 @@ def teaching(run):
         intro = (
             f"按你提到的 {grade} 水平，" if grade else ""
         ) + "先在可控的易线上观察。下面是可能的原因和练法，仅凭描述不能确定是哪一项。"
+    intro += " 教材仅供演示，未经专业审核。"
     paragraphs = [
         f"{hit['section']} [{i}]\n{hit['text']}"
         for i, hit in enumerate(run.citations, 1)
@@ -162,28 +128,16 @@ def schedule(run):
     sessions = []
     remembered = []
     changes = []
-    exercises = [c for c in run.citations if c["doc_id"] != "recovery"]
-    if (
-        len(run.visits) == 2
-        and len(exercises) == 3
-        and exercises[0]["doc_id"] == "drill"
-        and exercises[-1]["doc_id"] == "project"
-    ):
-        # With two visits, combine balance and the transfer check on the second.
-        exercises = [exercises[0], exercises[-1]]
     for i, v in enumerate(run.visits):
         item = v.describe()
-        source = exercises[i % len(exercises)] if exercises else None
-        item.update(
-            topic=source["section"] if source else "自主练习",
-            exercise=source["text"]
-            if source
-            else "缺少匹配资料，请先确认适合自己的练习。",
-            citationId=source["id"] if source else None,
-        )
+        session(run, v, i, item)
         sessions.append(item)
         ref = Previous(
-            slot=v.choices.slot, shop=v.shop, wall=item["wallId"], payment=v.payment
+            slot=v.choices.slot,
+            shop=v.shop,
+            wall=item["wallId"],
+            payment=v.payment,
+            exercise_id=item["citationId"] if m.lesson_goals else None,
         )
         remembered.append(ref)
         if i < len(m.previous_plan):
@@ -193,6 +147,8 @@ def schedule(run):
                 details.append(f"从 {old.slot.label()} 改到 {ref.slot.label()}")
             if old.shop != ref.shop or old.wall != ref.wall:
                 details.append(f"按新条件和可用墙区改到{item['shop']}的{item['wall']}")
+            if old.exercise_id != ref.exercise_id:
+                details.append(f"练习调整为{item['goal']} · {item['topic']}")
             if old.payment != ref.payment:
                 details.append(f"按最新可用权益从{old.payment}改用{ref.payment}")
             if details:
@@ -234,6 +190,13 @@ def schedule(run):
     for i, source in enumerate(run.citations, 1):
         if source["doc_id"] == "recovery":
             body += f"\n{source['text']} [{i}]"
+    unavailable = [
+        str(i) for i, item in enumerate(sessions, 1) if not item["supported"]
+    ]
+    if unavailable and run.citations:
+        body += "第" + "、".join(unavailable) + "场缺少适用教材，只保留到馆信息。"
+    if run.citations:
+        body += "\n练习来自未经专业审核的演示教材，先确认现场环境和保护条件。"
     if not run.citations:
         body += "\n暂无适用的训练资料，日程只供选馆。"
     return body
