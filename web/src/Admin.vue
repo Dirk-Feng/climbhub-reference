@@ -37,12 +37,16 @@ const examples=governance?['platform']:['owner1','owner2','shop1','shop2','shop3
 const username=ref(examples[0]),password=ref(''),oldPassword=ref(''),newPassword=ref('')
 const loggedIn=computed(()=>!!actor.value && !actor.value.mustChange)
 const id=ref(0)
-const {data:shops,reload,error,loading}=useQuery(loggedIn,()=>loggedIn.value&&!governance?api('/manage/shops'):null)
+const {data:shops,reload,error,loading}=useQuery(actor,()=>loggedIn.value&&!governance?api('/manage/shops'):null)
 const shop=computed(()=>shops.value?.find(s=>s.id===id.value)||shops.value?.[0])
 const demoPassword='Climb123!'
 watch(shop,s=>{if(s) id.value=s.id})
-watch(page,()=>show(''))
-watch(actor,()=>{show('');password.value='';id.value=0})
+watch([page,id],()=>show(''))
+watch(actor,()=>{
+  show('')
+  password.value=oldPassword.value=newPassword.value=''
+  id.value=0
+},{flush:'sync'})
 watch(dialog,()=>{oldPassword.value='';newPassword.value=''})
 function enter() {
   submit(()=>login({username:username.value,password:password.value}))
@@ -63,12 +67,12 @@ function update() {
       <img src="/send.svg" alt="">
     </div>
     <div class="auth-main">
-      <form class="stack" @submit.prevent="enter">
+      <form class="stack" aria-label="管理端登录" @submit.prevent="enter">
         <small><ShieldCheck/>本地演示 · 虚构业务数据</small>
         <h1>{{title}}</h1>
         <label>账号<input required v-model.trim="username" autocomplete="username"></label>
         <label>密码<input type="password" required v-model="password" autocomplete="current-password"></label>
-        <button :disabled="busy">登录<ArrowRight/></button>
+        <button aria-label="登录" :disabled="busy">登录<ArrowRight aria-hidden="true"/></button>
         <div class="example stack">
           <small>初始演示账号 · 点击填入</small>
           <div class="row wrapline">
@@ -79,7 +83,7 @@ function update() {
       </form>
     </div>
   </main>
-  <div v-else class="admin">
+  <div v-else class="admin" :key="actor.id">
     <aside>
       <a class="logo" href="#"><img src="/mark.svg" alt="">ClimbHub</a>
       <small>{{title}}</small>
@@ -93,7 +97,7 @@ function update() {
         <div class="row"><span class="avatar">{{actor.name.slice(0,1)}}</span><div><b>{{actor.name}}</b><br><small>{{roles[actor.role]}} · #{{actor.id}}</small></div></div>
         <div class="row spread">
           <button class="plain small" @click="show('password')"><KeyRound/>改密</button>
-          <button class="plain small" @click="logout"><LogOut/>退出</button>
+          <button class="plain small" @click="logout" :disabled="busy"><LogOut/>退出</button>
         </div>
       </div>
     </aside>
@@ -102,8 +106,8 @@ function update() {
         <div class="row">
           <template v-if="governance"><ShieldCheck/><b>平台治理中心</b><span class="trail">/　{{current[1]}}</span></template>
           <template v-else><Store/>
-            <select v-if="shops?.length" v-model="id" aria-label="当前门店">
-              <option v-for="s in shops" :key="s.id" :value="s.id">{{s.name}}</option>
+            <select v-if="shops?.length" :disabled="busy" v-model="id" aria-label="当前门店">
+              <option v-for="s in shops" :key="s.id" :value="s.id">{{s.name}} · #{{s.id}}</option>
             </select>
             <button class="icon" @click="reload" aria-label="刷新门店"><RefreshCw/></button>
           </template>
@@ -139,7 +143,7 @@ function update() {
       <label>当前密码<input v-model="oldPassword" type="password" required autocomplete="current-password"></label>
       <label>新密码<input v-model="newPassword" minlength="8" maxlength="64" type="password" required autocomplete="new-password"></label>
       <button :disabled="busy">保存并重新登录</button>
-      <button type="button" v-if="actor.mustChange" class="outline" @click="logout">退出</button>
+      <button type="button" v-if="actor.mustChange" class="outline" @click="logout" :disabled="busy">退出</button>
     </form>
   </Modal>
 </template>

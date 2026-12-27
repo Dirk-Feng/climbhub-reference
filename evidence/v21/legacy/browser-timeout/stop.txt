@@ -1,0 +1,27 @@
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.502 s -- in hub.VenueCacheTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.379 s -- in hub.CommerceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.068 s -- in hub.ScheduleTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+✓ 2370 modules transformed.
+✓ built in 9.86s
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 56.01 s -- in hub.SecurityIT
+shop-list bytes full=338197 compact=4112
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 81.19 s -- in hub.CheckoutIT
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+Ran 107 tests in 15.358s
+OK (skipped=1)
+PASS · seeded Java + MySQL / Python offline model. No remote model call.
+combined dynamic [116, 116] {'calls': 160, 'batches': 141, 'decisions': 226, 'httpCalls': 270, 'schemaBytes': 88925, 'messageBytes': 588109, 'toolBytes': 18778, 'turns': 116, 'averageMs': 86.96, 'p95Ms': 266.81}
+combined full [116, 116] {'calls': 160, 'batches': 141, 'decisions': 226, 'httpCalls': 270, 'schemaBytes': 403222, 'messageBytes': 588109, 'toolBytes': 18778, 'turns': 116, 'averageMs': 85.16, 'p95Ms': 229.95}
+PASS consent
+PASS context
+PASS unpublished locations absent from public/authorized recommendations, shared catalog and new sales
+✓ 移动端按价格找馆、位置图、墙区与月历
+✓ 新对话切换全量工具，追加停车场改选乙，再追加一公里要求时先澄清出发点，切回原对话
+page.waitForResponse: Timeout 14000ms exceeded while waiting for event "response"
+    at ask (/workspace/scratch/v21-accept/web/e2e.mjs:97:20)
+    at journey (/workspace/scratch/v21-accept/web/e2e.mjs:192:20)
+Node.js v24.22.3
+npm 失败，退出码 1。请检查上方输出和 ./demo doctor

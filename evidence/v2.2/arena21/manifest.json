@@ -1,0 +1,19 @@
+{
+  "git": "18e38d2e554357bca48cb216922e54c56b75951d",
+  "frozen": "1090f00",
+  "frozenDigest": "4aa3b371ee31afadc298a1bb54c262b53e334dc9d9db5ce71cb916b10f9387b8",
+  "clock": "2026-06-10T10:00",
+  "startedUTC": "2026-12-27T16:09:55.170510+00:00",
+  "python": "3.12.14",
+  "machine": "x86_64",
+  "assistantDigest": "39aedd158cb225cfc688b1854cecedfccdeefb9ec0c9e8827193ad518ac7b9a1",
+  "model": "offline",
+  "mode": "offline",
+  "transport": "synthetic Java, clock, business state, wallet and preferences",
+  "modelURL": null,
+  "method": "lexical",
+  "strategy": "dynamic",
+  "context": "selective",
+  "limits": {},
+  "concurrency": 1
+}

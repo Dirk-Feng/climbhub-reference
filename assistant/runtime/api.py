@@ -13,8 +13,10 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import NaiveDatetime
 
-from .harness import execute, mode
+from .harness import execute
+from assistant.copilot.provider import mode
 from .schema import Turn
+from assistant import copilot
 
 Budget = Annotated[int | None, Header(alias="X-Guide-Budget-Ms", ge=1, le=30000)]
 Deadline = Annotated[int | None, Header(alias="X-Guide-Deadline-Ms", ge=1, le=9999999999999)]
@@ -53,7 +55,8 @@ async def outcomes(turn, state, budget_ms=None, deadline_ms=None, now=None):
     started = monotonic()
     queue = asyncio.Queue()
     budget = None if budget_ms is None else budget_ms / 1000
-    task = asyncio.create_task(execute(
+    runner = copilot.execute if isinstance(turn, copilot.Turn) else execute
+    task = asyncio.create_task(runner(
         turn, state.client, queue.put_nowait, budget=budget, deadline_ms=deadline_ms, server_now=now,
     ))
     task.add_done_callback(lambda _: queue.put_nowait(None))
@@ -74,6 +77,10 @@ async def outcomes(turn, state, budget_ms=None, deadline_ms=None, now=None):
         fields = ("id", "rounds", "httpCalls", "calls", "status", "strategy", "ms",
                   "budgetMs", "clockMs", "clockSource", "retries", "reads")
         print(event({k: trace[k] for k in fields if k in trace}), end="", flush=True)
+        if len(trace.get("reads", [])) > 24:
+            trace["omittedReads"] = len(trace["reads"]) - 24
+            trace["reads"] = trace["reads"][-24:]
+            trace["linkedReads"] = trace["linkedReads"][-24:]
         yield result
     finally:
         if not task.done():
@@ -132,3 +139,8 @@ async def chat(turn: Turn, request: Request, budget_ms: Budget = None,
         async for item in items:
             if item["type"] == "result":
                 return item["data"]
+
+@app.post("/v2/chat/stream")
+async def copilot_stream(turn: copilot.Turn, request: Request, budget_ms: Budget = None,
+                         deadline_ms: Deadline = None, now: BusinessTime = None):
+    return await stream(turn, request, budget_ms, deadline_ms, now)

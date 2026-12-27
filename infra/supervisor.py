@@ -42,7 +42,10 @@ SERVICES = {
 
 def run(*args, cwd=ROOT):
     print('+', *args, flush=True)
-    sp.run(args, cwd=cwd, check=True)
+    env=os.environ.copy()
+    if args[:4]!=(PYTHON,'-m','assistant','live'):
+        env.pop('CLIMBHUB_MODEL_KEY',None)
+    sp.run(args, cwd=cwd, check=True,env=env)
 
 
 def output(*args):
@@ -380,7 +383,7 @@ def verify(checks, cmd):
                                       ('desk-tests','tests','test_desk.py'),
                                       ('gateway-tests','experiments','test_gateway.py')]:
             checks.check(sys.executable,'-m','unittest','discover','-s',folder,'-p',pattern,name=name)
-        checks.check('node','--test','browser-lab.test.mjs','payment-recovery.test.mjs',cwd=WEB,name='browser-tests')
+        checks.check('node','--test','browser-lab.test.mjs','payment-recovery.test.mjs','desk-visit.test.mjs','session-switch.test.mjs',cwd=WEB,name='browser-tests')
         checks.check('mvn','-B','-ntp','failsafe:integration-test','failsafe:verify',name='mysql-it')
     if cmd!='concurrency' and not verify_offline(checks):
         return
@@ -418,10 +421,33 @@ def focused(checks):
     checks.finish()
 
 
+def v2(command, args):
+    if command!='mcp':
+        prepare_assistant()
+    if command in ('rag-models','mcp-test','mcp-install'):
+        spec='assistant/rag/requirements.txt' if command=='rag-models' else 'assistant/mcp-requirements.txt'
+        run(PYTHON,'-m','pip','install','--disable-pip-version-check','-q','-r',spec)
+    if command=='mcp-install':
+        return
+    if command.startswith('rag-'):
+        action={'rag-build':'build','rag-models':'models','rag-eval':'evaluate','rag-query':'query'}[command]
+        run(PYTHON,'-m','assistant.rag',action,*args)
+    else:
+        module={'agent-eval':'arena','agent-eval21':'arena21','local-model':'local_model','mcp-test':'mcp_check','mcp':'mcp_server'}[command]
+        # The MCP stdout pipe is reserved for JSON-RPC.
+        os.execv(PYTHON,[PYTHON,'-m','assistant.'+module,*args])
+
+
 def main():
+    extensions={'agent-eval','agent-eval21','rag-models','rag-build','rag-eval','rag-query',
+                'local-model','mcp-install','mcp-test','mcp'}
+    if sys.argv[1:2] and sys.argv[1] in extensions:
+        if sys.argv[1]=='mcp' and not Path(PYTHON).exists():
+            sys.exit('请先 ./demo mcp-install')
+        return v2(sys.argv[1],sys.argv[2:])
     parser=argparse.ArgumentParser(description=__doc__)
-    rebuild={'reset','test','concurrency','perf','faults','eval','soak','gateway','levels','contention'}
-    parser.add_argument('command',choices=sorted(rebuild|{'check','dev','single','up','down','doctor','status','logs','live'}))
+    rebuild={'reset','v2-test','test','concurrency','perf','faults','eval','soak','gateway','levels','contention'}
+    parser.add_argument('command',choices=sorted(extensions|rebuild|{'check','dev','single','up','down','doctor','status','logs','live'}))
     parser.add_argument('--yes',action='store_true',help='确认执行写入测试，重建类命令将清空本参考项目专用卷')
     parser.add_argument('--assistant', action='store_true',help='轻量模式额外启动离线助手')
     args=parser.parse_args()
@@ -480,6 +506,16 @@ def main():
             return
         doctor()
         reset()
+        if cmd=='v2-test':
+            checks=new_checks(cmd,os.getenv('CAPTURE')=='1')
+            checks.step('prepare',require_offline_ready)
+            for script in ('e2e:v2','e2e:v21'):
+                checks.check('npm','run',script,cwd=WEB,name=script,needs=('prepare',))
+            checks.check('node','copilot-v21.e2e.mjs','--arena',cwd=WEB,name='arena',needs=('prepare',))
+            checks.check(PYTHON,'tests/copilot.py','before',name='before',needs=('prepare',))
+            checks.step('restart',lambda: restart_stack(checks),needs=('before',))
+            checks.check(PYTHON,'tests/copilot.py','after',name='after',needs=('restart',))
+            checks.finish()
         if cmd in ('perf','faults','soak','levels','gateway','contention'):
             run(PYTHON,'-m','pip','install','-q','-r','experiments/requirements.txt')
             if cmd in ('soak','levels','contention','gateway'):

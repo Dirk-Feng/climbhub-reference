@@ -20,6 +20,8 @@ def new_run(root, command):
 
 def plan(command, capture):
     steps = ['prepare']
+    if command == 'v2-test':
+        return steps + ['e2e:v2','e2e:v21','arena','before','restart','after']
     if command == 'check':
         return steps + ['driver-deps','purchase','payment','events','product','desk','ledger']
     if command == 'test':

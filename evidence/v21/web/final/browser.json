@@ -1,0 +1,716 @@
+{
+  "screens": [
+    {
+      "name": "unavailable",
+      "width": 1440,
+      "height": 1000,
+      "touch": false
+    },
+    {
+      "name": "substitution",
+      "width": 1440,
+      "height": 1000,
+      "touch": false
+    },
+    {
+      "name": "compare",
+      "width": 1440,
+      "height": 1000,
+      "touch": false
+    },
+    {
+      "name": "changed-venue",
+      "width": 1440,
+      "height": 1000,
+      "touch": false
+    },
+    {
+      "name": "scope",
+      "width": 1440,
+      "height": 1000,
+      "touch": false
+    },
+    {
+      "name": "source-touch",
+      "width": 390,
+      "height": 844,
+      "touch": true
+    },
+    {
+      "name": "course-touch",
+      "width": 390,
+      "height": 844,
+      "touch": true
+    },
+    {
+      "name": "move-touch",
+      "width": 390,
+      "height": 844,
+      "touch": true
+    },
+    {
+      "name": "payment-touch",
+      "width": 390,
+      "height": 844,
+      "touch": true
+    },
+    {
+      "name": "fees-touch",
+      "width": 390,
+      "height": 844,
+      "touch": true
+    },
+    {
+      "name": "unsupported-touch",
+      "width": 390,
+      "height": 844,
+      "touch": true
+    }
+  ],
+  "checks": [
+    "未授权拒绝、卡种切换、必要与优先、取消条件、费用对比、场地差异、详情返回与工具摘要",
+    "触屏逐场核对三种目标、六段原文、资料不足、改期与用卡前后差异、引用翻页、320 至 430 像素宽度"
+  ],
+  "clock": "2026-06-10T10:00:00",
+  "mode": "offline",
+  "turns": [
+    {
+      "viewport": 1440,
+      "task": "search",
+      "status": "denied",
+      "grant": false,
+      "payment": "required",
+      "kind": "COUNT",
+      "tools": [],
+      "selected": null,
+      "options": 0,
+      "docs": []
+    },
+    {
+      "viewport": 1440,
+      "task": "search",
+      "status": "ok",
+      "grant": true,
+      "payment": "required",
+      "kind": "COUNT",
+      "tools": [
+        "discover",
+        "find_gyms",
+        "my_passes",
+        "confirm_gym"
+      ],
+      "scope": {
+        "days": [
+          {
+            "date": "2026-06-11",
+            "pages": 1,
+            "scanned": 4,
+            "eligibleBeforePayment": 3
+          }
+        ],
+        "truncated": false,
+        "pageSize": 25,
+        "pageLimit": 8,
+        "modelLimit": 8,
+        "transitionLimit": 30000,
+        "eligibleAfterPayment": 1,
+        "shownToPolicy": 1
+      },
+      "selected": 2,
+      "options": 1,
+      "docs": []
+    },
+    {
+      "viewport": 1440,
+      "task": "search",
+      "status": "none",
+      "grant": true,
+      "payment": "required",
+      "kind": "TIME",
+      "tools": [
+        "discover",
+        "find_gyms",
+        "my_passes"
+      ],
+      "scope": {
+        "days": [
+          {
+            "date": "2026-06-11",
+            "pages": 1,
+            "scanned": 4,
+            "eligibleBeforePayment": 3
+          }
+        ],
+        "truncated": false,
+        "pageSize": 25,
+        "pageLimit": 8,
+        "modelLimit": 8,
+        "transitionLimit": 30000,
+        "eligibleAfterPayment": 0,
+        "shownToPolicy": 0
+      },
+      "selected": null,
+      "options": 0,
+      "docs": []
+    },
+    {
+      "viewport": 1440,
+      "task": "search",
+      "status": "ok",
+      "grant": true,
+      "payment": "prefer",
+      "kind": "TIME",
+      "tools": [
+        "discover",
+        "find_gyms",
+        "my_passes",
+        "confirm_gym"
+      ],
+      "scope": {
+        "days": [
+          {
+            "date": "2026-06-11",
+            "pages": 1,
+            "scanned": 4,
+            "eligibleBeforePayment": 3
+          }
+        ],
+        "truncated": false,
+        "pageSize": 25,
+        "pageLimit": 8,
+        "modelLimit": 8,
+        "transitionLimit": 30000,
+        "eligibleAfterPayment": 3,
+        "shownToPolicy": 3
+      },
+      "selected": 2,
+      "options": 3,
+      "docs": []
+    },
+    {
+      "viewport": 1440,
+      "task": "search",
+      "status": "ok",
+      "grant": true,
+      "payment": "off",
+      "kind": "ANY",
+      "tools": [
+        "find_gyms",
+        "confirm_gym"
+      ],
+      "scope": {
+        "days": [
+          {
+            "date": "2026-06-11",
+            "pages": 1,
+            "scanned": 4,
+            "eligibleBeforePayment": 3
+          }
+        ],
+        "truncated": false,
+        "pageSize": 25,
+        "pageLimit": 8,
+        "modelLimit": 8,
+        "transitionLimit": 30000,
+        "eligibleAfterPayment": 3,
+        "shownToPolicy": 3
+      },
+      "selected": 1,
+      "options": 3,
+      "docs": []
+    },
+    {
+      "viewport": 1440,
+      "task": "search",
+      "status": "ok",
+      "grant": true,
+      "payment": "off",
+      "kind": "ANY",
+      "tools": [
+        "find_gyms",
+        "confirm_gym"
+      ],
+      "scope": {
+        "days": [
+          {
+            "date": "2026-06-11",
+            "pages": 1,
+            "scanned": 4,
+            "eligibleBeforePayment": 2
+          }
+        ],
+        "truncated": false,
+        "pageSize": 25,
+        "pageLimit": 8,
+        "modelLimit": 8,
+        "transitionLimit": 30000,
+        "eligibleAfterPayment": 2,
+        "shownToPolicy": 2
+      },
+      "selected": 1,
+      "options": 2,
+      "docs": []
+    },
+    {
+      "viewport": 1440,
+      "task": "search",
+      "status": "ok",
+      "grant": true,
+      "payment": "off",
+      "kind": "ANY",
+      "tools": [
+        "find_gyms",
+        "confirm_gym"
+      ],
+      "scope": {
+        "days": [
+          {
+            "date": "2026-06-11",
+            "pages": 1,
+            "scanned": 4,
+            "eligibleBeforePayment": 1
+          }
+        ],
+        "truncated": false,
+        "pageSize": 25,
+        "pageLimit": 8,
+        "modelLimit": 8,
+        "transitionLimit": 30000,
+        "eligibleAfterPayment": 1,
+        "shownToPolicy": 1
+      },
+      "selected": 2,
+      "options": 1,
+      "docs": []
+    },
+    {
+      "viewport": 390,
+      "task": "plan",
+      "status": "ok",
+      "grant": true,
+      "payment": "required",
+      "kind": "COUNT",
+      "tools": [
+        "knowledge",
+        "find_gyms",
+        "my_passes",
+        "confirm_gym"
+      ],
+      "grounding": "supported",
+      "scope": {
+        "days": [
+          {
+            "date": "2026-06-10",
+            "pages": 1,
+            "scanned": 4,
+            "eligibleBeforePayment": 3
+          },
+          {
+            "date": "2026-06-12",
+            "pages": 1,
+            "scanned": 4,
+            "eligibleBeforePayment": 3
+          }
+        ],
+        "truncated": false,
+        "pageSize": 25,
+        "pageLimit": 8,
+        "modelLimit": 8,
+        "transitionLimit": 30000,
+        "shownToPolicy": 2
+      },
+      "selected": null,
+      "options": 0,
+      "docs": [
+        "sloper",
+        "sloper",
+        "recovery"
+      ],
+      "total": 0,
+      "sessions": [
+        {
+          "date": "2026-06-10",
+          "shop": 2,
+          "goal": "圆包握持",
+          "topic": "寻找受力方向",
+          "supported": true,
+          "citationId": "sloper-00931f1fd7f8451f",
+          "payment": "次卡",
+          "cost": 0,
+          "remaining": 4
+        },
+        {
+          "date": "2026-06-12",
+          "shop": 2,
+          "goal": "圆包握持",
+          "topic": "用脚维持接触",
+          "supported": true,
+          "citationId": "sloper-7fd97da54b57d85c",
+          "payment": "次卡",
+          "cost": 0,
+          "remaining": 3
+        }
+      ]
+    },
+    {
+      "viewport": 390,
+      "task": "plan",
+      "status": "ok",
+      "grant": true,
+      "payment": "required",
+      "kind": "COUNT",
+      "tools": [
+        "knowledge",
+        "find_gyms",
+        "my_passes",
+        "confirm_gym"
+      ],
+      "grounding": "supported",
+      "scope": {
+        "days": [
+          {
+            "date": "2026-06-10",
+            "pages": 1,
+            "scanned": 4,
+            "eligibleBeforePayment": 3
+          },
+          {
+            "date": "2026-06-13",
+            "pages": 1,
+            "scanned": 4,
+            "eligibleBeforePayment": 3
+          }
+        ],
+        "truncated": false,
+        "pageSize": 25,
+        "pageLimit": 8,
+        "modelLimit": 8,
+        "transitionLimit": 30000,
+        "shownToPolicy": 2
+      },
+      "selected": null,
+      "options": 0,
+      "docs": [
+        "sloper",
+        "sloper",
+        "recovery"
+      ],
+      "total": 0,
+      "sessions": [
+        {
+          "date": "2026-06-10",
+          "shop": 2,
+          "goal": "圆包握持",
+          "topic": "寻找受力方向",
+          "supported": true,
+          "citationId": "sloper-00931f1fd7f8451f",
+          "payment": "次卡",
+          "cost": 0,
+          "remaining": 4
+        },
+        {
+          "date": "2026-06-13",
+          "shop": 2,
+          "goal": "圆包握持",
+          "topic": "用脚维持接触",
+          "supported": true,
+          "citationId": "sloper-7fd97da54b57d85c",
+          "payment": "次卡",
+          "cost": 0,
+          "remaining": 3
+        }
+      ]
+    },
+    {
+      "viewport": 390,
+      "task": "plan",
+      "status": "ok",
+      "grant": true,
+      "payment": "off",
+      "kind": "ANY",
+      "tools": [
+        "knowledge",
+        "find_gyms",
+        "confirm_gym"
+      ],
+      "grounding": "supported",
+      "scope": {
+        "days": [
+          {
+            "date": "2026-06-10",
+            "pages": 1,
+            "scanned": 4,
+            "eligibleBeforePayment": 3
+          },
+          {
+            "date": "2026-06-13",
+            "pages": 1,
+            "scanned": 4,
+            "eligibleBeforePayment": 3
+          }
+        ],
+        "truncated": false,
+        "pageSize": 25,
+        "pageLimit": 8,
+        "modelLimit": 8,
+        "transitionLimit": 30000,
+        "shownToPolicy": 2
+      },
+      "selected": null,
+      "options": 0,
+      "docs": [
+        "sloper",
+        "sloper",
+        "recovery"
+      ],
+      "total": 176,
+      "sessions": [
+        {
+          "date": "2026-06-10",
+          "shop": 1,
+          "goal": "圆包握持",
+          "topic": "寻找受力方向",
+          "supported": true,
+          "citationId": "sloper-00931f1fd7f8451f",
+          "payment": "单次票",
+          "cost": 88,
+          "remaining": null
+        },
+        {
+          "date": "2026-06-13",
+          "shop": 1,
+          "goal": "圆包握持",
+          "topic": "用脚维持接触",
+          "supported": true,
+          "citationId": "sloper-7fd97da54b57d85c",
+          "payment": "单次票",
+          "cost": 88,
+          "remaining": null
+        }
+      ]
+    },
+    {
+      "viewport": 390,
+      "task": "plan",
+      "status": "ok",
+      "grant": true,
+      "payment": "required",
+      "kind": "COUNT",
+      "tools": [
+        "knowledge",
+        "find_gyms",
+        "my_passes",
+        "confirm_gym"
+      ],
+      "grounding": "supported",
+      "scope": {
+        "days": [
+          {
+            "date": "2026-06-10",
+            "pages": 1,
+            "scanned": 4,
+            "eligibleBeforePayment": 3
+          },
+          {
+            "date": "2026-06-12",
+            "pages": 1,
+            "scanned": 4,
+            "eligibleBeforePayment": 3
+          }
+        ],
+        "truncated": false,
+        "pageSize": 25,
+        "pageLimit": 8,
+        "modelLimit": 8,
+        "transitionLimit": 30000,
+        "shownToPolicy": 2
+      },
+      "selected": null,
+      "options": 0,
+      "docs": [
+        "swap",
+        "swap",
+        "recovery"
+      ],
+      "total": 0,
+      "sessions": [
+        {
+          "date": "2026-06-10",
+          "shop": 2,
+          "goal": "换脚",
+          "topic": "并脚交接",
+          "supported": true,
+          "citationId": "swap-8401663d829c7955",
+          "payment": "次卡",
+          "cost": 0,
+          "remaining": 4
+        },
+        {
+          "date": "2026-06-12",
+          "shop": 2,
+          "goal": "换脚",
+          "topic": "安排脚序",
+          "supported": true,
+          "citationId": "swap-6d768bc06bdb3212",
+          "payment": "次卡",
+          "cost": 0,
+          "remaining": 3
+        }
+      ]
+    },
+    {
+      "viewport": 390,
+      "task": "plan",
+      "status": "ok",
+      "grant": true,
+      "payment": "required",
+      "kind": "COUNT",
+      "tools": [
+        "knowledge",
+        "find_gyms",
+        "my_passes",
+        "confirm_gym"
+      ],
+      "grounding": "supported",
+      "scope": {
+        "days": [
+          {
+            "date": "2026-06-10",
+            "pages": 1,
+            "scanned": 4,
+            "eligibleBeforePayment": 3
+          },
+          {
+            "date": "2026-06-12",
+            "pages": 1,
+            "scanned": 4,
+            "eligibleBeforePayment": 3
+          }
+        ],
+        "truncated": false,
+        "pageSize": 25,
+        "pageLimit": 8,
+        "modelLimit": 8,
+        "transitionLimit": 30000,
+        "shownToPolicy": 2
+      },
+      "selected": null,
+      "options": 0,
+      "docs": [
+        "pinch",
+        "pinch",
+        "recovery"
+      ],
+      "total": 0,
+      "sessions": [
+        {
+          "date": "2026-06-10",
+          "shop": 2,
+          "goal": "捏点",
+          "topic": "选择接触位置",
+          "supported": true,
+          "citationId": "pinch-2f4439971c018073",
+          "payment": "次卡",
+          "cost": 0,
+          "remaining": 4
+        },
+        {
+          "date": "2026-06-12",
+          "shop": 2,
+          "goal": "捏点",
+          "topic": "调整身体方向",
+          "supported": true,
+          "citationId": "pinch-bb2b4365791ac74b",
+          "payment": "次卡",
+          "cost": 0,
+          "remaining": 3
+        }
+      ]
+    },
+    {
+      "viewport": 390,
+      "task": "plan",
+      "status": "ok",
+      "grant": false,
+      "payment": "off",
+      "kind": "ANY",
+      "tools": [
+        "knowledge",
+        "find_gyms",
+        "confirm_gym"
+      ],
+      "grounding": "insufficient",
+      "scope": {
+        "days": [
+          {
+            "date": "2026-06-10",
+            "pages": 1,
+            "scanned": 4,
+            "eligibleBeforePayment": 4
+          },
+          {
+            "date": "2026-06-12",
+            "pages": 1,
+            "scanned": 4,
+            "eligibleBeforePayment": 4
+          }
+        ],
+        "truncated": false,
+        "pageSize": 25,
+        "pageLimit": 8,
+        "modelLimit": 8,
+        "transitionLimit": 30000,
+        "shownToPolicy": 2
+      },
+      "selected": null,
+      "options": 0,
+      "docs": [],
+      "total": 176,
+      "sessions": [
+        {
+          "date": "2026-06-10",
+          "shop": 1,
+          "goal": "待确认专项",
+          "topic": "暂无对应教材",
+          "supported": false,
+          "citationId": null,
+          "payment": "单次票",
+          "cost": 88,
+          "remaining": null
+        },
+        {
+          "date": "2026-06-12",
+          "shop": 1,
+          "goal": "待确认专项",
+          "topic": "暂无对应教材",
+          "supported": false,
+          "citationId": null,
+          "payment": "单次票",
+          "cost": 88,
+          "remaining": null
+        }
+      ]
+    },
+    {
+      "viewport": 390,
+      "task": "knowledge",
+      "status": "ok",
+      "grant": false,
+      "payment": "off",
+      "kind": "ANY",
+      "tools": [
+        "knowledge"
+      ],
+      "grounding": "supported",
+      "selected": null,
+      "options": 0,
+      "docs": [
+        "tiny",
+        "tiny",
+        "silent",
+        "slab"
+      ]
+    }
+  ],
+  "browser": "Chromium 156.0.8078.79"
+}

@@ -29,22 +29,40 @@ class Explore {
         Filter filter() { return new Filter(null,at,until,lat,lng,null,null,null,null,null,1,1); }
     }
 
+    record Compact(long id,String name,String city,List<String> facilities,double distanceKm,
+                   String status,List<String> hours,Integer minPrice,List<WallView> walls) {
+        Compact(Summary s) {
+            this(s.id(),s.name(),s.city(),s.facilities(),s.distanceKm(),s.status(),s.hours(),s.minPrice(),s.walls());
+        }
+    }
+    record Projection(boolean summary,boolean compact) {
+        Projection {
+            check(!summary || !compact,"只能选择一种摘要");
+        }
+    }
+
     @GetMapping
-    ResponseEntity<List<Summary>> list(@ModelAttribute Filter filters,HttpServletRequest request) {
+    ResponseEntity<List<?>> list(@ModelAttribute Filter filters, HttpServletRequest request,
+                                 @RequestParam(defaultValue="false") boolean summary,
+                                 @RequestParam(defaultValue="false") boolean compact) {
+        var projection=new Projection(summary,compact);
         var deadline=GuideReadDeadline.from(request);
         deadline.check();
         Page page=discovery.search(filters,deadline);
-        return ResponseEntity.ok().header("X-Has-More",Boolean.toString(page.hasMore())).body(page.items());
+        List<?> items=projection.compact()?page.items().stream().map(Compact::new).toList():page.items();
+        return ResponseEntity.ok().header("X-Has-More",Boolean.toString(page.hasMore())).body(items);
     }
+
     @GetMapping("/{id}")
-    Shop one(@PathVariable long id,@ModelAttribute Visit visit) {
-        return discovery.detail(id,visit);
-    }
-    @GetMapping(value="/{id}",params="summary=true")
-    Summary confirm(@PathVariable long id,@ModelAttribute Visit visit,HttpServletRequest request) {
+    Object one(@PathVariable long id,@ModelAttribute Visit visit,HttpServletRequest request,
+               @RequestParam(defaultValue="false") boolean summary,
+               @RequestParam(defaultValue="false") boolean compact) {
+        var projection=new Projection(summary,compact);
+        if (!projection.summary() && !projection.compact()) return discovery.detail(id,visit);
         var deadline=GuideReadDeadline.from(request);
         deadline.check();
-        return discovery.confirm(id,visit,deadline);
+        var result=discovery.confirm(id,visit,deadline);
+        return projection.compact()?new Compact(result):result;
     }
     @GetMapping("/{id}/calendar")
     List<Day> month(@PathVariable long id,@RequestParam String month) {

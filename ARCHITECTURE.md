@@ -1,5 +1,7 @@
 # 从一次找馆到一张跨店卡
 
+> [V2 增量架构](AGENT_V2_ARCHITECTURE.md) 沿用下述部署拓扑。Flyway V15 新增长期偏好，V16 隔离协议版本。向量库和可选权重只放本机 .run，MCP 通过 stdio 显式启动。
+
 ## 部署与边界
 
 ```mermaid

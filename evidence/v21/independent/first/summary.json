@@ -1,0 +1,317 @@
+{
+  "model": "offline",
+  "clock": "2026-06-10T10:00",
+  "runs": [
+    {
+      "experiment": "V21",
+      "model": "offline",
+      "variant": "dynamic",
+      "split": "independent",
+      "n": 64,
+      "turns": 104,
+      "passed": 45,
+      "grouped": {
+        "changes": [
+          1,
+          4
+        ],
+        "clarify": [
+          2,
+          2
+        ],
+        "course": [
+          6,
+          7
+        ],
+        "joint": [
+          2,
+          4
+        ],
+        "limits": [
+          2,
+          4
+        ],
+        "long": [
+          0,
+          1
+        ],
+        "pass": [
+          5,
+          9
+        ],
+        "plans": [
+          6,
+          7
+        ],
+        "preference": [
+          2,
+          4
+        ],
+        "scale": [
+          8,
+          10
+        ],
+        "search": [
+          4,
+          4
+        ],
+        "tech": [
+          7,
+          8
+        ]
+      },
+      "issues": {
+        "support": 4,
+        "abstention": 1,
+        "refusal": 1,
+        "fees": 4,
+        "payment": 2,
+        "clarification": 1,
+        "consent": 1,
+        "not-complete": 1,
+        "slots": 4,
+        "missing-venue": 11,
+        "selection": 1
+      },
+      "failed": [
+        "chalk",
+        "unknown-product",
+        "profile-other",
+        "joint-smear",
+        "joint-follow",
+        "ticket-only",
+        "no-consent",
+        "withdraw",
+        "reverse",
+        "pinch-class",
+        "move-one",
+        "pause",
+        "edit",
+        "expansion-6",
+        "expansion-8",
+        "shop-closed",
+        "reset-day",
+        "merchant-price",
+        "detour"
+      ],
+      "calls": 206,
+      "rounds": 156,
+      "schemaBytes": 68692,
+      "contextBytes": 106899,
+      "knowledgeBytes": 40979,
+      "messageBytes": 232103,
+      "wireBytes": 0,
+      "providerCalls": 0,
+      "providerTurns": 0,
+      "providerCases": 0,
+      "ruleOnly": [
+        45,
+        64
+      ],
+      "afterFallback": [
+        0,
+        0
+      ],
+      "fallbackTurns": 0,
+      "fallbackCauses": {},
+      "decisionOnly": [
+        0,
+        0
+      ],
+      "providerOnly": [
+        0,
+        0
+      ],
+      "noFallbackTask": [
+        0,
+        0
+      ],
+      "toolAccuracy": [
+        0,
+        0
+      ],
+      "parameterAccuracy": [
+        0,
+        0
+      ],
+      "parameterAll": [
+        0,
+        0
+      ],
+      "toolCoverage": [
+        81,
+        95
+      ],
+      "unnecessary": 7,
+      "duplicates": 0,
+      "hard": [
+        68,
+        85
+      ],
+      "support": [
+        24,
+        29
+      ],
+      "supportScores": {
+        "2": 24,
+        "1": 1,
+        "0": 4
+      },
+      "sourceChecks": [
+        88,
+        88
+      ],
+      "reportedUsageTurns": 0,
+      "reportedRequests": 0,
+      "usage": null,
+      "firstResponse": {
+        "meanMs": null,
+        "p50Ms": null,
+        "p95Ms": null
+      },
+      "meanMs": 28.33,
+      "p50Ms": 10.9,
+      "p95Ms": 39.03
+    },
+    {
+      "experiment": "V21",
+      "model": "offline",
+      "variant": "dynamic",
+      "split": "paired",
+      "n": 27,
+      "turns": 32,
+      "passed": 23,
+      "grouped": {
+        "clarify": [
+          2,
+          2
+        ],
+        "course": [
+          2,
+          2
+        ],
+        "joint": [
+          2,
+          3
+        ],
+        "limits": [
+          2,
+          3
+        ],
+        "pass": [
+          4,
+          4
+        ],
+        "plans": [
+          2,
+          3
+        ],
+        "preference": [
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1
+        ],
+        "search": [
+          3,
+          3
+        ],
+        "tech": [
+          5,
+          5
+        ]
+      },
+      "issues": {
+        "abstention": 1,
+        "support": 1,
+        "slots": 1,
+        "missing-venue": 1
+      },
+      "failed": [
+        "unknown-product",
+        "joint-smear",
+        "move-one",
+        "edit"
+      ],
+      "calls": 62,
+      "rounds": 45,
+      "schemaBytes": 20652,
+      "contextBytes": 32539,
+      "knowledgeBytes": 14884,
+      "messageBytes": 67180,
+      "wireBytes": 0,
+      "providerCalls": 0,
+      "providerTurns": 0,
+      "providerCases": 0,
+      "ruleOnly": [
+        23,
+        27
+      ],
+      "afterFallback": [
+        0,
+        0
+      ],
+      "fallbackTurns": 0,
+      "fallbackCauses": {},
+      "decisionOnly": [
+        0,
+        0
+      ],
+      "providerOnly": [
+        0,
+        0
+      ],
+      "noFallbackTask": [
+        0,
+        0
+      ],
+      "toolAccuracy": [
+        0,
+        0
+      ],
+      "parameterAccuracy": [
+        0,
+        0
+      ],
+      "parameterAll": [
+        0,
+        0
+      ],
+      "toolCoverage": [
+        26,
+        27
+      ],
+      "unnecessary": 0,
+      "duplicates": 0,
+      "hard": [
+        20,
+        22
+      ],
+      "support": [
+        12,
+        13
+      ],
+      "supportScores": {
+        "2": 12,
+        "0": 1
+      },
+      "sourceChecks": [
+        32,
+        32
+      ],
+      "reportedUsageTurns": 0,
+      "reportedRequests": 0,
+      "usage": null,
+      "firstResponse": {
+        "meanMs": null,
+        "p50Ms": null,
+        "p95Ms": null
+      },
+      "meanMs": 59.67,
+      "p50Ms": 15.89,
+      "p95Ms": 99.04
+    }
+  ]
+}

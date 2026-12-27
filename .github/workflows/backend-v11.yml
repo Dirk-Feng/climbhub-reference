@@ -1,4 +1,4 @@
-name: Reference V1.1
+name: Reference V2.2
 on:
   workflow_dispatch:
     inputs:
@@ -47,6 +47,7 @@ jobs:
         working-directory: web
         run: npx playwright install --with-deps chromium
       - if: inputs.integration
+        name: Browser acceptance including desk-visit.test.mjs and real MySQL
         run: CAPTURE=1 ./demo test --yes
       - if: always() && inputs.integration
         run: ./demo down

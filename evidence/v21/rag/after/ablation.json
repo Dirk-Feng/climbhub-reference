@@ -1,0 +1,23 @@
+{
+  "fixed_grade": {
+    "direct": 23,
+    "partial": 1
+  },
+  "reordered_grade": {
+    "direct": 12,
+    "partial": 8,
+    "insufficient": 4
+  },
+  "adaptive_grade": {
+    "direct": 23,
+    "partial": 1
+  },
+  "snapshot_ms": 180.516,
+  "template_warm": {
+    "mean_ms": 0.143,
+    "p95_ms": 0.17384
+  },
+  "first_missing": 12,
+  "same_first": 24,
+  "more_evidence": 15
+}

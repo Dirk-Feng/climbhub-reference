@@ -59,6 +59,9 @@ interface Metrics {
   sqlActive:number
   sqlIdle:number
   requests:number
+  guideActive:number
+  guideOutcomes:number
+  guideDegraded:number
 }
 const states={PENDING:'待发送',SENT:'已发送',DEAD:'失败',DONE:'已消费'}
 const {orderId}=defineProps<{orderId?:number}>()
@@ -139,6 +142,7 @@ function replay() {
     <summary><Activity/>本次采样实例 {{node.data.value?.instance}} · 本地计数随进程重启清零</summary>
     <QueryState :error="node.error.value" :loading="node.loading.value" @retry="node.reload"/>
     <div v-if="node.data.value" class="gauges">
+      <div><Activity/>助手在途 / 累计结果 / 降级<b>{{node.data.value.guideActive}} / {{node.data.value.guideOutcomes}} / {{node.data.value.guideDegraded}}</b></div>
       <div><Database/>SQL 活跃 / 空闲 / 等待<b>{{node.data.value.sqlActive}} / {{node.data.value.sqlIdle}} / {{node.data.value.sqlWaiting}}</b></div>
       <div><Activity/>HTTP 请求 / 查馆查询<b>{{node.data.value.requests}} / {{node.data.value.venueQueries}}</b></div>
       <div><Activity/>缓存命中 / 未命中 / 降级<b>{{node.data.value.cacheHits}} / {{node.data.value.cacheMisses}} / {{node.data.value.cacheBypass}}</b></div>

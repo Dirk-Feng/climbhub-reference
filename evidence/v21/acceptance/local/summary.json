@@ -1,0 +1,142 @@
+{
+  "model": "local",
+  "clock": "2026-06-10T10:00",
+  "runs": [
+    {
+      "experiment": "V21",
+      "model": "Qwen3-0.6B-Q4_K_M",
+      "variant": "dynamic",
+      "split": "paired",
+      "n": 27,
+      "turns": 32,
+      "passed": 27,
+      "grouped": {
+        "clarify": [
+          2,
+          2
+        ],
+        "course": [
+          2,
+          2
+        ],
+        "joint": [
+          3,
+          3
+        ],
+        "limits": [
+          3,
+          3
+        ],
+        "pass": [
+          4,
+          4
+        ],
+        "plans": [
+          3,
+          3
+        ],
+        "preference": [
+          1,
+          1
+        ],
+        "scale": [
+          1,
+          1
+        ],
+        "search": [
+          3,
+          3
+        ],
+        "tech": [
+          5,
+          5
+        ]
+      },
+      "issues": {},
+      "failed": [],
+      "calls": 64,
+      "rounds": 62,
+      "schemaBytes": 38796,
+      "contextBytes": 33672,
+      "knowledgeBytes": 15763,
+      "messageBytes": 89284,
+      "wireBytes": 83624,
+      "providerCalls": 57,
+      "providerTurns": 29,
+      "providerCases": 26,
+      "ruleOnly": [
+        1,
+        1
+      ],
+      "afterFallback": [
+        12,
+        12
+      ],
+      "fallbackTurns": 14,
+      "fallbackCauses": {
+        "provider_unavailable": 13,
+        "time_budget": 1
+      },
+      "decisionOnly": [
+        14,
+        26
+      ],
+      "providerOnly": [
+        14,
+        26
+      ],
+      "noFallbackTask": [
+        14,
+        26
+      ],
+      "toolAccuracy": [
+        44,
+        57
+      ],
+      "parameterAccuracy": [
+        44,
+        44
+      ],
+      "parameterAll": [
+        44,
+        57
+      ],
+      "toolCoverage": [
+        27,
+        27
+      ],
+      "unnecessary": 0,
+      "duplicates": 0,
+      "hard": [
+        22,
+        22
+      ],
+      "support": [
+        13,
+        13
+      ],
+      "supportScores": {
+        "2": 13
+      },
+      "sourceChecks": [
+        34,
+        34
+      ],
+      "reportedUsageTurns": 25,
+      "reportedRequests": 44,
+      "usage": {
+        "prompt_tokens": 10994,
+        "completion_tokens": 737,
+        "total_tokens": 11731
+      },
+      "firstResponse": {
+        "meanMs": 7651.24,
+        "p50Ms": 7138.08,
+        "p95Ms": 11745.06
+      },
+      "meanMs": 13590.23,
+      "p50Ms": 15073.0,
+      "p95Ms": 21093.03
+    }
+  ]
+}

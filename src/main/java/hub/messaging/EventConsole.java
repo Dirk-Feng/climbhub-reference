@@ -78,7 +78,8 @@ class Projections {
     record Report(LocalDate day,long orders,long amount) {}
     record Metrics(String instance,double cacheHits,double cacheMisses,double cacheBypass,double venueQueries,
                    double eventsSent,double eventsApplied,double eventsDuplicate,double sqlActive,double sqlIdle,long requests,
-                   double eventsIgnored,double eventsErrors,double sqlWaiting) {}
+                   double eventsIgnored,double eventsErrors,double sqlWaiting,
+                   double guideActive,double guideOutcomes,double guideDegraded) {}
     private final Auth auth;
     private final JdbcClient db;
     private final String instance;
@@ -123,6 +124,7 @@ class Projections {
             count("climb.events.applied"),count("climb.events.duplicate"),gauge("hikaricp.connections.active"),
             gauge("hikaricp.connections.idle"),meters.find("http.server.requests").timers().stream().mapToLong(t->t.count()).sum(),
             count("climb.events.ignored","reason","stale"),count("climb.events.send.errors"),
-            gauge("hikaricp.connections.pending"));
+            gauge("hikaricp.connections.pending"),gauge("climb.guide.active"),
+            count("climb.guide.outcome"),count("climb.guide.degraded"));
     }
 }

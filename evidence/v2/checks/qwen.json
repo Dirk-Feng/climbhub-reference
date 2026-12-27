@@ -1,0 +1,48 @@
+{
+  "model": "Qwen3-0.6B-Q4_K_M",
+  "question": "小脚点总踩不稳，先观察什么？",
+  "mode": "local",
+  "actions": [
+    {
+      "name": "knowledge",
+      "batch": 1,
+      "status": "ok",
+      "summary": "查找相关教材与练习",
+      "bytes": 1045,
+      "ms": 744.29
+    }
+  ],
+  "actionUsage": {
+    "completion_tokens": 12,
+    "prompt_tokens": 309,
+    "total_tokens": 321
+  },
+  "decisionMs": 3579.59,
+  "firstResponseMs": 2781.48,
+  "source": {
+    "id": "tiny-ee59d318731ba7f0",
+    "doc_id": "tiny",
+    "title": "小脚点踩不稳时怎样建立信心",
+    "topic": "脚法",
+    "section": "看清受力边",
+    "text": "脚尖滑走，可能是刚碰到点就把视线转向手点，也可能是鞋尖虽准，身体却还悬在另一侧。先在低处、手点可靠的易线上区分是落点偏了，还是转移重量时才滑。",
+    "source": "ClimbHub 原创演示教材",
+    "version": "2026.12.27",
+    "score": 0.032787,
+    "method": "hybrid",
+    "ranks": {
+      "bm25": 1,
+      "dense": 1,
+      "hybrid": 1
+    }
+  },
+  "generated": "脚尖滑走，可能是刚碰到点就把视线转向手点，也可能是鞋尖虽准，身体却还悬在另一侧。先在低处、手点可靠的易线上区分是落点偏了，还是转移重量时才滑。 [1]",
+  "generationUsage": {
+    "completion_tokens": 58,
+    "prompt_tokens": 115,
+    "total_tokens": 173
+  },
+  "generationMs": 6313.0,
+  "citationMarker": true,
+  "note": "独立生成探针，需人工核实引文支持程度。产品回答单独由证据合成。"
+}

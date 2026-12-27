@@ -1,0 +1,9 @@
+anthropic ProxyError https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
+graph 200 https://raw.githubusercontent.com/langchain-ai/langgraph/main/libs/prebuilt/langgraph/prebuilt/tool_node.py
+graph 404 https://raw.githubusercontent.com/langchain-ai/langgraph/main/libs/langgraph/langgraph/prebuilt/tool_node.py
+hermes 200 https://raw.githubusercontent.com/NousResearch/hermes-agent/main/README.md
+hermes 404 https://raw.githubusercontent.com/NousResearch/hermes-agent/main/docs/user-guide/features/memory.md
+mcp 200 https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/README.md
+pi 200 https://raw.githubusercontent.com/badlogic/pi-mono/main/packages/agent/src/agent-loop.ts
+qwen ProxyError https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q4_K_M.gguf
+sdk 200 https://raw.githubusercontent.com/openai/openai-agents-python/main/src/agents/run.py

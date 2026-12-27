@@ -9,7 +9,8 @@ export interface Turn {
   error?:string
   expired?:boolean
 }
-interface Thread {
+export interface Thread {
+  version:1|2
   key:string
   conversationId?:string
   consent:boolean
@@ -18,7 +19,7 @@ interface Thread {
   turns:Turn[]
   updated:number
 }
-const create=():Thread=>({key:crypto.randomUUID(),turns:[],consent:false,renewConsent:false,revoked:false,updated:Date.now()})
+const create=(version:1|2=2):Thread=>({version,key:crypto.randomUUID(),turns:[],consent:false,renewConsent:false,revoked:false,updated:Date.now()})
 const ttl=20*60*1000
 
 export function useThreads(){
@@ -60,14 +61,25 @@ export function useThreads(){
     if(waiting.value||key===selected.value)return
     if(active.value.consent)setConsent(false)
     selected.value=key
+    if(active.value.version===1&&strategy.value==='discover')strategy.value='dynamic'
     draft.value=''
   }
-  function start(){
+  function start(version=active.value.version){
     if(waiting.value)return
     if(sessions.value.length>=6)return notify('当前有 6 个对话，请先删除一个。',true)
-    const next=create()
+    const next=create(version)
     sessions.value.unshift(next)
     switchTo(next.key)
+  }
+  function chooseVersion(version:1|2) {
+    if(waiting.value||version===active.value.version)return
+    if(active.value.turns.length){
+      start(version)
+      return
+    }
+    active.value.version=version
+    active.value.consent=active.value.renewConsent=active.value.revoked=false
+    if(version===1&&strategy.value==='discover')strategy.value='dynamic'
   }
   async function remove(thread:Thread){
     if(waiting.value)return
@@ -104,7 +116,7 @@ export function useThreads(){
     }
     const history=thread.turns.filter(t=>t.reply).slice(-6).map(t=>t.question)
     const input={
-      message:message.trim(),history,consent:thread.consent&&!!actor.value,
+      version:thread.version,message:message.trim(),history,consent:thread.consent&&!!actor.value,
       renewConsent:thread.renewConsent&&thread.consent&&!!actor.value,
       conversationId:thread.conversationId,strategy:strategy.value
     }
@@ -138,6 +150,7 @@ export function useThreads(){
       }
     }
   }
+  function cancel(){current?.abort()}
   onUnmounted(()=>{clearInterval(sweep);current?.abort()})
-  return {sessions,selected,active,draft,strategy,waiting,setConsent,start,switchTo,remove,send}
+  return {sessions,selected,active,draft,strategy,waiting,chooseVersion,setConsent,start,switchTo,remove,send,cancel}
 }

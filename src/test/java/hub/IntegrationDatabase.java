@@ -5,9 +5,9 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.testcontainers.images.builder.Transferable;
 import org.testcontainers.mysql.MySQLContainer;
 
-/** One disposable server per test JVM, four independent databases. No mappings to the demo volumes. */
+/** One disposable server per test JVM, independent databases. No mappings to the demo volumes. */
 public enum IntegrationDatabase {
-    SECURITY, CHECKOUT, MESSAGING, UPGRADE;
+    SECURITY, CHECKOUT, MESSAGING, UPGRADE, EMPTY, BACKEND, AGENT15, AGENT16;
 
     private static final MySQLContainer SERVER;
     static {

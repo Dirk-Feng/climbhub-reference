@@ -45,6 +45,16 @@ async function discovery(){
   const p=await open('/',mobile)
   await p.locator('.venue').first().waitFor()
   await snap(p,'explore-mobile')
+  await click(p,'对比岩馆')
+  const compare=p.getByRole('dialog',{name:'对比岩馆'})
+  const columns=compare.locator('article')
+  assert.equal(await columns.count(),2)
+  const names=await columns.locator('h3').allTextContents()
+  assert.deepEqual(names,await p.locator('.venue h3').allTextContents().then(items=>items.slice(0,2)))
+  await compare.getByLabel('左侧岩馆').selectOption('1')
+  assert.deepEqual(await columns.locator('h3').allTextContents(),names.reverse())
+  await snap(p,'compare-mobile')
+  await click(compare,'关闭')
   await p.setViewportSize(desktop)
   await snap(p,'explore-desktop')
   await click(p,'位置图')
@@ -90,6 +100,7 @@ async function discovery(){
 async function guide(){
   assert.equal((await fetch('http://127.0.0.1:18741/health').then(r=>r.json())).mode,'offline')
   const p=await open('/#chat',mobile)
+  await p.getByLabel('助手版本').selectOption('1')
   await click(p,'登录后可授权查询本人次卡')
   await p.getByText(/user1/).click()
   const check=p.getByRole('checkbox')
@@ -124,7 +135,7 @@ async function guide(){
       assert.match(await jump.innerText(),/09:00–22:00/)
     }
     if(status==='denied')assert.match(await answer.innerText(),/授权/)
-    checks.chat.push({text,status,shopId,allowed,tools,instance:data.trace.instance})
+    checks.chat.push({text,status,shopId,allowed,tools,instance:data.trace.instance,traceId:data.trace.id})
   }
   await check.check()
   await ask('杭州明天下午有哪些我的次卡能用的岩馆？','ok',2,true)

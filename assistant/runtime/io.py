@@ -20,10 +20,10 @@ _TOOL_END = ContextVar("guide_tool_end", default=float("inf"))
 
 
 @asynccontextmanager
-async def tool_budget(turn_deadline):
+async def tool_budget(turn_deadline, seconds=TOOL_SECONDS):
     """同批工具各自计时，子任务继承创建时的截止点，排队或重读不重置。"""
     start = monotonic()
-    end = min(turn_deadline, start + TOOL_SECONDS, _TOOL_END.get())
+    end = min(turn_deadline, start + seconds, _TOOL_END.get())
     if start >= end:
         raise TimeoutError
     token = _TOOL_END.set(end)
@@ -126,11 +126,11 @@ class Java:
         self.requests = self.retries = 0
         self.reads = []
         self.deadline = float("inf")
-        self._retried_slow_read = False
+        self.retried_slow_read = False
 
-    async def get(self, path, **params):
+    async def get(self, path, *, _page_info=None, **params):
         headers = {"X-Request-Id": self._turn.traceId}
-        if path == "guide/cards":
+        if path in ("guide/cards", "guide/benefits"):
             if not self._turn.grant or set(params) != {"at"}:
                 raise Fault("denied")
             headers["Authorization"] = "Bearer " + self._turn.grant.get_secret_value()
@@ -173,7 +173,12 @@ class Java:
                     raise TimeoutError
                 if trace := read.get("trace"):
                     self.linked.append(trace)
-                if path == "guide/cards":
+                if _page_info is not None and "X-Has-More" in response:
+                    more = response["X-Has-More"].lower()
+                    if more not in ("true", "false"):
+                        raise Fault("conflict")
+                    _page_info["more"] = more == "true"
+                if path in ("guide/cards", "guide/benefits"):
                     instance = response.get("X-Guide-Instance")
                     if instance in ("18740", "18744"):
                         self.pass_instance = instance
@@ -190,12 +195,12 @@ class Java:
                     read["phase"] = "connect"
                 # Only one pre-header public timeout per turn can consume the unused tool budget.
                 # No retries of partial responses, pool timeouts or personal reads on this path.
-                if (not attempt and not self._retried_slow_read and "http" not in read
+                if (not attempt and not self.retried_slow_read and "http" not in read
                         and isinstance(exc, (httpx.ReadTimeout, asyncio.TimeoutError))
                         and re.fullmatch(r"public/(clock|shops(/\d+)?)", path)
                         and read["phase"] in ("pending", "headers")
                         and deadline - monotonic() >= RETRY_MIN):
-                    self._retried_slow_read = True
+                    self.retried_slow_read = True
                     continue
                 raise Fault("timeout") from None
             except (httpx.HTTPError, Fault) as exc:

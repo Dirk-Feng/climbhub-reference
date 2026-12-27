@@ -20,15 +20,15 @@ class GuideReadDeadlineTest {
         var discovery = mock(Discovery.class);
         var controller = new Explore(discovery);
         var request = incoming("1700000000000");
-        assertEquals(408, assertThrows(Fault.class, () -> controller.list(null, request)).status);
-        assertEquals(408, assertThrows(Fault.class, () -> controller.confirm(1, null, request)).status);
+        assertEquals(408, assertThrows(Fault.class, () -> controller.list(null, request,false,false)).status);
+        assertEquals(408, assertThrows(Fault.class, () -> controller.one(1, null, request,true,false)).status);
         verifyNoInteractions(discovery);
 
         // A new request on the same thread is unaffected.
         var ordinary = new MockHttpServletRequest("GET", "/api/public/shops");
         var page = new Explore.Page(java.util.List.of(), false);
         when(discovery.search(null, GuideReadDeadline.NONE)).thenReturn(page);
-        assertEquals(page.items(), controller.list(null, ordinary).getBody());
+        assertEquals(page.items(), controller.list(null, ordinary,false,false).getBody());
     }
 
     @Test void malformedAndUnrelatedHintsAreIgnored() {

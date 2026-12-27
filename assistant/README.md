@@ -1,6 +1,6 @@
 # 找馆助手
 
-详见 [AGENT_DESIGN.md](../AGENT_DESIGN.md) 的执行图、工具与授信边界、回归结果、模型协议、复现方法和限制。**默认只模拟模型决策，事实来自 Java 演示业务。真实模型尚未调用。**
+[Copilot V2](../AGENT_V2_ARCHITECTURE.md) 的入口是 [copilot/runtime.py](copilot/runtime.py)。默认查本地 Java 演示实例和 [中文教材](rag/docs)，可选 [BGE、精排](../RAG_DESIGN.md) 和本地 Qwen。实验使用 [Arena](../AGENT_EVALUATION.md)。真实外部模型未测。下文仅记录 V1 旧协议的验证方式。
 
 ## 启动
 

@@ -1,5 +1,5 @@
 import {computed, ref, shallowRef, watch, type WatchSource} from 'vue'
-import {area,go} from './routes'
+import {area,page} from './routes'
 export {area,go,page,route,title} from './routes'
 
 export type Clock = {now:string, fixed:boolean}
@@ -48,6 +48,14 @@ export function clearUser() {
   token = null
   actor.value = null
   sessionStorage.removeItem(sessionKey)
+  show('')
+  toast.value=null
+  // A delayed hashchange from the previous workspace must not close the next login form.
+  if(location.hash) {
+    history.replaceState(null,'',location.pathname+location.search)
+    page.value=''
+    window.scrollTo(0,0)
+  }
 }
 
 export class ApiError extends Error {
@@ -59,7 +67,10 @@ export const errorText = (e:unknown) => e instanceof Error ? e.message : '服务
 type Params = Record<string, string | number | boolean | null | undefined>
 
 // Keep the credential in one module. Both JSON and streaming requests share expiry handling.
-export async function request(path:string, body?:object|null, query:Params={}, signal?:AbortSignal, sent=token) {
+export async function request(path:string, body?:object|null, query:Params={}, options:{
+  signal?:AbortSignal, sent?:string|null, method?:'PUT'|'DELETE'
+}={}) {
+  const {signal,sent=token,method=body?'POST':'GET'}=options
   const qs = new URLSearchParams()
   for(const [k,v] of Object.entries(query)){
     if(v !== '' && v != null && v !== false) qs.set(k,String(v))
@@ -69,7 +80,7 @@ export async function request(path:string, body?:object|null, query:Params={}, s
   if (body) headers.set('Content-Type','application/json')
   try {
     const res = await fetch('/api' + path + (qs.size ? '?' + qs : ''), {
-      method:body ? 'POST' : 'GET', headers, body:body ? JSON.stringify(body) : undefined,
+      method, headers, body:body ? JSON.stringify(body) : undefined,
       cache:'no-store', signal:signal ?? AbortSignal.timeout(45000)
     })
     if(res.status === 401 && sent && sent === token && path !== '/login') clearUser()
@@ -100,7 +111,7 @@ export async function login(fields:{username:string,password?:string}) {
   const expected = {public:['USER'],merchant:['SHOP','OWNER'],platform:['PLATFORM']}
   if(!expected[area].includes(result.actor.role)) {
     // A valid password on the wrong portal may already have created a server session.
-    await request('/logout',{}, {}, AbortSignal.timeout(5000),result.token).catch(()=>undefined)
+    await request('/logout',{}, {}, {signal:AbortSignal.timeout(5000),sent:result.token}).catch(()=>undefined)
     throw new Error('账号与当前入口不匹配')
   }
   sessionStorage.setItem(sessionKey, result.token)
@@ -110,9 +121,14 @@ export async function login(fields:{username:string,password?:string}) {
 }
 
 export async function logout() {
-  try { await api('/logout', {}) } catch(e) {notify(errorText(e),true)}
+  const sent=token
+  if(!sent)return
+  // Reset local state synchronously. Only this one request can use the retired token.
   clearUser()
-  go('')
+  try { await request('/logout', {}, {}, {sent,signal:AbortSignal.timeout(5000)}) }
+  catch(e) {
+    if(!token)notify('本机已退出，服务端注销未确认。'+errorText(e),true)
+  }
 }
 
 export async function start() {
@@ -166,7 +182,12 @@ export function useQuery<T>(source:WatchSource|WatchSource[], load:()=>Promise<T
       if(seq===generation) loading.value=false
     }
   }
-  watch(source, () => {data.value=null;reload()}, {immediate:true})
+  watch(source, (_,__,onCleanup) => {
+    // Invalidate in-flight results on unmount as well as filter or identity changes.
+    onCleanup(()=>{generation++})
+    data.value=null
+    reload()
+  }, {immediate:true})
   return {data,loading,error,reload}
 }
 

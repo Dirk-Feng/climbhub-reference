@@ -164,29 +164,47 @@ class Evidence:
         self.seen.add((name, shop))
         return shop
 
+    rank_limit = 8
+    candidate_limit = CANDIDATE_LIMIT
+    projection = "summary"
+
+    async def read_page(self, page, page_size=25):
+        params = dict(city=self.plan.city, page=page, size=page_size, compact=True, **self.plan.window())
+        if self.plan.km is not None:
+            params["km"] = self.plan.km
+        # Per-page metadata belongs to this day. A turn can query several dates concurrently.
+        meta = {}
+        raw = await self.java.get("public/shops", _page_info=meta, **params)
+        rows = self.validate_page(raw, page_size)
+        self.more = meta.get("more")
+        if self.more and len(rows) < page_size:
+            raise Fault("conflict")
+        return rows
+
+    def validate_page(self, raw, page_size):
+        rows = _VENUES.validate_python(raw)
+        if len(rows) > page_size or len({s.id for s in rows}) != len(rows):
+            raise Fault("conflict")
+        city = self.plan.city
+        if city and len(city) > 2:
+            city = city.removesuffix("市")
+        for row in rows:
+            if (
+                not city or row.city not in (city, city + "市")
+                or not all(re.fullmatch(HOURS, h) for h in row.hours)
+                or len({w.id for w in row.walls}) != len(row.walls)
+                or any(w.lastReset and w.lastReset > self.now for w in row.walls)
+            ):
+                raise Fault("conflict")
+        return rows
+
     async def fetch(self, name, shop):
         window = self.plan.window()
         if name == "find_gyms":
             params = dict(city=self.plan.city, page=1, size=CANDIDATE_LIMIT + 1, **window)
             if self.plan.km is not None:
                 params["km"] = self.plan.km
-            rows = _VENUES.validate_python(
-                await self.java.get("public/shops", **params)
-            )
-            if len({s.id for s in rows}) != len(rows):
-                raise Fault("conflict")
-            city = self.plan.city
-            if city and len(city) > 2:
-                city = city.removesuffix("市")
-            for row in rows:
-                if (
-                    not city or row.city not in (city, city + "市")
-                    or not all(re.fullmatch(HOURS, h) for h in row.hours)
-                    or len({w.id for w in row.walls}) != len(row.walls)
-                    or any(w.lastReset and w.lastReset > self.now for w in row.walls)
-                ):
-                    raise Fault("conflict")
-            return rows
+            return self.validate_page(await self.java.get("public/shops", **params), params["size"])
         if name == "my_passes":
             rows = await self.java.get("guide/cards", at=window["at"])
             valid = {}
@@ -198,7 +216,9 @@ class Evidence:
             return valid
         candidate, wall = self.pair(shop)
         if name == "confirm_gym":
-            current = Venue.model_validate(await self.java.get(f"public/shops/{shop}", summary=True, **window))
+            current = Venue.model_validate(
+                await self.java.get(f"public/shops/{shop}", **{self.projection: True}, **window)
+            )
             if current != candidate:
                 raise Fault("conflict")
             return {"confirmed": shop}
@@ -278,8 +298,8 @@ class Evidence:
 
     def apply(self, name, shop, value):
         if name == "find_gyms":
-            self.venues = value[:CANDIDATE_LIMIT]
-            self.truncated = len(value) > CANDIDATE_LIMIT
+            self.venues = value[:self.candidate_limit]
+            self.truncated = len(value) > self.candidate_limit
         elif name == "my_passes":
             self.passes = value
         elif name == "confirm_gym":
@@ -358,7 +378,7 @@ class Evidence:
                 self.excluded[reason] += 1
             else:
                 self.ranked.append((row, wall))
-        self.ranked = sorted(self.ranked, key=self.score, reverse=True)[:8]
+        self.ranked = sorted(self.ranked, key=self.score, reverse=True)[:self.rank_limit]
 
     def public_summary(self):
         return {

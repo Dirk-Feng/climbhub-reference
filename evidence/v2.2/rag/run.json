@@ -1,0 +1,57 @@
+{
+  "started_utc": "2026-12-27T16:09:54+00:00",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.14",
+  "packages": {},
+  "qrels": {
+    "dev": "1d87a1b34c2792d39c7e449214c4c8cacf96e615794f5a2190556c74a8b262b0",
+    "holdout": "e0f4fa9bafafe304891536da99d741caae52d7b5bbfa1facd7e2b0b7201df9ae"
+  },
+  "builds": [
+    {
+      "chunking": "heading",
+      "docs": 48,
+      "chunks": 204,
+      "duplicates": 0,
+      "upserted": 204,
+      "removed": 0,
+      "encoded": 0,
+      "vectors": 0,
+      "model": null,
+      "bytes": 126976,
+      "build_ms": 18.59,
+      "fingerprint": "b204242426bb00e5c0d5059fb5f716539c6c6837f35b412d9a467ca4083de73e",
+      "load_ms": 26.72
+    },
+    {
+      "chunking": "fixed",
+      "docs": 48,
+      "chunks": 181,
+      "duplicates": 0,
+      "upserted": 181,
+      "removed": 0,
+      "encoded": 0,
+      "vectors": 0,
+      "model": null,
+      "bytes": 135168,
+      "build_ms": 20.76,
+      "fingerprint": "e3b21cf1ca41e89605a7aa30ef8e0b7caae75eafef5453c1bb5d39bfd6f1718a",
+      "load_ms": 41.64
+    }
+  ],
+  "peak_rss_before_mib": 18.05,
+  "code_sha256": {
+    "__init__.py": "21514d054737d597a72d659c6032be9fb99ba2f7235e9ddb0cc01910ad965330",
+    "__main__.py": "229d5cae107c9eef4c449fff239143352bd5fd233277f57c9e225bc525f12c39",
+    "evaluate.py": "b1cec87d1757e3d9eb0a9b1e7b702dd52ad2150535e40315bc4040e9babc68f4",
+    "guided.py": "ab6920101d38e1ae488be3a012afbf313cf47846beca9aac00fb183ac5186c6c",
+    "index.py": "9a87d5854db2be7e6f5e7256bdb5f922d60ae5c281a9b0697bc5b964f5787fe0",
+    "neural.py": "6a11f798ed9598b466685bdc1e2d6e7b1cf1c6a072807f5a526354dd9b868e8d",
+    "retrieve.py": "aefb518fe374ae0e379a90e3692b1e131b22ec51d4f3bc9717c0f2a54f9191d7",
+    "test_retrieval.py": "10d00e353046bea508edf3211c1b725b0608562ac2c7e37b957d8600ec544aa6",
+    "train.py": "187759b2519c6121b098a9c2258a704d28bc2986e66c91b5b928ea1f41d9185d"
+  },
+  "ranker": null,
+  "peak_rss_mib": 24.89,
+  "finished_utc": "2026-12-27T16:09:54+00:00"
+}

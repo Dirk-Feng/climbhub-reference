@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import {Bell,ChevronRight,History,LogOut,Receipt,Wallet,UserRound} from '@lucide/vue'
-import {actor,api,logout,useQuery} from '../hub'
+import {Bell,ChevronRight,History,LogOut,Receipt,SlidersHorizontal,Wallet,UserRound} from '@lucide/vue'
+import {actor,api,dialog,show,logout,useQuery} from '../hub'
+import Preferences from '../agent/Preferences.vue'
 import QueryState from '../QueryState.vue'
 import type {Page,TicketOrder} from './types'
 
@@ -31,10 +32,12 @@ const {data,loading,error,reload}=useQuery(actor,async()=>{
       <a href="#wallet"><Wallet/>我的票夹<ChevronRight/></a>
       <a href="#orders"><Receipt/>订单与模拟支付<ChevronRight/></a>
       <a href="#visits"><History/>到店记录与评价<ChevronRight/></a>
+      <button class="plain" @click="show('preferences')"><SlidersHorizontal/>攀岩偏好<ChevronRight/></button>
       <a href="#messages"><Bell/>消息中心<ChevronRight/></a>
     </div>
     <button class="outline" @click="logout"><LogOut/>退出登录</button>
   </section>
+  <Preferences v-if="dialog==='preferences'"/>
 </template>
 <style scoped>
 .identity {background:var(--bright);color:var(--ink);padding:14px;border-radius:50%}
@@ -43,8 +46,8 @@ const {data,loading,error,reload}=useQuery(actor,async()=>{
 .stats a {flex:1;text-align:center;font-size:13px}
 .stats b {display:block;font-size:24px}
 .links {padding-block:0!important}
-.links a {display:flex;gap:12px;align-items:center;padding:18px 2px;font-weight:600}
-.links a+a {border-top:1px solid var(--line)}
+.links :is(a,button) {width:100%;border-radius:0;display:flex;gap:12px;align-items:center;padding:18px 2px;font-weight:600}
+.links>*+* {border-top:1px solid var(--line)}
 .links svg {color:var(--teal)}
 .links svg:last-child {margin-left:auto}
 </style>

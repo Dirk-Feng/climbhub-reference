@@ -1,0 +1,81 @@
+{
+  "browser": "Chromium 156.0.8078.79",
+  "screens": [
+    {
+      "name": "retrieval",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "name": "arena",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "name": "local",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "name": "local-retest",
+      "width": 1440,
+      "height": 1000
+    }
+  ],
+  "checks": [
+    "逐组核对汇总文件与显示百分比、检查模型降级标注与手机宽度"
+  ],
+  "ragRows": 24,
+  "agentRuns": [
+    {
+      "path": "arena",
+      "rows": 24,
+      "mode": "offline"
+    },
+    {
+      "path": "arena/pilot",
+      "rows": 12,
+      "mode": "offline"
+    },
+    {
+      "path": "arena/dev-hybrid",
+      "rows": 12,
+      "mode": "offline"
+    },
+    {
+      "path": "arena/regression",
+      "rows": 24,
+      "mode": "offline"
+    },
+    {
+      "path": "arena/local",
+      "rows": 3,
+      "mode": "local"
+    },
+    {
+      "path": "checks/local-retest",
+      "rows": 3,
+      "mode": "local"
+    },
+    {
+      "path": "checks/local-k01",
+      "rows": 1,
+      "mode": "local"
+    },
+    {
+      "path": "checks/local-range",
+      "rows": 1,
+      "mode": "local"
+    },
+    {
+      "path": "checks/local-all-tools",
+      "rows": 1,
+      "mode": "local"
+    },
+    {
+      "path": "checks/local-j-pass",
+      "rows": 1,
+      "mode": "local"
+    }
+  ]
+}

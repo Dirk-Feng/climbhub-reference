@@ -58,11 +58,12 @@ def compose(facts, proposal, trace):
         raise Fault("incomplete")
     label = f"{p.city} · 北京时间 {p.day} {p.window()['at'][-5:]}–{p.window()['until'][-5:]}"
     if facts.truncated:
-        label += "（仅核对距离最近的 25 家）"
+        label += f"（仅核对距离最近的 {len(facts.venues)} 家）"
     if not facts.ranked:
         reasons = "、".join(f"{key} {n} 家" for key, n in facts.excluded.items())
         reason = reasons or ("参考点距离范围内没有公开馆" if p.km else "未找到公开岩馆")
-        return f"{label}\n没有符合全部条件的馆。{reason}。可以调整时段或放宽条件。", None, []
+        conclusion = "已查范围内未找到，无法确认其余场馆" if facts.truncated else "没有符合全部条件的馆"
+        return f"{label}\n{conclusion}。{reason}。可以调整时段或放宽条件。", None, []
     if proposal.decision != "recommend":
         raise Fault("conflict")
     shop, wall = facts.pair(proposal.shopId)

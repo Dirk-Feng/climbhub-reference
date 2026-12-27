@@ -54,6 +54,7 @@ interface Venues {
     String BATCH="<foreach collection='ids' item='id' open='(' separator=',' close=')'>#{id}</foreach>";
     @Select("<script>SELECT shop_id,rule_key,hours FROM schedule_rules WHERE shop_id IN "+BATCH+" ORDER BY length(rule_key),rule_key</script>")
     List<Hours> rules(List<Long> ids);
+
     @Select("<script>SELECT shop_id,id,wall_id,start_at,end_at,reason FROM events WHERE shop_id IN "+BATCH+" ORDER BY start_at DESC,id DESC</script>")
     List<Change> changes(List<Long> ids);
     @Select("<script>SELECT shop_id,id,name,sport,style FROM walls WHERE shop_id IN "+BATCH+" ORDER BY id</script>")

@@ -1,0 +1,77 @@
+{
+  "revision": "c253199",
+  "archive_paths": [
+    "assistant/__init__.py",
+    "assistant/rag",
+    "assistant/arena/rag",
+    "evidence/v2/rag"
+  ],
+  "environment": "new virtual environment in git archive; only assistant/rag/requirements.txt and its dependencies",
+  "python": "3.12.14",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "verify_without_site_packages": "Verified 864 queries, 8428 citations and 24 aggregates",
+  "build": {
+    "chunking": "heading",
+    "docs": 48,
+    "chunks": 204,
+    "duplicates": 0,
+    "upserted": 204,
+    "removed": 0,
+    "encoded": 204,
+    "vectors": 204,
+    "model": "Xenova/bge-small-zh-v1.5@75c43b0-int8-cls-l2-v1",
+    "bytes": 864256,
+    "build_ms": 6303.1,
+    "fingerprint": "b204242426bb00e5c0d5059fb5f716539c6c6837f35b412d9a467ca4083de73e"
+  },
+  "second_build": {
+    "chunking": "heading",
+    "docs": 48,
+    "chunks": 204,
+    "duplicates": 0,
+    "upserted": 0,
+    "removed": 0,
+    "encoded": 0,
+    "vectors": 204,
+    "model": "Xenova/bge-small-zh-v1.5@75c43b0-int8-cls-l2-v1",
+    "bytes": 864256,
+    "build_ms": 65.88,
+    "fingerprint": "b204242426bb00e5c0d5059fb5f716539c6c6837f35b412d9a467ca4083de73e"
+  },
+  "fresh_process_query": [
+    {
+      "id": "drill-6ed368b16ff2120e",
+      "doc_id": "drill",
+      "title": "脚法与静态平衡的技术训练课",
+      "topic": "训练",
+      "section": "第二阶段练平衡",
+      "text": "回到容易控制的三点支撑位置，先把重心转移到支撑脚，再停一拍出手。左右方向都试一遍。保持足够休息，动作变形时降低难度，避免把技术练习做成力竭训练。",
+      "source": "ClimbHub 原创演示教材",
+      "version": "2026.12.27",
+      "score": 23.843748,
+      "method": "rerank",
+      "ranks": {
+        "bm25": 2,
+        "dense": 3,
+        "hybrid": 1,
+        "rerank": 1
+      }
+    }
+  ],
+  "unittest": [
+    "test_metrics_rrf_and_missing_labels (assistant.rag.test_retrieval.Judgments.test_metrics_rrf_and_missing_labels) ... ok",
+    "test_training_prompts_pinned (assistant.rag.test_retrieval.Judgments.test_training_prompts_pinned) ... ok",
+    "test_chunk_overlap_and_section_boundaries (assistant.rag.test_retrieval.LocalIndex.test_chunk_overlap_and_section_boundaries) ... ok",
+    "test_citations_filters_context_and_missing_query (assistant.rag.test_retrieval.LocalIndex.test_citations_filters_context_and_missing_query) ... ok",
+    "test_incremental_replace_dedup_and_delete (assistant.rag.test_retrieval.LocalIndex.test_incremental_replace_dedup_and_delete) ... ok",
+    "test_malformed_document_keeps_previous_index (assistant.rag.test_retrieval.LocalIndex.test_malformed_document_keeps_previous_index) ... ok",
+    "test_semantic_index_and_cold_rebuild_are_equivalent (assistant.rag.test_retrieval.LocalIndex.test_semantic_index_and_cold_rebuild_are_equivalent) ... ok",
+    "",
+    "----------------------------------------------------------------------",
+    "Ran 7 tests in 0.673s",
+    "",
+    "OK"
+  ],
+  "committed_ranker_sha256": "03b3dfc8f5a773b3da1074e477aa49dfca21387da50a25ce078fdf0c538dbbd7",
+  "retrained_ranker_sha256": "03b3dfc8f5a773b3da1074e477aa49dfca21387da50a25ce078fdf0c538dbbd7"
+}

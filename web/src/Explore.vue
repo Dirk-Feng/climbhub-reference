@@ -1,8 +1,9 @@
 <script setup>
 import {computed,ref,onActivated,nextTick} from 'vue'
-import {ArrowUpRight, Sparkles, MapPin, SlidersHorizontal, List, Map, Clock3, RefreshCw, X, Search, ChevronDown, CalendarDays} from '@lucide/vue'
+import {ArrowUpRight, GitCompareArrows, Sparkles, MapPin, SlidersHorizontal, List, Map, Clock3, RefreshCw, X, Search, ChevronDown, CalendarDays} from '@lucide/vue'
 import {request,useQuery,dialog,show,states,time,clock,shift,today,page} from './hub'
 import VenueMap from './VenueMap.vue'
+import VenueComparison from './VenueComparison.vue'
 import Pager from './Pager.vue'
 import GymArt from './GymArt.vue'
 import Modal from './Modal.vue'
@@ -21,6 +22,7 @@ const {data:result,error,reload,loading}=useQuery([filters,current],async()=>{
 const shops=computed(()=>result.value?.items)
 let scrollY=0
 function visit(id){
+  if(dialog.value==='compare')show('')
   scrollY=window.scrollY
   emit('visit',id,timing.value)
 }
@@ -72,7 +74,12 @@ const choices=computed(()=>[
     </div>
     <div class="row spread small muted">
       <span role="status">本页 {{shops?.length??0}} 家 · {{time(at)}} · 由近到远</span>
-      <button class="icon" aria-label="刷新岩馆" @click="reload"><RefreshCw/></button>
+      <div class="row">
+        <button v-if="shops?.length>1" class="plain small compare-button" :disabled="loading" @click="show('compare')">
+          <GitCompareArrows/>对比岩馆
+        </button>
+        <button class="icon" aria-label="刷新岩馆" @click="reload"><RefreshCw/></button>
+      </div>
     </div>
     <QueryState :loading="loading&&!shops" :error="error" :empty="!shops?.length?'没有符合条件的岩馆，试试调整筛选':''" @retry="reload"/>
     <div v-if="shops?.length" :class="{'map-view':map}">
@@ -98,6 +105,8 @@ const choices=computed(()=>[
       </div>
     </div>
     <Pager v-model:page="current" :size="12" :more="result?.more" :busy="loading"/>
+    <VenueComparison v-if="dialog==='compare'&&shops?.length>1" :shops="shops"
+      :when="time(at)+(until?' 至 '+time(until):'')" @visit="visit"/>
     <Modal v-if="dialog==='filters'" heading="按计划找馆">
       <form class="stack" @submit.prevent="apply(draft)">
         <div class="pair">

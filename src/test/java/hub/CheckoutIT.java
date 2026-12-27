@@ -229,4 +229,48 @@ class CheckoutIT {
                     .param(card).query(Integer.class).optional().orElse(null));
         }
     }
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    void compactListDoesNotExpandCrossShopInventory() throws Exception {
+        for (int i=1; i<=25; i++) {
+            db.sql("""
+                INSERT INTO shops(org_id,name,city,address,lat,lng,published)
+                VALUES (1,?,'样本城','测试',30.25,120.16,1)
+                """).param("长名称演示岩馆劳动路分馆"+i).update();
+        }
+        for(int i=0; i<11; i++) {
+            db.sql("""
+                INSERT INTO products(shop_id,name,type,price,uses,days,enabled)
+                SELECT id,'通用票','SINGLE',?,1,30,? FROM shops WHERE city='样本城'
+                """).params(i+60,i!=0).update();
+        }
+        db.sql("""
+            INSERT INTO product_scope(product_id,shop_id)
+            SELECT p.id,s.id FROM products p JOIN shops owner ON owner.id=p.shop_id
+            CROSS JOIN shops s WHERE s.city='样本城' AND owner.city='样本城'
+            """).update();
+        var get = org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .get("/api/public/shops").param("city","样本城").param("size","25");
+        byte[] summary=mvc.perform(get).andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(25))
+                .andExpect(jsonPath("$[0].products").doesNotExist())
+                .andExpect(jsonPath("$[0].minPrice").value(61))
+                .andReturn().getResponse().getContentAsByteArray();
+        byte[] compact=mvc.perform(get.param("compact","true")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(25))
+                .andExpect(jsonPath("$[0].minPrice").value(61))
+                .andReturn().getResponse().getContentAsByteArray();
+        // Materialize the equivalent V2.1 full payload via the detail contract.
+        long full=0;
+        for (long id: db.sql("SELECT id FROM shops WHERE city='样本城'").query(Long.class).list()) {
+            full+=mvc.perform(get("/api/public/shops/"+id)).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.products.length()").value(10))
+                    .andExpect(jsonPath("$.minPrice").value(61))
+                    .andReturn().getResponse().getContentAsByteArray().length;
+        }
+        System.out.printf("shop-list bytes details=%d summary=%d compact=%d%n",full,summary.length,compact.length);
+        assertTrue(full>262144);
+        assertTrue(compact.length<summary.length);
+        assertTrue(compact.length<32768);
+    }
 }

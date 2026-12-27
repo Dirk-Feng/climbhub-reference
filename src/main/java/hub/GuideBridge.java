@@ -31,19 +31,21 @@ class GuideBridge {
     private final JsonMapper json;
     private final GuideAccess access;
     private final Timebox clock;
+    private final GuidePreferences preferences;
     private final MeterRegistry meters;
     private final String instance;
     @Value("${climb.guide.port:18741}") private int guidePort;
 
-    record Question(String message, List<String> history, Boolean consent, Boolean renewConsent, String conversationId, String strategy) {}
+    record Question(String message, List<String> history, Boolean consent, Boolean renewConsent, String conversationId, String strategy, JsonNode version) {}
     record Forget(String conversationId) {}
     private record Request(String message, List<String> history, String grant, JsonNode memory,
                            String strategy, String traceId) {}
-    private record Event(String type, String stage, ObjectNode data, JsonNode memory) {}
+    private record Event(String type, String stage, ObjectNode data, JsonNode memory, JsonNode recovery) {}
 
-    GuideBridge(GuideAccess access, JsonMapper json, MeterRegistry meters, Timebox clock,
+    GuideBridge(GuideAccess access, GuidePreferences preferences, JsonMapper json, MeterRegistry meters, Timebox clock,
                 @Value("${server.port}") String instance) {
         this.access=access;
+        this.preferences=preferences;
         this.clock=clock;
         this.json=json;
         this.meters=meters;
@@ -96,7 +98,7 @@ class GuideBridge {
             String status=answer.path("trace").path("status").asString();
             // 业务结果与 Servlet 状态独立。进度帧会提前提交 HTTP 200，未知失败不能当作成功。
             outcome(switch (status) {
-                case "ok", "clarify", "denied", "timeout" -> status;
+                case "ok", "clarify", "denied", "none", "partial", "timeout" -> status;
                 default -> "degraded";
             });
             return answer;
@@ -131,7 +133,11 @@ class GuideBridge {
     private ObjectNode invoke(Question question, String auth, HttpServletResponse output) {
         String message=required(question.message(),500);
         String strategy=Objects.requireNonNullElse(question.strategy(),"dynamic");
-        check(List.of("full","dynamic").contains(strategy),"工具模式无效");
+        JsonNode requested=question.version();
+        check(requested==null || requested.isNull() || requested.isIntegralNumber()
+              && requested.canConvertToInt() && (requested.intValue()==1 || requested.intValue()==2),"助手版本无效");
+        boolean v2=requested!=null && requested.asInt(1)==2;
+        check(List.of("full","dynamic").contains(strategy) || v2 && "discover".equals(strategy),"工具模式无效");
         List<String> history=Objects.requireNonNullElse(question.history(),List.of());
         check(history.size()<=6,"对话过长");
         history=history.stream().map(s->required(s,500)).toList();
@@ -140,14 +146,18 @@ class GuideBridge {
         long started=System.nanoTime();
         long deadline=started+TimeUnit.MILLISECONDS.toNanos(Math.min(30000,timeoutMs));
         var turn=meters.timer("climb.guide.phase","step","begin")
-                .record(()->access.begin(question.conversationId(),auth,consent,renew));
+                .record(()->access.begin(question.conversationId(),auth,consent,renew,v2 ? 2 : 1));
         try {
             String trace=Objects.requireNonNullElseGet(MDC.get("traceId"),()->UUID.randomUUID().toString());
-            var payload=new Request(message,history,turn.grant(),turn.memory(),strategy,trace);
-            var request=prepare(payload,deadline);
+            ObjectNode payload=json.valueToTree(new Request(message,history,turn.grant(),turn.memory(),strategy,trace));
+            if (v2 && auth!=null) {
+                var profile=preferences.read();
+                if (profile.enabled()) payload.set("profile",json.valueToTree(profile));
+            }
+            var request=prepare(payload,deadline,v2);
             var result=readResponse(request,deadline,output);
             if (deadline-System.nanoTime()<=0) throw unavailable();
-            return meters.timer("climb.guide.phase","step","complete").record(()->finish(result,turn,strategy));
+            return meters.timer("climb.guide.phase","step","complete").record(()->finish(result,turn,strategy,v2));
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } catch (IOException | tools.jackson.core.JacksonException e) {
@@ -162,7 +172,7 @@ class GuideBridge {
         throw unavailable();
     }
 
-    private HttpRequest prepare(Request payload,long deadline) {
+    private HttpRequest prepare(ObjectNode payload,long deadline,boolean v2) {
         byte[] bytes=json.writeValueAsBytes(payload);
         // 业务时间沿用入口的北京时间。真实截止点仅扣除本机传输与排队，不能使用演示时钟。
         String businessNow=clock.now().toString();
@@ -171,7 +181,8 @@ class GuideBridge {
         // Keep room for transport, final validation and grant cleanup.
         long pythonMs=TimeUnit.NANOSECONDS.toMillis(remaining)-250;
         if (pythonMs<=0) throw unavailable();
-        return HttpRequest.newBuilder(URI.create("http://127.0.0.1:"+guidePort+"/chat/stream"))
+        String path=v2 ? "/v2/chat/stream" : "/chat/stream";
+        return HttpRequest.newBuilder(URI.create("http://127.0.0.1:"+guidePort+path))
             .version(HttpClient.Version.HTTP_1_1).timeout(Duration.ofNanos(remaining))
             .header("Content-Type","application/json")
             .header("X-Guide-Budget-Ms",Long.toString(pythonMs))
@@ -222,22 +233,30 @@ class GuideBridge {
         }
     }
 
-    private ObjectNode finish(Event event,GuideAccess.Turn turn,String strategy) {
+    private ObjectNode finish(Event event,GuideAccess.Turn turn,String strategy,boolean v2) {
         ObjectNode data=event.data();
         var stats=(ObjectNode)data.path("trace");
         String status=stats.path("status").asString();
-        if (List.of("ok","clarify","denied").contains(status)) {
+        if (List.of("ok","clarify","denied").contains(status) || v2 && List.of("none","partial").contains(status)) {
             access.complete(turn,event.memory());
+            boolean revoked=turn.memory().path("revoked").asBoolean(false) || event.memory().path("revoked").asBoolean(false);
+            data.putObject("access").put("allowed",turn.grant()!=null && !revoked).put("revoked",revoked);
         } else {
             // A valid Python timeout is an explicit degraded reply. Never apply its proposed
             // memory or accidentally renew a previously withdrawn authorization.
-            boolean revoked=access.revokedAfterFailure(turn);
+            boolean revoked=access.recover(turn,event.recovery() instanceof ObjectNode intent ? intent : null,v2);
             var permission=json.createObjectNode();
             permission.put("allowed",false);
             permission.put("revoked",revoked);
             data.set("access",permission);
             data.putNull("shopId");
             data.putArray("candidates");
+            if (v2) {
+                data.putNull("plan");
+                data.putNull("suggestedProfile");
+                data.putArray("followUps");
+                data.putArray("citations");
+            }
             meters.counter("climb.guide.degraded","reason","timeout".equals(status)?"tool_timeout":"tool_error")
                   .increment();
         }
@@ -254,6 +273,14 @@ class GuideBridge {
     Map<String,Boolean> forget(@RequestBody Forget body,@RequestHeader(value="Authorization",required=false) String auth) {
         access.forget(body.conversationId(),auth);
         return Map.of("ok",true);
+    }
+
+    @GetMapping("/guide/benefits")
+    List<Commerce.Benefit> benefits(@RequestParam LocalDateTime at,HttpServletRequest request,HttpServletResponse response) {
+        check(request.getParameterMap().size()==1 && request.getParameterValues("at").length==1,"只允许指定查询时间");
+        response.setHeader("X-Guide-Instance",instance);
+        response.setHeader("Cache-Control","no-store");
+        return access.benefits(at,GuideReadDeadline.from(request));
     }
 
     @GetMapping("/guide/cards")

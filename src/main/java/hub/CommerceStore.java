@@ -106,6 +106,12 @@ interface CommerceStore {
     @Select(BALANCES + " WHERE o.consumer_id=#{buyer} AND o.type='COUNT' AND c.remaining>0 ORDER BY o.id DESC")
     List<Balance> passes(long buyer);
 
+    @Select(BALANCES + """
+        WHERE o.consumer_id=#{buyer} AND (c.remaining>0 OR c.remaining IS NULL)
+          AND (c.activated_at IS NOT NULL OR c.activate_by>#{now}) ORDER BY o.id LIMIT 257
+        """)
+    List<Balance> benefits(long buyer, LocalDateTime now);
+
     @Select(BALANCES + " WHERE o.id=#{orderId}")
     Balance issued(long orderId);
 

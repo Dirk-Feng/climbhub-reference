@@ -61,6 +61,7 @@ class Harness:
         }
         self.messages = []
         self.plan = turn.memory.plan
+        self.recovery = None
         self.facts = None
         self.answer, self.shop, self.cards = "", None, []
         self.repaired = False
@@ -118,6 +119,13 @@ class Harness:
             if interpretation.intent == "refuse":
                 return self.stop("clarify", "只提供找馆与本人授权的只读查询。")
         self.plan = extract(self.turn.history, self.turn.message, now, self.turn.memory)
+        # Freeze user edits *before* optional model additions and before reading any facts.
+        # Only a new explicit grant can authorize another personal read.
+        self.recovery = Memory(
+            plan=self.plan.model_copy(update={"card": False}),
+            turns=self.turn.memory.turns + 1,
+            revoked=self.turn.memory.revoked,
+        )
         if restore and self.turn.memory.pending_card:
             self.plan.card = True
         if interpretation:
@@ -344,9 +352,13 @@ class Harness:
             memory.turns += 1
         if self.facts and self.trace["status"] == "ok":
             self.trace["excluded"] = dict(self.facts.excluded)
+            self.trace["scope"] = {"truncated": self.facts.truncated, "scanned": len(self.facts.venues or [])}
             memory.previous = [card["id"] for card in self.cards]
             memory.selected = self.shop
             memory.wall = self.facts.pair(self.shop)[1].id if self.shop else None
+        recovering = self.trace["status"] not in ("ok", "clarify", "denied") and self.recovery
+        if recovering:
+            memory = self.recovery
         self.trace.update(
             ms=ms(started),
             callCount=len(self.trace["calls"]),
@@ -367,7 +379,10 @@ class Harness:
             "conditions": self.plan.hints,
             "candidates": self.cards,
         }
-        return {"type": "result", "data": data, "memory": memory.model_dump(mode="json")}
+        result = {"type": "result", "data": data, "memory": memory.model_dump(mode="json")}
+        if recovering:
+            result["recovery"] = memory.model_dump(mode="json", exclude_defaults=True)
+        return result
 
 
 class State(TypedDict):

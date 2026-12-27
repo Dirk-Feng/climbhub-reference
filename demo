@@ -10,7 +10,7 @@ import subprocess
 import sys
 
 SOURCE = Path(__file__).resolve().parent
-INSTANCE = os.getenv("CLIMB_INSTANCE", "v11")
+INSTANCE = os.getenv("CLIMB_INSTANCE", "v22")
 if not re.fullmatch("[a-z][a-z0-9]{0,15}", INSTANCE):
     sys.exit("CLIMB_INSTANCE 仅限小写字母开头的 1–16 位小写字母或数字")
 BASE = int(os.getenv("CLIMB_PORT_BASE", "19740"))
@@ -59,12 +59,15 @@ def render(path, data):
 
 def prepare():
     paths = [Path("pom.xml"), Path("compose.yaml")]
-    for group in ("src","tests","experiments","web","assistant","infra","evidence/agent","evidence/verification"):
+    for group in ("src","tests","experiments","web","assistant","infra","evidence/agent","evidence/verification","evidence/v2","evidence/v21"):
         for parent, folders, files in os.walk(SOURCE/group):
             folders[:] = [d for d in folders if d not in {"dist","node_modules","__pycache__",".venv"}]
             for name in files:
                 p = Path(parent, name).relative_to(SOURCE)
-                if p.parts[0]=="evidence" and p.suffix!=".py":
+                if p.parts[0]=="evidence" and p.suffix!=".py" and not (
+                        name in {"summary.json","decisions.json","reviewed.json"} or
+                        (p.parent==Path("evidence/v21/business") and name in {
+                            "before.jsonl","after.jsonl","payload-before.txt","payload-after.txt"})):
                     continue
                 if name.startswith(".") or p.suffix in (".pyc",".log"):
                     continue
@@ -102,14 +105,29 @@ def main():
             marker.write_text(json.dumps(info))
         if cmd not in ("down","status","logs") or not (ROOT/"demo").exists():
             prepare()
-        print("V1.1",info,ROOT,flush=True)
+        print("V2.2",info,ROOT,flush=True,file=sys.stderr)
+        # A stdio MCP client can remain open throughout a demo.
+        if cmd=="mcp":
+            fcntl.flock(lock, fcntl.LOCK_UN)
+        model = "offline"
+        if cmd=="up" and os.getenv("CLIMBHUB_MODEL_MODE")=="local":
+            model="local"
+        if cmd=="up" and os.getenv("CLIMBHUB_MODEL_MODE")=="live":
+            if os.getenv("CLIMBHUB_CONFIRM_PROVIDER")!="yes":
+                sys.exit("外部生成可能收费，请确认授权后设置 CLIMBHUB_CONFIRM_PROVIDER=yes")
+            model="live"
         env = os.environ.copy()
         env.update(CLIMB_INSTANCE=INSTANCE, CLIMB_GUIDE_PORT=str(BASE+1),
-                   CLIMBHUB_MODEL_MODE="offline", CH_RUNTIME_ROOT=str(ROOT))
+                   CLIMBHUB_MODEL_MODE=model, CH_RUNTIME_ROOT=str(ROOT),
+                   CLIMBHUB_JAVA_URL=f"http://127.0.0.1:{BASE+9}/api/")
         for key in ("CH_RUN_ID","CH_ACCEPTANCE_DIR","CH_WEB_PORT","JAVA_TOOL_OPTIONS","_JAVA_OPTIONS","JDK_JAVA_OPTIONS","SERVER_PORT"):
             env.pop(key,None)
         # Do not let workstation Spring overrides redirect local tests to other databases.
-        env = {k:v for k,v in env.items() if not k.startswith(("SPRING_", "COMPOSE_", "CLIMBHUB_MODEL_KEY"))}
+        env = {k:v for k,v in env.items() if not k.startswith(("SPRING_", "COMPOSE_"))}
+        if cmd not in ("up","single","dev","mcp","local-model"):
+            env["CLIMBHUB_PUBLIC_TOOLS"]="direct"
+        if model!="live" and cmd not in ("live","agent-eval"):
+            env.pop("CLIMBHUB_MODEL_KEY",None)
         sys.exit(subprocess.call([sys.executable, "demo", *sys.argv[1:]],cwd=ROOT,env=env))
 
 

@@ -36,13 +36,13 @@ class AccessPolicy {
             .authorizeHttpRequests(a->a
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers("/api/public/**","/api/health","/api/live","/api/login","/api/chat","/api/chat/**",
-                    "/api/guide/cards","/api/shops/*/products","/api/shops/*/reviews","/actuator/health").permitAll()
+                    "/api/guide/cards","/api/guide/benefits","/api/shops/*/products","/api/shops/*/reviews","/actuator/health").permitAll()
                 .requestMatchers("/api/me","/api/logout","/api/password").authenticated()
                 .requestMatchers("/api/accounts/*/reset").hasAnyRole("PLATFORM","OWNER")
                 .requestMatchers("/api/platform/**","/actuator/prometheus").hasRole("PLATFORM")
                 .requestMatchers("/api/manage/**","/api/merchant/**").hasAnyRole("SHOP","OWNER")
                 .requestMatchers("/api/wallet","/api/pay","/api/reviews","/api/orders/**","/api/campaigns/**",
-                    "/api/notifications/**").hasRole("USER")
+                    "/api/guide/preferences","/api/notifications/**").hasRole("USER")
                 .anyRequest().denyAll())
             .exceptionHandling(e->e.authenticationEntryPoint((req,res,x)->reject(res,401,"登录已失效，请重新登录"))
                 .accessDeniedHandler((req,res,x)->reject(res,403,"权限不足或需要先更换临时密码")))
@@ -102,7 +102,8 @@ class AccessPolicy {
             }
             try {
                 String header=req.getHeader("Authorization");
-                if (header!=null && header.startsWith("Bearer ") && !req.getRequestURI().equals("/api/guide/cards") && !req.getRequestURI().equals("/api/live")) {
+                if (header!=null && header.startsWith("Bearer ")
+                        && !Set.of("/api/guide/cards","/api/guide/benefits","/api/live").contains(req.getRequestURI())) {
                     try (var timing=Diagnostics.stage("auth")) {
                         sessions.find(header.substring(7),null).ifPresent(this::authenticate);
                     } catch (CannotGetJdbcConnectionException busy) {

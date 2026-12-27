@@ -42,7 +42,7 @@ class MigrationIT {
                     """);
                 assertEquals(1, update.executeUpdate("UPDATE shops SET city='杭州市' WHERE id=1"));
             }
-            var upgrade = Flyway.configure().dataSource(url, mysql.username(), mysql.password()).load();
+            var upgrade = Flyway.configure().dataSource(url, mysql.username(), mysql.password()).target("14.4").load();
             var pending = Arrays.stream(upgrade.info().pending()).map(info -> info.getVersion()).toList();
             assertFalse(pending.isEmpty());
             assertEquals(MigrationVersion.fromVersion("14.1"), pending.getFirst());
@@ -65,6 +65,11 @@ class MigrationIT {
                 assertTrue(row.next());
                 assertEquals(1,row.getLong(1));
             }
+            var merged=Flyway.configure().dataSource(url,mysql.username(),mysql.password()).load();
+            assertEquals(2,merged.migrate().migrationsExecuted);
+            merged.validate();
+            assertEquals(0,merged.migrate().migrationsExecuted);
+            assertEquals(issued,snapshot(db));
             System.out.println("V14 -> " + pending + ", preserved issued order and scopes");
         }
     }

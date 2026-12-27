@@ -1,0 +1,19 @@
+
+> e2e
+> node e2e.mjs
+
+✓ 移动端按价格找馆、位置图、墙区与月历
+✓ 新对话切换全量工具，追加停车场改选乙，再追加一公里要求时先澄清出发点，切回原对话
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.waitForResponse: Timeout 14000ms exceeded while waiting for event "response"
+    at ask (/workspace/scratch/v21-accept/web/e2e.mjs:97:20)
+    at journey (/workspace/scratch/v21-accept/web/e2e.mjs:192:20)
+    at async file:///workspace/scratch/v21-accept/web/e2e.mjs:593:6 {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3

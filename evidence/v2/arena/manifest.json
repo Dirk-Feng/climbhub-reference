@@ -1,0 +1,22 @@
+{
+  "clock": "2026-06-10T10:00",
+  "startedUTC": "2026-12-27T02:12:01.205954+00:00",
+  "git": "33d60f5ec9851f54ef32d45b82e30fbc6f8c685a",
+  "mode": "offline",
+  "models": [
+    null
+  ],
+  "split": "all",
+  "case": null,
+  "strategy": "all",
+  "experiment": "all",
+  "python": "3.12.14",
+  "machine": "x86_64",
+  "retrieval": "rewrite",
+  "casesSha256": "fa7825dfed54a1100599d65d608becde46b6eb281f846aa809c0a2fd0cc1ce7b",
+  "sourcesSha256": "c37a501c81e9a1295d8df3fe312c0bbdc783f7b153d1e94d1d0b80a0e14a0123",
+  "concurrency": 1,
+  "entry": "assistant.copilot.execute",
+  "public": "Java 18740",
+  "simulated": "wallets, profile input, explicit changed events"
+}

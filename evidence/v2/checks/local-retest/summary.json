@@ -1,0 +1,234 @@
+{
+  "clock": "2026-06-10T10:00",
+  "model": "local",
+  "runs": [
+    {
+      "split": "dev",
+      "experiment": "B",
+      "variant": "discover",
+      "n": 1,
+      "turns": 1,
+      "passed": 1,
+      "finalOnly": 1,
+      "meanMs": 17219.48,
+      "p50Ms": 17219.48,
+      "p95Ms": 17219.48,
+      "issues": {},
+      "reportedUsageTurns": 1,
+      "fallbackTurns": 0,
+      "providerOnly": [
+        1,
+        1
+      ],
+      "usage": {
+        "completion_tokens": 39,
+        "prompt_tokens": 1646,
+        "total_tokens": 1685
+      },
+      "schemaBytes": 4071,
+      "messageBytes": 5130,
+      "knowledgeBytes": 2014,
+      "calls": 3,
+      "rounds": 3,
+      "duplicates": 0,
+      "providerCalls": 3,
+      "toolMs": 115.98,
+      "httpReads": 3,
+      "contextBytes": 1473,
+      "hard": [
+        1,
+        1
+      ],
+      "followup": [
+        0,
+        0
+      ],
+      "clarification": [
+        0,
+        0
+      ],
+      "schedule": [
+        0,
+        0
+      ],
+      "fees": [
+        1,
+        1
+      ],
+      "benefits": [
+        0,
+        0
+      ],
+      "topic": [
+        1,
+        1
+      ],
+      "sourceChecks": [
+        4,
+        4
+      ],
+      "publicChecks": [
+        1,
+        1
+      ],
+      "factErrors": 0,
+      "businessOutcome": [
+        1,
+        1
+      ],
+      "model": "Qwen3-0.6B-Q4_K_M"
+    },
+    {
+      "split": "dev",
+      "experiment": "B",
+      "variant": "dynamic",
+      "n": 1,
+      "turns": 1,
+      "passed": 1,
+      "finalOnly": 1,
+      "meanMs": 13796.12,
+      "p50Ms": 13796.12,
+      "p95Ms": 13796.12,
+      "issues": {},
+      "reportedUsageTurns": 1,
+      "fallbackTurns": 0,
+      "providerOnly": [
+        1,
+        1
+      ],
+      "usage": {
+        "completion_tokens": 40,
+        "prompt_tokens": 1422,
+        "total_tokens": 1462
+      },
+      "schemaBytes": 1386,
+      "messageBytes": 4959,
+      "knowledgeBytes": 2014,
+      "calls": 3,
+      "rounds": 3,
+      "duplicates": 0,
+      "providerCalls": 3,
+      "toolMs": 1306.69,
+      "httpReads": 3,
+      "contextBytes": 1473,
+      "hard": [
+        1,
+        1
+      ],
+      "followup": [
+        0,
+        0
+      ],
+      "clarification": [
+        0,
+        0
+      ],
+      "schedule": [
+        0,
+        0
+      ],
+      "fees": [
+        1,
+        1
+      ],
+      "benefits": [
+        0,
+        0
+      ],
+      "topic": [
+        1,
+        1
+      ],
+      "sourceChecks": [
+        4,
+        4
+      ],
+      "publicChecks": [
+        1,
+        1
+      ],
+      "factErrors": 0,
+      "businessOutcome": [
+        1,
+        1
+      ],
+      "model": "Qwen3-0.6B-Q4_K_M"
+    },
+    {
+      "split": "dev",
+      "experiment": "B",
+      "variant": "full",
+      "n": 1,
+      "turns": 1,
+      "passed": 1,
+      "finalOnly": 1,
+      "meanMs": 16942.04,
+      "p50Ms": 16942.04,
+      "p95Ms": 16942.04,
+      "issues": {},
+      "reportedUsageTurns": 1,
+      "fallbackTurns": 0,
+      "providerOnly": [
+        1,
+        1
+      ],
+      "usage": {
+        "completion_tokens": 40,
+        "prompt_tokens": 1812,
+        "total_tokens": 1852
+      },
+      "schemaBytes": 6291,
+      "messageBytes": 4959,
+      "knowledgeBytes": 2014,
+      "calls": 3,
+      "rounds": 3,
+      "duplicates": 0,
+      "providerCalls": 3,
+      "toolMs": 282.52,
+      "httpReads": 3,
+      "contextBytes": 1473,
+      "hard": [
+        1,
+        1
+      ],
+      "followup": [
+        0,
+        0
+      ],
+      "clarification": [
+        0,
+        0
+      ],
+      "schedule": [
+        0,
+        0
+      ],
+      "fees": [
+        1,
+        1
+      ],
+      "benefits": [
+        0,
+        0
+      ],
+      "topic": [
+        1,
+        1
+      ],
+      "sourceChecks": [
+        4,
+        4
+      ],
+      "publicChecks": [
+        1,
+        1
+      ],
+      "factErrors": 0,
+      "businessOutcome": [
+        1,
+        1
+      ],
+      "model": "Qwen3-0.6B-Q4_K_M"
+    }
+  ]
+}
