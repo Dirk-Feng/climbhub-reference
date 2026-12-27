@@ -40,21 +40,21 @@ class GuideAccess {
     }
 
     @Transactional
-    public Turn begin(String conversationId, String authorization, boolean consent, boolean renew) {
+    public Turn begin(String conversationId, String authorization, boolean consent, boolean renew, int version) {
         var owner = owner(authorization, consent);
         var id = conversationId == null ? Auth.secret(32) : required(conversationId, 64);
         String key = Auth.digest(id);
         if (conversationId == null) {
             db.sql("DELETE FROM guide_threads WHERE expires_at <= UTC_TIMESTAMP(6) LIMIT 32").update();
             db.sql("""
-                INSERT INTO guide_threads(digest,owner_digest,summary,expires_at)
-                VALUES (?, ?, JSON_OBJECT(), UTC_TIMESTAMP(6) + INTERVAL 20 MINUTE)
-                """).params(key, owner).update();
+                INSERT INTO guide_threads(digest,owner_digest,summary,version,expires_at)
+                VALUES (?, ?, JSON_OBJECT(), ?, UTC_TIMESTAMP(6) + INTERVAL 20 MINUTE)
+                """).params(key, owner, version).update();
         }
         Summary previous = db.sql("""
             SELECT revision, summary FROM guide_threads
-            WHERE digest=? AND owner_digest <=> ? AND expires_at>UTC_TIMESTAMP(6) FOR UPDATE
-            """).params(key, owner).query(Summary.class).optional().orElseThrow(GuideAccess::expired);
+            WHERE digest=? AND owner_digest <=> ? AND version=? AND expires_at>UTC_TIMESTAMP(6) FOR UPDATE
+            """).params(key, owner, version).query(Summary.class).optional().orElseThrow(GuideAccess::expired);
         // 筛选条件归 plan 管理。拒绝读卡是会话级偏好，不能随 plan 清空或由旧的 consent=true 恢复。
         ObjectNode memory = (ObjectNode) json.readTree(previous.summary());
         if (!consent && memory.path("opted_in").asBoolean(false)) {
@@ -112,23 +112,23 @@ class GuideAccess {
 
     @Transactional(readOnly=true, isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     public List<Commerce.Pass> cards(LocalDateTime at) {
-        return commerce.eligible(grantedUser(),at);
+        return commerce.eligible(grantedUser(1),at);
     }
 
     @Transactional(readOnly=true, isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     public List<Commerce.Benefit> benefits(LocalDateTime at) {
-        return commerce.benefits(grantedUser(),at,auth.bearer());
+        return commerce.benefits(grantedUser(2),at,auth.bearer());
     }
 
-    private long grantedUser() {
+    private long grantedUser(int version) {
         return db.sql("""
             SELECT a.id FROM guide_grants g
               JOIN guide_threads h ON h.digest=g.thread_digest
               JOIN sessions s ON s.digest=h.owner_digest
               JOIN accounts a ON a.id=s.account_id
-            WHERE g.digest=? AND g.expires_at>UTC_TIMESTAMP(6) AND h.expires_at>UTC_TIMESTAMP(6)
+            WHERE g.digest=? AND h.version=? AND g.expires_at>UTC_TIMESTAMP(6) AND h.expires_at>UTC_TIMESTAMP(6)
               AND s.expires_at>UTC_TIMESTAMP() AND a.enabled AND a.role='USER' AND NOT a.must_change
-            """).param(Auth.digest(auth.bearer())).query(Long.class).optional().orElseThrow(Auth::denied);
+            """).params(Auth.digest(auth.bearer()), version).query(Long.class).optional().orElseThrow(Auth::denied);
 
     }
 

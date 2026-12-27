@@ -91,7 +91,7 @@ COUNT = re.compile(
 )
 EDIT = re.compile(r"第([一二两三四五六七\d])(?:次|场)")
 TECH = re.compile(
-    "小脚点|脚点|脚法|安静脚|踩点|落脚|平衡|缓板|重心|髋|横移|仰角|热身|恢复|张力|读线|掉脚|耐力|发力|摆荡|侧身|压脚|落地|换脚|冲V[0-9]+|技巧|训练|拉伸|动作|静态|动态|新手"
+    "小脚点|脚点|脚法|精准踩点|圆包|捏点|小边|指边|捏握|侧拉|旗式|岩鞋|热身|恢复|开门|攀岩鞋|装备|礼仪|定线|粉袋|抱石垫|安静脚|踩点|落脚|平衡|缓板|重心|髋|横移|仰角|热身|恢复|张力|读线|掉脚|耐力|发力|摆荡|侧身|压脚|落地|换脚|冲V[0-9]+|技巧|训练|拉伸|动作|静态|动态|新手"
 )
 CARD = re.compile(
     "次卡|次数卡|时间卡|月卡|年卡|我的卡|自己的卡|现有卡|我的票|票夹|已有票|权益|卡券|余次|刷卡|票卡抵"
@@ -164,8 +164,10 @@ def route(text, m):
         or (teaching and not business and re.search("怎么|如何|为什么", text))
     ):
         return "plan"
-    if not business and (
-        teaching or not m.task or m.task == "knowledge" and not m.plan.city
+    if (
+        not business
+        and not re.search("再查一次|重新查|重查|找馆|查馆", text)
+        and (teaching or not m.task or m.task == "knowledge" and not m.plan.city)
     ):
         return "knowledge"
     return "joint" if teaching or m.task == "joint" else "search"
@@ -225,7 +227,32 @@ def update_schedule(text, m, now, p):
     order = EDIT.search(text)
     change = re.search("改到|改为|换成|换到|挪到|移到|改成|改至|调整到", text)
     dates = list(DATE.finditer(text))
-    before = m.windows
+    before = m.windows or [v.slot for v in m.previous_plan]
+    if (
+        before
+        and not dates
+        and change
+        and (
+            clock := RANGE.search(text)
+            or SINGLE.search(text)
+            or re.search(PERIOD, text)
+        )
+    ):
+        start, end = _times(clock[0], None, None)
+        at = start.hour * 60 + start.minute
+        if order and not 1 <= number(order[1]) <= len(before):
+            raise Clarify("请确认要调整的是第几场。")
+        m.windows = [
+            Slot(
+                day=s.day,
+                start=at,
+                minutes=end.hour * 60 + end.minute - at if end else s.minutes,
+            )
+            if not order or i == number(order[1])
+            else s
+            for i, s in enumerate(before, 1)
+        ]
+        order = None
     if count:
         lo, hi = number(count[1]), number(count[2] or count[1])
         if not 1 <= lo <= hi <= 7:
@@ -260,7 +287,7 @@ def update_schedule(text, m, now, p):
         m.windows = (
             before + new if re.search("新增一天|再加|增加周|也有空", text) else new
         )
-    if not count and not before and len(m.windows) > 1:
+    if not count and not before and len(m.windows) > 1 and m.minimum == m.maximum == 1:
         m.minimum = m.maximum = len(m.windows)
     if len(m.windows) > 7 or len({s.day for s in m.windows}) != len(m.windows):
         raise Clarify("请提供最多七个不同日期，每天选择一个训练时段。")
@@ -298,7 +325,13 @@ def bind(turn, task, now):
         simple = text
     # Preserve city on terse follow-ups. Do not interpret a bare imperative as a new city.
     p = extract(turn.history, simple, now, m)
-    if "杭州" in text:
+    if edit := re.search(
+        r"(?:改到|换到|改去|城市改为)([一-鿿]{2,5}?)(?:市)?(?=明天|后天|今天|，|。|$)",
+        text,
+    ):
+        if not re.search("周|时间|星期|下午|上午|晚上|预算|今天|明天|后天", edit[1]):
+            p.city = edit[1]
+    elif "杭州" in text:
         p.city = "杭州"
     elif m.plan.city and not re.search("我在|人在|改到|换到|城市|^在", text):
         p.city = m.plan.city
@@ -347,6 +380,9 @@ def bind(turn, task, now):
             m.ignore.append("budget")
     if "停车" in text and "parking" not in m.ignore:
         m.ignore.append("parking")
+    if re.search("墙型不限|不限制墙型|取消墙型|不要限制墙型", text):
+        m.wall_type = None
+        p.avoid_overhang = False
     if "仰角" in text:
         if "wall" not in m.ignore:
             m.ignore.append("wall")

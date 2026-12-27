@@ -81,7 +81,7 @@ class GuideBridge {
         history=history.stream().map(s->required(s,500)).toList();
         boolean consent=Boolean.TRUE.equals(question.consent());
         boolean renew=Boolean.TRUE.equals(question.renewConsent()) || message.matches("(?:我)?(?:重新|再次)授权[。！!]?");
-        var turn=access.begin(question.conversationId(),auth,consent,renew);
+        var turn=access.begin(question.conversationId(),auth,consent,renew,v2 ? 2 : 1);
         long started=System.nanoTime();
         try {
             String trace=Objects.requireNonNullElseGet(MDC.get("traceId"),()->UUID.randomUUID().toString());

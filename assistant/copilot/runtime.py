@@ -52,6 +52,7 @@ class Copilot:
         self.start = monotonic()
         self.turn = turn.model_copy(deep=True)
         self.emit = emit
+        self.client = client
         self.java = Java(client, self.turn)
         self.context = context
         self.rag = rag
@@ -104,6 +105,11 @@ class Copilot:
             t.memory = Summary(revoked=t.memory.revoked, opted_in=t.memory.opted_in)
             self.plan = t.memory.plan
             t.history = []
+            if not RESET.sub("", text).strip("，。 ,！!"):
+                return self.stop(
+                    "clarify",
+                    "已清空这次的条件。想了解技术，还是告诉我城市和时间重新找馆？",
+                )
         m = t.memory
         self.emit("解析本轮条件和上次的修改")
         if REVOKE.search(text):
@@ -112,8 +118,9 @@ class Copilot:
             return self.stop(
                 "clarify", "已停止本对话的权益查询。需要时请重新勾选授权。"
             )
-        if m.revoked:
+        if m.revoked or m.opted_in and not t.grant:
             m.pay = "off"
+            m.revoked = True
         if reject := forbidden(text):
             return self.stop("denied", reject)
         self.task = route(text, m)
@@ -139,14 +146,16 @@ class Copilot:
         self.now = datetime.fromisoformat((await self.java.get("public/clock"))["now"])
         topics = list(dict.fromkeys(TECH.findall(text)))
         if topics:
-            m.topics = topics[:8]
+            substantive = [x for x in topics if x not in {"训练", "动作", "技巧"}]
+            if substantive or not m.topics:
+                m.topics = (substantive or topics)[:8]
         if self.task == "knowledge":
             m.task = self.task
             if grade := GRADE.search(text):
                 m.plan.grade = grade[0].upper()
         else:
             self.plan, slots = bind(t, self.task, self.now)
-            if m.pay != "off" and not t.grant:
+            if m.pay != "off" and (m.revoked or not t.grant):
                 if m.pay == "required":
                     m.pending_card = True
                     return self.stop(
@@ -188,6 +197,8 @@ class Copilot:
             self.visits = shortlist(self.days[0])
             ids = {v.shop for v in self.visits}
             self.days[0].ranked = [p for p in self.days[0].ranked if p[0].id in ids]
+        if any(f.truncated for f in self.days):
+            self.notice.append("只核对了各时段距离最近的 25 家，不保证全城最优。")
         self.trace["excluded"] = dict(sum((f.excluded for f in self.days), Counter()))
 
     async def confirm(self):
@@ -219,7 +230,11 @@ class Copilot:
             return {"loaded": requested}
         if name == "knowledge":
             topics = self.turn.memory.topics
-            if not topics and self.turn.profile.enabled and self.turn.profile.goal:
+            if (
+                not set(topics) - {"训练", "动作"}
+                and self.turn.profile.enabled
+                and self.turn.profile.goal
+            ):
                 topics = TECH.findall(self.turn.profile.goal)
             hint = args.get("query", "")
             if not isinstance(hint, str) or len(hint) > 120:
@@ -253,11 +268,6 @@ class Copilot:
             return {"checked": len(self.days)}
         if not self.visits:
             raise Fault("bad_arguments")
-        if (shop := args.get("shop")) is not None:
-            if type(shop) is not int or shop not in [v.shop for v in self.visits]:
-                raise Fault("bad_arguments")
-            if self.task != "plan" and not EXTRAS.intersection(self.results):
-                self.visits.sort(key=lambda v: v.shop != shop)
         if name == "confirm_gym":
             return await self.confirm()
         v = self.visits[0]
@@ -291,6 +301,61 @@ class Copilot:
             raise
         finally:
             entry["ms"] = ms(start)
+
+    def validate_batch(self, batch, names, catalog, planned):
+        """A batch must agree on a single candidate before any parallel I/O."""
+        selected = None
+        seen = set()
+        for name, args in batch:
+            if (
+                not isinstance(name, str)
+                or name not in names
+                or not isinstance(args, dict)
+            ):
+                raise Fault("bad_arguments")
+            if name in seen or name != "discover" and name in self.results:
+                raise Fault("duplicate")
+            seen.add(name)
+            if name == "discover":
+                requested = args.get("names", sorted(set(self.pending) & catalog))
+                if (
+                    set(args) - {"names"}
+                    or not isinstance(requested, list)
+                    or not requested
+                    or not all(isinstance(k, str) and k in catalog for k in requested)
+                ):
+                    raise Fault("bad_arguments")
+            elif name in EXTRAS | {"confirm_gym"}:
+                if not planned or not self.visits or set(args) - {"shop"}:
+                    raise Fault("bad_arguments")
+                shop = args.get("shop")
+                if shop is None:
+                    continue
+                if (
+                    type(shop) is not int
+                    or shop not in [v.shop for v in self.visits]
+                    or selected is not None
+                    and selected != shop
+                    or (
+                        self.task == "plan"
+                        or self.results.keys() & (EXTRAS | {"confirm_gym"})
+                    )
+                    and self.visits[0].shop != shop
+                ):
+                    raise Fault("bad_arguments")
+                selected = shop
+            elif name == "knowledge":
+                query = args.get("query", "")
+                if (
+                    set(args) - {"query"}
+                    or not isinstance(query, str)
+                    or len(query) > 120
+                ):
+                    raise Fault("bad_arguments")
+            elif args:
+                raise Fault("bad_arguments")
+        if selected is not None:
+            self.visits.sort(key=lambda v: v.shop != selected)
 
     async def loop(self):
         limits = self.policy.limits
@@ -334,41 +399,25 @@ class Copilot:
             )
             if not batch or len(batch) + len(self.trace["calls"]) > limits.tools:
                 raise Fault("limit")
-            seen = set()
-            jobs = []
-            for name, args in batch:
-                if (
-                    not isinstance(name, str)
-                    or name not in names
-                    or not isinstance(args, dict)
-                    or set(args) - {"query", "names", "shop"}
-                    or name != "discover"
-                    and (name in seen or name in self.results)
-                    or name in EXTRAS | {"confirm_gym"}
-                    and not planned
-                ):
-                    self.policy.degrade("invalid_or_duplicate_action")
+            try:
+                self.validate_batch(batch, names, catalog, planned)
+            except Fault as error:
+                self.policy.degrade(str(error))
+                for n, _ in batch:
                     self.trace["calls"].append(
                         {
-                            "name": name
-                            if isinstance(name, str) and name in names
+                            "name": n
+                            if isinstance(n, str) and n in names
                             else "unknown",
                             "batch": self.trace["rounds"],
                             "ms": 0,
-                            "status": "duplicate"
-                            if isinstance(name, str) and name in self.results
-                            else "bad_arguments",
+                            "status": str(error),
                         }
                     )
-                    continue
-                seen.add(name)
-                jobs.append((name, args))
+                continue
             try:
-                await parallel(*(self.perform(n, a, catalog) for n, a in jobs))
+                await parallel(*(self.perform(n, a, catalog) for n, a in batch))
             except Fault as e:
-                if str(e) == "bad_arguments":
-                    self.policy.degrade("bad_arguments")
-                    continue
                 if str(e) != "conflict" or self.repaired:
                     raise
                 self.repaired = True
@@ -382,7 +431,7 @@ class Copilot:
                     for f in self.days
                 ]
                 self.notice.append("复核时排期或权益发生变化，已重新计算。")
-            if "confirm_gym" in self.results and all(
+            if (not self.days or "confirm_gym" in self.results) and all(
                 n in self.results for n in pending
             ):
                 return self.finish()
@@ -395,6 +444,10 @@ class Copilot:
             if not self.citations:
                 self.trace["status"] = "none"
             self.answer = answers.teaching(self)
+            if self.citations:
+                self.trace["evidence"].append(
+                    f"可定位教材片段 {len(self.citations)} 条"
+                )
         elif not self.visits:
             reasons = (
                 "、".join(self.trace["excluded"]) or "当前日期、门店范围或票卡不适用"
@@ -435,6 +488,9 @@ class Copilot:
     def result(self):
         m = self.turn.memory
         m.turns += 1
+        if self.trace["status"] == "error":
+            self.shop = self.schedule = None
+            self.candidates = []
         m.opted_in = bool(self.turn.grant and not m.revoked)
         memory = m.model_dump(mode="json", exclude_defaults=True)
         conditions = self.plan.hints

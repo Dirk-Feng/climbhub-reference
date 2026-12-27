@@ -78,6 +78,18 @@ class SecurityIT {
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].shopIds[0]").value(2))
                 .andExpect(jsonPath("$[0].id").doesNotExist())
                 .andExpect(jsonPath("$[0].memberId").doesNotExist());
+            String extended="/api/guide/benefits";
+            mvc.perform(get(extended).param("at",at).header("Authorization",bearer))
+                .andExpect(status().isForbidden());
+            db.sql("UPDATE guide_threads SET version=2 WHERE digest=?").param(key).update();
+            mvc.perform(get(extended).param("at",at).header("Authorization",bearer))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].type").value("COUNT"))
+                .andExpect(jsonPath("$[0].key").isString()).andExpect(jsonPath("$[0].id").doesNotExist());
+            mvc.perform(get(extended).param("at",at).param("userId","102").header("Authorization",bearer))
+                .andExpect(status().isBadRequest());
+            mvc.perform(get("/api/guide/preferences").header("Authorization",bearer))
+                .andExpect(status().isUnauthorized());
+            db.sql("UPDATE guide_threads SET version=1 WHERE digest=?").param(key).update();
             mvc.perform(get(route).param("at",at).param("userId","102").header("Authorization",bearer))
                 .andExpect(status().isBadRequest());
             mvc.perform(get(route).param("at",at,at).header("Authorization",bearer))

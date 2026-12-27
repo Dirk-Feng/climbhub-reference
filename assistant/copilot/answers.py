@@ -33,7 +33,7 @@ def retrieve(text, task, topics, hint):
             ("第三阶段检验迁移", ["drill"]),
             ("从稳定V3到尝试V4 拆解难点", ["project"]),
         ]
-    elif re.search("小脚点|不敢踩|脚尖站不住", query):
+    elif re.search("小脚点|不敢踩|脚尖站不住|精准踩点", query):
         queries = [
             ("小脚点 看清受力边", ["tiny"]),
             ("小脚点 渐进加载", ["tiny"]),
@@ -48,7 +48,17 @@ def retrieve(text, task, topics, hint):
             ("直墙 静态与精准", ["vertical"]),
         ]
     else:
+        # Boost a technical noun, avoiding incidental overlap from conversational filler.
+        terms = [k for k in topics if k not in ("训练", "动作", "新手", "技巧")]
+        if terms and task == "knowledge":
+            query = " ".join(terms) + " " + query
         hits = search(query, k=3, previous=focus, max_chars=700)
+        if len(terms) == 1 and not any(terms[0] in item["title"] for item in hits[:2]):
+            related = search(terms[0], k=1)
+            if related and terms[0] in related[0]["title"]:
+                hits = [related[0]] + [
+                    h for h in hits if h["doc_id"] != related[0]["doc_id"]
+                ]
         return hits[:2]
     results = {}
     for q, ids in queries:
@@ -93,7 +103,7 @@ def explain_visit(run):
     elif f.memory.pay == "prefer" and run.read_passes:
         answer += "\n这家馆没有适用的已查权益，按单次票计算。"
     answer += f"\n本次预计新增 {v.cost} 元。"
-    if run.task == "joint":
+    if run.task == "joint" or run.citations:
         answer += "\n\n" + teaching(run)
     return answer
 

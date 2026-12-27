@@ -171,7 +171,9 @@ async def local(client, messages, tools, limits):
             {
                 "role": "user",
                 "content": "选择一个尚未执行的工具。shop 只在复核时填写候选编号，否则写 null。/no_think\n"
-                + pack(tools),
+                + pack(
+                    {t["function"]["name"]: t["function"]["description"] for t in tools}
+                ),
             },
         ],
         "response_format": {
@@ -214,7 +216,7 @@ class Decisions:
         self.limits = (
             Limits.read() if self.active != "offline" else Limits(6, 8, 15, 900, None)
         )
-        self.client = run.java._client
+        self.client = run.client
         self.start = monotonic()
 
     def degrade(self, reason):
@@ -226,7 +228,15 @@ class Decisions:
         names = visible(strategy, allowed, missing, self.unlocked, ready)
         catalog = allowed - names
         tools = definitions(names, catalog)
-        info = {"当前缺少": missing, "已有证据": results}
+        # Send only retrieval headings to the action chooser on small local models.
+        # Full excerpts remain available to the response composer.
+        brief = results
+        if self.active == "local" and "knowledge" in results:
+            brief = {
+                **results,
+                "knowledge": [c["section"] for c in results["knowledge"]],
+            }
+        info = {"当前缺少": missing, "已有证据": brief}
         if "discover" in names:
             info["可发现"] = sorted(catalog)
         messages = [*self.run.messages, {"role": "user", "content": pack(info)}]
@@ -244,35 +254,13 @@ class Decisions:
         self.trace["schemaBytes"] += size(tools)
         self.trace["toolCount"] = max(self.trace["toolCount"], len(names))
         start = monotonic()
-        remote = []
+        if self.active != "offline" and monotonic() - self.run.start > 19:
+            self.degrade("time_budget")
         try:
-            if self.active == "local":
-                remote, tokens = await local(self.client, messages, tools, self.limits)
-            elif self.active == "live":
-                batch, _, tokens = await Live(self.client).request(
-                    messages, Done, tools
+            async with asyncio.timeout(max(0.1, 21 - (monotonic() - self.run.start))):
+                return await self._request(
+                    messages, tools, stage, names, catalog, missing
                 )
-                for action in batch:
-                    fn = action["function"]
-                    remote.append((fn["name"], json.loads(fn["arguments"])))
-            if self.active != "offline":
-                if tokens:
-                    stage["tokens"] = tokens
-                    total = self.trace.setdefault("usage", {})
-                    for k, v in tokens.items():
-                        total[k] = total.get(k, 0) + v
-                self.trace.setdefault(
-                    "firstResponseMs", round((monotonic() - self.start) * 1000, 2)
-                )
-                budget = self.limits.reported_tokens
-                if budget and (
-                    "total_tokens" not in tokens
-                    or self.trace["usage"]["total_tokens"] >= budget
-                ):
-                    self.degrade("token_budget")
-                if not remote or len(remote) > 5 or size(remote) > 2048:
-                    raise Fault("bad_output")
-                return remote, names, catalog
         except (
             Fault,
             httpx.HTTPError,
@@ -286,8 +274,41 @@ class Decisions:
             self.degrade(
                 "provider_unavailable" if not isinstance(exc, Fault) else str(exc)
             )
+            return self.offline(names, catalog, missing)
         finally:
             stage["ms"] = round((monotonic() - start) * 1000, 2)
+
+    async def _request(self, messages, tools, stage, names, catalog, missing):
+        remote = []
+        if self.active == "local":
+            remote, tokens = await local(self.client, messages, tools, self.limits)
+        elif self.active == "live":
+            batch, _, tokens = await Live(self.client).request(messages, Done, tools)
+            for action in batch:
+                fn = action["function"]
+                remote.append((fn["name"], json.loads(fn["arguments"])))
+        if self.active != "offline":
+            if tokens:
+                stage["tokens"] = tokens
+                total = self.trace.setdefault("usage", {})
+                for k, v in tokens.items():
+                    total[k] = total.get(k, 0) + v
+            self.trace.setdefault(
+                "firstResponseMs", round((monotonic() - self.start) * 1000, 2)
+            )
+            budget = self.limits.reported_tokens
+            if budget and (
+                "total_tokens" not in tokens
+                or self.trace["usage"]["total_tokens"] >= budget
+            ):
+                raise Fault("token_budget")
+            if not remote or len(remote) > 5 or size(remote) > 2048:
+                raise Fault("bad_output")
+            return remote, names, catalog
+        return self.offline(names, catalog, missing)
+
+    @staticmethod
+    def offline(names, catalog, missing):
         # Same action-level loop, with deterministic policy for reproducible tests.
         if set(missing) - names and "discover" in names:
             return (
