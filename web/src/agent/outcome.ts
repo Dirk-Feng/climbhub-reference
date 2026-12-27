@@ -3,10 +3,10 @@ import {modes,type Citation,type Reply} from './stream'
 // A configured provider is not evidence that a request was made on this turn.
 export function decision(reply:Reply) {
   const {trace,mode}=reply
-  if(mode==='offline')return modes.offline
+  if(mode==='offline'||trace.decisionSource==='offline')return modes.offline
   const label=modes[mode]||mode
-  if(trace.fallback)return label+' → 离线回退'
-  if(!trace.model.some(step=>step.mode&&step.mode!=='offline'))return '本轮未调用模型'
+  if(trace.fallback||trace.decisionSource==='fallback')return label+' → 离线回退'
+  if(trace.decisionSource==='policy'||!trace.model.some(step=>step.mode&&step.mode!=='offline'))return '本轮未调用模型'
   return label+'参与决策'
 }
 
@@ -19,6 +19,7 @@ export function limitation({trace,plan,shopId}:Reply) {
   if(plan&&(grounding==='insufficient'||plan.sessions.some(s=>s.supported===false))){
     return plan.sessions.some(s=>s.supported===true)?'部分场次缺少教材依据':'日程已核对，暂缺对应练习资料'
   }
+  if(grounding==='partial')return '部分问题缺少直接的教材依据'
   if(grounding==='insufficient'){
     if(shopId)return '已核对场馆，练习资料不足'
     if(trace.task==='knowledge')return '教材依据不足'
@@ -83,4 +84,18 @@ export function claimFor(reply:Reply,index:number){
   if(visits?.length)return visits.map(s=>s.date+' '+s.start+' · '+s.topic).join('\n')
   const parts=reply.answer.split('['+(index+1)+']')
   return parts.slice(0,-1).some(t=>citedClaim(t,source))?source.section:''
+}
+
+export function paymentNote(reply:Reply){
+  const filters=reply.trace.constraints
+  if(filters?.payment!=='prefer')return ''
+  const names:Record<string,string>={COUNT:'次卡',TIME:'时间卡',SINGLE:'已有单次票'}
+  const requested=names[String(filters.kind)]
+  if(!requested)return ''
+  const selected=reply.candidates.find(c=>c.id===reply.shopId)
+  const payments=reply.plan?.sessions.map(s=>s.payment)??[selected?.payment]
+  const other=[...new Set(payments.filter(p=>p&&p!==requested))]
+  if(!other.length)return ''
+  const subject=payments.includes(requested)?'部分场次':'本次方案'
+  return '你希望优先用'+requested+'。'+subject+'改用'+other.join('、')+'，可将用卡要求改成「只使用」后再查。'
 }

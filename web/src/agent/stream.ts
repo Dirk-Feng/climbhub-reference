@@ -107,7 +107,9 @@ export interface Trace {
     eligibleAfterPayment?:number
     shownToPolicy?:number
   }
-  grounding?:'supported'|'insufficient'
+  grounding?:'supported'|'insufficient'|'partial'
+  groundingDetail?:{initial:string[],additional:number,unresolved:number,transport:'direct'|'mcp',ms:number}
+  decisionSource?:'model'|'offline'|'policy'|'fallback'
   transport?:'direct'|'mcp'
   task?:keyof typeof tasks
   skills?:string[]

@@ -6,7 +6,7 @@ import SchedulePlan from './SchedulePlan.vue'
 import CitedCopy from './CitedCopy.vue'
 import VenueOption from './VenueOption.vue'
 import Comparison from './Comparison.vue'
-import {claimFor,decision,limitation} from './outcome'
+import {claimFor,decision,limitation,paymentNote} from './outcome'
 import {tasks,type Citation,type Reply} from './stream'
 import type {Edit} from './Adjust.vue'
 
@@ -25,6 +25,7 @@ const paragraphs=computed(()=>reply.answer.split(/\n{2,}/).map(text=>{
   return rest.length&&/\[\d+\]$/.test(title)?{title,text:rest.join('\n')}:{title:'',text}
 }))
 const timing=computed(()=>({at:reply.trace.at,until:reply.trace.until}))
+const alternative=computed(()=>paymentNote(reply))
 const reason=computed(()=>limitation(reply))
 const claims=computed(()=>reply.citations?.map((_,i)=>claimFor(reply,i))??[])
 </script>
@@ -43,6 +44,7 @@ const claims=computed(()=>reply.citations?.map((_,i)=>claimFor(reply,i))??[])
       <b><Info/>{{reason}}</b>
       <p v-if="reply.trace.scope?.truncated">还有场馆未核对。可缩小出行范围后再查。</p>
     </div>
+    <p v-if="alternative" class="note"><Info/>{{alternative}}</p>
     <Comparison :reply="reply" :prior="prior"/>
     <SchedulePlan v-if="reply.plan" :plan="reply.plan" :editable="latest" :sources="reply.citations"
       @visit="(id,when)=>$emit('visit',id,when)" @cite="(c,t)=>$emit('cite',c,t)"
@@ -86,6 +88,7 @@ const claims=computed(()=>reply.citations?.map((_,i)=>claimFor(reply,i))??[])
 .metadata button {gap:4px;font-weight:500;color:var(--teal)}
 .metadata button svg {width:14px;height:14px}
 .metadata .fallback {color:#8e5209;font-weight:600}
+.note {color:#3b5d65;background:#f1f7f8;padding:10px 14px;border-radius:10px;font-size:13px}
 .notice b {display:flex;align-items:center;gap:6px}
 .notice p {margin:4px 0 0;color:inherit}
 .copy p {line-height:1.82;color:#293d33}

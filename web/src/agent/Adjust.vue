@@ -63,7 +63,7 @@ const prompt=computed(()=>{
         </div>
         <p v-if="payment==='不限'">取消用卡要求。若还希望停止查询票夹，请单独取消勾选授权。</p>
         <p v-else-if="!consent" class="notice">需先登录并在输入框下方勾选查询票卡，才能核对本人权益。</p>
-        <p v-else>{{payment==='只使用'?'每次都必须有适用的票卡。':'票卡无法覆盖时，可考虑另付单次票价。'}}仅模拟分配，不会扣卡。</p>
+        <p v-else>{{payment==='只使用'?'每次都必须有适用的票卡。':'优先减少新增费用，可能改用其他票卡或自付单次票。'}}仅模拟分配，不会扣卡。</p>
       </template>
       <div class="pair" v-else>
         <label>要求<select v-model="requirement"><option>必须有</option><option>最好有</option><option>不要求</option></select></label>

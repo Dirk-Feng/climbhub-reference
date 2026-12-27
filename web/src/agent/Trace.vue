@@ -18,7 +18,7 @@ const sources:Record<string,string>={
   market:'票卡商城',calendar:'营业日历',peer_samples:'岩友反馈',discover:'工具目录'
 }
 const phases:Record<string,string>={understand:'需求理解',choose:'动作选择'}
-const grounding={supported:'有相关教材',insufficient:'教材不足'}
+const grounding={supported:'有相关教材',insufficient:'教材不足',partial:'部分有依据'}
 const transport={mcp:'MCP',direct:'内部函数'}
 </script>
 
@@ -64,7 +64,7 @@ const transport={mcp:'MCP',direct:'内部函数'}
         <p v-if="trace.task==='plan'">规划搜索上限 {{trace.scope.transitionLimit}} 次尝试</p>
         <p v-if="trace.scope.shownToPolicy!=null">
           交给策略 {{trace.scope.shownToPolicy}} {{trace.task==='plan'?'场':'家'}} ·
-          展示 {{reply.plan?reply.plan.sessions.length+' 场':reply.candidates.length+' 家'}}
+          展示 {{trace.task==='plan'?(reply.plan?.sessions.length??0)+' 场':reply.candidates.length+' 家'}}
         </p>
         <p v-if="trace.scope.truncated" class="notice">搜索范围受限，可能遗漏其他可行方案。</p>
       </div>
@@ -91,6 +91,11 @@ const transport={mcp:'MCP',direct:'内部函数'}
           <p v-if="call.params||call.shopId" class="params">参数摘要 · {{call.params||'岩馆 #'+call.shopId}}</p>
           <span>{{call.summary}}</span>
         </div>
+      </div>
+      <div v-if="trace.groundingDetail" class="scope">
+        <b>教材补查</b>
+        <p>首轮 {{trace.groundingDetail.initial.length}} 条 · 补查 {{trace.groundingDetail.additional}} 次 · 仍缺 {{trace.groundingDetail.unresolved}} 项</p>
+        <small>首轮来源 {{transport[trace.groundingDetail.transport]}} · 证据处理 {{trace.groundingDetail.ms}} ms</small>
       </div>
       <div v-if="trace.retrieval?.length">
         <b>知识检索 · 本轮引用顺序</b>
