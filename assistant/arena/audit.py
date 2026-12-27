@@ -53,14 +53,38 @@ def check(directory):
     return records
 
 
+def compare(baseline, rerun):
+    """Report per-case transitions, preserving multiple views on a trial."""
+    groups = {}
+    keys = ("id", "split", "group", "strategy", "context", "rag", "mode", "model", "labels")
+    for old, new in zip(baseline, rerun, strict=True):
+        if any(old[k] != new[k] for k in keys):
+            raise ValueError("两份报告的样本或配置不同，无法逐例配对")
+        previous = all(not t["issues"] for t in old["turns"])
+        current = all(not t["issues"] for t in new["turns"])
+        for experiment, variant in old["labels"]:
+            key = (old["model"] or old["mode"], old["split"], experiment, variant)
+            group = groups.setdefault(key, dict(n=0, gained=[], lost=[]))
+            group["n"] += 1
+            if previous != current:
+                group["gained" if current else "lost"].append(old["id"])
+    return groups
+
+
 def main():
     parser = argparse.ArgumentParser(description="离线重算已有评测汇总并核对来源，不重跑模型")
     parser.add_argument("directory", type=Path, nargs="?", default=Path("evidence/v2/arena"))
-    parser.add_argument("--case", help="显示对应样本逐轮回答与引用")
+    detail = parser.add_mutually_exclusive_group()
+    detail.add_argument("--case", help="显示对应样本逐轮回答与引用")
+    detail.add_argument("--compare", type=Path, help="对比第二次运行，列出新增通过与新增失败")
     parser.add_argument("--strategy", choices=STRATEGIES, default="dynamic")
     args = parser.parse_args()
     records = check(args.directory)
     print(f"已核对 {len(records)} 条场景配置记录，{sum(len(r['turns']) for r in records)} 条用户消息。")
+    if args.compare:
+        for key, result in sorted(compare(records, check(args.compare)).items()):
+            print(*key, json.dumps(result, ensure_ascii=False))
+        return
     if args.case:
         selected = [r for r in records if r["id"] == args.case and r["strategy"] == args.strategy]
         if not selected:

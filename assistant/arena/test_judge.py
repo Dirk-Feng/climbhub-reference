@@ -9,6 +9,7 @@ from unittest.mock import patch
 import httpx
 
 from .__main__ import parse
+from .audit import compare
 from .fixtures import BASE, DATA, Snapshot, read_cases, wallet
 from .judge import check_plan, judge, originals, payable, sourced
 from .runner import trials
@@ -42,6 +43,21 @@ class JudgeTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn((("dynamic", "selective", False), [("D", "java")]), rows)
         long = list(trials("long", "all", "all", 2))
         self.assertEqual(len(long), 6)
+
+    def test_transition_counts(self):
+        def scenario(case, success):
+            return dict(id=case, group="single", strategy="dynamic", mode="offline", model=None,
+                        split="dev", context="selective", rag=True, labels=[["B", "dynamic"]],
+                        turns=[{"issues": [] if success else ["time"]}, {"issues": []}])
+
+        first = [scenario("A", True), scenario("B", False)]
+        second = [scenario("A", False), scenario("B", True)]
+        delta = compare(first, second)[("offline", "dev", "B", "dynamic")]
+        self.assertEqual(delta, dict(n=2, gained=["B"], lost=["A"]))
+        with self.assertRaises(ValueError):
+            compare(first, second[::-1])
+        with self.assertRaises(ValueError):
+            compare(first, second[:-1])
 
     def test_instruments(self):
         two = [visit(10, 2), visit(12, 2)]

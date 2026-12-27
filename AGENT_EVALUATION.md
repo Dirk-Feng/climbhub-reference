@@ -7,6 +7,7 @@
 在仓库根目录执行。先按 [README](README.md) 启动初始演示环境，固定时钟为北京时间 2026-06-10 10:00。评测器只连接本机 18740 的公开 GET 接口。开跑前检查时钟和四家门店票价，不会自动改动任何数据。Python 解释器按实际项目虚拟环境路径调整。
 
 ```sh
+CLIMB_TIME=2026-06-10T10:00 CLIMBHUB_MODEL_MODE=offline ./demo up
 ./demo agent-eval
 .run/venv/bin/python -m assistant.arena --split dev --case j-foot --strategy dynamic
 .run/venv/bin/python -m assistant.arena --split all --output .run/my-study
@@ -21,7 +22,10 @@
 .run/venv/bin/python -m assistant.arena.audit
 .run/venv/bin/python -m assistant.arena.audit --case range
 .run/venv/bin/python -m assistant.arena.audit evidence/v2/arena/local --case j-foot --strategy full
+.run/venv/bin/python -m assistant.arena.audit evidence/v2/arena/pilot --compare evidence/v2/arena/dev-hybrid
 ```
+
+`--compare` 把前一个目录当作基线。两次运行的样本、工具、上下文、模型及检索开关一致时，每组分别列出从未通过到通过的 `gained` 和从通过到未通过的 `lost`。例如上面的两轮开发集试验净增一题，实际是两题改善、一题退步。
 
 在线下启动完整实验时，默认跑开发集和全部对照，并新建时间戳目录。已有结果拒绝覆盖。默认只模拟决策，读取本地真实知识索引和 Java 业务事实。命令执行成功表示试验跑完，失败场景全部留在结果中。预算和权益的额外穷举对照一旦出现不一致会返回非零。
 
