@@ -1,0 +1,12 @@
+backend OK
+backend2 OK
+gateway OK
+assistant OK
+frontend OK
+db healthy
+redis healthy
+kafka healthy
+网关 http://127.0.0.1:18749 · Java 18740/18744 · Agent 18741 · MySQL 18743 · Redis 18745 · Kafka 18746
+北京时间 2026-06-10T10:00:00 · 模型 offline
+岩友 http://127.0.0.1:18742/   商家 http://127.0.0.1:18742/merchant/   平台 http://127.0.0.1:18742/platform/
+虚构数据 · 模拟支付 · 各入口登录页及 README.md 可查演示身份
