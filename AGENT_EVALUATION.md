@@ -226,3 +226,19 @@ CLIMBHUB_RAG_METHOD=rewrite ./demo agent-eval --split all --output .run/first-re
 - `k17` 仍缺少排队和避让说明。`k03` 把换算示例中的等级当作用户水平。`follow-shift` 第二轮仍受上一话题干扰。这些观察针对本次归档版本。
 
 [新版合成探针](evidence/v2/arena/regression/omission.json)加入了模拟语义解析。按动态、全量、发现的顺序，模型阶段数为 3、4、5，消息体积为 2,925、4,228、5,768 字节。三组工具定义体积和获评结果与初次探针一致。所有响应均由合成提供者返回，未请求模型服务。
+
+其后 `bcfe244` 区分等级换算和自述水平，支持显式切换话题，并补了 `assistant.test_copilot.CopilotTest.test_teaching_topic_reset`。本地运行该测试通过，验证结构化等级和主题的变化。以上归档仍保留修改前的逐轮回答与审阅结果。
+
+### 同一开发题再次运行真实本地模型
+
+[本地复测清单](evidence/v2/checks/local-retest/manifest.json)和[逐步记录](evidence/v2/checks/local-retest/raw.jsonl)对应 `f2d922e`。与首轮使用同一题 `j-foot` 和 Qwen3-0.6B-Q4_K_M。解码时去除了已经完成的动作以及尚无候选时的复核选项，只传知识章节给本地动作选择器。真实检索默认自动选择，此处每条引用的 `method` 为 `rewrite`。
+
+| 策略 | 首个模型响应 ms | 全程 ms | 已报告输入 / 输出 Token | 回退 |
+| --- | ---: | ---: | ---: | --- |
+| 动态 | 4,875.52 | 13,796.12 | 1,422 / 40 | 无 |
+| 全量 | 4,455.54 | 16,942.04 | 1,812 / 40 | 无 |
+| 按需发现 | 6,923.02 | 17,219.48 | 1,646 / 39 | 无 |
+
+三次实际动作均为 `find_gyms → knowledge → confirm_gym`，程序负责过滤条件、费用、引用和最终文本。这道题用初始目录中的工具即可完成，没有验证小模型主动发现新工具的能力。每种策略仅一条，且运行时与离线回归共享计算资源。检索和解码也同时发生变化，不能将延迟或回退差异归因于单项改动。
+
+可用 `.run/venv/bin/python -m assistant.arena.audit evidence/v2/checks/local-retest` 重算。单看两次归档的 `passed` 都是每种策略 1/1。区别在于 `fallbackTurns` 从每组 1 变为 0，`providerOnly` 从没有可用样本变为每组 1/1。这是区分程序兜底成功和实测模型完成动作的一个例子。
