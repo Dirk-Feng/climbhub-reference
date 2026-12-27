@@ -1,0 +1,112 @@
+{
+  "surefire": [
+    {
+      "name": "hub.CommerceRevisionTest",
+      "seconds": "0.039",
+      "passed": [
+        "omittedVersionCannotOverwriteAnExistingProduct",
+        "staleClientCannotAuthorizeANewPurchase"
+      ]
+    },
+    {
+      "name": "hub.CommerceTest",
+      "seconds": "6.959",
+      "passed": [
+        "matchingReceiptSurvivesListingRemovalAndNeverCreatesAnotherEvent",
+        "activationReplacesFirstUseDeadlineAndRemainsExclusive",
+        "publicAndMerchantCatalogsKeepDifferentRevenueVisibility",
+        "omittedStockDoesNotSilentlyRemoveAPreviousLimit",
+        "aSoldOutNormalPoolDoesNotConsumeThePromotionalPool"
+      ]
+    },
+    {
+      "name": "hub.GuideBridgeTest",
+      "seconds": "5.717",
+      "passed": [
+        "incompleteOrStalledBodyReleasesGrantWithoutCommittingConversation",
+        "boundedLinesRejectTruncationAndOverlongData"
+      ]
+    },
+    {
+      "name": "hub.OrderSubmissionTest",
+      "seconds": "0.56",
+      "passed": [
+        "onlyOneRetryThroughTransactionProxy",
+        "retainRequestNumberAfterLockTimeout"
+      ]
+    },
+    {
+      "name": "hub.ScheduleTest",
+      "seconds": "0.514",
+      "passed": [
+        "mergeBeforeCheckingCoverageAcrossMidnight",
+        "noFutureResetClaim",
+        "sixteenRangesPlusCarryAndDateOverride",
+        "specialDateDeletesCarryAndRegularDay",
+        "partialClosureOnUnknownDayDoesNotMeanClosedAllDay"
+      ]
+    },
+    {
+      "name": "hub.VenueCacheTest",
+      "seconds": "3.268",
+      "passed": [
+        "anotherNodeFilledTheKeyAsTheLockTimedOut",
+        "failedLeaderReleasesTheSlotForAnIndependentRetry"
+      ]
+    },
+    {
+      "name": "hub.messaging.BoardWorkersTest",
+      "seconds": "0.147",
+      "passed": [
+        "admittedRequestsAreBoundedAndReleased",
+        "mysqlStatementBudgetOmitsOnlyTheAggregate",
+        "contextAndPartialFailureAreExplicitAcrossModes"
+      ]
+    }
+  ],
+  "failsafe": [
+    {
+      "name": "hub.CheckoutIT",
+      "seconds": "130.386",
+      "passed": [
+        "activeCountAndTimePassesExpireAtExclusiveEnd",
+        "absentRequestCanBeCancelledAndCannotBeRepurposed",
+        "abortAfterBothEventsThenRetryAndReplay",
+        "upgradeRetainsBalanceAndBackfillsSalesWithoutSendingHistoricalNotices",
+        "undoOutOfOrderRecomputesRealActivationInstants"
+      ]
+    },
+    {
+      "name": "hub.MigrationIT",
+      "seconds": "8.256",
+      "passed": [
+        "upgradeFromFourteenIsOrderedRepeatableAndPreservesIssuedScope"
+      ]
+    },
+    {
+      "name": "hub.SecurityIT",
+      "seconds": "16.862",
+      "passed": [
+        "filterAndExpiry",
+        "publicPagingAndValidation",
+        "guideCapabilityIsReadOnlyAndShortLived",
+        "discoveryCapacityAndPagination",
+        "noDemoOrGuessing",
+        "staleScheduleCannotOverwriteOrAudit"
+      ]
+    },
+    {
+      "name": "hub.messaging.MessagingIT",
+      "seconds": "21.482",
+      "passed": [
+        "originalPredicatesReproduceLostBacklogAndRegressedDelivery",
+        "backlogBehindHundredDeliveries",
+        "inFlightReportAndNewOrderCanCommitAlongsideRebuild",
+        "rebuildSeparatesBacklogAndRetainsHistoricalSales",
+        "lateSenderCannotUndoNewerPublish",
+        "constraintFailureRollsBackReceiptAndAllowsRetry",
+        "replayFencesTheDeadSendEvenBeforeTheNextClaim"
+      ]
+    }
+  ]
+}

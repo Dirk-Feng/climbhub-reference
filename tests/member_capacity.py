@@ -97,7 +97,7 @@ def main():
     with Lab(2) as lab:
         member = fixture(lab)
         search = lab.merchant + f'/members?q={member}&by=MEMBER&size=20'
-        result = dict(variant=args.variant, visits=10000, reversals=1000, warmup=10, samples=args.samples)
+        result = dict(variant=args.variant, visitRows=10000, reversalRows=1000, warmup=10, samples=args.samples)
         result['search'], found = measure(search, lab.shopper, args.samples)
         assert len(found) == 1 and found[0]['id'] == member
         if args.variant == 'before':
