@@ -84,6 +84,7 @@ interface ToolCall {
   summary?:string
 }
 interface ModelStep {
+  mode?:keyof typeof modes
   phase:string
   inputBytes:number
   schemaBytes:number

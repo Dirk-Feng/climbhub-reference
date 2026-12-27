@@ -1,0 +1,264 @@
+{
+  "browser": "Chromium 156.0.8078.79",
+  "clock": "2026-06-10T10:00:00",
+  "mode": "offline",
+  "screens": [
+    {
+      "name": "welcome",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "technique",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "source",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "joint",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "name": "trace",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "name": "weekly",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "name": "schedule-mobile",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "rescheduled",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "name": "preferences",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "turns": [
+    {
+      "task": "knowledge",
+      "status": "ok",
+      "strategy": "dynamic",
+      "tools": [
+        "knowledge"
+      ],
+      "citations": 4,
+      "shop": null,
+      "authorized": false
+    },
+    {
+      "task": "joint",
+      "status": "ok",
+      "strategy": "discover",
+      "tools": [
+        "knowledge",
+        "find_gyms",
+        "confirm_gym"
+      ],
+      "citations": 4,
+      "shop": 1,
+      "authorized": false
+    },
+    {
+      "task": "joint",
+      "status": "ok",
+      "strategy": "discover",
+      "tools": [
+        "knowledge",
+        "find_gyms",
+        "discover",
+        "peer_samples",
+        "confirm_gym"
+      ],
+      "citations": 4,
+      "shop": 1,
+      "authorized": false
+    },
+    {
+      "task": "joint",
+      "status": "ok",
+      "strategy": "discover",
+      "tools": [
+        "knowledge",
+        "find_gyms",
+        "discover",
+        "peer_samples",
+        "confirm_gym"
+      ],
+      "citations": 4,
+      "shop": 2,
+      "authorized": false
+    },
+    {
+      "task": "plan",
+      "status": "ok",
+      "strategy": "dynamic",
+      "tools": [
+        "knowledge",
+        "find_gyms",
+        "my_passes",
+        "confirm_gym"
+      ],
+      "citations": 4,
+      "shop": null,
+      "cost": 0,
+      "dates": [
+        "2026-06-10",
+        "2026-06-12",
+        "2026-06-13"
+      ],
+      "authorized": true
+    },
+    {
+      "task": "plan",
+      "status": "ok",
+      "strategy": "dynamic",
+      "tools": [
+        "knowledge",
+        "find_gyms",
+        "my_passes",
+        "confirm_gym"
+      ],
+      "citations": 4,
+      "shop": null,
+      "cost": 0,
+      "dates": [
+        "2026-06-10",
+        "2026-06-12",
+        "2026-06-14"
+      ],
+      "authorized": true
+    },
+    {
+      "task": "plan",
+      "status": "ok",
+      "strategy": "dynamic",
+      "tools": [
+        "knowledge",
+        "find_gyms",
+        "my_passes",
+        "confirm_gym"
+      ],
+      "citations": 4,
+      "shop": null,
+      "cost": 0,
+      "dates": [
+        "2026-06-10",
+        "2026-06-12",
+        "2026-06-14"
+      ],
+      "authorized": true
+    },
+    {
+      "task": "plan",
+      "status": "ok",
+      "strategy": "dynamic",
+      "tools": [
+        "knowledge",
+        "find_gyms",
+        "my_passes",
+        "confirm_gym"
+      ],
+      "citations": 4,
+      "shop": null,
+      "cost": 0,
+      "dates": [
+        "2026-06-10",
+        "2026-06-12",
+        "2026-06-14"
+      ],
+      "authorized": true
+    },
+    {
+      "task": "plan",
+      "status": "ok",
+      "strategy": "dynamic",
+      "tools": [
+        "knowledge",
+        "find_gyms",
+        "my_passes",
+        "confirm_gym"
+      ],
+      "citations": 4,
+      "shop": null,
+      "cost": 0,
+      "dates": [
+        "2026-06-10",
+        "2026-06-12",
+        "2026-06-14"
+      ],
+      "authorized": true
+    },
+    {
+      "task": "plan",
+      "status": "none",
+      "strategy": "dynamic",
+      "tools": [
+        "knowledge",
+        "find_gyms"
+      ],
+      "citations": 4,
+      "shop": null,
+      "authorized": false
+    },
+    {
+      "task": "profile",
+      "status": "ok",
+      "strategy": "dynamic",
+      "tools": [],
+      "citations": 0,
+      "shop": null,
+      "authorized": false
+    },
+    {
+      "task": "search",
+      "status": "ok",
+      "strategy": "dynamic",
+      "tools": [
+        "find_gyms",
+        "confirm_gym"
+      ],
+      "citations": 0,
+      "shop": 2,
+      "authorized": false
+    },
+    {
+      "task": "search",
+      "status": "ok",
+      "strategy": "dynamic",
+      "tools": [
+        "find_gyms",
+        "confirm_gym"
+      ],
+      "citations": 0,
+      "shop": 1,
+      "authorized": false
+    }
+  ],
+  "checks": [
+    "专业练习、引用原文、按需发现、联合找馆及停车条件修改",
+    "共享余次、跨页保留、指定场次改期、调整总预算、重新取证及无解提示",
+    "保存前无写入，跨对话偏好、编辑、暂停、删除后回读",
+    "评测入口与返回保留对话"
+  ]
+}

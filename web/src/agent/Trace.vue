@@ -73,7 +73,7 @@ const statuses:Record<string,string>={
       <div v-if="trace.model.length">
         <b>候选工具与模型请求</b>
         <div v-for="(step,i) in trace.model" :key="i" class="tool">
-          第 {{i+1}} 轮 · {{step.phase}} · 输入 {{step.inputBytes}} B · 定义 {{step.schemaBytes}} B · {{step.ms}} ms
+          第 {{i+1}} 轮 · {{step.mode?modes[step.mode]:step.phase}} · 输入 {{step.inputBytes}} B · 定义 {{step.schemaBytes}} B · {{step.ms}} ms
           <p>{{step.tools.join('、')}}</p>
           <p v-if="step.tokens">模型报告用量 · {{Object.entries(step.tokens).map(([k,v])=>k+' '+v).join(' · ')}}</p>
         </div>

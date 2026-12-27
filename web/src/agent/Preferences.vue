@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {onMounted,ref,watch} from 'vue'
 import {Check,ShieldCheck,Trash2} from '@lucide/vue'
-import {actor,api,busy,errorText,issue,notify,request,show,submit} from '../hub'
+import {actor,api,busy,errorText,issue,request,show,submit} from '../hub'
 import Modal from '../Modal.vue'
 import type {Preferences} from './stream'
 
@@ -25,6 +25,10 @@ async function load(){
 }
 onMounted(()=>{if(user)load()})
 
+async function persist(method:'PUT'|'DELETE',data?:Preferences){
+  const response=await request(url,data,{},{method})
+  await response.json()
+}
 function save(){
   if(!profile.value||!user||user!==actor.value)return
   const data={...profile.value}
@@ -32,11 +36,11 @@ function save(){
   data.grade=data.grade?.toUpperCase()||null
   const amount=data.budget
   data.budget=amount==null||String(amount)===''?null:Number(amount)
-  submit(()=>request(url,data,{},{method:'PUT'}),
+  submit(()=>persist('PUT',data),
     data.enabled?'已保存并启用偏好，下一次提问时使用':'已保存偏好，暂停在回答中使用')
 }
 function erase(){
-  if(user&&user===actor.value)submit(()=>request(url,null,{},{method:'DELETE'}),'已删除攀岩偏好')
+  if(user&&user===actor.value)submit(()=>persist('DELETE'),'已删除攀岩偏好')
 }
 </script>
 

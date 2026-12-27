@@ -33,7 +33,7 @@ function claim(i:number){
     <div class="row spread wrapline metadata">
       <div class="row">
         <Sparkles/><b>{{reply.trace.task?tasks[reply.trace.task]:'攀岩助手'}}</b>
-        <small>{{modes[reply.mode]||reply.mode}} · 只读</small>
+        <small>{{modes[reply.mode]||reply.mode}}{{reply.trace.fallback?' · 已降级为离线模拟':''}} · 只读</small>
       </div>
       <small v-if="!latest">历史答复</small>
       <small v-else-if="reply.trace.status==='clarify'">请补充条件</small>
