@@ -232,6 +232,11 @@ def compare(demo, trial):
     trial(configs[1], epoch)
 
 
+def next_target(epoch, now):
+    # Keep the phase relative to the probe clock even after slow startup, restarts or log writes.
+    return epoch + 1.75 + 2 * math.ceil((now + 7 - epoch - 1.75) / 2)
+
+
 def main(demo, request):
     from bench import metadata, save
     data = dict(meta=metadata(), intervalMs=STEP*1000, policies={})
@@ -240,10 +245,10 @@ def main(demo, request):
         entry = dict(configSha256=hashlib.sha256(config.read_bytes()).hexdigest(), phases={})
         data['policies'][config.name] = entry
         # Align before a nominal two-second probe tick. The log records actual probe outcomes.
-        for phase, offset in [('short', 3.75), ('double', 13.75), ('rolling', 23.75)]:
+        for phase in ('short', 'double', 'rolling'):
             measurement = entry['phases'][phase] = {}
             try:
-                measure(demo, request, phase, epoch+offset, measurement)
+                measure(demo, request, phase, next_target(epoch, time.monotonic()), measurement)
                 print(config.name, phase, measurement['summary'], flush=True)
             finally:
                 clients = {r['client'] for m in entry['phases'].values() for r in m.get('raw', [])}

@@ -8,6 +8,13 @@ import gateway as gw
 
 
 class IsolationTest(unittest.TestCase):
+    def test_late_initialization_preserves_lead_and_probe_phase(self):
+        for now in (10, 13.75, 20.5, 112.01, 344.75):
+            target = gw.next_target(10, now)
+            self.assertGreaterEqual(target-now, 7)
+            self.assertLess(target-now, 9)
+            self.assertAlmostEqual((target-10) % 2, 1.75)
+
     def test_shared_marker_does_not_authorize_another_role(self):
         demo = {'owned': lambda name: 123, 'SERVICES': {'backend': (0, '', ['java', '-Dinstance', '-jar', 'a'])}}
         with patch.object(gw.subprocess, 'check_output', return_value='java -Dinstance -jar a --server.port=1'):
