@@ -272,7 +272,7 @@ def main():
             sys.exit('请先 ./demo mcp-install')
         return v2(sys.argv[1],sys.argv[2:])
     parser=argparse.ArgumentParser(description=__doc__)
-    rebuild={'reset','test','concurrency','perf','faults','eval'}
+    rebuild={'reset','test','v2-test','concurrency','perf','faults','eval'}
     parser.add_argument('command',choices=sorted(extensions|rebuild|{'up','down','doctor','status','logs','live'}))
     parser.add_argument('--yes',action='store_true',help='确认清空本参考项目专用卷并重建虚构数据')
     args=parser.parse_args()
@@ -313,6 +313,16 @@ def main():
         reset()
         if cmd=='test':
             verify()
+        elif cmd=='v2-test':
+            run(PYTHON,'-m','unittest','discover','-s','assistant','-v')
+            run('npm','run','e2e:v2',cwd=WEB)
+            run(PYTHON,'tests/copilot.py','before')
+            stop()
+            run(*COMPOSE,'stop')
+            run(*COMPOSE,'up','-d','--wait')
+            for name in SERVICES:
+                start(name)
+            run(PYTHON,'tests/copilot.py','after')
         elif cmd=='eval':
             verify_offline()
         elif cmd=='concurrency':
