@@ -94,7 +94,7 @@ COUNT = re.compile(
 )
 EDIT = re.compile(r"第([一二两三四五六七\d])(?:次|场)")
 TECH = re.compile(
-    "镁粉|粉袋|小脚点|脚点|脚法|精准踩点|圆包|捏点|小边|指边|捏握|侧拉|旗式|岩鞋|热身|恢复|开门|攀岩鞋|装备|礼仪|定线|抱石垫|安静脚|踩点|落脚|平衡|缓板|重心|髋|横移|仰角|热身|恢复|张力|读线|掉脚|耐力|发力|摆荡|侧身|压脚|落地|换脚|冲V[0-9]+|技巧|训练|拉伸|动作|静态|动态|新手"
+    "摩擦踩点|摩擦踩|抹墙|蹭墙|馒头点|圆滑点|倒脚|脚点交接|静音脚|镁粉|粉袋|小脚点|脚点|脚法|精准踩点|圆包|捏点|小边|指边|捏握|侧拉|旗式|岩鞋|热身|恢复|开门|攀岩鞋|装备|礼仪|定线|抱石垫|安静脚|踩点|落脚|平衡|缓板|重心|髋|横移|仰角|热身|恢复|张力|读线|掉脚|耐力|发力|摆荡|侧身|压脚|落地|换脚|冲V[0-9]+|技巧|训练|拉伸|动作|静态|动态|新手"
 )
 # Normalize only the benefit noun in the V1 parser projection. Its card boolean
 # cannot represent instrument types or modality. Keep that decision in Summary.
@@ -102,7 +102,7 @@ CARD_TYPES = {
     "COUNT": r"次数卡|计次卡|次卡|次票包|次券|次包|刷次",
     "TIME": r"时间卡|期限卡|时长卡|月卡|季卡|年卡|周卡|畅爬卡|不限次卡",
     "SINGLE": r"(?:已有|现有|我有的?|我的|手里(?:的)?|票夹[里中]的?|已买的?|买过的)(?:那张|的)?单次[票券]|单次票券",
-    "ANY": r"已有票卡|现有票卡|用卡|我的卡|自己的卡|现有卡|已有卡|手上的卡|我的票|票夹|已有票|权益|卡券|余次|刷卡|票卡抵|票卡能用",
+    "ANY": r"(?:手[里上中]|兜里|票夹里)(?:已经|还)?有[票卡]|已有票卡|现有票卡|用卡|我的卡|自己的卡|现有卡|已有卡|手上的卡|我的票|票夹|已有票|权益|卡券|余次|刷卡|票卡抵|票卡能用",
 }
 CARD = re.compile("|".join(f"(?P<{k}>{words})" for k, words in CARD_TYPES.items()))
 PAY_LABEL = {
@@ -175,6 +175,13 @@ def update_payment(m, text):
             and m.pay != "off"
         ):
             pay = m.pay
+        if re.search(
+            r"(?:取消|撤销|去掉|不再要求|解除)(?:只|必须|只能|仅|优先|使用|用|刷|已有|本人|我的|现有|的)*$",
+            before,
+        ):
+            pay = "off"
+        if re.match(r"(?:就|可)?(?:尽量|优先|能用就)", after):
+            pay = "prefer"
         kind = target.lastgroup
         if len(
             {match.lastgroup for match in matches if match.lastgroup != "ANY"}
@@ -191,7 +198,7 @@ def update_payment(m, text):
 
 
 REVOKE = re.compile(
-    r"(?:撤回|撤销|收回|取消|不再?|停止|拒绝)(?:本次|查询)?授权|(?:不再|不要再?|别(?!人)再?|停止|拒绝|禁止|不允许|不想).{0,6}(?:查询?|使用|读取|访问|调取|用).{0,8}(?:卡|票夹|权益)"
+    r"(?:撤回|撤销|收回|取消|不再?|停止|拒绝)(?:本次|本人|查询?|读取|访问|我的|票夹|查卡|票卡|权益|卡券|的){0,6}授权|(?:不再|不要再?|别(?!人)再?|停止|拒绝|禁止|不允许|不想).{0,6}(?:查询?|使用|读取|访问|调取|用).{0,8}(?:卡|票夹|权益)"
 )
 CLEAR_BUDGET = re.compile(
     r"(?:取消|撤销|不限|去掉|不设|不考虑|不要|放开|忽略).{0,5}(?:预算|价格|票价)|预算.{0,3}(?:不限|取消|随意|不限制)"
@@ -259,6 +266,10 @@ def route(text, m):
     if (
         (multi and (number(multi[1]) > 1 or multi[2]))
         or (EDIT.search(text) and m.task == "plan")
+        or (
+            len(DATE.findall(text)) >= 2
+            and re.search("各练|各去|各爬|各一|分别练|每天练|每次练", text)
+        )
         or re.search("训练计划|训练安排|安排.{0,5}训练|这周练|排个计划|训练日程", text)
         and not re.search("怎么|如何|原则", text)
     ):
@@ -286,7 +297,9 @@ def route(text, m):
     continuation = (
         m.task == "knowledge"
         and m.topics
-        and re.search("这个|这些|这种|刚才|怎么去|去哪里练|能练", text)
+        and re.search(
+            "这个|这些|这种|刚才|刚说|刚提|上面|刚讲|之前说|怎么去|去哪里练|能练", text
+        )
     )
     return "joint" if teaching or m.task == "joint" or continuation else "search"
 
@@ -344,13 +357,19 @@ def update_schedule(text, m, now, p):
     # "再查一次" changes freshness, not the requested number of sessions.
     count = COUNT.search(
         re.sub(
-            r"(?:查|核实|核对|看看|重试|查询|确认|再来|刷新|算|复查|检查|更新)(?:一|1)次",
+            r"(?:查|核实|核对|看看|重试|查询|确认|再来|刷新|算|复查|检查|更新|再排|重排|重新排|重做|再做|再规划|重新规划)(?:一|1)次",
             "",
             text,
         )
     )
     order = EDIT.search(text)
     change = re.search("改到|改为|换成|换到|挪到|移到|改成|改至|调整到", text)
+    if order and change:
+        # Resolve references against the clause containing the edit, ignoring
+        # earlier clauses that explicitly hold another session fixed.
+        targets = list(EDIT.finditer(text[: change.start()]))
+        if targets:
+            order = targets[-1]
     dates = list(DATE.finditer(text))
     before = m.windows or [v.slot for v in m.previous_plan]
     if order and not before and not change:
@@ -382,6 +401,12 @@ def update_schedule(text, m, now, p):
             for i, s in enumerate(before, 1)
         ]
         order = None
+    if (
+        count
+        and re.search("各练|各去|各爬|各一|分别练|每天练", text)
+        and len(dates) > 1
+    ):
+        count = None
     if count:
         lo, hi = number(count[1]), number(count[2] or count[1])
         if not 1 <= lo <= hi <= 7:
@@ -445,7 +470,33 @@ def bind(turn, task, now):
     m = turn.memory
     text = normalized(turn.message.replace(" ", ""))
 
-    text = text.replace("不能超过", "不超过")
+    text = re.sub(r"不(?:能|要|得)?(?:高于|大于|超过|超)(?=\d)", "不超过", text)
+    text = re.sub(
+        r"((?:票价|价格|预算)?(?:上限|票价|价格|预算))(?:压|降|减|升|加|涨|调|调整|收紧|放宽)(?:低|高)?(?:为|成|至|到)(?=\d)",
+        r"\1改到",
+        text,
+    )
+    # Normalize a *requested quote* separately from a new price cap. Explicit
+    # amounts are still parsed, and an incomplete budget still prompts for one.
+    if re.search(
+        "比较|对比|最便宜|便宜的|核对|重查|看看|多少钱|查一下|票价如何|报价", text
+    ):
+        text = re.sub(
+            r"(?:单次)?(?:票价|价格)(?!改|上限|为|限制|不超|最多|\d)", "报价", text
+        )
+    text = re.sub(
+        r"不要(?=停车|车位|淋浴|洗澡|租鞋|租岩鞋|咖啡|储物柜|空调|更衣室|饮水机|餐饮)",
+        "不需要",
+        text,
+    )
+    text = text.replace("租到鞋", "租鞋")
+    text = re.sub(r"(?:没在|不在|没有在|避开|不要)(?:进行)?换线", "正常开放", text)
+    if (
+        m.plan.day
+        and re.search("原先|原来|之前|刚才|刚刚", text)
+        and re.search("现在(?:行吗|能去吗|可以吗|怎么样)", text)
+    ):
+        raise Clarify("是核对原先的到访时间，还是现在就去？请再确认日期和时段。")
     if task == "plan":
         # The single-visit parser may consume a session count as money or a time range.
         clauses = [c for c in re.split("[，。；,;]", text)]
@@ -457,7 +508,9 @@ def bind(turn, task, now):
                     "",
                     c,
                 )
-                c = re.sub("总?预算(?:限制)?", "", c)
+                c = re.sub(
+                    r"(?:总?预算|上限|不超过|最多)(?:限制|改到)?\d*(?:[.]\d+)?", "", c
+                )
             scrub.append(COUNT.sub("", DATE.sub("", c)))
         simple = "，".join(scrub)
         simple = re.sub(PERIOD, "", RANGE.sub("", SINGLE.sub("", simple)))

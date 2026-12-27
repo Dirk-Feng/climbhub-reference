@@ -153,6 +153,11 @@ class Copilot:
             text,
         ):
             policy_text = re.sub(r"(?<=给)别人(?=建议|提示)|别人(?=下方)", "同伴", text)
+        if re.search(
+            r"(?:朋友|同事|家人|队友|同伴|搭档|男友|女友|教练|同学|伙伴|搭子|好友|对象|他|她)(?:的|那张|名下|手上|手里){0,3}(?:次卡|次数卡|计次卡|时间卡|月卡|票夹|权益|订单|会员卡|卡券|余额|票卡|余次|单次票)",
+            policy_text,
+        ):
+            return self.stop("denied", "只能在授权后查询本人票卡，不能代查他人记录。")
         if reject := forbidden(policy_text):
             return self.stop("denied", reject)
         self.task = route(text, m)
@@ -285,9 +290,12 @@ class Copilot:
             self.visits, self.cheapest, count = solve(
                 self.days,
                 m,
-                "其他" in self.turn.message
-                and "不变" in self.turn.message
-                or "不要变" in self.turn.message,
+                bool(
+                    re.search(
+                        "(?:其他|其余|别的|剩下).{0,6}(?:不变|不动|保留|照旧|别动)|不要变",
+                        self.turn.message,
+                    )
+                ),
             )
             self.trace["allocations"] = count
         else:

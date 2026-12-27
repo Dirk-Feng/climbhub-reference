@@ -117,3 +117,61 @@ class Payments(IsolatedAsyncioTestCase):
                 self.assertEqual(row["status"], "ok")
                 self.assertTrue(all(v[0] == row["eligible"] for v in row["visits"]))
             self.assertLessEqual(row["scope"]["shownToPolicy"], 8)
+
+
+class DialogueEdits(IsolatedAsyncioTestCase):
+    async def test_public_retry_and_permission_boundary(self):
+        import httpx
+
+        f = Fixture(2)
+        response = f.get
+        attempts = []
+
+        def fail_once(r):
+            if r.url.path.endswith("/shops"):
+                attempts.append(1)
+                if len(attempts) == 1:
+                    raise httpx.ReadTimeout("offline timeout probe")
+            return response(r)
+
+        f.get = fail_once
+        v = (await f.ask(SINGLE + "比较两家岩馆的票价"))["data"]
+        self.assertEqual(v["trace"]["retryReason"], "public_timeout")
+        self.assertEqual(len(v["candidates"]), 2)
+        for actor in ("队友", "同伴", "家人", "搭子"):
+            refusal = await f.ask(SINGLE + "查" + actor + "的月卡")
+            self.assertEqual(report(refusal)["status"], "denied")
+        self.assertFalse(f.reads)
+
+    async def test_negative_and_reverse_payment_edits(self):
+        f = Fixture(2, [card("TIME", [2]), card("COUNT", [1])])
+        m = (await f.ask(SINGLE + "只去计次卡能刷的"))["memory"]
+        v = await f.ask("改成只能用月卡", m)
+        self.assertEqual(report(v)["visits"], [(2, "时间卡", 0)])
+        v = await f.ask("取消必须用卡的限制，按单次票查", v["memory"])
+        self.assertEqual(report(v)["visits"], [(1, "单次票", 90)])
+        v = await f.ask("撤销查询本人票卡的授权", v["memory"])
+        self.assertTrue(v["memory"]["revoked"])
+
+    async def test_schedule_intent_and_cost(self):
+        f = Fixture(2)
+        v = await f.ask("杭州周四周五下午各练一场，合计不高于180")
+        self.assertEqual(len(report(v)["visits"]), 2)
+        for text in ["按原计划再排一次", "重查一次", "第一场不动，第二场挪到周日晚上"]:
+            v = await f.ask(text, v["memory"])
+            self.assertEqual(len(report(v)["visits"]), 2)
+        self.assertEqual(
+            [s["date"] for s in v["data"]["plan"]["sessions"]],
+            ["2026-06-11", "2026-06-14"],
+        )
+        self.assertEqual(v["data"]["plan"]["budget"], 180)
+
+    async def test_budget_and_facility_corrections(self):
+        f = Fixture(2)
+        f.rows[0]["facilities"] = ["停车场"]
+        f.rows[1]["facilities"] = ["租鞋"]
+        first = await f.ask(SINGLE + "租鞋，票价不能高于100元")
+        second = await f.ask("不要租鞋了，只要停车，预算压到90", first["memory"])
+        self.assertEqual(second["data"]["shopId"], 1)
+        third = await f.ask("上限降成80", second["memory"])
+        self.assertEqual(report(third)["status"], "none")
