@@ -26,7 +26,7 @@ def read(path):
 
 def fingerprint():
     paths = [*sorted(ROOT.glob('src/main/java/**/*.java')), *sorted(ROOT.glob('src/main/resources/**/*')),
-             ROOT / 'pom.xml', ROOT / 'tests/market_lab.py', Path(__file__).resolve()]
+             ROOT / 'pom.xml', ROOT / 'tests/market_lab.py', ROOT / 'tests/http_sample.py', Path(__file__).resolve()]
     version = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     # The runtime under .run is ignored by Git. Check tracked paths from the source checkout.
     checkout = Path(subprocess.check_output(['git','rev-parse','--show-toplevel'],cwd=ROOT,text=True).strip())
@@ -93,7 +93,7 @@ def trial(lab, token, n, direct, warmup, index):
     c = lab.campaign(stock=10, direct=direct)
     calls = [(token, claim(c)) for token in lab.users[:n]]
     before = snapshot(token)
-    rows, duration = burst(buy_path(c), calls, via_proxy=True)
+    rows, duration = burst(buy_path(c), calls, via_proxy=True, phase='warm' if warmup else f'trial-{index}')
     after = snapshot(token)
     state = reconcile(c['id'])
     timings = [r['ms'] for r in rows]
