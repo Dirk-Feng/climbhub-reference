@@ -104,4 +104,36 @@ class MessagingIT {
         store.apply(2,"REPORT");
         assertEquals("DONE", state());
     }
+
+    @Test void backlogBehindHundredDeliveries() throws Exception {
+        for (String mode : new String[]{"serial","pool","virtual"}) {
+            mvc.perform(get("/api/platform/events?status=PENDING&mode="+mode).header("Authorization",platform))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.pending").value(1))
+                .andExpect(jsonPath("$.delivered").value(111))
+                .andExpect(jsonPath("$.events.length()").value(1))
+                .andExpect(jsonPath("$.events[0].id").value(2))
+                .andExpect(jsonPath("$.hasMore").value(false));
+        }
+        mvc.perform(get("/api/platform/events?kind=REPORT&from=2026-06-10&to=2026-06-10&size=10&page=11")
+                .header("Authorization",platform)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.events[0].id").value(13))
+            .andExpect(jsonPath("$.events[0].receiver").value("fixture"))
+            .andExpect(jsonPath("$.hasMore").value(true));
+        mvc.perform(get("/api/platform/events?kind=REPORT&size=10&page=12").header("Authorization",platform))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.events.length()").value(2))
+            .andExpect(jsonPath("$.events[1].id").value(2))
+            .andExpect(jsonPath("$.hasMore").value(false));
+        mvc.perform(get("/api/platform/events?kind=NOTICE").header("Authorization",platform))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.events.length()").value(0));
+        mvc.perform(get("/api/platform/events?from=2026-06-11").header("Authorization",platform))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.delivered").value(0));
+        mvc.perform(get("/api/platform/events?q=trace-113").header("Authorization",platform))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.events[0].orderId").value(113));
+        mvc.perform(get("/api/platform/events?orderId=1").header("Authorization",platform))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.order.cardId").value(1))
+            .andExpect(jsonPath("$.events.length()").value(0));
+        for (String invalid : new String[]{"status=OTHER","kind=BAD","size=101","page=0","from=2026-01-02&to=2026-01-01"})
+            mvc.perform(get("/api/platform/events?"+invalid).header("Authorization",platform))
+                .andExpect(status().isBadRequest());
+    }
 }
