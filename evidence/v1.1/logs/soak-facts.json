@@ -1,0 +1,118 @@
+{
+  "nodes": {
+    "sql": "SELECT r.instance,e.kind,COUNT(*) n,COUNT(DISTINCT e.routing_key) AS key_count FROM event_receipts r JOIN sale_events e ON e.id=r.event_id GROUP BY r.instance,e.kind ORDER BY r.instance,e.kind",
+    "rows": [
+      [
+        "21740",
+        "NOTICE",
+        "452",
+        "6"
+      ],
+      [
+        "21740",
+        "REPORT",
+        "598",
+        "1"
+      ],
+      [
+        "21744",
+        "NOTICE",
+        "146",
+        "2"
+      ]
+    ]
+  },
+  "keys": {
+    "sql": "SELECT kind,COUNT(*) n,COUNT(DISTINCT routing_key) AS key_count FROM sale_events GROUP BY kind ORDER BY kind",
+    "rows": [
+      [
+        "NOTICE",
+        "598",
+        "8"
+      ],
+      [
+        "REPORT",
+        "598",
+        "1"
+      ]
+    ]
+  },
+  "sales": {
+    "sql": "SELECT shop_id,SUM(n),SUM(amount) FROM daily_sales GROUP BY shop_id ORDER BY shop_id",
+    "rows": [
+      [
+        "2",
+        "1",
+        "398"
+      ],
+      [
+        "5",
+        "598",
+        "35880"
+      ]
+    ]
+  },
+  "cards": {
+    "sql": "SELECT COUNT(*),COUNT(DISTINCT c.order_id) FROM cards c JOIN sale_events e ON e.order_id=c.order_id AND e.kind='NOTICE'",
+    "rows": [
+      [
+        "598",
+        "598"
+      ]
+    ]
+  },
+  "visits": {
+    "sql": "SELECT COUNT(*),COUNT(DISTINCT request_id),COUNT(DISTINCT card_id) FROM visits",
+    "rows": [
+      [
+        "596",
+        "596",
+        "596"
+      ]
+    ]
+  },
+  "errors": {
+    "sql": "SELECT ERROR_NUMBER,ERROR_NAME,SUM_ERROR_RAISED,LAST_SEEN FROM performance_schema.events_errors_summary_global_by_error WHERE ERROR_NUMBER IN (1205,1213,1317)",
+    "rows": [
+      [
+        "1205",
+        "ER_LOCK_WAIT_TIMEOUT",
+        "0",
+        "NULL"
+      ],
+      [
+        "1213",
+        "ER_LOCK_DEADLOCK",
+        "0",
+        "NULL"
+      ],
+      [
+        "1317",
+        "ER_QUERY_INTERRUPTED",
+        "0",
+        "NULL"
+      ]
+    ]
+  },
+  "status": {
+    "sql": "SHOW GLOBAL STATUS WHERE Variable_name IN ('Uptime','Innodb_row_lock_waits','Innodb_row_lock_time','Innodb_row_lock_time_max')",
+    "rows": [
+      [
+        "Innodb_row_lock_time",
+        "67356"
+      ],
+      [
+        "Innodb_row_lock_time_max",
+        "3483"
+      ],
+      [
+        "Innodb_row_lock_waits",
+        "922"
+      ],
+      [
+        "Uptime",
+        "1264"
+      ]
+    ]
+  }
+}

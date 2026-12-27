@@ -104,3 +104,9 @@ CAPTURE=1 ./demo test --yes
 | 旧格式、重复、无效和毒消息 | 事件 17 的 REPORT 再投三次，日报仍为 4 单、240 元。事件 19 消费重试耗尽后 DEAD、无回执 | 无效信封进入隔离记录。事件 19 人工重放后 DONE、一回执、一条重放审计。该主体最终 17 单、1,020 元，34 条回执分布到两个节点 |
 
 发送状态保护由真实 MySQL 事务的可控时序验证。实际 broker 故障重点证明提交后补发、重新分配分区和重复消费的业务幂等。两种证据不能互相替代。两个 JVM 都在同一台机器上，不覆盖宿主机断电、Kafka 副本切主或机房级网络隔离。
+
+## 压力结束与环境回收
+
+[持续负载命令](evidence/v1.1/logs/sustained.log) 实际完成 918 秒，11,919 次请求中 21 次无可用上游，另有 6 次助手超时，保留全成功断言退出 1。之后同一数据库[分开核账](evidence/v1.1/logs/soak-ledger.log)退出 0。稳定阶段两次购票在停止发新请求时完成，故新增 598 笔订单、596 次核销。见[分位数、资源和失败分析](CAPACITY_REPORT.md#15-分钟混合负载)。[最终 down](evidence/v1.1/logs/retired-final.log) 退出 0，停止本次实例，保留专用演示数据卷。V1 的历史输出未被覆盖。
+
+交付复核可用 `git diff 8b05f71 HEAD -- src web assistant demo infra experiments tests compose.yaml pom.xml Jenkinsfile .github`，应无差异。使用 `python3 evidence/v1.1/summarize.py` 无需连接数据库即可复算性能组。受控失败的退出码、成功复测和首次完整验收各自独立。

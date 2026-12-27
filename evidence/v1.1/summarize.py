@@ -90,7 +90,13 @@ def orders():
 def mixed():
     data=load('soak')
     total=0
+    raw=[]
+    duration=0
     for p in data['phases']:
+        assert p['requests']==len(p['raw'])
+        assert Counter(k+'-'+r for k,r,_,_ in p['raw'])==p['outcomes']
+        raw.extend(p['raw'])
+        duration+=p['seconds']
         total+=p['requests']
         print({k:v for k,v in p.items() if k not in ('resources','raw')})
         points=p['resources']
@@ -102,7 +108,34 @@ def mixed():
               'max backlog',max(row['backlog'] for row in points))
         print('  node maxima',{key:max((n[key] for row in points for n in row['nodes'].values() if key in n),default=None)
               for key in ('sqlActive','sqlWaiting','jvm_memory_used_bytes','jvm_threads_live_threads')})
-    print('total',total,'orders',data['orders'],'drain probe ms',data['drainIncludingProbeMs'])
+    # The driver relabels HTTP 200 replies with partial totals and degraded assistant turns.
+    def http(status):
+        if status=='partial' or status.startswith('assistant-'):
+            return '200'
+        return status if status.isdigit() else 'unknown'
+    summary=Counter(http(r) for _,r,_,_ in raw)
+    ok=sum(r=='200' for _,r,_,_ in raw)
+    print('total',total,'HTTP status',dict(summary),'effective',ok,'duration',round(duration,3),
+          'rps',round(total/duration,3),'effective rps',round(ok/duration,3),
+          'orders',data.get('orders'),'drain probe ms',data.get('drainIncludingProbeMs'))
+    for kind,rows in grouped(raw,lambda r:r[0]):
+        print(kind,len(rows),dict(Counter(row[1] for row in rows)), 'p50/95/99',
+              *[pct([r[-1] for r in rows],q) for q in (50,95,99)])
+    print('nodes',dict(Counter(r[2] for r in raw)))
+    log=ROOT/'logs'/'soak-gateway.jsonl'
+    if log.exists():
+        events=[json.loads(line) for line in log.read_text().splitlines()]
+        path={'detail':'/api/public/shops/1','list':'/api/public/shops','assistant':'/api/chat'}
+        errors=Counter(path[k] for k,r,_,_ in raw if r=='JSONDecodeError')
+        upstream=Counter(e['path'] for e in events if e.get('status')==503)
+        print('decoder failures by route',dict(errors),'Caddy 503',dict(upstream))
+        print('gateway events',dict(Counter(e['msg'] for e in events)))
+        assert errors==upstream
+    print('steady last two',data['phases'][2]['raw'][-2:])
+    if 'final' not in data:
+        print('Incomplete run, no final probe')
+        return
+    assert data['orders']==sum(k=='pay' and r=='200' for k,r,_,_ in raw)
     start=data['phases'][0]['resources'][0]
     end=data['final']
     print('lock waits / ms',*[end[k]-start[k] for k in ('Innodb_row_lock_waits','Innodb_row_lock_time')])
