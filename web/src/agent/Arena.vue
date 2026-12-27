@@ -2,6 +2,8 @@
 import {computed,onMounted,ref} from 'vue'
 import {ChevronLeft,ChartColumn,RefreshCw} from '@lucide/vue'
 import {modes,strategies} from './labels'
+import Review from './Review.vue'
+import type {ReviewData} from './review'
 
 defineProps<{standalone?:boolean}>()
 
@@ -45,13 +47,15 @@ interface RagRun {
 interface Reports {
   agent:{path:string,clock:string,model:keyof typeof modes,runs:AgentRun[]}[]
   rag:RagRun[]
+  review?:ReviewData
 }
 
 const experiments={A:'知识检索',B:'工具发现',C:'长期对话',D:'联合任务',E:'费用与排期'}
 const labels:Record<string,string>={
   arena:'首次评测','arena/dev-hybrid':'混合检索开发试跑','arena/pilot':'开发试跑','arena/regression':'回归评测','arena/local':'联合推荐首测',
   'checks/local-retest':'联合推荐复测','checks/local-k01':'脚法咨询','checks/local-range':'共享次卡排程',
-  'checks/local-all-tools':'评价与营业活动','checks/local-j-pass':'用卡找馆','arena/remote':'工具决策实测'
+  'checks/local-all-tools':'评价与营业活动','checks/local-j-pass':'用卡找馆','arena/remote':'工具决策实测',
+  'checks/final-arena':'交付前完整复跑','checks/review-arena':'交付前最终复跑','checks/depleted-retry':'超时单题重试'
 }
 const names:Record<string,string>={
   ...strategies,recent:'近期原话',summary:'结构化摘要',mixed:'摘要与原话',selective:'按任务选择',
@@ -62,6 +66,7 @@ const metrics:Record<Metric,string>={
   hard:'硬条件',clarification:'追问',followup:'多轮修改',fees:'费用',
   benefits:'权益',schedule:'排期',topic:'引用主题',sourceChecks:'引用定位',publicChecks:'公开事实',businessOutcome:'业务结果'
 }
+const baseline=ref<HTMLElement>()
 const data=ref<Reports>()
 const failed=ref(false)
 const selected=ref<Experiment>('A')
@@ -106,6 +111,8 @@ onMounted(load)
       <h1>评测看板</h1>
       <p>比较本地实验的任务质量、耗时和上下文开销。</p>
     </header>
+    <Review v-if="data?.review&&!failed&&!loading" :review="data.review" @history="baseline?.scrollIntoView({block:'start'})"/>
+    <h2 ref="baseline" class="baseline">V2 历史基线</h2>
     <div class="tabs">
       <button v-for="(name,key) in experiments" :key="key" :aria-pressed="selected===key" @click="selected=key">
         <span>{{key}}</span>{{name}}
@@ -206,6 +213,7 @@ onMounted(load)
 </template>
 <style scoped>
 .arena {max-width:1040px;margin:auto}
+.baseline {margin-top:12px;scroll-margin-top:16px}
 .arena a.row {font-weight:600;font-size:14px}
 .arena header {border-radius:20px;color:white;padding:26px 30px;background:repeating-radial-gradient(ellipse at 95% -60%,transparent 0 28px,#ffffff14 29px 30px),#123e33}
 .arena h1 {margin:10px 0 6px}

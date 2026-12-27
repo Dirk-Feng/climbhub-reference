@@ -7,7 +7,8 @@
     "build": "npm run check && vite build",
     "e2e": "node e2e.mjs",
     "check": "vue-tsc --noEmit",
-    "e2e:v2": "node copilot.e2e.mjs"
+    "e2e:v2": "node copilot.e2e.mjs",
+    "e2e:v21": "node copilot-v21.e2e.mjs"
   },
   "dependencies": {
     "@lucide/vue": "^1.96.0",
