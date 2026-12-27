@@ -13,13 +13,13 @@ import hub.CommerceManagement.*;
 class CommerceApi {
     private final Commerce catalog;
     private final CommerceManagement management;
-    private final CommerceCheckout checkout;
+    private final OrderSubmission checkout;
     private final CommerceAdmission admission;
     private final CommerceAnalytics analytics;
     private final CommerceRedeem redeem;
     private final MeterRegistry metrics;
 
-    CommerceApi(Commerce catalog, CommerceManagement management, CommerceCheckout checkout,
+    CommerceApi(Commerce catalog, CommerceManagement management, OrderSubmission checkout,
                 CommerceAdmission admission, CommerceAnalytics analytics, CommerceRedeem redeem, MeterRegistry metrics) {
         this.catalog = catalog;
         this.management = management;

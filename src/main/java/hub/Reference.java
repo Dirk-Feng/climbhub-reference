@@ -28,7 +28,11 @@ class Errors {
     @ExceptionHandler({HttpMessageNotReadableException.class,MethodArgumentTypeMismatchException.class,
         org.springframework.web.bind.MissingServletRequestParameterException.class,DateTimeException.class,org.springframework.validation.BindException.class})
     ResponseEntity<?> bad() { return error(new Fault(400,"请检查请求字段与日期时间格式")); }
-    @ExceptionHandler({DataIntegrityViolationException.class,ConcurrencyFailureException.class})
+    @ExceptionHandler(ConcurrencyFailureException.class)
+    ResponseEntity<?> busy() {
+        return error(new Fault(503,"系统繁忙，操作尚未确认。请先查询结果，支付或核销请使用原编号重试"));
+    }
+    @ExceptionHandler(DataIntegrityViolationException.class)
     ResponseEntity<?> conflict() { return error(new Fault(409,"记录重复或状态冲突，请刷新后重试")); }
 }
 
