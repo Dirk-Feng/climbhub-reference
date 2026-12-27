@@ -1,0 +1,63 @@
+# 从一个请求开始学后端
+
+本工程适合拿来下断点、制造失败、核对数据库。下列练习需要学习者本人完成。履历中应说明是独立参考工程、虚构数据和本机测量，区分读懂已有实现、亲手改动和亲自运行。每节的命令都以 [README](README.md) 的隔离配置为前提，重建会清除本实例的数据。源码路径相对于 [hub](src/main/java/hub)。实测分位数、样本分布及负收益集中在[容量报告](CAPACITY_REPORT.md)，通过与失败见[验收](V1_1_ACCEPTANCE.md)。
+
+## 1 · Spring 事务与同价改权益
+
+一家店把五次卡改成三次，价格不动。旧的价格校验无法表达买家确认了哪一版条款。把核对逻辑只放在浏览器会留下并发窗口。普通购买现在在代理内查同号原单，锁定商品，校验版本与金额，再写库存、会员、订单、卡、范围、两条事件和审计。重放已成交的单子优先，历史请求可以没有 revision。换商品、金额或活动则冲突。
+
+在 [CommerceCheckout.ordinary 和 issue](src/main/java/hub/CommerceCheckout.java) 的 replay、sell、copyScope、events.record 处暂停。运行 `mvn -Dit.test=CheckoutIT verify` 看提交前回滚。追问常见于已写入事件后抛异常是否会产生通知。检查中继连接能否在提交前看见事件，再解释代理和自调用。练习在复制范围后主动抛错，验证库存和所有派生事实都回退，再从另一 JVM 同号重试。勿把模拟支付的本地原子性推到真实支付网关。
+
+## 2 · 扫描、隔离与游标
+
+会员搜索曾把 10,000 条历史和卡券一起返回，实测 2,097,336 字节。只在页面隐藏详情依然要读取和序列化。现在 [CommerceMembers.search、cards、visits](src/main/java/hub/CommerceMembers.java) 把同号身份消歧和明细加载拆开。流水用 (member_id,id)，卡用订单号，稳定向前翻页。姓名子串仍会扫描候选。
+
+断在 [CommerceStore.memberVisits](src/main/java/hub/CommerceStore.java)，核对 before 与上页末项。跑 `./demo perf --yes` 比较计划的 rows × loops、回表和响应字节。追问为什么不用 OFFSET 任意跳页。让前台在第一页加载后新增一笔到店，再查看第二页是否重复。单个 REPEATABLE READ 无法把两次 HTTP 固定在同一快照。练习对相同索引分别使用深 OFFSET 和锚点，独立量出翻页方式的差异。
+
+## 3 · 缓存一致性与时钟
+
+周三临时闭馆时，旧的 OPEN 结论立刻失效。旧方案已有版本键，本次将写入也纳入并发控制，要求读出的版本与正文匹配。[Operations.beginEdit](src/main/java/hub/Operations.java) 条件递增整店版本，提交后新读只接受新版。缓存排班输入，在请求时计算营业状态。缓存最终答案会引入时钟和权限维度。
+
+在 beginEdit、[VenueCache.read](src/main/java/hub/VenueCache.java) 断点交替提交两个表单。V1 夹具两次 200，检查新实现拒绝的那次是否留下审计。追问删键后旧请求能否回填。画出旧读、新写提交、旧读回填的顺序。练习给特殊营业日增加跨午夜边界测试，同时保留前日延续与当日 16 段共存的用例。
+
+## 4 · 分布式锁的适用范围
+
+一个热点版本刚过期，若所有线程排队拿锁，数据库少做几次查询也可能让尾延迟上升。读 [VenueCache.one 和 rebuild](src/main/java/hub/VenueCache.java)，看进程内 future、150 ms 争锁、3000 ms 租期、二次 GET 和 200 ms 本地等待。对照实现只保留进程内合并。两种方案都接受同版本的重复回源。
+
+在 `experiments/hotspot.py` 的每轮过期后统计 24 个请求一共触发了多少组三条快照查询。追问持锁 JVM 暂停超过租期怎么办。缓存回填依赖版本隔离，资金和权益操作还要有数据库裁决。练习只在隔离测试双写两个版本并交换写回先后，确认读取不倒退，再观察等待者的连接占用。
+
+## 5 · 抢购、限购和最后一件
+
+先跑 `./demo concurrency --yes`，再读 [CommerceAdmission.guarded](src/main/java/hub/CommerceAdmission.java) 和 CommerceCheckout.campaign。DIRECT 是实验对照。受控路径先计数，再限制每节点同时进入交易的数量，售罄快判由真实 SQL 完成。锁定活动后还要重看时钟、买家名额和库存。唯一名额槽位约束与条件 UPDATE 负责兜底。
+
+断在尝试获取许可、lockPromotion 和 claim。对照 100 人和 200 人争 10 张票的有效订单与售罄数。追问 Redis 不通能否仍不超卖，窗口计数达到 301 时为什么还允许原单重放。练习把每人限额改为 2，验证第三个槽位被数据库拒绝。HTTP 请求吞吐、有效交易 TPS 和被拒请求速率应分别报告。
+
+## 6 · Kafka 与可恢复日报
+
+旧领取者迟到可能把新发送的 SENT 改回 PENDING。读 [EventStore.claim、published](src/main/java/hub/messaging/EventStore.java) 和 [ReportRecovery](src/main/java/hub/messaging/ReportRecovery.java)。租约版本防旧回写，消费回执防重复应用。故障点包括发送前、投影提交后 offset 确认前。重建要在同一个日报行锁上划清已入账和未入账，旧种子交易另算。
+
+跑 `mvn -Dit.test=MessagingIT verify`，在 published 的更新行数和回执写入后暂停。用 `./demo faults --yes` 检查重平衡后接管。追问为什么 acks=all 仍要去重，单副本丢盘会怎样。练习让同一 REPORT 重复到达，在执行完日报重建后再投一次，验证累计不变。不要用生产者幂等推导跨数据库的恰好一次。
+
+## 7 · 两家店如何结束同一笔未决核销
+
+V1 的拒绝响应丢失后可出现 409、404、409。丢弃本地编号会掩盖仍在等锁的原请求。读 [CommerceRedeem.decide](src/main/java/hub/CommerceRedeem.java) 和 [前台逻辑](web/src/workspace/redemption.ts)。同一卡锁串行核销、取消和撤销，拒绝可重试，取消形成终态。代理返回后才把拒绝映射为 HTTP 409。原请求若成功，取消返回真实流水。
+
+用 `CAPTURE=1 ./demo test --yes` 的 tests/desk.py 观察两个独立连接在 data_locks 排队，断在 lockCard 与 store.decide 之间。追问查询 404 能否证明没有扣，为什么只给请求号建唯一索引还不够。练习调换两次请求的顺序并查余额、首次激活、有效流水、评价资格和同号不同卡的拒绝。撤销属于已成功流水的另一笔业务操作。
+
+## 8 · Java 21 的并行代价
+
+列表和总数可在相邻快照返回。精确订单联查必须在同一快照。读 [BoardWorkers.read、aggregate](src/main/java/hub/messaging/BoardWorkers.java)，分别追踪 serial、pool、virtual 的任务提交、超时、队满与 finally。父请求执行列表，聚合只显式传递 traceId。虚拟线程用信号量保护数据库，线程池用有界队列。总数暂时不可用时返回 partial，不能显示为零。
+
+看 `experiments/reads.py` 的 1、6 并发轮换测试。追问 CompletableFuture.cancel 是否肯定中止 JDBC、为什么 @Transactional 不会自动传播。练习在 BoardWorkersTest 注入慢聚合，同时证明后续请求没有继承前一个 trace。比较尾延迟、CPU、连接占用，避免仅凭线程数选择实现。
+
+## 9 · 观测与容量
+
+从 [AccessPolicy](src/main/java/hub/security/AccessPolicy.java) 的 X-Request-Id 跟入 [SqlTiming](src/main/java/hub/SqlTiming.java)、MOCK_PAY 审计与消费回执。订单号适合定点日志，放入 Prometheus 标签会为每笔订单新建时间序列。Python 读请求保留父追踪号并获得新的 Java 请求号。
+
+用 [observe.py](evidence/verification/observe.py) 和 [soak.py](experiments/soak.py) 查一次成功操作和一段负载。追问单次监控采样看不到连接等待，能否说明从来没有排队。练习故意让缓存失效并对齐 SQL 次数、等待量、P99 和 GC。窗口中混合多类操作，P99 需要结合慢请求路径分析，不能把几个分组 P99 相加。
+
+## 10 · 从单体到多实例
+
+网关后两台 Java 共用业务事实。不能把已登录用户、库存、会话撤销或待办领取存在单个 JVM。当前的一次交易可以在本地提交。把发卡移到远端后，必须接受扣完库存发卡超时、发卡成功响应丢失、补偿时权益已消耗等新情况。
+
+从 [GuideBridge.invoke](src/main/java/hub/GuideBridge.java) 的授权创建、发送、流读取和 finally 追到 Python 只读调用。运行故障实验，检查六个请求占住助手后第七个是否快速降级，同时保留直接交易。追问哪些服务能先拆，比较通知读模型、Saga 补偿与 TCC 预留。练习画出断网、重复确认与补偿失败的恢复表，再决定是否值得引入远程事务。双 JVM 共用一台主机，不能据此承诺跨机可用性。

@@ -1,0 +1,19 @@
+ch11_check11	8.4.13	REPEATABLE-READ
+1	venues	1
+2	demo venues	1
+3	commerce	1
+4	commerce demo	1
+5	audit actor	1
+6	offer revision	1
+7	read and access paths	1
+8	shop	1
+9	guide	1
+10	sales outbox	1
+11	campaign quota	1
+12	rejected messages	1
+13	event priority	1
+14	outbox clock	1
+14.1	redemption attempts	1
+14.2	canonical city	1
+14.3	event leases and search	1
+14.4	member history	1
