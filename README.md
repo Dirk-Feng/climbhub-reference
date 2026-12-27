@@ -2,7 +2,7 @@
 
 本地运行的多商家攀岩参考系统。岩友找馆、咨询助手、抢票、收通知，商家在不同门店核销同一张卡，平台治理主体与内容。全部主体、坐标、权益、订单均为虚构，支付只模拟成功确认。项目由 AI 在独立参考仓库实现，用于演示、复现实验与源码学习。
 
-**V1.1.1 稳定性专项** · [验收结论](STABILITY_REPORT.md) · [性能分析](PERFORMANCE_ENGINEERING.md) · [网关对照](GATEWAY_EXPERIMENT.md) · [热点交易](HOTSPOT_ENGINEERING.md) · [助手通信](ASSISTANT_STABILITY.md) · [原始记录与复算](evidence/v1.1.1)
+**V1.1.1 稳定性专项** · [中文交付](V1_1_1_DELIVERY.md) · [Mac M3 复现](MAC_M3_REPRODUCTION.md) · [验收结论](STABILITY_REPORT.md) · [性能分析](PERFORMANCE_ENGINEERING.md) · [网关对照](GATEWAY_EXPERIMENT.md) · [热点交易](HOTSPOT_ENGINEERING.md) · [助手通信](ASSISTANT_STABILITY.md) · [原始记录与复算](evidence/v1.1.1)
 
 **V1.1 后端专题** · [交付与合流](V1_1_DELIVERY.md) · [实测记录](V1_1_ACCEPTANCE.md) · [部署与事务](BACKEND_ARCHITECTURE.md) · [数据库](DATABASE_OPTIMIZATION.md) · [缓存](REDIS_DESIGN.md) · [消息与日报](KAFKA_RELIABILITY.md) · [观测](OBSERVABILITY.md) · [容量](CAPACITY_REPORT.md) · [面试与技术栈](BACKEND_INTERVIEW_GUIDE.md)
 
