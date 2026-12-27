@@ -6,3 +6,5 @@
 - old 对应 8473a98 的原应用、网关、数据库、缓存和助手。首次 up 失败后补启缺少的进程，快进到仅变更驱动的 13bbfc6，doctor 渲染测试文件并安装 experiments/requirements.txt。CLIMB_SOAK_SECONDS=180 仅用于开发诊断。启动和结束记录分别见 baseup、basemore、baseline、basereconcile 和 basedown。初始入口为 up，Java 未开实验专用分段记录。
 - gzip 为压缩后的原始 JSON 或逐行 JSON，可用 Python 标准库解压。客户端记录仅含随机关联编号、协议状态、阶段及时间等测量数据。Java http、Python guide 和 gateway-events 为字段白名单投影，排除请求头、正文、完整 URL 和凭证。Java traceId 对应客户端 trace 及 Python id，parentTrace 关联助手的只读子请求。spans 的 client 关联实验请求，不能作为身份使用。时长 ms，startUs 和 endUs 是 Unix 微秒，ts 为秒。gc 文件使用 UTC。
 - hostSamples 的进程 CPU 累积时钟、内存页及线程列见 procUnits，容器只采主进程。旧驱动 rssBytes 实为整个 cgroup memory.current，新版已更名。old/baseline.stat 从第一阶段之前开始独立每秒采样，首列 Unix 微秒，后续为 /proc/stat 总 cpu 行的原始字段。times 为 Docker 最近五次探测的起止时间和退出码，只覆盖相应窗口。未对缺测区间插值。
+
+用 `python3 evidence/v1.1.1/summarize.py` 重算，传入子目录名可限定单次实验，v1.1 表示历史长测。P 分位按原始样本升序后取向上取整的秩，包含失败。QPS 分母为各段实测时长之和，单类型也用全程时长。SQL、GC、命令数等累计值取首尾有效样本之差，滚动最大值可能包含开测前事件。单进程 CPU 份额换算为占用核数，主进程以外的容器命令和其余宿主活动未归因。缺失值不表示零。
