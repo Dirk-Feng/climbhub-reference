@@ -156,6 +156,43 @@ def training():
     print("Curriculum", n, "sessions,", missing, "deliberate evidence gaps")
 
 
+def retest():
+    for step in (1, 2):
+        rows = read(HERE / f"legacy-{step}.jsonl")
+        for r in rows:
+            assert correct(r["citations"])
+            assert r["overlap"] == any(
+                h["doc_id"] in r["expected"] for h in r["citations"]
+            )
+        print(
+            "Legacy topical overlap",
+            step,
+            sum(r["overlap"] for r in rows),
+            "/",
+            len(rows),
+        )
+    first = read(HERE / "after/adaptive.jsonl")
+    final = read(HERE / "final/adaptive.jsonl")
+    for old, new in zip(first, final, strict=True):
+        assert old["id"] == new["id"] and old["query"] == new["query"]
+        assert old["answer"] == new["answer"]
+        assert correct(new["hits"])
+    print("Final adaptive answers unchanged", len(final))
+    drafts = read(HERE / "drafts.jsonl")
+    plans = read(HERE / "training.jsonl")[1:6:2]
+    for sample, case in zip(drafts, plans, strict=True):
+        sources = [s["citationId"] for s in case["plan"]["sessions"]]
+        assert sources == sample["source_ids"]
+        prompt = sample["request"]["messages"][-1]["content"]
+        assert all(ORIGINAL[i]["text"] in prompt for i in sources)
+        assert sample["first_session"] == (json.loads(sample["output"])["source"] == 1)
+    print(
+        "Draft source and token accounting",
+        len(drafts),
+        sum(s["usage"]["total_tokens"] for s in drafts),
+    )
+
+
 def speed(folder):
     refs = {
         r["id"]: r["relevance"]
@@ -201,5 +238,6 @@ if __name__ == "__main__":
         raise SystemExit("Assertions are required")
     qa()
     training()
+    retest()
     for folder in (HERE / "timings", HERE / "serial"):
         speed(folder)
