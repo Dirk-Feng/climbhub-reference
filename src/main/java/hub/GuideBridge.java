@@ -27,6 +27,7 @@ class GuideBridge {
     private final GuideAccess access;
     private final MeterRegistry meters;
     private final String instance;
+    @Value("${climb.guide.port:18741}") private int guidePort;
 
     record Question(String message, List<String> history, Boolean consent, Boolean renewConsent, String conversationId, String strategy) {}
     record Forget(String conversationId) {}
@@ -83,7 +84,7 @@ class GuideBridge {
         try {
             String trace=Objects.requireNonNullElseGet(MDC.get("traceId"),()->UUID.randomUUID().toString());
             var payload=new Request(message,history,turn.grant(),turn.memory(),strategy,trace);
-            var request=HttpRequest.newBuilder(URI.create("http://127.0.0.1:18741/chat/stream"))
+            var request=HttpRequest.newBuilder(URI.create("http://127.0.0.1:"+guidePort+"/chat/stream"))
                 .version(HttpClient.Version.HTTP_1_1).timeout(Duration.ofSeconds(30))
                 .header("Content-Type","application/json")
                 .POST(HttpRequest.BodyPublishers.ofByteArray(json.writeValueAsBytes(payload))).build();

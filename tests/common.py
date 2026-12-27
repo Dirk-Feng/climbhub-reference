@@ -1,9 +1,13 @@
 """HTTP tests exercise the packaged Java API and the isolated Compose MySQL."""
+import os
 import json
 import subprocess
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
+
+if os.getenv('CH_RUNTIME_ROOT') != str(Path(__file__).resolve().parents[1]):
+    raise SystemExit("请使用 ./demo 的隔离入口执行")
 
 def db(sql):
     config = Path(__file__).resolve().parents[1] / 'compose.yaml'
