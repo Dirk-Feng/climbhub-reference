@@ -7,7 +7,6 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.*;
 import org.springframework.test.web.servlet.MockMvc;
-import org.testcontainers.mysql.MySQLContainer;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -15,18 +14,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** Separate throwaway MySQL. Redis and Kafka are exercised with the packaged servers elsewhere. */
 @SpringBootTest(properties={"climb.relay=false","demo.login=false","climb.cache.enabled=false",
     "spring.kafka.listener.auto-startup=false","spring.kafka.admin.auto-create=false"})
-@AutoConfigureMockMvc
+@AutoConfigureMockMvc(print=org.springframework.boot.webmvc.test.autoconfigure.MockMvcPrint.NONE)
 class SecurityIT {
-    static final MySQLContainer MYSQL=new MySQLContainer("mysql:8.4")
-        .withDatabaseName("climbhub_reference_it").withLabel("project","climbhub-reference");
-
     @DynamicPropertySource static void configure(DynamicPropertyRegistry props) {
-        MYSQL.start();
-        props.add("spring.datasource.url",()->MYSQL.getJdbcUrl()+(MYSQL.getJdbcUrl().contains("?")?"&":"?")+"allowPublicKeyRetrieval=true&sslMode=DISABLED");
-        props.add("spring.datasource.username",MYSQL::getUsername);
-        props.add("spring.datasource.password",MYSQL::getPassword);
+        IntegrationDatabase.SECURITY.bind(props);
     }
-    @AfterAll static void cleanup(){ MYSQL.stop(); }
+
     @Autowired MockMvc mvc;
     @Autowired JdbcClient db;
 

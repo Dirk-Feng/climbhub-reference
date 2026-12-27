@@ -15,7 +15,6 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.*;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.*;
-import org.testcontainers.mysql.MySQLContainer;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -24,24 +23,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** 独立 MySQL，测试本身不开事务。先安装第一轮表，再由应用正常升级。 */
 @SpringBootTest(properties={"climb.relay=false","climb.cache.enabled=false",
     "spring.kafka.listener.auto-startup=false","spring.kafka.admin.auto-create=false"})
-@AutoConfigureMockMvc
+@AutoConfigureMockMvc(print=org.springframework.boot.webmvc.test.autoconfigure.MockMvcPrint.NONE)
 class CheckoutIT {
-    static final MySQLContainer MYSQL = new MySQLContainer("mysql:8.4")
-        .withDatabaseName("climbhub_reference_upgrade").withLabel("project","climbhub-reference");
-
     @DynamicPropertySource static void configure(DynamicPropertyRegistry props) {
-        MYSQL.start();
-        String url = MYSQL.getJdbcUrl() + (MYSQL.getJdbcUrl().contains("?") ? "&" : "?")
-                + "allowPublicKeyRetrieval=true&sslMode=DISABLED";
-        var legacy = Flyway.configure().dataSource(url, MYSQL.getUsername(), MYSQL.getPassword())
-                .target("6").load();
+        var db=IntegrationDatabase.CHECKOUT;
+        var legacy=Flyway.configure().dataSource(db.url(),db.username(),db.password()).target("6").load();
         assertEquals(6, legacy.migrate().migrationsExecuted);
-        props.add("spring.datasource.url", () -> url);
-        props.add("spring.datasource.username", MYSQL::getUsername);
-        props.add("spring.datasource.password", MYSQL::getPassword);
+        IntegrationDatabase.CHECKOUT.bind(props);
     }
 
-    @AfterAll static void stop() { MYSQL.stop(); }
     @Autowired MockMvc mvc;
     @MockitoSpyBean Timebox clock;
     @Autowired JdbcClient db;
