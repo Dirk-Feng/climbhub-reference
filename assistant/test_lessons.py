@@ -126,3 +126,20 @@ class Lessons(unittest.IsolatedAsyncioTestCase):
                 "",
             )
             self.assertEqual(hits[0]["doc_id"], "smear")
+
+    def test_contact_transitions_and_etiquette(self):
+        for question, task, sections in [
+            (
+                "脚点位置偏高，抬腿就失衡，有什么办法？",
+                "knowledge",
+                ["找中间点", "分两步移重"],
+            ),
+            ("顶绳同先锋有什么区别？", "knowledge", ["顶绳攀登", "先锋攀登"]),
+            (
+                "带我选一家店，另外讲讲轮换的礼仪。",
+                "joint",
+                ["轮流尝试", "检查交叉线路", "把空间留给攀爬者"],
+            ),
+        ]:
+            hits = answers.retrieve(question, task, [], "")
+            self.assertEqual([h["section"] for h in hits], sections)

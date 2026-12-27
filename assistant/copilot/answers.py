@@ -37,7 +37,7 @@ def retrieve(text, task, topics, hint, run=None, prefetched=None):
         query = text if anchors(text) else focus or hint or text
     if task == "plan":
         return curriculum(text, topics, run)
-    if task == "knowledge" and re.search(
+    if task in ("knowledge", "joint") and re.search(
         "礼仪|礼貌|排队|插队|轮流|轮换|避让|交叉线路|共用落地|别人下方|喊解法|给(?:别人|同伴|朋友)(?:建议|提示)",
         text,
     ):

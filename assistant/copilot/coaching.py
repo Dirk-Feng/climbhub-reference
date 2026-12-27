@@ -50,6 +50,9 @@ FACETS = [
     ("chalk", "吸汗与摩擦", "镁粉|防滑粉|手汗|手(?:掌|上)?出汗"),
     ("rope", "顶绳攀登", "顶绳"),
     ("rope", "先锋攀登", "先锋"),
+    ("rope", "自动保护器", "自动保护|自保器"),
+    ("route", "起步位置", "起步规则|起步.{0,8}(?:规则|判定)|四肢起步"),
+    ("route", "完攀判定", "完攀|终点规则"),
     ("read", "从脚开始预演", "读线|读图|预读|预演|手脚顺序"),
     ("project", "拆解难点", "拆解|拆线|衔接|连起来|单步|分段"),
     ("project", "分配多次训练", "冲v|冲级"),
@@ -59,7 +62,11 @@ FACETS = [
     ("log", "写下可观察的问题", "日记|记录|记到|写下|日志"),
     ("volume", "踩棱还是踩面", "体积点|大造型|大模块|几何块|volume"),
     ("smear", "前掌贴合", "斜面|抹墙|蹭墙|smear|鞋底.*摩擦|足底.*摩擦|摩擦踩"),
-    ("high", "分两步移重", "高抬脚|高脚|高的脚点|抬脚.*站"),
+    (
+        "high",
+        "分两步移重",
+        COURSES["high"].keywords + "|抬(?:脚|腿).{0,6}(?:站|失衡|离墙|顶|掉|甩)",
+    ),
     ("swap", "并脚交接", "换脚|倒脚|并脚|脚点交接"),
     ("balance", "静态平衡的三点支撑练习", "静态|平衡|三点支撑|出手前.*稳"),
     ("weight", "左右摆髋", "重心|移重|承重脚"),
@@ -87,6 +94,13 @@ def anchors(question):
     for doc, chapter, pattern in FACETS:
         if re.search(pattern, question, re.IGNORECASE):
             found.setdefault(doc, chapter)
+    if "high" in found and re.search(
+        "失衡|顶离|掉出|挤出|离墙|甩出|过渡点|中间点", question
+    ):
+        found["high"] = "找中间点"
+    if "rope" in found and len(found) > 1 and not re.search("保护|绳索|挂绳", question):
+        # The discipline can be context for a breathing or movement question.
+        found["rope"] = found.pop("rope")
     if "reset" in found and "grades" in found:
         found.pop("grades")
     if "gear" in found and re.search("绳攀|难度攀登", question):
@@ -102,7 +116,7 @@ def anchors(question):
     if "shoe" in found:
         if re.search("租|买|购置", question):
             found["shoe"] = "买鞋还是租鞋"
-        elif re.search("清洗|清洁|保养|晾|磨损|脱胶|鞋尖破", question):
+        elif re.search("清洗|清洁|保养|护理|晾|湿漉|潮湿|磨损|脱胶|鞋尖破", question):
             found["shoe"] = "干燥与护理"
         elif re.search("软硬|软底|硬底|鞋底", question):
             found["shoe"] = "鞋底与练习"
@@ -111,7 +125,13 @@ def anchors(question):
             key = reference(goal, 0, 1, None)
             if key:
                 found.setdefault(*key)
-    return list(found.items())[:3]
+    needs = list(found.items())
+    # Comparison questions may require two different sections of one parent.
+    if "rope" in found and "顶绳" in question and "先锋" in question:
+        needs.append(("rope", "先锋攀登"))
+    if found.get("route") == "起步位置" and re.search("结束|完攀|终点", question):
+        needs.append(("route", "完攀判定"))
+    return needs[:3]
 
 
 def select(text, *, previous="", hint="", prefetched=None, trace=None):
@@ -157,7 +177,7 @@ def select(text, *, previous="", hint="", prefetched=None, trace=None):
                     break
     # A single concept can merit both an explanation and a drill. Only keep
     # an additional passage inside that parent article, not the next broad hit.
-    if len(chosen) == 1 and re.search("怎么|怎样|练|方法|原因", text):
+    if len(chosen) == 1 and re.search("怎么|怎样|练|方法|办法|原因", text):
         primary = next(iter(chosen.values()))
         course = COURSES.get(primary["doc_id"])
         if course:
