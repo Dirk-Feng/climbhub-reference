@@ -57,6 +57,9 @@ def request(port, path, token, body=None, *, record=None, kind=None, phase=None,
         node = response.getheader('X-Instance', '')
         if node in ('18740', '18744'):
             row['instance'] = int(node)
+        upstream = response.getheader('X-Upstream-Ms','')
+        if re.fullmatch(r'[0-9]{1,9}(?:\.[0-9]{1,12})?',upstream):
+            row['upstreamMs'] = float(upstream)
         row['trace'] = identifier(response.getheader('X-Request-Id', ''))
         for name, duration in re.findall(r'([a-z]{1,24});dur=([0-9.]{1,18})', response.getheader('Server-Timing', '')):
             if re.fullmatch(r'[0-9]+(?:\.[0-9]+)?', duration):

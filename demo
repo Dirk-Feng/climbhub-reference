@@ -47,8 +47,8 @@ def render(path, data):
     # Never alter Java sources, SQL migrations, fixtures or frozen expectations.
     # The V1 drivers check literal loopback addresses, DB and Compose names.
     if path.parts[0] in ("tests", "experiments", "evidence", "assistant") or path.suffix == ".mjs" or path.name in (
-            "supervisor.py", "Caddyfile", "compose.yaml", "vite.config.js", "application.properties"):
-        if path.suffix in (".py", ".mjs", ".sql", ".yaml", ".properties", ".js") or path.name == "Caddyfile":
+            "supervisor.py", "Caddyfile", "Caddyfile.v11", "compose.yaml", "vite.config.js", "application.properties"):
+        if path.suffix in (".py", ".mjs", ".sql", ".yaml", ".properties", ".js") or path.name in ("Caddyfile","Caddyfile.v11"):
             value = re.sub(r"(?<!\d)1874(\d)(?!\d)", lambda m: str(BASE+int(m[1])), data.decode())
             value = value.replace("climbhub_reference", SCHEMA)
             value = value.replace("'climbhub-reference'", repr(PROJECT))

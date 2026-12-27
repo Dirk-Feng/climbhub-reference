@@ -44,6 +44,9 @@ class Health {
     Health(Timebox clock, JdbcClient db) { this.clock=clock; this.db=db; }
     @GetMapping("/api/public/clock")
     Map<String,Object> time() { return Map.of("now",clock.now(),"fixed",clock.fixed()); }
+    // A slow database is shared by both JVMs. Use readiness for startup and diagnostics only.
+    @GetMapping("/api/live")
+    Map<String,Boolean> live() { return Map.of("ok",true); }
     @GetMapping("/api/health")
     Map<String,Object> health() { return Map.of("ok",db.sql("select 1").query(Integer.class).single()==1); }
 }

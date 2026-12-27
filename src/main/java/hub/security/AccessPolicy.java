@@ -34,7 +34,7 @@ class AccessPolicy {
             .addFilterBefore(new BearerFilter(sessions,instance,meters,10,8000,lab),AnonymousAuthenticationFilter.class)
             .authorizeHttpRequests(a->a
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                .requestMatchers("/api/public/**","/api/health","/api/login","/api/chat","/api/chat/**",
+                .requestMatchers("/api/public/**","/api/health","/api/live","/api/login","/api/chat","/api/chat/**",
                     "/api/guide/cards","/api/shops/*/products","/api/shops/*/reviews","/actuator/health").permitAll()
                 .requestMatchers("/api/me","/api/logout","/api/password").authenticated()
                 .requestMatchers("/api/accounts/*/reset").hasAnyRole("PLATFORM","OWNER")
@@ -101,7 +101,7 @@ class AccessPolicy {
             }
             try {
                 String header=req.getHeader("Authorization");
-                if (header!=null && header.startsWith("Bearer ") && !req.getRequestURI().equals("/api/guide/cards")) {
+                if (header!=null && header.startsWith("Bearer ") && !req.getRequestURI().equals("/api/guide/cards") && !req.getRequestURI().equals("/api/live")) {
                     try (var timing=Diagnostics.stage("auth")) {
                         sessions.find(header.substring(7),null).ifPresent(this::authenticate);
                     } catch (CannotGetJdbcConnectionException busy) {

@@ -23,6 +23,14 @@ class SecurityIT {
     @Autowired MockMvc mvc;
     @Autowired JdbcClient db;
 
+    @Test void probesAreAnonymousAndPrivateTimingsStayDisabledInNormalMode() throws Exception {
+        for (var path:new String[]{"/api/live","/api/health"}) {
+            mvc.perform(get(path).header("X-Lab-Id","00000000-0000-0000-0000-000000000001"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.ok").value(true))
+                .andExpect(header().exists("X-Instance")).andExpect(header().doesNotExist("Server-Timing"));
+        }
+    }
+
     @Test void noDemoOrGuessing() throws Exception {
         for(int i=0;i<9;i++) {
             String login=i%2==0?"User1":"user1";
