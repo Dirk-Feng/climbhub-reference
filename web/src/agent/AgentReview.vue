@@ -10,6 +10,7 @@ const run=computed(()=>options.value[index.value])
 const control=computed(()=>props.local?props.reports.find(
   r=>r.kind==='independent'&&r.split==='paired'&&r.stage===run.value?.stage&&r.n===run.value?.n
 ):null)
+const labels={first:'首次',regression:'同题回归',acceptance:'最终验收 · 同题'} as const
 const categories:Record<string,string>={
   support:'依据不足',abstention:'证据不足时的处理',refusal:'拒绝处理',fees:'费用',payment:'支付方式',
   clarification:'追问',consent:'授权','not-complete':'未完成',slots:'时段','missing-venue':'缺少候选',selection:'场馆选择'
@@ -34,7 +35,7 @@ const quality={hard:'硬条件满足',support:'依据充分',toolAccuracy:'工�
       <h3>{{local?run.model:'离线规则'}} · {{run.split==='paired'?'配对样本':'全部场景'}}</h3>
       <select v-if="options.length>1" aria-label="复核记录" v-model="index">
         <option v-for="(r,i) in options" :value="i" :key="r.path+r.split">
-          {{r.stage==='first'?'首次':'同题回归'}} · {{r.split==='paired'?'配对样本':'全部场景'}} · {{r.n}} 例
+          {{labels[r.stage]}} · {{r.split==='paired'?'配对样本':'全部场景'}} · {{r.n}} 例
         </option>
       </select>
     </div>
@@ -60,7 +61,10 @@ const quality={hard:'硬条件满足',support:'依据充分',toolAccuracy:'工�
         <small>{{local?'回退 '+run.fallbackTurns+' 轮':'按完整对话计分'}}</small>
       </div>
     </div>
-    <p v-if="run.stage==='regression'" class="notice">同题复测用于确认修改效果，不能作为新的独立成绩。</p>
+    <p v-if="run.stage!=='first'" class="notice">
+      <template v-if="run.stage==='acceptance'">干净副本 · 91cf78b。</template>
+      同题复测用于确认修改效果，不能作为新的独立成绩。
+    </p>
     <p v-if="local">
       模型参与了 {{run.providerCases}} 个场景、{{run.providerTurns}} 轮。
       <template v-if="control">同批样本的离线应用通过 {{control.passed}} / {{control.n}} 例。</template>
@@ -111,7 +115,7 @@ const quality={hard:'硬条件满足',support:'依据充分',toolAccuracy:'工�
     </div>
     <div v-if="local" class="tokens">
       <b>实际用量</b>
-      <span>收到用量报告 {{run.reportedUsageTurns}} / {{run.providerTurns}} 个模型轮次</span>
+      <span>收到用量报告 {{run.reportedRequests}} / {{run.providerCalls}} 次请求，覆盖 {{run.reportedUsageTurns}} / {{run.providerTurns}} 个模型轮次</span>
       <span v-for="(n,k) in run.usage" :key="k">{{k}} {{format(n)}}</span>
       <span v-if="run.firstResponse?.meanMs!=null">首次响应均值 {{format(run.firstResponse.meanMs)}} ms</span>
       <span>多余调用 {{run.unnecessary}} 次</span>

@@ -38,14 +38,15 @@ function payload(stage){
 const metrics=['split','model','variant','n','passed','turns','calls','meanMs','p50Ms','p95Ms',
   'hard','support','toolAccuracy','parameterAccuracy','providerCases','providerTurns',
   'providerCalls','decisionOnly','providerOnly','afterFallback','noFallbackTask','firstResponse',
-  'fallbackTurns','reportedUsageTurns','usage','unnecessary','duplicates','issues','failed']
+  'fallbackTurns','reportedRequests','reportedUsageTurns','usage','unnecessary','duplicates','issues','failed']
 export function reviewData(){
   const reports=[]
   for(const kind of ['independent','local']){
-    for(const stage of ['first','regression']){
-      const path=kind+'/'+stage+'/summary.json'
+    for(const stage of ['first','regression','acceptance']){
+      const folder=stage==='acceptance'?'acceptance/'+kind:kind+'/'+stage
+      const path=folder+'/summary.json'
       const summary=JSON.parse(read(path)||'null')
-      const counts=kind==='local'?JSON.parse(read(kind+'/'+stage+'/decisions.json')||'null'):null
+      const counts=kind==='local'?JSON.parse(read(folder+'/decisions.json')||'null'):null
       const choices=counts?fields(counts,['selectedWhenSingle','selectedWhenMultiple',
         'parametersWhenMultiple','strictCompletionWithChoice']):undefined
       for(const run of summary?.runs||[]){

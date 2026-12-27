@@ -1,7 +1,7 @@
 export type Pair=[number,number]
 export interface ReviewRun {
   kind:'independent'|'local'
-  stage:'first'|'regression'
+  stage:'first'|'regression'|'acceptance'
   split:'independent'|'paired'
   path:string
   model:string
@@ -26,6 +26,7 @@ export interface ReviewRun {
   noFallbackTask:Pair
   firstResponse?:{meanMs:number,p50Ms:number,p95Ms:number}
   fallbackTurns:number
+  reportedRequests:number
   reportedUsageTurns:number
   unnecessary:number
   duplicates:number

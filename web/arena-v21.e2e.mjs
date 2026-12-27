@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 const numbers=(n,d)=>d?(100*n/d).toFixed(1)+'%':'—'
 const saved=async path=>JSON.parse(await readFile('../evidence/v21/'+path,'utf8'))
-const allowed=/^(independent|local)\/(first|regression)\/summary\.json$/
+const allowed=/^((independent|local)\/(first|regression)|acceptance\/(independent|local))\/summary\.json$/
 export async function review({open,origin,snap,note,click,report,width}){
   const page=await open()
   const payload=page.waitForResponse(origin+'/arena-summary.json')
@@ -16,6 +16,7 @@ export async function review({open,origin,snap,note,click,report,width}){
   for(const kind of ['independent','local']){
     const runs=reports.filter(r=>r.kind===kind)
     assert.ok(runs.some(r=>r.stage==='first'),'缺少 '+kind+' 首次归档')
+    assert.deepEqual([...new Set(runs.map(r=>r.stage))],['first','regression','acceptance'])
     await click(panel,kind==='local'?'本地模型':'独立任务')
     for(const [i,r] of runs.entries()){
       assert.match(r.path,allowed)
@@ -31,7 +32,9 @@ export async function review({open,origin,snap,note,click,report,width}){
         assert.equal(await panel.locator('[data-key="'+key+'"] b').innerText(),pair[1]?pair.join(' / '):'无样本')
       }
       if(kind==='local'){
-        const choices=await saved('local/'+r.stage+'/decisions.json')
+        const choices=await saved(r.path.replace('summary.json','decisions.json'))
+        assert.equal(r.reportedRequests,source.reportedRequests)
+        assert.ok((await panel.innerText()).includes(source.reportedRequests+' / '+source.providerCalls+' 次请求'))
         for(const key of ['selectedWhenSingle','selectedWhenMultiple','parametersWhenMultiple','strictCompletionWithChoice']){
           assert.deepEqual(r.choices[key],choices[key])
           assert.equal(await panel.locator('[data-choice="'+key+'"] b').innerText(),choices[key][1]?choices[key].join(' / '):'无样本')
@@ -39,7 +42,11 @@ export async function review({open,origin,snap,note,click,report,width}){
         assert.match(await panel.innerText(),/回退/)
         assert.ok((await panel.innerText()).includes('回退 '+source.fallbackTurns+' 轮'))
       }
-      if(r.stage==='regression')assert.match(await panel.innerText(),/同题复测/)
+      if(r.stage!=='first')assert.match(await panel.innerText(),/同题复测/)
+      if(r.stage==='acceptance'){
+        assert.match(await panel.innerText(),/干净副本/)
+        if(kind==='local')await snap(page,'arena-final',panel)
+      }
       await width(page)
       report.grades.push({path:r.path,split:r.split,n:source.n,passed:source.passed})
       if(i===0){
@@ -110,6 +117,10 @@ export async function review({open,origin,snap,note,click,report,width}){
   await mobile.waitFor()
   for(const tab of ['独立任务','本地模型','引用支持','业务边界','失败复盘']){
     await mobile.getByRole('button',{name:tab,exact:true}).tap()
+    if(tab==='本地模型'){
+      await mobile.getByLabel('复核记录').selectOption({index:2})
+      assert.match(await mobile.innerText(),/干净副本/)
+    }
     for(const w of [320,390]){
       await phone.setViewportSize({width:w,height:844})
       await width(phone)
