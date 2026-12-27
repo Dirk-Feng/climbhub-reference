@@ -22,3 +22,5 @@
 - 258d5dc 已推送。V1.1 空库执行 18 个迁移，第二节点无待执行项。267463d 的 CheckoutIT 5 项和 MigrationIT 1 项通过，旧库从 V6 与 V14 两条路径升级。已核对空库版本清单（mysql 客户端默认 RR，应用连接池为 RC）。下一步 MessagingIT、SecurityIT 和离线验收。
 
 - 0bf8a5b 导航及十个专题。267463d Failsafe 19/19（Checkout 5、Migration 1、Messaging 7、Security 6），Java 单测 21/21，Python 单测 46/46，联动 smoke 和 regression.py 通过。等待冻结评分和三端回归。新增的压测采样只在计时前后读取双 JVM Prometheus，修正会员报告中两个规模字段被分页结果覆盖的问题。
+
+- f82e74c 只变动实验输出，应用仍是 267463d。冻结的 cases、challenge、evaluate、round3 相对 V1 无源码差异。两种新策略原集各 63/63，扩展各 116/116，consent 和 context 通过。实际 Chromium 156 跑通主流程、产品、消息，主流程记录 257 个请求。desk.py 的 13 次浏览器检查与双 JVM 两种持锁顺序均通过。核销先行一条流水，取消先行零条，撤销或取消后各剩 5 次。

@@ -61,3 +61,24 @@ V1 的拒绝响应丢失后可出现 409、404、409。丢弃本地编号会掩�
 网关后两台 Java 共用业务事实。不能把已登录用户、库存、会话撤销或待办领取存在单个 JVM。当前的一次交易可以在本地提交。把发卡移到远端后，必须接受扣完库存发卡超时、发卡成功响应丢失、补偿时权益已消耗等新情况。
 
 从 [GuideBridge.invoke](src/main/java/hub/GuideBridge.java) 的授权创建、发送、流读取和 finally 追到 Python 只读调用。运行故障实验，检查六个请求占住助手后第七个是否快速降级，同时保留直接交易。追问哪些服务能先拆，比较通知读模型、Saga 补偿与 TCC 预留。练习画出断网、重复确认与补偿失败的恢复表，再决定是否值得引入远程事务。双 JVM 共用一台主机，不能据此承诺跨机可用性。
+
+## 技术栈与证据边界
+
+| 技术 | 在本工程的位置 | 验证性质 |
+|---|---|---|
+| Java 21、Spring Boot 4.0.5、Spring MVC、Spring Security、Spring 事务 | Auth、AccessPolicy、Checkout、Redeem、Operations | 核心业务实际使用 |
+| MyBatis 4 starter、JdbcClient、MySQL 8.4 InnoDB、HikariCP、Flyway | 交易写入、读模型、真实升级与并发 | 核心业务实际使用 |
+| Redis 7.4、Spring Data Redis、Redisson、Lua | 版本读、热点合并、活动准入 | 核心业务实际使用 |
+| Apache Kafka 3.9.1、Spring Kafka、Outbox、回执 | 通知、日报与恢复 | 核心业务实际使用 |
+| HttpClient、FastAPI、Pydantic、httpx、LangGraph、本地离线策略 | 跨进程助手和限权只读查询 | 核心业务实际使用 |
+| Vue 3、TypeScript、Vite | 岩友、商家、平台三个入口 | 核心业务实际使用 |
+| Maven、Surefire、Failsafe、JUnit Jupiter、Mockito、MockMvc、Testcontainers、Playwright | 构建、单元、独立 MySQL 和真实页面 | 工程基础设施实际使用 |
+| Docker Compose、Caddy、Actuator、Micrometer、Prometheus 文本导出、结构化日志 | 本地多进程、网关与指标 | 工程基础设施实际使用 |
+| Jenkins、GitHub Actions 手动工作流 | 只读仓库权限、分层执行 | 仅提供实现或配置，未连接远端执行器 |
+| Saga、TCC、多机副本与独立部署、专用时序数据库和分布式追踪后端 | 架构演进 | 仅进行设计讨论 |
+
+Spring Boot 的默认测试依赖是 Jupiter 6，沿用 JUnit 5 编程模型。Mockito 和 HTTP 故障替身只能说明测试边界内的行为。Prometheus 格式的真实导出不能证明已运行长期抓取、告警或 Grafana 服务。多实例在同机，未验证跨机网络分区。
+
+### 如何把复现转为自己的经验
+
+从 [验收矩阵](V1_1_ACCEPTANCE.md) 任选一条成功和一条失败路径，先不看实现写出你预期的最终行数，接着抓一次真实 SQL 或追踪，最后改变一个变量重跑。能解释为什么数据库结果与预期一致、什么故障仍会违反假设，才适合写成个人经历。可以在自己完成后表述为“在本地双 JVM 参考系统复现同卡核销与取消竞态，通过行锁、同号校验和事务内审计核对两种顺序下的扣减结果”。数字应附机器、数据规模、提交和原始样本，不能把模拟支付、离线模型或同机并发写成真实客户流量。
