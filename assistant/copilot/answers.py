@@ -2,17 +2,18 @@
 
 import re
 
-from assistant.rag import search
+from assistant.rag.guided import library
 from assistant.runtime.answer import compose
 from assistant.runtime.schema import Proposal
 
+from .coaching import select
 from .lessons import curriculum, prepare_goals, session
 from .state import Previous
 
 __all__ = ["explain_visit", "prepare_goals", "retrieve", "schedule", "teaching"]
 
 UNSUPPORTED = re.compile(
-    r"伤病|治愈|赔付|保险理赔|临床|椎间盘|处方|确诊|诊断|韧带撕裂|用药|治疗方案|剂量|冠军|世界纪录|海拔|珠穆|论文|参考文献|比赛成绩|股票|天气|世界杯|医生|骨折|手术|食谱|配方|补剂|教练电话"
+    r"天气预报|康复处方|用药|诊疗|损伤|膝盖疼|疼痛|肌腱炎|断裂|伤病|治愈|赔付|保险理赔|临床|椎间盘|处方|确诊|诊断|韧带撕裂|用药|治疗方案|剂量|冠军|世界纪录|海拔|珠穆|论文|参考文献|比赛成绩|股票|天气|世界杯|医生|骨折|手术|食谱|配方|补剂|教练电话"
 )
 
 
@@ -63,34 +64,39 @@ def retrieve(text, task, topics, hint, run=None, prefetched=None):
             ("vertical", "静态与精准"),
         ]
     else:
-        # Boost a technical noun, avoiding incidental overlap from conversational filler.
-        terms = [k for k in topics if k not in ("训练", "动作", "新手", "技巧")]
-        if terms and task == "knowledge":
-            query = " ".join(terms) + " " + query
-        hits = search(query, k=3, previous=focus, max_chars=700)
-        if len(terms) == 1 and not any(terms[0] in item["title"] for item in hits[:2]):
-            related = search(terms[0], k=1)
-            if related and terms[0] in related[0]["title"]:
-                hits = [related[0]] + [
-                    h for h in hits if h["doc_id"] != related[0]["doc_id"]
-                ]
-        return hits[:2]
-    results = []
-    for doc, section in stages:
-        results.extend(search(section, k=1, doc_ids=[doc], section=section))
-    return results
+        return select(
+            text if task == "knowledge" else focus or text,
+            previous=focus,
+            hint=hint,
+            prefetched=prefetched,
+            trace=run.trace if run else None,
+        )
+    # Directed skill steps reuse the same chapter snapshot, so repeated
+    # singleton lookups need neither ONNX inference nor a model request.
+    lib = library()
+    return [row for doc, section in stages if (row := lib.chapter(doc, section))]
 
 
 def teaching(run):
     if not run.citations:
         return "知识库里没有足够依据，无法可靠回答这部分问题。"
     grade = run.plan.grade
-    intro = (f"按你提到的 {grade} 水平，" if grade else "") + "可以从下面几项开始。"
+    intro = ""
+    if len(run.citations) > 1:
+        intro = (
+            "先看"
+            + run.citations[0]["section"]
+            + "，再参考"
+            + run.citations[1]["section"]
+            + "。"
+        )
     if re.search("不敢|踩不|滑|掉脚|总是", run.turn.message):
         intro = (
             f"按你提到的 {grade} 水平，" if grade else ""
         ) + "先在可控的易线上观察。下面是可能的原因和练法，仅凭描述不能确定是哪一项。"
-    intro += " 教材仅供演示，未经专业审核。"
+    if run.trace.get("groundingDetail", {}).get("unresolved"):
+        intro += "有些要点缺少直接依据，以下只列有资料的部分。"
+    intro += "教材仅供演示，未经专业审核。"
     paragraphs = [
         f"{hit['section']} [{i}]\n{hit['text']}"
         for i, hit in enumerate(run.citations, 1)
