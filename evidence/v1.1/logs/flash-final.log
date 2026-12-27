@@ -1,0 +1,15 @@
+Sun Dec 27 05:40:07 UTC 2026
+8b05f7175a2065953b12b6007544f8801c406068
+CLIMB_INSTANCE=final11 CLIMB_PORT_BASE=21740 CAPTURE=1 bash /workspace/scratch/lab.sh flash reconcile
+Sun Dec 27 05:40:14 UTC 2026
++ flash
+{"mode": "DIRECT", "warmup": true, "repeat": 0, "concurrency": 30, "campaignId": 5, "elapsedSeconds": 12.416695, "requestsPerSec": 2.42, "ordersPerSec": 0.81, "orderSuccessRate": 0.3333333333333333, "results": {"issued": 10, "system_error": 6, "sold_out": 14}, "mysql": {"stock": 10, "sold": 10, "remaining": 0, "orders": 10, "buyers": 10, "cards": 10, "incomplete": 0, "overLimitSlots": 0, "priceMismatch": 0, "outbox": 20, "missingScope": 0, "duplicateBuyers": 0}, "instances": {"21740": 15, "21744": 15}, "latencyMs": {"p50": 2913.799, "p95": 12351.56, "p99": 12393.323}, "unconsumedAfterDrain": 0}
+Traceback (most recent call last):
+  File "/workspace/scratch/final11/.run/final11/tests/flash_benchmark.py", line 153, in <module>
+    experiment(parser.parse_args())
+  File "/workspace/scratch/final11/.run/final11/tests/flash_benchmark.py", line 143, in experiment
+    assert run['results'] == {'issued': 10, 'sold_out': n-10}, run['results']
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Counter({'sold_out': 14, 'issued': 10, 'system_error': 6})
+Sun Dec 27 05:40:41 UTC 2026
+exit=1
