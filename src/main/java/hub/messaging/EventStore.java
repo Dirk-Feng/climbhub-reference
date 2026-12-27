@@ -2,6 +2,8 @@ package hub.messaging;
 
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.slf4j.*;
 import org.springframework.beans.factory.annotation.Value;
@@ -15,16 +17,22 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 /** Short claim transaction; no network send under a DB lock. Same local commit for receipt and projection. */
 @Service
 public class EventStore {
-    public record Dispatch(long id,String kind,long routingKey,String traceId) {}
+    public record Dispatch(long id,String kind,long routingKey,String traceId,long leaseVersion) {}
     private record Sale(long id,long orderId,String kind,String status,String traceId,long consumerId,
-                        long shopId,int price,String name,LocalDateTime purchasedAt) {}
+                        long shopId,int price,String name,LocalDateTime purchasedAt,Long lagMicros) {}
     private final JdbcClient db;
     private final MeterRegistry meters;
     private final String instance;
+    private final Map<String,AtomicLong> backlog = new LinkedHashMap<>();
     private static final Logger LOG=LoggerFactory.getLogger(EventStore.class);
 
     public EventStore(JdbcClient db,MeterRegistry meters,@Value("${server.port}") String instance) {
         this.db=db;this.meters=meters;this.instance=instance;
+        for (String state : List.of("PENDING", "SENT", "DEAD")) {
+            var gauge = new AtomicLong();
+            meters.gauge("climb.events.backlog", io.micrometer.core.instrument.Tags.of("state", state), gauge);
+            backlog.put(state, gauge);
+        }
     }
     @Transactional(propagation=Propagation.MANDATORY)
     public void enqueue(long order,String trace) {
@@ -36,30 +44,59 @@ public class EventStore {
         if(n!=2) throw new IllegalStateException("missing order");
     }
 
+
+    void sampleBacklog() {
+        var counts = db.sql("""
+            SELECT /*+ MAX_EXECUTION_TIME(1000) */ status,COUNT(*) FROM sale_events
+            WHERE status IN ('PENDING','SENT','DEAD') GROUP BY status
+            """).query((rs, row) -> Map.entry(rs.getString(1), rs.getLong(2))).list();
+        var snapshot = new HashMap<String,Long>();
+        counts.forEach(item -> snapshot.put(item.getKey(), item.getValue()));
+        backlog.forEach((state, gauge) -> gauge.set(snapshot.getOrDefault(state, 0L)));
+    }
+
     @Transactional
     public List<Dispatch> claim() {
-        var batch=db.sql("""
-            SELECT id,kind,routing_key,trace_id FROM sale_events
+        return meters.timer("climb.events.claim").record(this::reserveBatch);
+    }
+
+    private List<Dispatch> reserveBatch() {
+        var batch = db.sql("""
+            SELECT id,kind,routing_key,trace_id,lease_version+1 AS lease_version FROM sale_events
             WHERE status IN ('PENDING','SENT') AND retry_at<=UTC_TIMESTAMP(6)
             ORDER BY retry_at,id LIMIT 32 FOR UPDATE SKIP LOCKED
             """).query(Dispatch.class).list();
-        if(!batch.isEmpty()) db.sql("""
-            UPDATE sale_events SET attempts=attempts+1,retry_at=UTC_TIMESTAMP(6)+INTERVAL 12 SECOND
+        if (batch.isEmpty()) return batch;
+        int changed = db.sql("""
+            UPDATE sale_events SET attempts=attempts+1,lease_version=lease_version+1,
+                retry_at=UTC_TIMESTAMP(6)+INTERVAL 12 SECOND
             WHERE id IN (:ids)
             """).param("ids",batch.stream().map(Dispatch::id).toList()).update();
+        if (changed != batch.size()) throw new IllegalStateException("incomplete event claim");
         return batch;
     }
 
-    public void published(long id,boolean ok) {
-        // A fast consumer may already have committed. Never regress DONE or DEAD.
-        db.sql("""
-            UPDATE sale_events SET status=?,failure=?,
+    public boolean published(Dispatch lease, boolean ok) {
+        // Consume the token exactly once. Expiry, replay or another claim fences even a late failure.
+        int n = db.sql("""
+            UPDATE sale_events SET status=?,failure=?,lease_version=lease_version+1,
                 retry_at=TIMESTAMPADD(SECOND,IF(?,90,LEAST(30,attempts*2)),UTC_TIMESTAMP(6))
-            WHERE id=? AND status IN ('PENDING','SENT')
-            """).params(ok?"SENT":"PENDING",ok?"":"BROKER_UNAVAILABLE",ok,id).update();
-        meters.counter(ok?"climb.events.sent":"climb.events.send.errors").increment();
+            WHERE id=? AND lease_version=? AND retry_at>UTC_TIMESTAMP(6) AND status IN ('PENDING','SENT')
+            """).params(ok ? "SENT" : "PENDING",ok ? "" : "BROKER_UNAVAILABLE",ok,lease.id,lease.leaseVersion).update();
+        // Broker acknowledgements include messages the consumer has already applied.
+        meters.counter(ok ? "climb.events.sent" : "climb.events.send.errors").increment();
+        if (n == 1) return true;
+        String current = db.sql("SELECT status FROM sale_events WHERE id=?")
+            .param(lease.id).query(String.class).single();
+        String reason = switch (current) {
+            case "DONE", "DEAD" -> "terminal";
+            default -> "stale";
+        };
+        meters.counter("climb.events.ignored", "reason", reason).increment();
+        LOG.atInfo().addKeyValue("traceId",lease.traceId).addKeyValue("event",lease.id)
+            .addKeyValue("reason",reason).addKeyValue("lease",lease.leaseVersion).log("ignored-publish");
+        return false;
     }
-
     // Synchronous comparator is reachable only in the isolated lab profile.
     @Transactional(propagation=Propagation.MANDATORY)
     public void applyInline(long order) {
@@ -70,7 +107,8 @@ public class EventStore {
     @Transactional
     public void apply(long id,String expectedKind) {
         Sale sale=db.sql("""
-            SELECT e.id,e.order_id,e.kind,e.status,e.trace_id,o.consumer_id,o.shop_id,o.price,o.name,o.purchased_at
+            SELECT e.id,e.order_id,e.kind,e.status,e.trace_id,o.consumer_id,o.shop_id,o.price,o.name,o.purchased_at,
+                TIMESTAMPDIFF(MICROSECOND,e.enqueued_at,UTC_TIMESTAMP(6)) AS lag_micros
             FROM sale_events e JOIN orders o ON o.id=e.order_id WHERE e.id=? FOR UPDATE OF e
             """).param(id).query(Sale.class).single();
         if(expectedKind!=null && !sale.kind.equals(expectedKind)) throw new IllegalArgumentException("channel mismatch");
@@ -97,13 +135,20 @@ public class EventStore {
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override public void afterCommit() {
                 meters.counter("climb.events.applied", "kind", sale.kind).increment();
+                if (sale.lagMicros != null && sale.lagMicros >= 0) {
+                    meters.timer("climb.events.consume.lag", "kind", sale.kind)
+                        .record(sale.lagMicros, TimeUnit.MICROSECONDS);
+                }
+                LOG.atInfo().addKeyValue("traceId", sale.traceId).addKeyValue("order", sale.orderId)
+                    .addKeyValue("event", id).addKeyValue("kind", sale.kind)
+                    .addKeyValue("instance", instance).log("projection-committed");
             }
         });
     }
 
     @Transactional
     public void dead(String channel,int shard,long offset,String payload) {
-        String kind=channel.equals(KafkaDelivery.NOTICE)?"NOTICE":"REPORT";
+        String kind=channel.endsWith(".notice.v1")?"NOTICE":"REPORT";
         long id;
         try { id=Long.parseLong(payload); } catch(NumberFormatException e) { id=-1; }
         int n=db.sql("""

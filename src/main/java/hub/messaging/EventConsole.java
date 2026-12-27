@@ -90,7 +90,7 @@ class Projections {
     @Transactional
     public void replay(long id) {
         auth.require("PLATFORM");
-        int n=db.sql("UPDATE sale_events SET status='PENDING',failure='',retry_at=UTC_TIMESTAMP(6) WHERE id=? AND status='DEAD'")
+        int n=db.sql("UPDATE sale_events SET status='PENDING',failure='',lease_version=lease_version+1,retry_at=UTC_TIMESTAMP(6) WHERE id=? AND status='DEAD'")
             .param(id).update();
         if(n!=1) throw new Fault(409,"仅可重放已失败的事件");
         auth.audit("EVENT_REPLAY","事件 #"+id);
