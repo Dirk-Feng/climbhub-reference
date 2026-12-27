@@ -1,0 +1,158 @@
+"""Playwright + InnoDB on the isolated, fixed-clock ClimbHub demo only."""
+import argparse
+from contextlib import ExitStack, contextmanager
+import json
+import os
+from pathlib import Path
+import secrets
+import subprocess
+import time
+
+from common import api, db, login
+from market_lab import digest, key, request
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def buy(token):
+    return api('/pay', dict(productId=2, price=368, requestId=key()), token)['card']
+
+
+def collision():
+    # A second buyer owns a usable *different* card. Deliberately arrange for the
+    # new membership number to coincide with user1's newly issued card number.
+    buyer = login('user1')
+    for _ in range(5):
+        target = buy(buyer)
+        number = target['id']
+        if not db(f'SELECT id FROM members WHERE id={number}'):
+            break
+    else:
+        raise AssertionError('Run on a fresh fixed-clock demo')
+    token = secrets.token_urlsafe(32)
+    try:
+        db(f"""
+            START TRANSACTION;
+            INSERT INTO accounts(username,name,role) VALUES('desk_{key()[:12]}','夏宁','USER');
+            SET @other=LAST_INSERT_ID();
+            INSERT INTO sessions VALUES('{digest(token)}',@other,UTC_TIMESTAMP()+INTERVAL 10 MINUTE);
+            INSERT INTO members(id,org_id,consumer_id,joined_at) VALUES({number},1,@other,'2026-06-10 09:00');
+            COMMIT;
+        """)
+        other = buy(token)
+    finally:
+        db(f"DELETE FROM sessions WHERE digest='{digest(token)}'")
+    assert other['memberId'] == number != target['memberId']
+    return target, other
+
+
+def balance(card):
+    row = db(f"""
+        SELECT c.remaining,COUNT(v.id)-COUNT(r.visit_id),COUNT(v.id),COUNT(DISTINCT v.request_id)
+        FROM cards c LEFT JOIN visits v ON v.card_id=c.id LEFT JOIN reversals r ON r.visit_id=v.id
+        WHERE c.id={card} GROUP BY c.id
+    """)
+    return list(map(int, row.split()))
+
+
+@contextmanager
+def hold_card(card):
+    # Hold only the disposable test card. The browser can still read committed
+    # state while two HTTP requests queue for the same InnoDB balance row.
+    config = ROOT/'compose.yaml'
+    with subprocess.Popen(['docker', 'compose', '-p', 'climbhub-reference', '-f', str(config),
+                           'exec', '-T', 'db', 'sh', '-c',
+                           'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot --unbuffered -NB climbhub_reference'],
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as conn:
+        conn.stdin.write(f'START TRANSACTION; SELECT id FROM cards WHERE id={card} FOR UPDATE;\n')
+        conn.stdin.flush()
+        try:
+            assert conn.stdout.readline().strip() == str(card)
+            yield
+        finally:
+            conn.communicate('ROLLBACK;\n', timeout=10)
+
+
+def await_writers(card, count):
+    deadline = time.monotonic()+8
+    while True:
+        waiting = db(f"""
+            SELECT COUNT(DISTINCT l.ENGINE_TRANSACTION_ID)
+            FROM performance_schema.data_locks l
+            WHERE l.OBJECT_SCHEMA='climbhub_reference' AND l.OBJECT_NAME='cards'
+              AND l.INDEX_NAME='PRIMARY' AND l.LOCK_STATUS='WAITING' AND l.LOCK_DATA='{card}'
+        """)
+        if int(waiting) == count:
+            return
+        assert time.monotonic() < deadline, ('waiting writers', count, waiting)
+        time.sleep(.1)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--baseline', action='store_true', help='Only against the unmodified R2 release')
+    baseline = parser.parse_args().baseline
+    if not __debug__:
+        raise SystemExit("请启用 Python 断言")
+    assert db('SELECT DATABASE()') == 'climbhub_reference'
+    assert api('/public/clock') == {'now': '2026-06-10T10:00:00', 'fixed': True}
+    target, other = collision()
+    card = target['id']
+    owner = login('owner1')
+    shop = login('shop1')
+    members = f'/merchant/1/members?q={card}'
+    assert {m['id'] for m in api(members, token=owner)} == {target['memberId'], other['memberId']}
+    if not baseline:
+        for mode, expected in [('CARD', target), ('MEMBER', other)]:
+            found = api(members + f'&by={mode}', token=owner)
+            assert [m['id'] for m in found] == [expected['memberId']]
+        assert not api(members + '&by=NAME', token=owner)
+        api('/merchant/1/verify', dict(cardId=card, memberId=other['memberId'], requestId=key()), owner, 409)
+        api('/merchant/1/verify', dict(cardId=card, orderId=other['orderId'], requestId=key()), owner, 409)
+        api('/merchant/1/verify/bad!', token=owner, status=400)
+        api('/merchant/1/members?q=abc&by=CARD', token=owner, status=400)
+        api(members + '&by=OTHER', token=owner, status=400)
+        assert not api(f'/merchant/4/members?q={card}&by=CARD', token=login('shop4'))
+
+    result = dict(card=card, member=target['memberId'], otherCard=other['id'], otherMember=other['memberId'],
+                  baseline=baseline)
+    # Check MySQL at each stop before Playwright proceeds to another action.
+    snapshots = []
+    with ExitStack() as locks, subprocess.Popen(['node', 'desk.e2e.mjs', json.dumps(result)], cwd=ROOT/'web', text=True,
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE) as child:
+        try:
+            for line in child.stdout:
+                checkpoint = json.loads(line)
+                if checkpoint.get('phase') == 'hold':
+                    locks.enter_context(hold_card(card))
+                if checkpoint.get('phase') == 'release':
+                    await_writers(card, 2)
+                actual = balance(card)
+                assert actual == checkpoint['expected'], (actual, checkpoint)
+                assert balance(other['id']) == [5, 0, 0, 0]
+                if not baseline:
+                    rid = checkpoint['request']
+                    path = f'/merchant/1/verify/{rid}'
+                    assert request(18744, path, owner)[1] == (404 if checkpoint['missing'] else 200)
+                    api(path, token=shop, status=404)
+                    api(f'/merchant/2/verify/{rid}', token=owner, status=404)
+                if checkpoint.get('phase') == 'release':
+                    locks.close()
+                snapshots.append({'step': checkpoint['step'], 'balance': actual})
+                print('PASS', checkpoint['step'], actual)
+                child.stdin.write('ok\n')
+                child.stdin.flush()
+        finally:
+            child.stdin.close()
+        assert child.wait(timeout=20) == 0
+    assert len(snapshots) == (2 if baseline else 11)
+    if os.getenv('CAPTURE') == '1':
+        folder = ROOT/'evidence/round3/desk'
+        folder.mkdir(parents=True, exist_ok=True)
+        result.update(columns=['remaining', 'active', 'visits', 'uniqueRequests'], checks=snapshots)
+        name = 'before' if baseline else 'after'
+        (folder/f'{name}.json').write_text(json.dumps(result, indent=2, ensure_ascii=False)+'\n')
+
+
+if __name__ == '__main__':
+    main()

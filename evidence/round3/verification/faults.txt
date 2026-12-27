@@ -1,0 +1,22 @@
++ python experiments/coherence.py
+PASS shared login, cache invalidation, concurrent refresh, Redis outage, stock/replay and organization revocation
++ python experiments/faults.py
+PASS broker outage and durable retry
+backend 公开查询就绪 1.171s
+PASS BEFORE_SEND
+backend2 公开查询就绪 1.120s
+PASS BEFORE_ACK
+PASS repeated REPORT x3 without extra revenue or receipts
+PASS duplicate, malformed, DEAD, replay, ownership, projection reconciliation
++ python tests/reconcile.py
+PASS order/card/member
+PASS debit/reversal
+PASS ordinary stock
+PASS campaign stock
+PASS buyer quota
+PASS outbox/receipt
+PASS outbox clock and routing
+PASS notifications
+PASS projection
+reconciled {'orders': 19, 'cards': 19, 'visits': 0, 'reversals': 0, 'sale_events': 36, 'event_receipts': 36, 'notices': 18}
+已完成隔离实验，结果位于 evidence/performance。请用 ./demo up 退出实验模式。

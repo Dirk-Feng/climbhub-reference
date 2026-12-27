@@ -1,0 +1,59 @@
+$ ./demo perf --yes
+start HEAD c4eef96
+selected stdout, full samples in evidence/performance/
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.101 s -- in hub.ScheduleTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.612 s -- in hub.CommerceTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-12-26T23:13:23+08:00
+backend OK
+backend2 OK
+gateway OK
+assistant OK
+frontend OK
+db healthy
+redis healthy
+kafka healthy
++ ./.run/venv/bin/python experiments/database.py --generate
+PASS all campaign snapshots reconciled ./evidence/performance/c.json
++ ./.run/venv/bin/python experiments/delivery.py
+sync 12 248.28 29.48 0 0.41
+async 12 145.182 50.4 16 0.44
+sync 48 169.654 41.9 0 1.15
+async 48 278.261 35.55 19 1.56
+async 48 161.966 45.9 12 1.25
+sync 48 328.769 36.02 0 1.34
+sync 48 143.111 47.08 0 1.02
+async 48 250.974 37.96 12 1.47
++ ./.run/venv/bin/python experiments/reads.py
+off 82.503 112.802 94.89 288.0
+off 67.354 96.592 113.32 288.0
+off 59.982 89.79 126.5 288.0
+cold 38.932 215.681 16.93 54.0
+hot 57.635 78.022 130.87 0.0
+one-node-direct 44.834 115.842 153.68 0.0
+expiry 93.621 244.39 139.67 18.0
+cold 44.374 72.001 21.14 54.0
+hot 45.041 74.877 159.82 0.0
+one-node-direct 31.813 59.982 228.09 0.0
+expiry 85.044 261.688 150.5 18.0
+cold 33.328 46.663 30.42 54.0
+hot 39.587 62.174 186.72 0.0
+one-node-direct 31.204 62.15 225.98 0.0
+expiry 100.772 244.184 127.7 24.0
+parallel=false 47.637 74.9 119.25 0.0
+parallel=true 32.715 142.527 120.49 0.0
+parallel=true 20.688 38.185 258.53 0.0
+parallel=false 29.094 49.291 189.81 0.0
+parallel=false 31.929 74.957 160.23 0.0
+parallel=true 19.312 29.959 282.89 0.0
+PASS order/card/member
+PASS debit/reversal
+PASS ordinary stock
+PASS campaign stock
+PASS buyer quota
+PASS outbox/receipt
+PASS notifications
+PASS projection
+reconciled {'orders': 453, 'cards': 453, 'visits': 0, 'reversals': 0, 'sale_events': 904, 'event_receipts': 904, 'notices': 452}
+已完成隔离实验，结果位于 evidence/performance。请用 ./demo up 退出实验模式。

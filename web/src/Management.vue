@@ -1,0 +1,103 @@
+<script setup>
+import {ref,watch} from 'vue'
+import {KeyRound,Plus,Users,UserRoundCheck,Store} from '@lucide/vue'
+import {api,busy,dialog,show,splitTags,submit,useQuery} from './hub'
+import Credentials from './Credentials.vue'
+import Modal from './Modal.vue'
+import PageHeading from './PageHeading.vue'
+import ProfileFields from './ProfileFields.vue'
+import QueryState from './QueryState.vue'
+import Schedule from './Schedule.vue'
+
+const props=defineProps({view:String,heading:String,shop:Object,shops:Array})
+const emit=defineEmits(['updated'])
+const sub={
+  schedule:'按北京时间维护营业计划与局部换线。起点包含，终点不包含。',
+  profile:'设施、介绍和公告发布后可在公开详情查看。',
+  team:'员工先建档，再任命到店，最后发放门店固定账号的登录凭证。'
+}
+const {data,loading,error,reload}=useQuery(()=>props.view,async()=>{
+  if(props.view==='team') return api('/manage/staff')
+})
+const profile=ref({})
+watch(()=>props.shop,s=>{
+  if(s&&props.view==='profile')profile.value={facilities:s.facilities.join(' '),intro:s.intro,notice:s.notice}
+},{immediate:true})
+function saveInfo() {
+  submit(async()=>{
+    await api('/manage/shops/'+props.shop.id+'/info',{...profile.value,facilities:splitTags(profile.value.facilities)})
+    emit('updated')
+  },'门店资料已保存')
+}
+const staffName=ref(''),staffId=ref(),focus=ref({})
+function add() {
+  submit(async()=>{
+    await api('/manage/staff',{name:staffName.value})
+    await reload()
+  },'员工档案已建立')
+}
+function appoint() {
+  submit(async()=>{
+    await api('/manage/shops/'+focus.value.id+'/appoint',{staffId:staffId.value})
+    emit('updated')
+  },'店长已任命，请继续发放凭证')
+}
+</script>
+
+<template>
+  <PageHeading :title="heading" :sub="sub[view]">
+    <button v-if="view==='team'" @click="staffName='';show('staff')"><Plus/>员工建档</button>
+  </PageHeading>
+  <QueryState :loading="!data&&loading" :error="error" @retry="reload"/>
+  <Schedule v-if="view==='schedule'" :shop="shop"/>
+  <section v-if="view==='profile'" class="sheet profile-form">
+    <form class="stack" @submit.prevent="saveInfo">
+      <div class="row spread"><h2><Store/>{{shop.name}}</h2><span class="badge" :class="{OPEN:shop.published}">{{shop.published?'已上架':'待上架'}}</span></div>
+      <p>{{shop.city}} · {{shop.address}}</p>
+      <ProfileFields v-model="profile"/>
+      <button :disabled="busy" class="next">保存门店资料</button>
+    </form>
+  </section>
+  <template v-if="view==='team'&&data">
+    <section class="sheet flush">
+      <div class="toolbar"><h2><KeyRound/>门店管理账号</h2></div>
+      <div class="scroll" v-if="shops.length"><table>
+        <thead><tr><th>岩馆</th><th>账号</th><th>店长</th><th>登录权限</th><th>操作</th></tr></thead>
+        <tbody><tr v-for="s in shops" :key="s.id">
+          <td><b>{{s.name}}</b></td>
+          <td>{{s.username}}<small>#{{s.accountId}}</small></td>
+          <td>{{s.managerName||'未任命'}}</td>
+          <td><span class="badge" :class="{OPEN:s.enabled}">{{s.enabled?'已授权':'待授权'}}</span></td>
+          <td><div class="actions">
+            <button v-if="data.length" @click="focus=s;staffId=null;show('appoint')"><UserRoundCheck/>{{s.managerId?'更换店长':'任命店长'}}</button>
+            <button v-if="s.managerId" @click="focus=s;show('credentials')"><KeyRound/>{{s.enabled?'重置密码':'发放凭证'}}</button>
+            <small v-if="!data.length">请先员工建档</small>
+          </div></td>
+        </tr></tbody>
+      </table></div>
+      <QueryState v-else empty="暂无门店，请联系平台建馆"/>
+    </section>
+    <section class="sheet stack">
+      <h2><Users/>员工档案</h2>
+      <div class="row wrapline"><span class="tag" v-for="u in data" :key="u.id">{{u.name}} · #{{u.id}}</span></div>
+      <p v-if="!data.length">暂无员工档案。</p>
+    </section>
+    <Modal v-if="dialog==='staff'" heading="员工建档">
+      <form class="stack" @submit.prevent="add">
+        <label>员工姓名<input required v-model.trim="staffName"></label>
+        <button :disabled="busy">保存档案</button>
+      </form>
+    </Modal>
+    <Modal v-if="dialog==='appoint'" heading="任命店长">
+      <form class="stack" @submit.prevent="appoint">
+        <p class="notice">{{focus.name}} 换任将保留账号 #{{focus.accountId}}，但旧凭证和会话立即失效。任命后需重新发放凭证。</p>
+        <label>选择员工<select v-model="staffId" required>
+          <option disabled :value="null">请选择</option>
+          <option v-for="u in data" :key="u.id" :value="u.id" :disabled="u.id===focus.managerId">{{u.name}} · #{{u.id}}</option>
+        </select></label>
+        <button :disabled="busy||!staffId">确认任命</button>
+      </form>
+    </Modal>
+    <Credentials v-if="dialog==='credentials'" :account="focus.accountId" :name="focus.username" @updated="emit('updated')"/>
+  </template>
+</template>

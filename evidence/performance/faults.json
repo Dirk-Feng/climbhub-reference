@@ -1,0 +1,353 @@
+{
+  "meta": {
+    "version": "120e14aa40287799ff97506f500997879a470494",
+    "sha256": "89d01ab65d14140cfbd5461ad3d33dcb6b7477d4d46b7e1a6298dc75a1af7296",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.14",
+    "at": "2026-12-26T15:18:38.392484+00:00",
+    "host_cpus": 5,
+    "cgroup_cpu": "400000 100000",
+    "cgroup_memory": "17179869184",
+    "java": "2 x JDK21 -Xmx512m -XX:ActiveProcessorCount=3",
+    "mysql": "8.4.13"
+  },
+  "shop": 6,
+  "fields": [
+    "id",
+    "kind",
+    "status",
+    "attempts",
+    "failure",
+    "receipts",
+    "node",
+    "trace"
+  ],
+  "healthy": [
+    [
+      4,
+      "NOTICE",
+      "DONE",
+      1,
+      "",
+      1,
+      "18740",
+      "8b2d410e-ee39-41b4-bd53-6e6a8d0b6404"
+    ],
+    [
+      5,
+      "REPORT",
+      "DONE",
+      1,
+      "",
+      1,
+      "18744",
+      "8b2d410e-ee39-41b4-bd53-6e6a8d0b6404"
+    ]
+  ],
+  "outage": {
+    "order": 4,
+    "during": [
+      [
+        7,
+        "NOTICE",
+        "PENDING",
+        1,
+        "BROKER_UNAVAILABLE",
+        0,
+        null,
+        "7e8a0358-8455-4694-9cdd-2cbe7d28f0e9"
+      ],
+      [
+        8,
+        "REPORT",
+        "PENDING",
+        1,
+        "",
+        0,
+        null,
+        "7e8a0358-8455-4694-9cdd-2cbe7d28f0e9"
+      ]
+    ],
+    "after": [
+      [
+        7,
+        "NOTICE",
+        "DONE",
+        3,
+        "",
+        1,
+        "18744",
+        "7e8a0358-8455-4694-9cdd-2cbe7d28f0e9"
+      ],
+      [
+        8,
+        "REPORT",
+        "DONE",
+        2,
+        "",
+        1,
+        "18744",
+        "7e8a0358-8455-4694-9cdd-2cbe7d28f0e9"
+      ]
+    ]
+  },
+  "BEFORE_SEND": {
+    "order": 5,
+    "during": [
+      [
+        10,
+        "NOTICE",
+        "PENDING",
+        1,
+        "",
+        0,
+        null,
+        "abfc6d08-cef6-4dcb-ac6d-79b3e3dc4a14"
+      ],
+      [
+        11,
+        "REPORT",
+        "PENDING",
+        1,
+        "",
+        0,
+        null,
+        "abfc6d08-cef6-4dcb-ac6d-79b3e3dc4a14"
+      ]
+    ],
+    "killed": 18744,
+    "barrierEvent": 11,
+    "proxyAfterKill": [
+      [
+        18740,
+        200
+      ],
+      [
+        18740,
+        200
+      ],
+      [
+        18740,
+        200
+      ],
+      [
+        18740,
+        200
+      ],
+      [
+        18740,
+        200
+      ],
+      [
+        18740,
+        200
+      ]
+    ],
+    "after": [
+      [
+        10,
+        "NOTICE",
+        "DONE",
+        1,
+        "",
+        1,
+        "18740",
+        "abfc6d08-cef6-4dcb-ac6d-79b3e3dc4a14"
+      ],
+      [
+        11,
+        "REPORT",
+        "DONE",
+        2,
+        "",
+        1,
+        "18744",
+        "abfc6d08-cef6-4dcb-ac6d-79b3e3dc4a14"
+      ]
+    ]
+  },
+  "offsetRedelivery": {
+    "node": "18740",
+    "event": 13,
+    "duplicate": true
+  },
+  "BEFORE_ACK": {
+    "order": 6,
+    "during": [
+      [
+        13,
+        "NOTICE",
+        "DONE",
+        1,
+        "",
+        1,
+        "18744",
+        "af0da720-5dc5-4333-9959-4a7d05aa9c43"
+      ],
+      [
+        14,
+        "REPORT",
+        "DONE",
+        1,
+        "",
+        1,
+        "18744",
+        "af0da720-5dc5-4333-9959-4a7d05aa9c43"
+      ]
+    ],
+    "killed": 18744,
+    "barrierEvent": 13,
+    "proxyAfterKill": [
+      [
+        18740,
+        200
+      ],
+      [
+        18740,
+        200
+      ],
+      [
+        18740,
+        200
+      ],
+      [
+        18740,
+        200
+      ],
+      [
+        18740,
+        200
+      ],
+      [
+        18740,
+        200
+      ]
+    ],
+    "after": [
+      [
+        13,
+        "NOTICE",
+        "DONE",
+        1,
+        "",
+        1,
+        "18744",
+        "af0da720-5dc5-4333-9959-4a7d05aa9c43"
+      ],
+      [
+        14,
+        "REPORT",
+        "DONE",
+        1,
+        "",
+        1,
+        "18744",
+        "af0da720-5dc5-4333-9959-4a7d05aa9c43"
+      ]
+    ]
+  },
+  "duplicate": {
+    "initial": 1.0,
+    "current": 2.0,
+    "after": [
+      [
+        13,
+        "NOTICE",
+        "DONE",
+        1,
+        "",
+        1,
+        "18744",
+        "af0da720-5dc5-4333-9959-4a7d05aa9c43"
+      ],
+      [
+        14,
+        "REPORT",
+        "DONE",
+        1,
+        "",
+        1,
+        "18744",
+        "af0da720-5dc5-4333-9959-4a7d05aa9c43"
+      ]
+    ]
+  },
+  "quarantine": [
+    [
+      "climbhub-reference.notice.v1",
+      3,
+      1,
+      "INVALID_ENVELOPE"
+    ]
+  ],
+  "poison": {
+    "order": 7,
+    "during": [
+      [
+        16,
+        "NOTICE",
+        "DEAD",
+        1,
+        "CONSUMER_RETRIES_EXHAUSTED",
+        0,
+        null,
+        "8165af71-42bc-4466-bc65-6dbe3fa0a53c"
+      ],
+      [
+        17,
+        "REPORT",
+        "DONE",
+        1,
+        "",
+        1,
+        "18744",
+        "8165af71-42bc-4466-bc65-6dbe3fa0a53c"
+      ]
+    ],
+    "after": [
+      [
+        16,
+        "NOTICE",
+        "DONE",
+        2,
+        "",
+        1,
+        "18744",
+        "8165af71-42bc-4466-bc65-6dbe3fa0a53c"
+      ],
+      [
+        17,
+        "REPORT",
+        "DONE",
+        1,
+        "",
+        1,
+        "18744",
+        "8165af71-42bc-4466-bc65-6dbe3fa0a53c"
+      ]
+    ]
+  },
+  "inbox": "owner read, other principal rejected",
+  "report": {
+    "day": "2026-06-10",
+    "orders": 17,
+    "amount": 1020
+  },
+  "receiptsByNode": [
+    [
+      "18740",
+      "NOTICE",
+      9
+    ],
+    [
+      "18744",
+      "REPORT",
+      17
+    ],
+    [
+      "18744",
+      "NOTICE",
+      8
+    ]
+  ]
+}

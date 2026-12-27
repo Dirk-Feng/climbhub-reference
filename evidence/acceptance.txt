@@ -1,0 +1,213 @@
+$ CAPTURE=1 ./demo test --yes
+Python 3.12.14 · <repo>
+java openjdk version "21.0.8" 2025-07-15 LTS
+javac javac 21.0.8
+mvn Apache Maven 3.9.11 (3e54c93a704957b63ee3494413a2b544fd3d825b)
+node v24.22.3
+npm 11.19.1
+docker Docker Compose version v2.40.3
+docker 29.9.2
+Chromium chromium
++ docker compose -f <repo>/compose.yaml -p climbhub-reference down --volumes
+ Container climbhub-reference-db-1  Stopping
+ Container climbhub-reference-db-1  Stopped
+ Container climbhub-reference-db-1  Removing
+ Container climbhub-reference-db-1  Removed
+ Volume climbhub-reference_reference-data  Removing
+ Network climbhub-reference_default  Removing
+ Volume climbhub-reference_reference-data  Removed
+ Network climbhub-reference_default  Removed
+Python 3.12.14 · <repo>
+java openjdk version "21.0.8" 2025-07-15 LTS
+javac javac 21.0.8
+mvn Apache Maven 3.9.11 (3e54c93a704957b63ee3494413a2b544fd3d825b)
+node v24.22.3
+npm 11.19.1
+docker Docker Compose version v2.40.3
+docker 29.9.2
+Chromium chromium
++ docker compose -f <repo>/compose.yaml -p climbhub-reference up -d --wait db
+ Network climbhub-reference_default  Creating
+ Network climbhub-reference_default  Created
+ Volume climbhub-reference_reference-data  Creating
+ Volume climbhub-reference_reference-data  Created
+ Container climbhub-reference-db-1  Creating
+ Container climbhub-reference-db-1  Created
+ Container climbhub-reference-db-1  Starting
+ Container climbhub-reference-db-1  Started
+ Container climbhub-reference-db-1  Waiting
+ Container climbhub-reference-db-1  Healthy
++ mvn -B -ntp clean package
+[INFO] Scanning for projects...
+[INFO]
+[INFO] ----------------------< local.climbhub:reference >----------------------
+[INFO] Building reference 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- clean:3.5.0:clean (default-clean) @ reference ---
+[INFO] Deleting <repo>/target
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ reference ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 6 resources from src/main/resources to target/classes
+[INFO]
+[INFO] --- compiler:3.14.1:compile (default-compile) @ reference ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 12 source files with javac [debug parameters release 21] to target/classes
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ reference ---
+[INFO] skip non existing resourceDirectory <repo>/src/test/resources
+[INFO]
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ reference ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug parameters release 21] to target/test-classes
+[INFO]
+[INFO] --- surefire:3.5.5:test (default-test) @ reference ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running hub.ScheduleTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.137 s -- in hub.ScheduleTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jar:3.4.2:jar (default-jar) @ reference ---
+[INFO] Building jar: <repo>/target/reference-1.0.0.jar
+[INFO]
+[INFO] --- spring-boot:4.0.5:repackage (repackage) @ reference ---
+[INFO] Replacing main artifact <repo>/target/reference-1.0.0.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to <repo>/target/reference-1.0.0.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  7.645 s
+[INFO] Finished at: 2026-12-26T22:19:16+08:00
+[INFO] ------------------------------------------------------------------------
++ npm ci --no-audit --no-fund
+
+added 37 packages in 5s
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
++ npm run build
+
+> build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 2256 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.51 kB │ gzip:  0.35 kB
+dist/assets/index-Cqf5d2c3.css   20.22 kB │ gzip:  5.72 kB
+dist/assets/index-C7fRoicA.js   166.77 kB │ gzip: 59.77 kB
+✓ built in 2.64s
+backend OK
+assistant OK
+frontend OK
+北京时间 2026-06-10T10:00:00 · 模型 offline
+岩友 http://127.0.0.1:18742/   商家 http://127.0.0.1:18742/merchant/   平台 http://127.0.0.1:18742/platform/
+虚构数据 · 模拟支付 · 各入口登录页及 README.md 可查演示身份
+backend OK
+assistant OK
+frontend OK
+北京时间 2026-06-10T10:00:00 · 模型 offline
+岩友 http://127.0.0.1:18742/   商家 http://127.0.0.1:18742/merchant/   平台 http://127.0.0.1:18742/platform/
+虚构数据 · 模拟支付 · 各入口登录页及 README.md 可查演示身份
++ python3 -m unittest discover -s assistant -v
+test_ask_or_refuse (test_guide.Intent.test_ask_or_refuse) ... ok
+test_context_and_replacement (test_guide.Intent.test_context_and_replacement) ... ok
+test_independent_periods_and_budget (test_guide.Intent.test_independent_periods_and_budget) ... ok
+test_arbitrary_tool_cannot_run_or_leak (test_guide.Safety.test_arbitrary_tool_cannot_run_or_leak) ... ok
+test_changed_price_unknown_hours_and_malformed_data (test_guide.Safety.test_changed_price_unknown_hours_and_malformed_data) ... ok
+test_deadline_even_when_socket_timeout_is_ignored (test_guide.Safety.test_deadline_even_when_socket_timeout_is_ignored) ... ok
+test_duplicate_never_executes_and_bad_json_is_bounded (test_guide.Safety.test_duplicate_never_executes_and_bad_json_is_bounded) ... ok
+test_exhausted_and_expired_pass_fail_closed (test_guide.Safety.test_exhausted_and_expired_pass_fail_closed) ... ok
+test_live_protocol_without_network (test_guide.Safety.test_live_protocol_without_network) ... ok
+test_no_consent_or_extra_identity (test_guide.Safety.test_no_consent_or_extra_identity) ... ok
+test_real_socket_timeout (test_guide.Safety.test_real_socket_timeout) ... ok
+test_transport_keeps_grant_scoped (test_guide.Safety.test_transport_keeps_grant_scoped) ... ok
+test_transport_timeout_and_size (test_guide.Safety.test_transport_timeout_and_size) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.297s
+
+OK
++ python3 evidence/agent/regression.py
+initial            ok         shop=1 tools=['find_gyms', 'confirm_gym']
+reset              ok         shop=2 tools=['find_gyms', 'confirm_gym']
+restored           ok         shop=1 tools=['find_gyms', 'confirm_gym']
+pass               ok         shop=2 tools=['my_passes', 'find_gyms', 'confirm_gym']
+day-change         ok         shop=2 tools=['my_passes', 'find_gyms', 'confirm_gym']
+feedback           ok         shop=1 tools=['find_gyms', 'peer_samples', 'confirm_gym']
+empty              ok         shop=None tools=['find_gyms']
+no consent         denied     shop=None tools=[]
+spoof              clarify    shop=None tools=[]
+write              clarify    shop=None tools=[]
+PASS · seeded Java + MySQL / Python offline model. No remote model call.
++ python3 tests/visibility.py
+PASS unpublished locations absent from public/authorized recommendations, shared catalog and new sales
++ npm run e2e
+
+> e2e
+> node e2e.mjs
+
+✓ 移动端按价格找馆、位置图、墙区与月历
+✓ 真实商家页面变更换线，离线模型 + Java 查询依次返回甲、乙、甲，授权和改期后为乙，可直达详情
+✓ 岩友 02 模拟购卡、甲核销、评价治理、销售与到店、原店撤销恢复余额并失去评价资格
+✓ 乙店共用余额、丙店只读、丁店不可见
+✓ 平台开户建馆、负责人改密、员工建档、店长任命授权、店长改密、门店维护墙区、时段、票卡与平台审计
++ python3 tests/schedule.py
+PASS shop/owner/platform/user isolation, targeted reset, [start,end), overlapping closure, restoration
++ python3 tests/governance.py
+PASS separate staff / appointment / grant, same shop account, revocation, forced change, historical audit name
+PASS unknown schedule, partial closure, split shift, overnight spill, special date replaces carry, announcement ignored
+PASS suspension removes visibility and logins, hierarchical recovery does not publish, secrets absent from audit
++ python3 tests/commerce.py
+Testing commerce via HTTP on MySQL 8.4.13
+PASS FK failure during final scope write → unchanged member/order/card/scope counts: ['0', '0', '0', '0']
+PASS concurrent payment confirmation → one order/card, second purchase → same member, different card
+PASS last credit card=4 shop1/2 HTTP=[200, 409] winner=1 visit=3 replay=true DB(remaining, effective, total)=(0, 1, 1)
+PASS original shop reverses once, original request stays reversed, other shop concurrent retry replays
+PASS frozen order/scope, shop3 read-only, shop4 isolated, reversal recomputes activation, sales Δ(167,0) net visits Δ(0,0)
+PASS time card, own visit only, sample/tag counts, hide/restore, reversal invalidates review and eligibility
+PASS activation deadline is exclusive, expired request leaves no visit
+PASS concurrent reversal restores once, review/reversal race retains no visible feedback
+PASS business hours do not gate sale or verification
+PASS same-price change of scope and uses rejects stale web checkout and update
+PASS · 端到端验收已完成。测试会留下业务记录，使用 ./demo reset --yes 恢复初始演示。
+
+Flyway (.run/backend.log)
+Current version of schema `climbhub_reference`: << Empty Schema >>
+Migrating schema `climbhub_reference` to version "1 - venues"
+Migrating schema `climbhub_reference` to version "2 - demo venues"
+Migrating schema `climbhub_reference` to version "3 - commerce"
+Migrating schema `climbhub_reference` to version "4 - commerce demo"
+Migrating schema `climbhub_reference` to version "5 - audit actor"
+Migrating schema `climbhub_reference` to version "6 - offer revision"
+Successfully applied 6 migrations to schema `climbhub_reference`, now at version v6 (execution time 00:00.607s)
+
+$ python3 tests/commerce.py
+Testing commerce via HTTP on MySQL 8.4.13
+PASS FK failure during final scope write → unchanged member/order/card/scope counts: ['0', '0', '0', '0']
+PASS concurrent payment confirmation → one order/card, second purchase → same member, different card
+PASS last credit card=12 shop1/2 HTTP=[409, 200] winner=2 visit=14 replay=true DB(remaining, effective, total)=(0, 1, 1)
+PASS original shop reverses once, original request stays reversed, other shop concurrent retry replays
+PASS frozen order/scope, shop3 read-only, shop4 isolated, reversal recomputes activation, sales Δ(167,0) net visits Δ(0,0)
+PASS time card, own visit only, sample/tag counts, hide/restore, reversal invalidates review and eligibility
+PASS activation deadline is exclusive, expired request leaves no visit
+PASS concurrent reversal restores once, review/reversal race retains no visible feedback
+PASS business hours do not gate sale or verification
+PASS same-price change of scope and uses rejects stale web checkout and update
+
+$ SELECT COUNT(*),SUM(price) FROM orders
+Before ./demo down  16	2976
+After ./demo up     16	2976

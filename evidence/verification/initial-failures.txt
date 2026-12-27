@@ -1,0 +1,63 @@
+First clean checkout, 120e14a fast-forwarded to 9e30799 before Python startup. Browser assertion:
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+'DISABLED' !== 'LIVE'
+    at newBusiness (file://./.run/clean-120/web/e2e.mjs:352:10)
+Fresh 5731fe5 second checkout, first offline smoke before business warmup:
++ ./.run/clean-final/.run/venv/bin/python -m assistant smoke
+{
+  "answer": "查询超时，无法核实最新情况，请稍后重试。",
+  "shopId": null,
+  "mode": "offline",
+  "trace": {
+    "id": "82b4e97009834b3589d1b4830c9470e7",
+    "strategy": "dynamic",
+    "rounds": 1,
+    "calls": [
+      {
+        "name": "find_gyms",
+        "batch": 1,
+        "ms": 2006.95,
+        "status": "timeout"
+      }
+    ],
+    "model": [
+      {
+        "phase": "choose",
+        "inputBytes": 2254,
+        "schemaBytes": 323,
+        "tools": [
+          "find_gyms"
+        ],
+        "ms": 0.01
+      }
+    ],
+    "schemaBytes": 323,
+    "toolCount": 1,
+    "status": "timeout",
+    "excluded": {},
+    "evidence": [],
+    "clockMs": 25.07,
+    "at": "2026-06-11T15:00",
+    "until": "2026-06-11T16:00",
+    "sport": "抱石",
+    "ms": 2046.03,
+    "callCount": 1,
+    "httpCalls": 2,
+    "retries": 0,
+    "summaryBytes": 356,
+    "linkedReads": [
+      "788600cc-b648-4ce9-91cc-3df8fa10da56"
+    ]
+  },
+  "conditions": [
+    "杭州",
+    "抱石",
+    "V3",
+    "2026-06-11 15:00–16:00",
+    "单次票 ≤ 100 元",
+    "偏好 · 静态平衡",
+    "偏好 · 近期换线"
+  ],
+  "candidates": []
+}
+./.run/clean-final/.run/venv/bin/python 失败，退出码 1。请检查上方输出和 ./demo doctor

@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320">
+ <defs>
+  <pattern id="dots" width="23" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(-7)">
+   <circle cx="6" cy="6" r="1.05" fill="#162d28" opacity=".52"/>
+  </pattern>
+  <g id="grip">
+   <path d="M-10 2Q-7-7 3-7 14-6 11 1L5 8-8 8Q-12 6-10 2" transform="translate(1 4)" fill="#0e201d" opacity=".44"/>
+   <path d="M-10 2Q-7-7 3-7 14-6 11 1L5 8-8 8Q-12 6-10 2" fill="currentColor"/>
+   <path d="M-9 4Q-5-6 4-6L11-4 4-1Z" fill="#fff" opacity=".38"/>
+   <path d="M4 0L11-4 9 5 5 8-7 8Z" opacity=".2"/>
+   <circle r=".8"/>
+  </g>
+ </defs>
+ <path fill="#152a23" d="M0 0H680V320H0z"/>
+ <path fill="#22453b" d="M0 320 191 0h262L328 320"/>
+ <path fill="#126e59" d="M196 0l185 155-170 165h-82z"/>
+ <path fill="#199679" d="M138 0h391l-66 48-82 107z"/>
+ <path fill="#63baa2" d="M564 0H411l-30 155 134-59z"/>
+ <path fill="#368f79" d="M554 0H680v320H362l19-165L512 97z"/>
+ <path fill="#0a5c47" d="M544 320 601 66l79 20v234"/>
+ <path fill="#27896d" d="m381 155-19 165H211z"/>
+ <path fill="#0f4539" d="m567 320 113-139v139"/>
+ <path fill="url(#dots)" d="M139 0h541v320H100z"/>
+ <path fill="#173c32" d="M170 139 254 38l2 87zM556 51l124-64-10 91-86 71z"/>
+ <path fill="#44776b" d="M554 47 680-22l-48 93zM160 139l92-105-43 68z"/>
+ <path fill="#1d5346" d="m554 47 78 24-49 70zM160 139l49-37 49 13z"/>
+ <path fill="#2c6356" d="m209 102 43-68 6 81zM632 71l48-93v87l-97 76z"/>
+ <g color="#d5fa63">
+  <use href="#grip" transform="translate(474 24) rotate(-29) scale(1.5)"/>
+  <use href="#grip" transform="translate(438 147) rotate(-6)"/>
+  <use href="#grip" transform="translate(313 228) rotate(28) scale(1.3)"/>
+  <use href="#grip" transform="translate(244 159) rotate(-33) scale(1.25)"/>
+  <use href="#grip" transform="translate(205 241) rotate(77) scale(.9)"/>
+  <use href="#grip" transform="translate(479 289) rotate(-60) scale(1.7)"/>
+  <use href="#grip" transform="translate(364 293) rotate(35) scale(.77)"/>
+ </g>
+ <g color="#fb8057">
+  <use href="#grip" transform="translate(583 73) rotate(81) scale(.8)"/>
+  <use href="#grip" transform="translate(613 136) rotate(40) scale(1.2)"/>
+  <use href="#grip" transform="translate(571 181) rotate(-60) scale(1.9)"/>
+  <use href="#grip" transform="translate(652 61) rotate(70) scale(1.4)"/>
+  <use href="#grip" transform="translate(534 244) rotate(50)"/>
+  <use href="#grip" transform="translate(490 197) rotate(-19) scale(.7)"/>
+  <use href="#grip" transform="translate(613 264) rotate(72) scale(.7)"/>
+  <use href="#grip" transform="translate(553 278) rotate(14) scale(.7)"/>
+  <use href="#grip" transform="translate(670 307) rotate(21) scale(2.9)"/>
+ </g>
+ <g color="#f2eee2">
+  <use href="#grip" transform="translate(275 55) rotate(30) scale(1.5)"/>
+  <use href="#grip" transform="translate(303 64) rotate(-12) scale(.65)"/>
+  <use href="#grip" transform="translate(352 26) rotate(45) scale(.75)"/>
+  <use href="#grip" transform="translate(394 12) rotate(60) scale(.55)"/>
+  <use href="#grip" transform="translate(229 86) rotate(-45) scale(.56)"/>
+  <use href="#grip" transform="translate(153 190) rotate(56) scale(1.6)"/>
+ </g>
+ <!-- Free arm, torso, chalk bag -->
+ <path fill="#e5774d" d="M367 113 328 136l-32-56-17-13 2-7 18 9 32 39 29-21z"/>
+ <path fill="#ffb383" d="M352 99 330 120l-38-51 7 0 30 38 23-10"/>
+ <path fill="#172628" d="M337 182q14-9 20-5l-3 25-24-7z"/>
+ <path fill="#111f1f" d="m329 178 13-16 12 9-10 18z"/>
+ <path fill="#de6737" d="M297 70Q285 45 272 52l-9 6 6 3 11-2 5 7z"/>
+ <path fill="#132723" d="m356 169-28 22-42-22-11 1-9 51 17 6 9-27 33 25q14 7 41-14l14-13z"/>
+ <path fill="#426059" d="m339 189-12 12-42-23-13 17 2-19 11-7 39 18z"/>
+ <path fill="#f59063" d="M270 213h12l7 8-16 1z"/>
+ <path fill="#0e1b1d" d="M265 218l12 3 7-4 28 3 5 7-33 3-18-3z"/>
+ <path fill="#c8f968" d="m305 223 8-2 4 6-32 2-18-3 20 1z"/>
+ <path fill="#1b3532" d="m339 183 38-19 25 44-14 30-18 50-16 2 4-55 13-26-23-13z"/>
+ <path fill="#0f2322" d="m379 184 23 24-33 78-9-2 21-65-22-25z"/>
+ <path fill="#fda576" d="m357 274 14 3-1 8-15-1z"/>
+ <path fill="#122222" d="M354 278q10 11 17 3l16 6 2 5-35 2-3-4z"/>
+ <path fill="#c8f869" d="m361 292 26-4 2 5-34 2z"/>
+ <path fill="#ce6134" d="M391 102 410 78l17-12 20-29 14-9 7-8 6-8 3 4-1 8-19 17-20 38-32 37z"/>
+ <path fill="#feaf7c" d="m408 90 21-19 20-35 13-9 3 6-10 7-16 33-31 36z"/>
+ <path fill="#f77e40" d="m349 91 28-2 11-8 12-3 12 27-14 13-7 20-9 43-46 5 16-63-17-9z"/>
+ <path fill="#ffb679" d="m376 90 22-12 13 25-11-5-15 17 10-20-17 8zM348 95l-13 19 13 8 4-23z"/>
+ <path fill="#ce4619" d="m366 108-12 34-5 24 32-17-32 27 30-8-1 12-43 8 16-64-10-8 7-12 7 14z"/>
+ <path fill="#ffa779" d="m357 85 12-9 3-18 17-6 5 9-1 6 3 3-4 2-3 7-7-1-2 10-15 8z"/>
+ <path fill="#111f21" d="m391 57-11 8-4 12-10 7-9-10 2-13 8-8 20-4 10 1z"/>
+ <path fill="#101e22" d="M364 64q-2-22-13-15t8 20zM368 70q-11 19-30 13l12 7 14-6z"/>
+ <path fill="#b3eb50" d="m362 56-4 5-3-3 3-5z"/>
+ <path fill="#cfddd4" d="m460 17 9-5 6-2 5 3-2 6-12 2-5 7-6-1z"/>
+ <path fill="#edf8eb" d="m276 57 2-6 6 1 8 8-3 7z"/>
+ <path d="M469 2l-3 7m16 3 8-5m-33 7-5-8" stroke="#f2f6e5" stroke-width="2"/>
+</svg>

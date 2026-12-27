@@ -1,0 +1,61 @@
+CREATE TABLE orgs(
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(80) NOT NULL UNIQUE,
+  active BOOLEAN NOT NULL DEFAULT TRUE
+);
+CREATE TABLE staff(
+  id BIGINT PRIMARY KEY AUTO_INCREMENT, org_id BIGINT NOT NULL,
+  name VARCHAR(80) NOT NULL,
+  FOREIGN KEY(org_id) REFERENCES orgs(id),
+  UNIQUE(id,org_id)
+);
+CREATE TABLE shops(
+  id BIGINT PRIMARY KEY AUTO_INCREMENT, org_id BIGINT NOT NULL,
+  name VARCHAR(80) NOT NULL, brand VARCHAR(80) NOT NULL DEFAULT '',
+  city VARCHAR(40) NOT NULL, address VARCHAR(160) NOT NULL,
+  lat DOUBLE NOT NULL, lng DOUBLE NOT NULL,
+  facilities VARCHAR(500) NOT NULL DEFAULT '',
+  intro VARCHAR(500) NOT NULL DEFAULT '', notice VARCHAR(500) NOT NULL DEFAULT '',
+  published BOOLEAN NOT NULL DEFAULT FALSE,
+  manager_id BIGINT,
+  FOREIGN KEY(org_id) REFERENCES orgs(id),
+  FOREIGN KEY(manager_id,org_id) REFERENCES staff(id,org_id),
+  UNIQUE(id,org_id)
+);
+CREATE TABLE accounts(
+  id BIGINT PRIMARY KEY AUTO_INCREMENT, username VARCHAR(32) UNIQUE NOT NULL,
+  name VARCHAR(80) NOT NULL, role ENUM('PLATFORM','OWNER','SHOP','USER') NOT NULL,
+  org_id BIGINT, shop_id BIGINT UNIQUE,
+  owner_of BIGINT GENERATED ALWAYS AS (IF(role='OWNER',org_id,NULL)) STORED UNIQUE,
+  password_hash VARCHAR(80), must_change BOOLEAN NOT NULL DEFAULT FALSE,
+  enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  FOREIGN KEY(org_id) REFERENCES orgs(id),
+  FOREIGN KEY(shop_id,org_id) REFERENCES shops(id,org_id),
+  CHECK((role IN ('PLATFORM','USER') AND org_id IS NULL AND shop_id IS NULL)
+    OR (role='OWNER' AND org_id IS NOT NULL AND shop_id IS NULL)
+    OR (role='SHOP' AND org_id IS NOT NULL AND shop_id IS NOT NULL))
+);
+CREATE TABLE sessions(
+  digest CHAR(64) PRIMARY KEY, account_id BIGINT NOT NULL,
+  expires_at DATETIME NOT NULL, FOREIGN KEY(account_id) REFERENCES accounts(id)
+);
+CREATE TABLE audit(
+  id BIGINT PRIMARY KEY AUTO_INCREMENT, actor_id BIGINT NOT NULL,
+  action VARCHAR(80) NOT NULL, detail VARCHAR(500) NOT NULL, at_time DATETIME NOT NULL,
+  FOREIGN KEY(actor_id) REFERENCES accounts(id)
+);
+CREATE TABLE walls(
+  id BIGINT PRIMARY KEY AUTO_INCREMENT, shop_id BIGINT NOT NULL,
+  name VARCHAR(80) NOT NULL, sport ENUM('抱石','难度') NOT NULL, style VARCHAR(160) NOT NULL,
+  FOREIGN KEY(shop_id) REFERENCES shops(id), UNIQUE(id,shop_id)
+);
+CREATE TABLE schedule_rules(
+  shop_id BIGINT NOT NULL, rule_key VARCHAR(10) NOT NULL, hours VARCHAR(256) NOT NULL,
+  PRIMARY KEY(shop_id,rule_key), FOREIGN KEY(shop_id) REFERENCES shops(id)
+);
+CREATE TABLE events(
+  id BIGINT PRIMARY KEY AUTO_INCREMENT, shop_id BIGINT NOT NULL, wall_id BIGINT,
+  start_at DATETIME NOT NULL, end_at DATETIME NOT NULL, reason VARCHAR(160) NOT NULL,
+  FOREIGN KEY(shop_id) REFERENCES shops(id), FOREIGN KEY(wall_id,shop_id) REFERENCES walls(id,shop_id),
+  CHECK(start_at < end_at)
+);

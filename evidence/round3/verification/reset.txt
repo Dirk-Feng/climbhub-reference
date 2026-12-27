@@ -1,0 +1,29 @@
+$ ./demo reset --yes
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.112 s -- in hub.VenueCacheTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.027 s -- in hub.ScheduleTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.524 s -- in hub.CommerceTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+✓ built in 3.99s
+backend 公开查询就绪 1.650s
+backend2 公开查询就绪 1.110s
+exit 0
+$ ./demo status
+backend OK
+backend2 OK
+gateway OK
+assistant OK
+frontend OK
+db healthy
+redis healthy
+kafka healthy
+网关 http://127.0.0.1:18749 · Java 18740/18744 · Agent 18741 · MySQL 18743 · Redis 18745 · Kafka 18746
+北京时间 2026-06-10T10:00:00 · 模型 offline
+岩友 http://127.0.0.1:18742/   商家 http://127.0.0.1:18742/merchant/   平台 http://127.0.0.1:18742/platform/
+虚构数据 · 模拟支付 · 各入口登录页及 README.md 可查演示身份
+GET / 200
+GET /merchant/ 200
+GET /platform/ 200
+SELECT (SELECT COUNT(*) FROM orgs),(SELECT COUNT(*) FROM shops),(SELECT COUNT(*) FROM orders),(SELECT COUNT(*) FROM cards),(SELECT COUNT(*) FROM visits),(SELECT COUNT(*) FROM sessions),(SELECT COUNT(*) FROM sale_events),(SELECT COUNT(*) FROM event_receipts)
+{'orgs': 2, 'shops': 4, 'orders': 1, 'cards': 1, 'visits': 0, 'sessions': 0, 'sale_events': 0, 'event_receipts': 0}
+PASS seed and local endpoints

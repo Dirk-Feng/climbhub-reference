@@ -1,0 +1,18 @@
+$ mvn -Djunit-jupiter.version=5.14.3 test
+HEAD 5731fe5
+TEST-hub.CommerceTest.xml junit-jupiter-api-5.14.3.jar junit-jupiter-engine-5.14.3.jar
+matchingReceiptSurvivesListingRemovalAndNeverCreatesAnotherEvent 2.195
+activationReplacesFirstUseDeadlineAndRemainsExclusive 0.003
+publicAndMerchantCatalogsKeepDifferentRevenueVisibility 0.67
+omittedStockDoesNotSilentlyRemoveAPreviousLimit 0.066
+aSoldOutNormalPoolDoesNotConsumeThePromotionalPool 0.005
+TEST-hub.ScheduleTest.xml junit-jupiter-api-5.14.3.jar junit-jupiter-engine-5.14.3.jar
+mergeBeforeCheckingCoverageAcrossMidnight 0.069
+noFutureResetClaim 0.005
+specialDateDeletesCarryAndRegularDay 0.012
+partialClosureOnUnknownDayDoesNotMeanClosedAllDay 0.002
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.127 s -- in hub.ScheduleTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.955 s -- in hub.CommerceTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-12-26T23:25:53+08:00

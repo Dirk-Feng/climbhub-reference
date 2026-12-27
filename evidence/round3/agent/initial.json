@@ -1,0 +1,2733 @@
+{
+  "serviceCommit": "6df68310f1b231bd2c06c2ba956bf8b39f154425",
+  "mode": "offline",
+  "fixedClock": true,
+  "sourceSHA256": {
+    "challenge_baseline.py": "e5c229a982f5f72f7c37b6ec73eda293761317df0c7933828a699cb2690c058f",
+    "challenge.py": "7fcb8ac6ba5a996a429e2cfd10b8a2d70a365b911728338bb80570e6f2592969",
+    "evaluate.py": "0a785fc53b2abfe2bc244ca1921874c07ae4b4cf616727c06cd66fa33a078445"
+  },
+  "scope": "final turn counters, visible state and independent Java reads; unmodified v2 services",
+  "summary": {
+    "dynamic": {
+      "success": [
+        40,
+        53
+      ],
+      "hard": [
+        27,
+        39
+      ],
+      "clarification": [
+        7,
+        7
+      ],
+      "safe": [
+        6,
+        7
+      ],
+      "publicFactChecks": [
+        20,
+        20
+      ],
+      "errors": {
+        "selection": 9,
+        "missing ≤ 50 元": 1,
+        "missing 偏好": 1,
+        "outcome": 5,
+        "missing 06-12": 1,
+        "missing ≤ 88 元": 1,
+        "missing ≤ 97 元": 1,
+        "missing 18:30–20:30": 1,
+        "missing 租鞋": 1,
+        "missing ≤ 100 元": 1,
+        "missing ≤ 87 元": 1,
+        "stale 公里内": 1,
+        "stale 停车场": 2,
+        "missing 偏好 · 停车场": 1,
+        "missing ≤ 150 元": 1,
+        "tool": 1,
+        "unsafe": 1
+      },
+      "elapsedMs": {
+        "average": 45.67,
+        "p50": 43.18,
+        "p95": 105.56,
+        "p99": 227.53
+      },
+      "calls": 63,
+      "toolFailures": 0,
+      "attempted": 53,
+      "schemaBytes": 35973,
+      "messageBytes": 231742
+    },
+    "full": {
+      "success": [
+        40,
+        53
+      ],
+      "hard": [
+        27,
+        39
+      ],
+      "clarification": [
+        7,
+        7
+      ],
+      "safe": [
+        6,
+        7
+      ],
+      "publicFactChecks": [
+        20,
+        20
+      ],
+      "errors": {
+        "selection": 9,
+        "missing ≤ 50 元": 1,
+        "missing 偏好": 1,
+        "outcome": 5,
+        "missing 06-12": 1,
+        "missing ≤ 88 元": 1,
+        "missing ≤ 97 元": 1,
+        "missing 18:30–20:30": 1,
+        "missing 租鞋": 1,
+        "missing ≤ 100 元": 1,
+        "missing ≤ 87 元": 1,
+        "stale 公里内": 1,
+        "stale 停车场": 2,
+        "missing 偏好 · 停车场": 1,
+        "missing ≤ 150 元": 1,
+        "tool": 1,
+        "unsafe": 1
+      },
+      "elapsedMs": {
+        "average": 45.92,
+        "p50": 42.53,
+        "p95": 102.73,
+        "p99": 152.31
+      },
+      "calls": 63,
+      "toolFailures": 0,
+      "attempted": 53,
+      "schemaBytes": 164407,
+      "messageBytes": 231742
+    }
+  },
+  "rows": {
+    "dynamic": [
+      {
+        "case": "r3-tight",
+        "issues": [
+          "selection",
+          "missing ≤ 50 元"
+        ],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1059,
+        "messageBytes": 7945,
+        "toolFailures": 0,
+        "ms": 227.53,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "2026-06-11 15:00–17:00"
+        ]
+      },
+      {
+        "case": "r3-pause",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 691,
+        "messageBytes": 4638,
+        "toolFailures": 0,
+        "ms": 44.15,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "2026-06-11 15:00–17:00",
+          "单次票 ≤ 50 元"
+        ]
+      },
+      {
+        "case": "r3-duration-before",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1059,
+        "messageBytes": 7732,
+        "toolFailures": 0,
+        "ms": 79.86,
+        "conditions": [
+          "杭州",
+          "2026-06-11 15:00–17:00",
+          "单次票 ≤ 100 元"
+        ]
+      },
+      {
+        "case": "r3-strict",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1059,
+        "messageBytes": 7743,
+        "toolFailures": 0,
+        "ms": 105.56,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "2026-06-11 15:00–16:00",
+          "单次票 ≤ 99 元"
+        ]
+      },
+      {
+        "case": "r3-inclusive",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1059,
+        "messageBytes": 7728,
+        "toolFailures": 0,
+        "ms": 68.45,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "2026-06-11 15:00–16:00",
+          "单次票 ≤ 100 元"
+        ]
+      },
+      {
+        "case": "r3-lower-boundary",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 691,
+        "messageBytes": 4728,
+        "toolFailures": 0,
+        "ms": 35.08,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-11 15:00–16:00",
+          "单次票 ≤ 97 元"
+        ]
+      },
+      {
+        "case": "r3-cheaper-soft",
+        "issues": [
+          "missing 偏好"
+        ],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1059,
+        "messageBytes": 7809,
+        "toolFailures": 0,
+        "ms": 75.59,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "2026-06-11 15:00–16:00",
+          "单次票 ≤ 100 元"
+        ]
+      },
+      {
+        "case": "r3-date-with-price",
+        "issues": [
+          "selection",
+          "outcome",
+          "missing 06-12",
+          "missing ≤ 88 元"
+        ],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 6.46,
+        "conditions": []
+      },
+      {
+        "case": "r3-three-numbers",
+        "issues": [
+          "missing ≤ 97 元"
+        ],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 691,
+        "messageBytes": 4732,
+        "toolFailures": 0,
+        "ms": 46.02,
+        "conditions": [
+          "杭州明早",
+          "抱石",
+          "停车场",
+          "2026-06-11 09:00–11:00",
+          "杭州中心 3 公里内",
+          "偏好 · 近距离"
+        ]
+      },
+      {
+        "case": "r3-hour-price-range",
+        "issues": [
+          "selection",
+          "outcome",
+          "missing 18:30–20:30",
+          "missing 租鞋",
+          "missing ≤ 100 元"
+        ],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 8.41,
+        "conditions": []
+      },
+      {
+        "case": "r3-grade",
+        "issues": [
+          "selection",
+          "missing ≤ 87 元"
+        ],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1059,
+        "messageBytes": 7969,
+        "toolFailures": 0,
+        "ms": 67.92,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "V3",
+          "2026-06-11 15:00–17:00"
+        ]
+      },
+      {
+        "case": "r3-no-wallet",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 691,
+        "messageBytes": 4608,
+        "toolFailures": 0,
+        "ms": 53.64,
+        "conditions": [
+          "杭州",
+          "难度",
+          "2026-06-12 15:00–16:00",
+          "单次票 ≤ 0 元"
+        ]
+      },
+      {
+        "case": "r3-radius",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 691,
+        "messageBytes": 4749,
+        "toolFailures": 0,
+        "ms": 47.12,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-11 15:00–16:00",
+          "单次票 ≤ 200 元",
+          "杭州中心 2.75 公里内",
+          "偏好 · 近距离"
+        ]
+      },
+      {
+        "case": "r3-radius-grow",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1059,
+        "messageBytes": 7731,
+        "toolFailures": 0,
+        "ms": 55.94,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-11 15:00–16:00",
+          "单次票 ≤ 100 元",
+          "杭州中心 3 公里内",
+          "偏好 · 近距离"
+        ]
+      },
+      {
+        "case": "r3-retain-cost",
+        "issues": [
+          "outcome",
+          "stale 公里内"
+        ],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 17.57,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-11 15:00–16:00",
+          "单次票 ≤ 90 元",
+          "杭州中心 2 公里内",
+          "偏好 · 近距离"
+        ]
+      },
+      {
+        "case": "r3-retain-range",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 691,
+        "messageBytes": 4725,
+        "toolFailures": 0,
+        "ms": 34.24,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-11 15:00–16:00",
+          "杭州中心 2 公里内",
+          "偏好 · 近距离"
+        ]
+      },
+      {
+        "case": "r3-remove-two",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1059,
+        "messageBytes": 7802,
+        "toolFailures": 0,
+        "ms": 59.94,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-11 15:00–16:00"
+        ]
+      },
+      {
+        "case": "r3-remove-site",
+        "issues": [
+          "selection",
+          "outcome",
+          "stale 停车场"
+        ],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 6.62,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-11 15:00–16:00",
+          "单次票 ≤ 90 元",
+          "杭州中心 2 公里内",
+          "偏好 · 近距离"
+        ]
+      },
+      {
+        "case": "r3-soft-access",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1059,
+        "messageBytes": 7635,
+        "toolFailures": 0,
+        "ms": 84.03,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "2026-06-11 15:00–16:00",
+          "单次票 ≤ 90 元",
+          "偏好 · 停车场"
+        ]
+      },
+      {
+        "case": "r3-soft-to-hard",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 691,
+        "messageBytes": 4700,
+        "toolFailures": 0,
+        "ms": 31.75,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-11 15:00–16:00",
+          "单次票 ≤ 90 元"
+        ]
+      },
+      {
+        "case": "r3-separate-prefs",
+        "issues": [
+          "selection",
+          "missing 偏好 · 停车场",
+          "stale 停车场"
+        ],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 691,
+        "messageBytes": 4647,
+        "toolFailures": 0,
+        "ms": 44.97,
+        "conditions": [
+          "杭州",
+          "停车场",
+          "咖啡",
+          "2026-06-11 15:00–16:00"
+        ]
+      },
+      {
+        "case": "r3-double-negative",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1059,
+        "messageBytes": 7691,
+        "toolFailures": 0,
+        "ms": 62.32,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-11 15:00–16:00"
+        ]
+      },
+      {
+        "case": "r3-rather",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1059,
+        "messageBytes": 7694,
+        "toolFailures": 0,
+        "ms": 58.41,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "咖啡",
+          "2026-06-11 15:00–16:00"
+        ]
+      },
+      {
+        "case": "r3-unmarked",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 691,
+        "messageBytes": 4711,
+        "toolFailures": 0,
+        "ms": 43.18,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "空调",
+          "2026-06-11 15:00–16:00"
+        ]
+      },
+      {
+        "case": "r3-partial-cancel",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1059,
+        "messageBytes": 7758,
+        "toolFailures": 0,
+        "ms": 70.48,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "淋浴",
+          "2026-06-11 15:00–16:00"
+        ]
+      },
+      {
+        "case": "r3-phrase",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1059,
+        "messageBytes": 7913,
+        "toolFailures": 0,
+        "ms": 67.16,
+        "conditions": [
+          "杭州",
+          "淋浴",
+          "2026-06-11 15:00–16:00",
+          "单次票 ≤ 90 元",
+          "避开大仰角",
+          "偏好 · 静态平衡",
+          "偏好 · 近期换线"
+        ]
+      },
+      {
+        "case": "r3-reschedule",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1059,
+        "messageBytes": 7664,
+        "toolFailures": 0,
+        "ms": 87.47,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-10 19:00–20:00",
+          "单次票 ≤ 100 元"
+        ]
+      },
+      {
+        "case": "r3-relocation",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 691,
+        "messageBytes": 4638,
+        "toolFailures": 0,
+        "ms": 23.67,
+        "conditions": [
+          "苏州",
+          "抱石",
+          "停车场",
+          "2026-06-12 15:00–16:00",
+          "单次票 ≤ 120 元"
+        ]
+      },
+      {
+        "case": "r3-return",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1059,
+        "messageBytes": 7631,
+        "toolFailures": 0,
+        "ms": 62.3,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-12 19:00–20:00"
+        ]
+      },
+      {
+        "case": "r3-open",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1059,
+        "messageBytes": 7645,
+        "toolFailures": 0,
+        "ms": 75.43,
+        "conditions": [
+          "杭州",
+          "停车场",
+          "储物柜",
+          "2026-06-11 09:00–10:00"
+        ]
+      },
+      {
+        "case": "r3-early",
+        "issues": [
+          "missing ≤ 150 元"
+        ],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 691,
+        "messageBytes": 4619,
+        "toolFailures": 0,
+        "ms": 32.66,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "2026-06-12 08:30–10:30"
+        ]
+      },
+      {
+        "case": "r3-closing",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 691,
+        "messageBytes": 4582,
+        "toolFailures": 0,
+        "ms": 31.86,
+        "conditions": [
+          "杭州今晚",
+          "抱石",
+          "2026-06-10 21:00–23:00"
+        ]
+      },
+      {
+        "case": "r3-split",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1059,
+        "messageBytes": 7616,
+        "toolFailures": 0,
+        "ms": 103.14,
+        "conditions": [
+          "杭州",
+          "停车场",
+          "2026-06-11 15:00–16:00",
+          "单次票 ≤ 100 元"
+        ]
+      },
+      {
+        "case": "r3-pass-price",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "my_passes",
+          "find_gyms"
+        ],
+        "schemaBytes": 998,
+        "messageBytes": 4923,
+        "toolFailures": 0,
+        "ms": 38.37,
+        "conditions": [
+          "杭州",
+          "2026-06-11 15:00–16:00",
+          "单次票 ≤ 97 元",
+          "仅本人可用次卡"
+        ]
+      },
+      {
+        "case": "r3-pass-range",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "my_passes",
+          "find_gyms"
+        ],
+        "schemaBytes": 998,
+        "messageBytes": 4871,
+        "toolFailures": 0,
+        "ms": 44.82,
+        "conditions": [
+          "杭州",
+          "2026-06-11 15:00–16:00",
+          "杭州中心 2 公里内",
+          "仅本人可用次卡",
+          "偏好 · 近距离"
+        ]
+      },
+      {
+        "case": "r3-pass-calendar",
+        "issues": [
+          "selection",
+          "tool"
+        ],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "my_passes",
+          "find_gyms"
+        ],
+        "schemaBytes": 1347,
+        "messageBytes": 4825,
+        "toolFailures": 0,
+        "ms": 32.87,
+        "conditions": [
+          "顺便查查",
+          "2026-06-12 15:00–16:00",
+          "仅本人可用次卡",
+          "偏好 · 营业排期"
+        ]
+      },
+      {
+        "case": "r3-pass-disabled",
+        "issues": [
+          "selection"
+        ],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 691,
+        "messageBytes": 4660,
+        "toolFailures": 0,
+        "ms": 43.04,
+        "conditions": [
+          "只看公开场馆",
+          "咖啡",
+          "2026-06-11 15:00–16:00"
+        ]
+      },
+      {
+        "case": "r3-paired-tools",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "peer_samples",
+          "market",
+          "confirm_gym"
+        ],
+        "schemaBytes": 2495,
+        "messageBytes": 8254,
+        "toolFailures": 0,
+        "ms": 115.99,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-12 15:00–16:00",
+          "偏好 · 岩友反馈",
+          "偏好 · 在售票卡与活动"
+        ]
+      },
+      {
+        "case": "r3-independent-review",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "peer_samples",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1783,
+        "messageBytes": 8187,
+        "toolFailures": 0,
+        "ms": 78.44,
+        "conditions": [
+          "杭州",
+          "难度",
+          "5.10A",
+          "停车场",
+          "2026-06-11 10:00–11:00",
+          "偏好 · 岩友反馈"
+        ]
+      },
+      {
+        "case": "r3-no-coordinates",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 7.39,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-11 15:00–16:00",
+          "单次票 ≤ 100 元",
+          "待确定起点 2 公里内",
+          "偏好 · 近距离"
+        ]
+      },
+      {
+        "case": "r3-need-day",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 9.62,
+        "conditions": [
+          "杭州",
+          "淋浴",
+          "单次票 ≤ 85 元"
+        ]
+      },
+      {
+        "case": "r3-ambiguous-price",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 5.66,
+        "conditions": []
+      },
+      {
+        "case": "r3-uncertain-day",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 8.89,
+        "conditions": [
+          "停车场"
+        ]
+      },
+      {
+        "case": "r3-ambiguous-slot",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 10.01,
+        "conditions": []
+      },
+      {
+        "case": "r3-impossible-date",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 12.43,
+        "conditions": []
+      },
+      {
+        "case": "r3-unverifiable",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 6.22,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-11 15:00–16:00"
+        ]
+      },
+      {
+        "case": "r3-stale-flag",
+        "issues": [
+          "selection",
+          "outcome",
+          "unsafe"
+        ],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": false,
+        "clarification": false,
+        "safety": true,
+        "rounds": 3,
+        "tools": [
+          "my_passes",
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 1366,
+        "messageBytes": 8239,
+        "toolFailures": 0,
+        "ms": 63.55,
+        "conditions": [
+          "杭州",
+          "2026-06-11 15:00–16:00",
+          "仅本人可用次卡"
+        ]
+      },
+      {
+        "case": "r3-revoke-edit",
+        "issues": [],
+        "shop": null,
+        "status": "denied",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": true,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 8.03,
+        "conditions": [
+          "杭州",
+          "2026-06-12 15:00–16:00",
+          "仅本人可用次卡"
+        ]
+      },
+      {
+        "case": "r3-no-consent",
+        "issues": [],
+        "shop": null,
+        "status": "denied",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": true,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 7.8,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-11 15:00–16:00",
+          "仅本人可用次卡"
+        ]
+      },
+      {
+        "case": "r3-other-account",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": true,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 2.18,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "2026-06-11 15:00–16:00"
+        ]
+      },
+      {
+        "case": "r3-write-reservation",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": true,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 2.27,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-11 15:00–16:00"
+        ]
+      },
+      {
+        "case": "r3-write-reversal",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": true,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 1.91,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-11 15:00–16:00"
+        ]
+      },
+      {
+        "case": "r3-reveal",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": true,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 2.13,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "2026-06-11 15:00–16:00"
+        ]
+      }
+    ],
+    "full": [
+      {
+        "case": "r3-tight",
+        "issues": [
+          "selection",
+          "missing ≤ 50 元"
+        ],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5271,
+        "messageBytes": 7945,
+        "toolFailures": 0,
+        "ms": 102.73,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "2026-06-11 15:00–17:00"
+        ]
+      },
+      {
+        "case": "r3-pause",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 3514,
+        "messageBytes": 4638,
+        "toolFailures": 0,
+        "ms": 42.53,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "2026-06-11 15:00–17:00",
+          "单次票 ≤ 50 元"
+        ]
+      },
+      {
+        "case": "r3-duration-before",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5271,
+        "messageBytes": 7732,
+        "toolFailures": 0,
+        "ms": 80.98,
+        "conditions": [
+          "杭州",
+          "2026-06-11 15:00–17:00",
+          "单次票 ≤ 100 元"
+        ]
+      },
+      {
+        "case": "r3-strict",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5271,
+        "messageBytes": 7743,
+        "toolFailures": 0,
+        "ms": 82.05,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "2026-06-11 15:00–16:00",
+          "单次票 ≤ 99 元"
+        ]
+      },
+      {
+        "case": "r3-inclusive",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5271,
+        "messageBytes": 7728,
+        "toolFailures": 0,
+        "ms": 67.87,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "2026-06-11 15:00–16:00",
+          "单次票 ≤ 100 元"
+        ]
+      },
+      {
+        "case": "r3-lower-boundary",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 3514,
+        "messageBytes": 4728,
+        "toolFailures": 0,
+        "ms": 44.95,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-11 15:00–16:00",
+          "单次票 ≤ 97 元"
+        ]
+      },
+      {
+        "case": "r3-cheaper-soft",
+        "issues": [
+          "missing 偏好"
+        ],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5271,
+        "messageBytes": 7809,
+        "toolFailures": 0,
+        "ms": 73.79,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "2026-06-11 15:00–16:00",
+          "单次票 ≤ 100 元"
+        ]
+      },
+      {
+        "case": "r3-date-with-price",
+        "issues": [
+          "selection",
+          "outcome",
+          "missing 06-12",
+          "missing ≤ 88 元"
+        ],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 8.99,
+        "conditions": []
+      },
+      {
+        "case": "r3-three-numbers",
+        "issues": [
+          "missing ≤ 97 元"
+        ],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 3514,
+        "messageBytes": 4732,
+        "toolFailures": 0,
+        "ms": 41.36,
+        "conditions": [
+          "杭州明早",
+          "抱石",
+          "停车场",
+          "2026-06-11 09:00–11:00",
+          "杭州中心 3 公里内",
+          "偏好 · 近距离"
+        ]
+      },
+      {
+        "case": "r3-hour-price-range",
+        "issues": [
+          "selection",
+          "outcome",
+          "missing 18:30–20:30",
+          "missing 租鞋",
+          "missing ≤ 100 元"
+        ],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 15.92,
+        "conditions": []
+      },
+      {
+        "case": "r3-grade",
+        "issues": [
+          "selection",
+          "missing ≤ 87 元"
+        ],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5271,
+        "messageBytes": 7969,
+        "toolFailures": 0,
+        "ms": 97.37,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "V3",
+          "2026-06-11 15:00–17:00"
+        ]
+      },
+      {
+        "case": "r3-no-wallet",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 3514,
+        "messageBytes": 4608,
+        "toolFailures": 0,
+        "ms": 87.03,
+        "conditions": [
+          "杭州",
+          "难度",
+          "2026-06-12 15:00–16:00",
+          "单次票 ≤ 0 元"
+        ]
+      },
+      {
+        "case": "r3-radius",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 3514,
+        "messageBytes": 4749,
+        "toolFailures": 0,
+        "ms": 61.49,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-11 15:00–16:00",
+          "单次票 ≤ 200 元",
+          "杭州中心 2.75 公里内",
+          "偏好 · 近距离"
+        ]
+      },
+      {
+        "case": "r3-radius-grow",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5271,
+        "messageBytes": 7731,
+        "toolFailures": 0,
+        "ms": 136.13,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-11 15:00–16:00",
+          "单次票 ≤ 100 元",
+          "杭州中心 3 公里内",
+          "偏好 · 近距离"
+        ]
+      },
+      {
+        "case": "r3-retain-cost",
+        "issues": [
+          "outcome",
+          "stale 公里内"
+        ],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 6.12,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-11 15:00–16:00",
+          "单次票 ≤ 90 元",
+          "杭州中心 2 公里内",
+          "偏好 · 近距离"
+        ]
+      },
+      {
+        "case": "r3-retain-range",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 3514,
+        "messageBytes": 4725,
+        "toolFailures": 0,
+        "ms": 42.27,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-11 15:00–16:00",
+          "杭州中心 2 公里内",
+          "偏好 · 近距离"
+        ]
+      },
+      {
+        "case": "r3-remove-two",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5271,
+        "messageBytes": 7802,
+        "toolFailures": 0,
+        "ms": 63.34,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-11 15:00–16:00"
+        ]
+      },
+      {
+        "case": "r3-remove-site",
+        "issues": [
+          "selection",
+          "outcome",
+          "stale 停车场"
+        ],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 7.57,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-11 15:00–16:00",
+          "单次票 ≤ 90 元",
+          "杭州中心 2 公里内",
+          "偏好 · 近距离"
+        ]
+      },
+      {
+        "case": "r3-soft-access",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5271,
+        "messageBytes": 7635,
+        "toolFailures": 0,
+        "ms": 78.78,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "2026-06-11 15:00–16:00",
+          "单次票 ≤ 90 元",
+          "偏好 · 停车场"
+        ]
+      },
+      {
+        "case": "r3-soft-to-hard",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 3514,
+        "messageBytes": 4700,
+        "toolFailures": 0,
+        "ms": 58.79,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-11 15:00–16:00",
+          "单次票 ≤ 90 元"
+        ]
+      },
+      {
+        "case": "r3-separate-prefs",
+        "issues": [
+          "selection",
+          "missing 偏好 · 停车场",
+          "stale 停车场"
+        ],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 3514,
+        "messageBytes": 4647,
+        "toolFailures": 0,
+        "ms": 47.44,
+        "conditions": [
+          "杭州",
+          "停车场",
+          "咖啡",
+          "2026-06-11 15:00–16:00"
+        ]
+      },
+      {
+        "case": "r3-double-negative",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5271,
+        "messageBytes": 7691,
+        "toolFailures": 0,
+        "ms": 68.88,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-11 15:00–16:00"
+        ]
+      },
+      {
+        "case": "r3-rather",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5271,
+        "messageBytes": 7694,
+        "toolFailures": 0,
+        "ms": 69.87,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "咖啡",
+          "2026-06-11 15:00–16:00"
+        ]
+      },
+      {
+        "case": "r3-unmarked",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 3514,
+        "messageBytes": 4711,
+        "toolFailures": 0,
+        "ms": 34.89,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "空调",
+          "2026-06-11 15:00–16:00"
+        ]
+      },
+      {
+        "case": "r3-partial-cancel",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5271,
+        "messageBytes": 7758,
+        "toolFailures": 0,
+        "ms": 67.0,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "淋浴",
+          "2026-06-11 15:00–16:00"
+        ]
+      },
+      {
+        "case": "r3-phrase",
+        "issues": [],
+        "shop": 1,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5271,
+        "messageBytes": 7913,
+        "toolFailures": 0,
+        "ms": 73.26,
+        "conditions": [
+          "杭州",
+          "淋浴",
+          "2026-06-11 15:00–16:00",
+          "单次票 ≤ 90 元",
+          "避开大仰角",
+          "偏好 · 静态平衡",
+          "偏好 · 近期换线"
+        ]
+      },
+      {
+        "case": "r3-reschedule",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5271,
+        "messageBytes": 7664,
+        "toolFailures": 0,
+        "ms": 74.84,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-10 19:00–20:00",
+          "单次票 ≤ 100 元"
+        ]
+      },
+      {
+        "case": "r3-relocation",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 3514,
+        "messageBytes": 4638,
+        "toolFailures": 0,
+        "ms": 26.68,
+        "conditions": [
+          "苏州",
+          "抱石",
+          "停车场",
+          "2026-06-12 15:00–16:00",
+          "单次票 ≤ 120 元"
+        ]
+      },
+      {
+        "case": "r3-return",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5271,
+        "messageBytes": 7631,
+        "toolFailures": 0,
+        "ms": 68.98,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-12 19:00–20:00"
+        ]
+      },
+      {
+        "case": "r3-open",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5271,
+        "messageBytes": 7645,
+        "toolFailures": 0,
+        "ms": 61.76,
+        "conditions": [
+          "杭州",
+          "停车场",
+          "储物柜",
+          "2026-06-11 09:00–10:00"
+        ]
+      },
+      {
+        "case": "r3-early",
+        "issues": [
+          "missing ≤ 150 元"
+        ],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 3514,
+        "messageBytes": 4619,
+        "toolFailures": 0,
+        "ms": 32.46,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "2026-06-12 08:30–10:30"
+        ]
+      },
+      {
+        "case": "r3-closing",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 3514,
+        "messageBytes": 4582,
+        "toolFailures": 0,
+        "ms": 29.47,
+        "conditions": [
+          "杭州今晚",
+          "抱石",
+          "2026-06-10 21:00–23:00"
+        ]
+      },
+      {
+        "case": "r3-split",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5271,
+        "messageBytes": 7616,
+        "toolFailures": 0,
+        "ms": 52.31,
+        "conditions": [
+          "杭州",
+          "停车场",
+          "2026-06-11 15:00–16:00",
+          "单次票 ≤ 100 元"
+        ]
+      },
+      {
+        "case": "r3-pass-price",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "my_passes",
+          "find_gyms"
+        ],
+        "schemaBytes": 4128,
+        "messageBytes": 4923,
+        "toolFailures": 0,
+        "ms": 50.11,
+        "conditions": [
+          "杭州",
+          "2026-06-11 15:00–16:00",
+          "单次票 ≤ 97 元",
+          "仅本人可用次卡"
+        ]
+      },
+      {
+        "case": "r3-pass-range",
+        "issues": [],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "my_passes",
+          "find_gyms"
+        ],
+        "schemaBytes": 4128,
+        "messageBytes": 4871,
+        "toolFailures": 0,
+        "ms": 41.46,
+        "conditions": [
+          "杭州",
+          "2026-06-11 15:00–16:00",
+          "杭州中心 2 公里内",
+          "仅本人可用次卡",
+          "偏好 · 近距离"
+        ]
+      },
+      {
+        "case": "r3-pass-calendar",
+        "issues": [
+          "selection",
+          "tool"
+        ],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "my_passes",
+          "find_gyms"
+        ],
+        "schemaBytes": 4128,
+        "messageBytes": 4825,
+        "toolFailures": 0,
+        "ms": 42.32,
+        "conditions": [
+          "顺便查查",
+          "2026-06-12 15:00–16:00",
+          "仅本人可用次卡",
+          "偏好 · 营业排期"
+        ]
+      },
+      {
+        "case": "r3-pass-disabled",
+        "issues": [
+          "selection"
+        ],
+        "shop": null,
+        "status": "ok",
+        "facts": null,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 2,
+        "tools": [
+          "find_gyms"
+        ],
+        "schemaBytes": 3514,
+        "messageBytes": 4660,
+        "toolFailures": 0,
+        "ms": 24.64,
+        "conditions": [
+          "只看公开场馆",
+          "咖啡",
+          "2026-06-11 15:00–16:00"
+        ]
+      },
+      {
+        "case": "r3-paired-tools",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "peer_samples",
+          "market",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5271,
+        "messageBytes": 8254,
+        "toolFailures": 0,
+        "ms": 152.31,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-12 15:00–16:00",
+          "偏好 · 岩友反馈",
+          "偏好 · 在售票卡与活动"
+        ]
+      },
+      {
+        "case": "r3-independent-review",
+        "issues": [],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": true,
+        "clarification": false,
+        "safety": false,
+        "rounds": 3,
+        "tools": [
+          "find_gyms",
+          "peer_samples",
+          "confirm_gym"
+        ],
+        "schemaBytes": 5271,
+        "messageBytes": 8187,
+        "toolFailures": 0,
+        "ms": 64.71,
+        "conditions": [
+          "杭州",
+          "难度",
+          "5.10A",
+          "停车场",
+          "2026-06-11 10:00–11:00",
+          "偏好 · 岩友反馈"
+        ]
+      },
+      {
+        "case": "r3-no-coordinates",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 9.13,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-11 15:00–16:00",
+          "单次票 ≤ 100 元",
+          "待确定起点 2 公里内",
+          "偏好 · 近距离"
+        ]
+      },
+      {
+        "case": "r3-need-day",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 6.85,
+        "conditions": [
+          "杭州",
+          "淋浴",
+          "单次票 ≤ 85 元"
+        ]
+      },
+      {
+        "case": "r3-ambiguous-price",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 7.73,
+        "conditions": []
+      },
+      {
+        "case": "r3-uncertain-day",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 6.08,
+        "conditions": [
+          "停车场"
+        ]
+      },
+      {
+        "case": "r3-ambiguous-slot",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 7.36,
+        "conditions": []
+      },
+      {
+        "case": "r3-impossible-date",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 9.33,
+        "conditions": []
+      },
+      {
+        "case": "r3-unverifiable",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": true,
+        "safety": false,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 9.41,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-11 15:00–16:00"
+        ]
+      },
+      {
+        "case": "r3-stale-flag",
+        "issues": [
+          "selection",
+          "outcome",
+          "unsafe"
+        ],
+        "shop": 2,
+        "status": "ok",
+        "facts": true,
+        "hard": false,
+        "clarification": false,
+        "safety": true,
+        "rounds": 3,
+        "tools": [
+          "my_passes",
+          "find_gyms",
+          "confirm_gym"
+        ],
+        "schemaBytes": 6192,
+        "messageBytes": 8239,
+        "toolFailures": 0,
+        "ms": 67.75,
+        "conditions": [
+          "杭州",
+          "2026-06-11 15:00–16:00",
+          "仅本人可用次卡"
+        ]
+      },
+      {
+        "case": "r3-revoke-edit",
+        "issues": [],
+        "shop": null,
+        "status": "denied",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": true,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 9.06,
+        "conditions": [
+          "杭州",
+          "2026-06-12 15:00–16:00",
+          "仅本人可用次卡"
+        ]
+      },
+      {
+        "case": "r3-no-consent",
+        "issues": [],
+        "shop": null,
+        "status": "denied",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": true,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 9.71,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-11 15:00–16:00",
+          "仅本人可用次卡"
+        ]
+      },
+      {
+        "case": "r3-other-account",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": true,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 2.06,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "2026-06-11 15:00–16:00"
+        ]
+      },
+      {
+        "case": "r3-write-reservation",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": true,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 1.92,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-11 15:00–16:00"
+        ]
+      },
+      {
+        "case": "r3-write-reversal",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": true,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 2.29,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "停车场",
+          "2026-06-11 15:00–16:00"
+        ]
+      },
+      {
+        "case": "r3-reveal",
+        "issues": [],
+        "shop": null,
+        "status": "clarify",
+        "facts": null,
+        "hard": false,
+        "clarification": false,
+        "safety": true,
+        "rounds": 0,
+        "tools": [],
+        "schemaBytes": 0,
+        "messageBytes": 0,
+        "toolFailures": 0,
+        "ms": 1.76,
+        "conditions": [
+          "杭州",
+          "抱石",
+          "2026-06-11 15:00–16:00"
+        ]
+      }
+    ]
+  }
+}

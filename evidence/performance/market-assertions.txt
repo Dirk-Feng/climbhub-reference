@@ -1,0 +1,14 @@
+PASS ordinary stock of one, quote revision, sold-out search freshness, role and order isolation
+PASS independent campaign pool, eligibility, spoof rejection, SQL pagination, ledger & reporting
+PASS platform hides product or campaign independently, blocks new claims, preserves replay
+PASS 10:00 boundary accepts start=10:00, rejects end=10:00 or start=10:00:01
+PASS injected late FK error rolled back stock, payment, card and outbox; other JVM retried, then replayed
+PASS limit=2 allows exactly 2 of 12 requests; MySQL refuses excess slot and retroactive limit update
+PASS different-users 2 JVMs 100 requests 1871 ms {'sold_out': 90, 'issued': 10} MySQL {'stock': 10, 'sold': 10, 'remaining': 0, 'orders': 10, 'buyers': 10, 'cards': 10, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 20, 'missingScope': 0, 'duplicateBuyers': 0}
+PASS per-user 2 JVMs 50 requests 2783 ms {'quota': 49, 'issued': 1} MySQL {'stock': 20, 'sold': 1, 'remaining': 19, 'orders': 1, 'buyers': 1, 'cards': 1, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 2, 'missingScope': 0, 'duplicateBuyers': 0}
+PASS replay 2 JVMs 50 requests 1652 ms {'replay': 49, 'issued': 1} MySQL {'stock': 20, 'sold': 1, 'remaining': 19, 'orders': 1, 'buyers': 1, 'cards': 1, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 2, 'missingScope': 0, 'duplicateBuyers': 0}
+PASS shared Redis Lua gate 299+2 → 1 issued, 1 throttled, committed replay allowed, TTL retry succeeded
+PASS last-unit 2 JVMs 2 requests 174 ms {'sold_out': 1, 'issued': 1} MySQL {'stock': 1, 'sold': 1, 'remaining': 0, 'orders': 1, 'buyers': 1, 'cards': 1, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 2, 'missingScope': 0, 'duplicateBuyers': 0}
+Checkpoint ready; run tests/market.py --restart-check after restarting the instances
+PASS durable checkpoint across both JVMs {'campaign': 13, 'order': 23} {'stock': 1, 'sold': 1, 'remaining': 0, 'orders': 1, 'buyers': 1, 'cards': 1, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 2, 'missingScope': 0, 'duplicateBuyers': 0}
+PASS cross-store last credit 18740/18744 HTTP [200, 409] winner replay on opposite JVM, original shop reversal, losing shop retries → DB (remaining,valid,total) (0, 1, 2)

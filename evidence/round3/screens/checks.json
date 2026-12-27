@@ -1,0 +1,195 @@
+{
+  "browser": "Chromium 156.0.8078.79",
+  "mode": "offline",
+  "screens": [
+    {
+      "name": "explore-mobile",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "explore-desktop",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "name": "location",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "name": "detail",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "calendar",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "market",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "consent",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "recommendation",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "assistant",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "name": "passes",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "merchant",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "name": "platform",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "name": "order-impact",
+      "width": 1440,
+      "height": 960
+    }
+  ],
+  "chat": [
+    {
+      "text": "杭州明天下午有哪些我的次卡能用的岩馆？",
+      "status": "ok",
+      "shopId": 2,
+      "allowed": true,
+      "tools": [
+        "my_passes",
+        "find_gyms",
+        "confirm_gym"
+      ],
+      "instance": "18740"
+    },
+    {
+      "text": "不再查询我的次卡",
+      "status": "clarify",
+      "shopId": null,
+      "allowed": false,
+      "tools": [],
+      "instance": "18744"
+    },
+    {
+      "text": "清空找馆条件",
+      "status": "clarify",
+      "shopId": null,
+      "allowed": false,
+      "tools": [],
+      "instance": "18740"
+    },
+    {
+      "text": "杭州明天下午抱石预算100元",
+      "status": "ok",
+      "shopId": 1,
+      "allowed": false,
+      "tools": [
+        "find_gyms",
+        "confirm_gym"
+      ],
+      "instance": "18740"
+    },
+    {
+      "text": "如果只考虑我现有次卡可以使用的馆呢？",
+      "status": "denied",
+      "shopId": null,
+      "allowed": false,
+      "tools": [],
+      "instance": "18740"
+    },
+    {
+      "text": "重新授权",
+      "status": "ok",
+      "shopId": 2,
+      "allowed": true,
+      "tools": [
+        "my_passes",
+        "find_gyms",
+        "confirm_gym"
+      ],
+      "instance": "18740"
+    },
+    {
+      "text": "那改成后天下午呢？",
+      "status": "ok",
+      "shopId": 2,
+      "allowed": true,
+      "tools": [
+        "my_passes",
+        "find_gyms",
+        "confirm_gym"
+      ],
+      "instance": "18744"
+    },
+    {
+      "text": "杭州明天下午抱石",
+      "status": "ok",
+      "shopId": 1,
+      "allowed": false,
+      "tools": [
+        "find_gyms",
+        "confirm_gym"
+      ],
+      "instance": "18740"
+    }
+  ],
+  "delivery": {
+    "pending": 0,
+    "sent": 0,
+    "failed": 0,
+    "delivered": 2,
+    "events": [
+      {
+        "id": 10,
+        "orderId": 5,
+        "traceId": "ff977b4a-e5bb-4e48-be1a-aa7e676b8c88",
+        "kind": "NOTICE",
+        "status": "DONE",
+        "attempts": 1,
+        "error": "",
+        "createdAt": "2026-06-10T10:00:00"
+      },
+      {
+        "id": 11,
+        "orderId": 5,
+        "traceId": "ff977b4a-e5bb-4e48-be1a-aa7e676b8c88",
+        "kind": "REPORT",
+        "status": "DONE",
+        "attempts": 1,
+        "error": "",
+        "createdAt": "2026-06-10T10:00:00"
+      }
+    ],
+    "order": {
+      "orderId": 5,
+      "cardId": 5,
+      "name": "训练体验",
+      "price": 149,
+      "shopId": 5,
+      "shopName": "轻岩训练场 748a1852",
+      "day": "2026-06-10",
+      "noticeId": 4,
+      "reportOrders": 3,
+      "reportAmount": 397
+    }
+  }
+}
