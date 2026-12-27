@@ -1,0 +1,22 @@
+{"source": "backend.log", "when": "2026-12-27T12:49:29.858843142+08:00", "message": "Migrating schema `ch11_final11` to version \"1 - venues\""}
+{"source": "backend.log", "when": "2026-12-27T12:49:32.673586169+08:00", "message": "Migrating schema `ch11_final11` to version \"2 - demo venues\""}
+{"source": "backend.log", "when": "2026-12-27T12:49:32.966516953+08:00", "message": "Migrating schema `ch11_final11` to version \"3 - commerce\""}
+{"source": "backend.log", "when": "2026-12-27T12:49:36.107579246+08:00", "message": "Migrating schema `ch11_final11` to version \"4 - commerce demo\""}
+{"source": "backend.log", "when": "2026-12-27T12:49:36.550917932+08:00", "message": "Migrating schema `ch11_final11` to version \"5 - audit actor\""}
+{"source": "backend.log", "when": "2026-12-27T12:49:36.964181785+08:00", "message": "Migrating schema `ch11_final11` to version \"6 - offer revision\""}
+{"source": "backend.log", "when": "2026-12-27T12:49:37.090529468+08:00", "message": "Migrating schema `ch11_final11` to version \"7 - read and access paths\""}
+{"source": "backend.log", "when": "2026-12-27T12:49:38.011232414+08:00", "message": "Migrating schema `ch11_final11` to version \"8 - shop\""}
+{"source": "backend.log", "when": "2026-12-27T12:49:38.462112494+08:00", "message": "Migrating schema `ch11_final11` to version \"9 - guide\""}
+{"source": "backend.log", "when": "2026-12-27T12:49:38.603725377+08:00", "message": "Migrating schema `ch11_final11` to version \"10 - sales outbox\""}
+{"source": "backend.log", "when": "2026-12-27T12:49:38.971109367+08:00", "message": "Migrating schema `ch11_final11` to version \"11 - campaign quota\""}
+{"source": "backend.log", "when": "2026-12-27T12:49:39.398401884+08:00", "message": "Migrating schema `ch11_final11` to version \"12 - rejected messages\""}
+{"source": "backend.log", "when": "2026-12-27T12:49:39.594630599+08:00", "message": "Migrating schema `ch11_final11` to version \"13 - event priority\""}
+{"source": "backend.log", "when": "2026-12-27T12:49:39.692525746+08:00", "message": "Migrating schema `ch11_final11` to version \"14 - outbox clock\""}
+{"source": "backend.log", "when": "2026-12-27T12:49:39.818409338+08:00", "message": "Migrating schema `ch11_final11` to version \"14.1 - redemption attempts\""}
+{"source": "backend.log", "when": "2026-12-27T12:49:39.968081544+08:00", "message": "Migrating schema `ch11_final11` to version \"14.2 - canonical city\""}
+{"source": "backend.log", "when": "2026-12-27T12:49:40.100269522+08:00", "message": "Migrating schema `ch11_final11` to version \"14.3 - event leases and search\""}
+{"source": "backend.log", "when": "2026-12-27T12:49:40.488281824+08:00", "message": "Migrating schema `ch11_final11` to version \"14.4 - member history\""}
+{"source": "backend.log", "when": "2026-12-27T12:49:40.898765167+08:00", "message": "Successfully applied 18 migrations to schema `ch11_final11`, now at version v14.4 (execution time 00:08.929s)"}
+{"source": "backend.log", "when": "2026-12-27T12:49:54.968198591+08:00", "message": "Started Reference in 41.38 seconds (process running for 44.486)"}
+{"source": "backend2.log", "when": "2026-12-27T12:50:24.277782671+08:00", "message": "Schema `ch11_final11` is up to date. No migration necessary."}
+{"source": "backend2.log", "when": "2026-12-27T12:50:35.966330981+08:00", "message": "Started Reference in 32.382 seconds (process running for 35.276)"}
