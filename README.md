@@ -2,17 +2,20 @@
 
 本地运行的多商家攀岩参考系统。岩友找馆、咨询助手、抢票、收通知，商家在不同门店核销同一张卡，平台治理主体与内容。全部主体、坐标、权益、订单均为虚构，支付只模拟成功确认。项目由 AI 在独立参考仓库实现，用于演示、复现实验与源码学习。
 
-**第三轮交付** · [中文报告](ROUND3_DELIVERY.md) · [实测矩阵](ACCEPTANCE.md) · [三端截图](evidence/round3/screens) · [技术栈与源码](TECHNOLOGY.md) · [现场演示](DEMO_GUIDE.md)
+**V1.1 后端专题** · [交付与合流](V1_1_DELIVERY.md) · [实测记录](V1_1_ACCEPTANCE.md) · [部署与事务](BACKEND_ARCHITECTURE.md) · [数据库](DATABASE_OPTIMIZATION.md) · [缓存](REDIS_DESIGN.md) · [消息与日报](KAFKA_RELIABILITY.md) · [观测](OBSERVABILITY.md) · [容量](CAPACITY_REPORT.md) · [面试与技术栈](BACKEND_INTERVIEW_GUIDE.md)
+
+**历史 V1 第三轮交付** · [中文报告](ROUND3_DELIVERY.md) · [实测矩阵](ACCEPTANCE.md) · [三端截图](evidence/round3/screens) · [技术栈与源码](TECHNOLOGY.md) · [现场演示](DEMO_GUIDE.md)
 
 建议先从[前台断网恢复](evidence/round3/desk/after.json)、[下单提交前回滚](src/test/java/hub/CheckoutIT.java)或[助手的 116 例对照](AGENT_DESIGN.md#冻结的-116-个场景)挑一条路径，按测试进入源码。所有模型评测使用离线决策和本地业务接口，真实供应商尚未验证。
 
 ## 从零启动
 
-Linux 或 macOS 需要 JDK 21、Maven 3.9、Node.js 22.12+ 与 npm、Python 3.11/3.12（含 venv 和 pip）、curl、Docker 与支持 `--wait` 的 Compose v2。先运行 Docker Desktop 或 Docker Engine。首次下载依赖与 Caddy 2.10.2，需要访问 Maven Central、PyPI、npm、Docker Hub 和 GitHub Releases。Apple Silicon 选原生 arm64 工具链，建议为 Docker 分配 4 核、6 GB 以上。实测环境为 Linux x86_64，未实测 Mac。
+Linux 或 macOS 需要 JDK 21、Maven 3.9、Node.js 22.12+ 与 npm、Python 3.11/3.12（含 venv 和 pip）、curl、Docker Engine 25+ 与支持 `start_interval` 的 Compose 2.20.2+。先运行 Docker Desktop 或 Docker Engine。首次下载依赖与 Caddy 2.10.2，需要访问 Maven Central、PyPI、npm、Docker Hub 和 GitHub Releases。Apple Silicon 选原生 arm64 工具链，建议为 Docker 分配 4 核、6 GB 以上。实测环境为 Linux x86_64，未实测 Mac。
 
 ```bash
-git clone --branch codex/independent-climbhub https://github.com/Dirk-Feng/climbhub-reference.git
+git clone --branch codex/backend-v1.1 https://github.com/Dirk-Feng/climbhub-reference.git
 cd climbhub-reference
+export CLIMB_INSTANCE=v11 CLIMB_PORT_BASE=19740
 ./demo doctor
 ./demo up
 ./demo status
@@ -22,9 +25,9 @@ cd climbhub-reference
 
 | 入口 | 初始演示身份 |
 |---|---|
-| [岩友](http://127.0.0.1:18742/) | 点「模拟登录」选 user1 林小满（已有乙馆次卡）或 user2 陆青（空票夹） |
-| [商家](http://127.0.0.1:18742/merchant/) | owner1 管理甲、乙、丙，owner2 管理丁。shop1 至 shop4 仅限各自门店 |
-| [平台](http://127.0.0.1:18742/platform/) | platform |
+| [岩友](http://127.0.0.1:19742/) | 点「模拟登录」选 user1 林小满（已有乙馆次卡）或 user2 陆青（空票夹） |
+| [商家](http://127.0.0.1:19742/merchant/) | owner1 管理甲、乙、丙，owner2 管理丁。shop1 至 shop4 仅限各自门店 |
+| [平台](http://127.0.0.1:19742/platform/) | platform |
 
 管理端点击演示账号填入初始密码 `Climb123!`。新开户或重置时只显示一次临时凭证，首次登录强制改密。各入口独立登录退出，可同时开三个标签页。
 
@@ -34,7 +37,7 @@ cd climbhub-reference
 2. user2 在商城买双馆特惠票。看订单、票夹和异步站内通知。owner1 切到乙馆按卡号核销，评价后再撤销。销售记在甲，到店记在乙。
 3. 平台查看订单、审计和消息投递。用同品牌另一主体的 shop4 查询这张卡，验证主体隔离。完整路线见 [现场演示](DEMO_GUIDE.md)。
 
-业务时间默认固定在北京时间 2026-06-10 10:00。可通过 `CLIMB_TIME=live ./demo up` 切换实时时钟，届时种子活动和卡可能已经过期。会话、授权、缓存与重试一直使用真实时钟。常规体验使用离线模型模拟器，读取真实本地 Java API，无需密钥。经授权且自行配置后，`./demo live` 单独验证真实模型，可能产生费用。本次没有调用真实模型。
+业务时间默认固定在北京时间 2026-06-10 10:00。可通过 `CLIMB_TIME=live ./demo up` 切换实时时钟，届时种子活动和卡可能已经过期。会话、授权、缓存与重试一直使用真实时钟。常规体验使用离线模型模拟器，读取真实本地 Java API，无需密钥。本分支启动器固定离线模式并过滤模型密钥。
 
 ## 复现实验
 
@@ -44,18 +47,23 @@ cd climbhub-reference
 CAPTURE=1 ./demo test --yes  # Java、MockMvc、独立 MySQL、离线评测、Playwright、竞争与总账
 ./demo concurrency --yes     # 限购、回滚、双实例跨店竞争、滚动重启
 ./demo perf --yes            # SQL、抢购、消息、缓存与线程池
+./demo soak --yes            # 离线混合请求，默认持续 900 秒
 ./demo faults --yes          # 中断本项目 Redis、Kafka 与 Java 进程，验证恢复
 ./demo eval --yes            # 离线规则、工具协议、多轮对照
 ./demo reset --yes           # 恢复初始演示
 ```
 
-实验留存虚构订单供核对。复跑会更新当前副本的评测、截图或实验记录，建议用独立克隆保存新结果。实验后可用 `./demo up` 保留数据并退出故障注入模式。统一入口依赖当前 checkout 的 `.run`，不要同时从另一个目录启动同名 Compose 项目。端口冲突先检查 `./demo status`。
+实验留存虚构订单供核对。新结果只写入 `.run/$CLIMB_INSTANCE/{evidence,.run}`。同实例下一次运行可能覆盖结果，请先另存。实验后可用 `./demo up` 保留数据并退出故障注入模式。统一入口依赖当前 checkout 的 `.run`，不要同时从另一个目录启动同名 Compose 项目。端口冲突先检查 `./demo status`。
+
+每个终端沿用相同的两个变量。实例名以小写字母开头，最多 16 位小写字母或数字。起始端口取 19000 至 49000 的整十数，保留连续 10 个。多个 checkout 要选不同端口段。启动器以实例和路径计算 Compose 项目名，检查容器、网络与卷标签，渲染 V1 的本机端口和脚本，构建、PID、进程日志均在实例目录。不要直接在根目录执行 compose、故障脚本或把实例目录移到别处复用。示例和 V1 历史文档若出现 1874x，须按实际实例换算。使用本机 Unix socket 的 Docker context，Mac 上先确认 `docker info`，如 Testcontainers 无法发现 Desktop，可按本机 context 设置 `export DOCKER_HOST="$(docker context inspect --format '{{.Endpoints.docker.Host}}')"`。
+
+`mvn test` 执行单测，`mvn verify` 自动加入匹配 *IT 的四个真实 MySQL 测试套件。整栈入口先执行 package，再在同一构建上运行 Failsafe 的 integration-test 和 verify，随后执行离线回归、三端和恢复验证。不要在同一工作目录并行执行多个 Maven 构建。
 
 仓库提供 [自托管 Jenkins 流水线](Jenkinsfile)，要求专用、可重建的 Linux 节点。未连接远程执行器。Spring Boot 默认使用 JUnit Jupiter 6.0.3，也可用 `mvn -Djunit-jupiter.version=5.14.3 test` 在 JUnit 5 上复跑领域测试。
 
 ## 工程入口
 
-Vue 3 / TypeScript / Vite 18742 → Caddy 18749 → Java 21 / Spring Boot 4 / Security / MyBatis 18740 与 18744。Python FastAPI / Pydantic / LangGraph 18741。Compose 管理 MySQL 8.4 18743、Redis 7.4 18745 与 Apache Kafka 3.9.1 18746。平台可访问 `/api/platform/metrics` 和直连 Java 或网关的 `/actuator/prometheus`，需平台 Bearer。
+Vue 3 / TypeScript / Vite 19742 → Caddy 19749 → Java 21 / Spring Boot 4 / Security / MyBatis 19740 与 19744。Python FastAPI / Pydantic / LangGraph 19741。Compose 管理 MySQL 8.4 19743、Redis 7.4 19745 与 Apache Kafka 3.9.1 19746。平台可访问 `/api/platform/metrics` 和直连 Java 或网关的 `/actuator/prometheus`，需平台 Bearer。
 
 - [架构和数据流](ARCHITECTURE.md) · [工程决策](ENGINEERING_DECISIONS.md) · [接口](CONTRACT.md) · [交易](COMMERCE.md) · [商城](MARKET.md)
 - [助手实现与模型接入](AGENT_DESIGN.md) · [性能与原始数据](PERFORMANCE.md) · [缺陷记录](BUG_AND_EXPERIMENT_LOG.md)

@@ -1,0 +1,35 @@
+# V1.1 可观测性与故障定位
+
+本机轻量入口为平台消息中心、平台权限下两个 JVM 的 /actuator/prometheus 与各进程 JSON 日志。无需 Grafana 也可复核。V1.1 未部署远程采集器、分布式追踪后端或告警推送。监控接口通过 Spring Security 限制为平台身份。浏览器不应长期缓存登录令牌以供采集，切勿归档登录响应、请求体、Authorization 或整个日志目录。
+
+## 从一笔业务开始
+
+1. CAPTURE=1 ./demo test --yes。输出在 .run/实例/evidence/verification。脚本 observe.py 在滚动重启前读取两台实例；重启会清空进程内计数。在开发者工具查看响应的 X-Instance、X-Request-Id，只记录这两个字段。
+2. 付款按订单号在平台精确查询，核对订单、发卡、销售日、通知、两个事件、各回执节点。浏览器丢响应时，可从订单的 sale_events.trace_id 反向定位 MOCK_PAY 审计。日志 project-sale 表示尝试，projection-committed 才表示提交成功。重放不会再累计。
+3. 核销与撤销是不同 HTTP 请求，用 visits.id 与 reversals.visit_id 关联，核销尝试还能定位被拒和被取消的操作。按 audit.trace_id 找同一条 HTTP 日志，确认处理端口和状态。回看卡余额时，已撤销到店必须剔除。
+4. 找馆入口的请求号传给 Python Turn.traceId。Python 向 Java 发起只读请求，Java 为子请求另生成编号，日志 linked-read 记录 parentTrace。外部客户端可能伪造该提示，绝不能用于身份认证、幂等或权限判断。原始输入、摘要和授权不进跟踪样本。
+
+## 指标与判断
+
+下表采用 Micrometer 原名，Prometheus 导出把点转成下划线，计时器常带 seconds 后缀，计数器带 total。聚合前区分进程指标和共享数据库指标。
+
+|观察面|入口|排查动作|
+|---|---|---|
+|HTTP|http.server.requests 直方图、climb.http 与 climb.actions|对 route 模板和状态组统计，分开正常售罄、版本冲突、限流和系统错误|
+|JVM|jvm.memory.used、jvm.gc.pause、jvm.threads.live、process.cpu.usage|先看 CPU 配额、GC 和同机任务，再解释尾延迟|
+|连接与 SQL|hikaricp.connections.active、pending、acquire，climb.mybatis|Mapper 时间含映射，不覆盖 JdbcClient；结合 performance_schema 的摘要和 EXPLAIN ANALYZE|
+|缓存|climb.cache、climb.cache.wait、climb.venue.queries|区分 hit、miss、shared、coalesced、fill、bypass。等待期间读事务仍可能持有连接|
+|交易|climbhub.promotion.requests、climb.purchase.deadlock.retry、climbhub.redemption.requests|HTTP 成功可能是重放。订单吞吐按去重订单行，核销净数扣除撤销|
+|投递|climb.events.claim、send、backlog、ignored、send.errors、consume.lag、duplicate、dead|积压为每 15 秒采样的全局状态，双节点取最大值，不能相加。dead 计数表示进入次数，当前死信数量看 backlog|
+|查询与助手|climb.board.read、partial、rejected、climb.guide.turn、degraded|看汇总超时、拒绝和未完成流，不能只查 HTTP 200|
+
+以下表达式需要接入兼容的 Prometheus。示例窗口 5 分钟，阈值应由目标流量和恢复预算决定。不要把路径里的订单号、会员号、追踪号作为标签。
+
+```promql
+histogram_quantile(0.95, sum by (le,uri) (rate(http_server_requests_seconds_bucket[5m])))
+max by (state) (climb_events_backlog{state=~"PENDING|SENT|DEAD"})
+sum by (reason) (increase(climb_events_ignored_total[5m]))
+max_over_time(hikaricp_connections_pending[5m])
+```
+
+死信非零先按状态、订单或类型定位，确认原订单和回执，修正错误后重放。发现 REPORT 已有回执但日报不符时按店、业务日期先核对，再执行重建。积压递增且回执停滞时先确认消费者分配、数据库连接与 Broker 健康；不能盲目重发全部订单。故障恢复后重新运行 tests/reconcile.py 对应的全量核对（由 demo 的 test、perf、faults、soak 入口自动执行）。
