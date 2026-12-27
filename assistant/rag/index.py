@@ -25,10 +25,10 @@ def passages(path: Path, chunking: str):
     """Parse the documented Markdown subset strictly; retain section anchors."""
     if not re.fullmatch(r"[a-z0-9_-]{1,64}", path.stem):
         raise ValueError(f"{path.name} requires a stable lowercase id")
-    raw = unicodedata.normalize("NFKC", path.read_text(encoding="utf-8-sig")).strip()
+    raw = unicodedata.normalize("NFC", path.read_text(encoding="utf-8-sig")).strip()
     head, *parts = re.split(r"^##\s+", raw, flags=re.MULTILINE)
     heading, *fields = head.strip().splitlines()
-    meta = {k.strip(): v.strip() for k, sep, v in (s.partition(":") for s in fields) if sep}
+    meta = {k.strip(): v.strip() for k, sep, v in (s.replace("：", ":", 1).partition(":") for s in fields) if sep}
     if not (heading.startswith("# ") and parts and all(meta.get(k) for k in ("来源", "版本", "分类"))):
         raise ValueError(f"{path.name} missing title, sections, source, version or category")
     sections = []
