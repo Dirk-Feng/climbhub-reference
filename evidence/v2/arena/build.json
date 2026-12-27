@@ -1,0 +1,14 @@
+{
+  "chunking": "heading",
+  "docs": 48,
+  "chunks": 204,
+  "duplicates": 0,
+  "upserted": 0,
+  "removed": 0,
+  "encoded": 204,
+  "vectors": 204,
+  "model": "Xenova/bge-small-zh-v1.5@75c43b0-int8-cls-l2-v1",
+  "bytes": 864256,
+  "build_ms": 6408.9,
+  "fingerprint": "b204242426bb00e5c0d5059fb5f716539c6c6837f35b412d9a467ca4083de73e"
+}

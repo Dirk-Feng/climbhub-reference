@@ -70,6 +70,7 @@ def metadata(args):
         mode=args.mode, models=args.model or [os.getenv("CLIMBHUB_MODEL_NAME") if args.mode != "offline" else None],
         split=args.split, case=args.case, strategy=args.strategy, experiment=args.experiment,
         python=platform.python_version(), machine=platform.machine(),
+        retrieval=os.getenv("CLIMBHUB_RAG_METHOD","auto"),
         casesSha256=sha(DATA.glob("agent/*.jsonl")),
         sourcesSha256=sha(list((ROOT / "assistant").rglob("*.py")) +
                           list((ROOT / "assistant").rglob("*.md")) +
@@ -134,7 +135,8 @@ def observe(data, snap, elapsed):
         ) if k in data},
         trace={k: trace[k] for k in (
             "task", "at", "until", "strategy", "mode", "modelName", "skills", "calls", "model",
-            "fallback", "evidence", "excluded", "constraints", "summaryBytes"
+            "fallback", "evidence", "excluded", "constraints", "summaryBytes", "failure",
+            "required", "allocations", "firstResponseMs", "context"
         ) if k in trace},
     )
 
@@ -152,6 +154,10 @@ async def replay(client, snap, case, condition, labels, mode, model):
         # Deliberately strip structured state only for public long histories.
         if context == "recent" and (snap.wallet or case.get("profile")):
             raise ValueError("history ablation cannot reset consent")
+        # As in Java GuideAccess.begin, a previous withdrawal prevents reissuing a
+        # grant. No case in this collection performs explicit renewConsent.
+        if state.get("revoked"):
+            snap.grant = None
         turn = Turn(message=q, profile=case.get("profile", {}), strategy=policy,
                     memory=state, history=history, grant=snap.grant)
         start = perf_counter()
