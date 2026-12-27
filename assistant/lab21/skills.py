@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 import httpx
 
+from assistant.arena21.transport import envelope, measured_response
 from assistant.copilot import Turn, execute
 from assistant.lab21.business import Fixture, card
 
@@ -56,13 +57,32 @@ async def paired(model, output):
                     f = Fixture(2, [card("COUNT", [1], 1)])
                     f.rows[1]["facilities"] = ["停车场"]
 
-                    async def wire(request, fixture=f):
+                    requests = []
+
+                    async def wire(request, fixture=f, records=requests):
                         if request.url.path.startswith("/api/"):
                             return fixture.get(request)
                         assert str(request.url) == os.environ["CLIMBHUB_MODEL_URL"]
-                        return await server.post(
-                            str(request.url), json=json.loads(request.content)
-                        )
+                        payload = json.loads(request.content)
+                        record = envelope(payload)
+                        record["shopsAllowed"] = payload["response_format"][
+                            "json_schema"
+                        ]["schema"]["properties"]["shop"]["enum"]
+                        records.append(record)
+                        response = await server.post(str(request.url), json=payload)
+                        record["status"] = response.status_code
+                        if response.status_code == 200:
+                            try:
+                                measured_response(record, response.json())
+                            except (
+                                ValueError,
+                                TypeError,
+                                KeyError,
+                                IndexError,
+                                AttributeError,
+                            ):
+                                record["unparsed"] = True
+                        return response
 
                     with patch.dict(
                         os.environ, CLIMBHUB_SKILLS="on" if enabled else "off"
@@ -117,6 +137,7 @@ async def paired(model, output):
                         "ms": t["ms"],
                         "contextBytes": t["contextBytes"],
                         "stages": t["model"],
+                        "requests": requests,
                         "usage": t.get("usage"),
                     }
                     print(json.dumps(item, ensure_ascii=False), file=stream, flush=True)

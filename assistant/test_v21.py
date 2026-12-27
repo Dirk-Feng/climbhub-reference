@@ -232,3 +232,41 @@ class DialogueEdits(IsolatedAsyncioTestCase):
         self.assertIsNone(none["data"]["plan"])
         final = await f.ask("改成总预算190元，其余要求不变", none["memory"])
         self.assertEqual(report(final)["visits"], [(2, "单次票", 90)] * 2)
+
+    @patch.dict(
+        "os.environ",
+        CLIMBHUB_MODEL_MODE="local",
+        CLIMBHUB_PUBLIC_TOOLS="direct",
+        CLIMBHUB_MODEL_URL="http://127.0.0.1:18748/v1/chat/completions",
+    )
+    async def test_followup_schema_uses_the_actual_selected_shop(self):
+        """A prior model selection locks later evidence to that same shop."""
+        import json
+
+        import httpx
+
+        f = Fixture(2)
+        get = f.get
+        menus = []
+
+        def respond(r):
+            if r.method != "POST":
+                return get(r)
+            schema = json.loads(r.content)["response_format"]["json_schema"]["schema"]
+            shops = schema["properties"]["shop"]["enum"]
+            menus.append(shops)
+            action = [
+                {"tool": "find_gyms", "shop": None},
+                {"tool": "confirm_gym", "shop": 2},
+                {"tool": "peer_samples", "shop": shops[-1]},
+            ][len(menus) - 1]
+            return httpx.Response(
+                200, json={"choices": [{"message": {"content": json.dumps(action)}}]}
+            )
+
+        f.get = respond
+        d = (await f.ask(SINGLE + "找抱石馆，想听岩友评价"))["data"]
+        self.assertEqual(menus, [[None], [None, 1, 2], [None, 2]])
+        self.assertNotIn("fallback", d["trace"])
+        self.assertEqual(d["shopId"], 2)
+        self.assertEqual([c.get("shopId") for c in d["trace"]["calls"]], [None, 2, 2])

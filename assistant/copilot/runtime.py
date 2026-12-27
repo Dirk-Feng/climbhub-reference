@@ -514,6 +514,9 @@ class Copilot:
             self.visits.sort(key=lambda v: v.shop != selected)
             if self.task != "plan":
                 self.days[0].ranked.sort(key=lambda p: p[0].id != selected)
+                # Subsequent action schemas lock to the first published ID.
+                # Republish the selected shop before requesting more evidence.
+                self.results["候选"] = self.candidate_facts()
 
     def candidate_facts(self):
         # Include bounded attributes for a genuine preference trade-off, without
