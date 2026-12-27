@@ -83,3 +83,63 @@ Spring Boot 的默认测试依赖是 Jupiter 6，沿用 JUnit 5 编程模型。M
 ### 如何把复现转为自己的经验
 
 从 [验收矩阵](V1_1_ACCEPTANCE.md) 任选一条成功和一条失败路径，先不看实现写出你预期的最终行数，接着抓一次真实 SQL 或追踪，最后改变一个变量重跑。能解释为什么数据库结果与预期一致、什么故障仍会违反假设，才适合写成个人经历。可以在自己完成后表述为“在本地双 JVM 参考系统复现同卡核销与取消竞态，通过行锁、同号校验和事务内审计核对两种顺序下的扣减结果”。数字应附机器、数据规模、提交和原始样本，不能把模拟支付、离线模型或同机并发写成真实客户流量。
+
+## 11 · 八个工作线程，为什么有人等了二十秒
+
+**复现时先把请求拆开。** 八个闭环工作线程也会遇到 Kafka、数据库、JVM 编译器、容器管理和抢购事务同时争用资源。第一个持锁者停顿时，后面的等待会被放大。即使已提交，用户仍可能收不到结果。
+
+[历史长测](evidence/v1.1/performance/soak.json.gz)只记录了三条超过 20 秒的总时长。另一次[开发抢购预热](evidence/v1.1.1/after/)中，编号 `56530e10-d9a0-4ab7-b7a7-8d0c592f6bb4` 的成交在 6.29 秒已准备好响应，过滤器在 19.59 秒才退出，客户端等了 20.82 秒。这是两个不同场景。断在 [Diagnostics.beforeBodyWrite 和 open 的关闭回调](src/main/java/hub/Diagnostics.java)，用 `python3 evidence/v1.1.1/summarize.py after` 检查数据。练习从首部、spans 和 GC 日志分别找出能解释和仍无法解释的区间。
+
+## 12 · 两个 Java 进程为何一起消失
+
+健康检查与业务共享 servlet 工作线程。旧探针还共用 MySQL 连接池和数据库。两个实例都等不到查询结果时，单次超时即可使两台实例同时失去转发资格。旧版 21 次 503 都有 [Caddy 的无上游事件](evidence/v1.1/logs/soak-gateway.jsonl)。新策略仍可能在进程可达但下单无法取连接时返回 503，此时可从响应头识别处理节点。
+
+运行 `./demo gateway --yes`，断点查看 [Health.live 与 health](src/main/java/hub/Reference.java)，对照 [两种配置的原始记录](evidence/v1.1.1/gw2/gateway.json.gz)。练习分别统计停机确认后七秒、JVM 重启中和恢复预热后的成功率，说明为什么停机期切换成功仍不等于滚动期间无错误。
+
+## 13 · 如何区分缺连接和长事务
+
+先看各节点 Hikari 活跃、空闲、等待、获取超时增量，再从 [CommerceCheckout.campaign](src/main/java/hub/CommerceCheckout.java) 的 lockPromotion 和事务提交找出等待链。若活跃接近上限且有排队，继续查持有连接的人在做什么。一个人在执行、十个人都拿着连接等这一个人时，池压力可能只是行锁的结果。begin 还包含会话初始化，不能把它全算成取连接。
+
+运行 `./demo contention --yes`，从[开发样本](evidence/v1.1.1/after/)选一次预热和一次稳定组，计算 txend 减 locked，再对照 Innodb_row_lock_time。练习解释为什么并发请求的累计锁等待会超过这一组实际运行时长。
+
+## 14 · 扩线程或连接为何可能降速
+
+更大的池会让更多任务同时进入数据库，也可能制造抢锁、调度和缓存竞争。虚拟线程省去一部分阻塞的平台线程成本，不能替代连接和内存上限。看板并行还要处理部分任务失败，合并结果有额外开销。
+
+看 [BoardWorkers](src/main/java/hub/messaging/BoardWorkers.java) 里选择串行、线程池和虚拟线程的分支。运行 `python3 evidence/v1.1/summarize.py` 复算[看板对照](evidence/v1.1/performance/juc.json)。练习先按 P50，再按 P99 各选一次方案，指出单并发和六并发的选择为何不同。
+
+## 15 · 限流能保护谁
+
+全局信号量把某些排队留在进入事务之前。按活动分桶可让其他活动有机会进入，代价是可能出现桶冲突和额外排队。Redis 计数也有网络成本，快速返回限流不能算成交。普通购买、找馆和前台核销在混合实验中的尾部与错误更能说明保护效果。
+
+对照 [BearerFilter.route](src/main/java/hub/security/AccessPolicy.java) 与 [CommerceAdmission.guarded](src/main/java/hub/CommerceAdmission.java)。运行 `./demo contention --yes`，按 [实验定义](HOTSPOT_ENGINEERING.md) 单列混合组的 pay、verify、list。练习比较每个策略三轮的准入等待、普通请求成功率、有效成交率和入口拒绝率，保留最差一轮。
+
+## 16 · 不超卖就够了吗
+
+不超卖也可能少卖、重复发卡、限购者收到错误原因或旧订单无法重放。库存扣减、会员归属、订单、适用范围和两条 Outbox 事件要同事务落库。会员复用与新订单的取键方式不同。检查 [CommerceStore.ensureMember、issueOrder、issueCard](src/main/java/hub/CommerceStore.java)，再断在 [CommerceCheckout.issue](src/main/java/hub/CommerceCheckout.java) 的 copyScope 处。
+
+运行 `CAPTURE=1 ./demo test --yes`，追踪 [CheckoutIT.abortAfterBothEventsThenRetryAndReplay](src/test/java/hub/CheckoutIT.java)。练习用同一个请求号重放和两个请求号竞争同一买家限额，对照[抢购记录](evidence/v1.1.1/after/)中的订单号与状态分布，写出每组应有的卡片和回执数。
+
+## 17 · 为什么核账成功仍需调查失败
+
+[旧版严格断言](evidence/v1.1.1/logs/baseline.log)因三次助手业务超时失败，而[同库核账](evidence/v1.1.1/logs/basereconcile.log)通过。用户可能在提交后遭遇断流，也可能根本没进应用。订单数无法告诉我们用户是否拿到凭证，失败的找馆请求也不生成订单。
+
+运行 `./demo concurrency --yes`，从 [redeem_recovery.exercise](tests/redeem_recovery.py) 观察提交后故意不读取响应的路径。练习用[三次核销决策](evidence/v1.1.1/gw2/redeem-recovery.json.gz)解释为什么两条核销、两条撤销和一次取消最终恢复原余额，为什么不能给未确认交易换一个请求号。
+
+## 18 · 跨语言时限怎样分配
+
+每层都要知道还剩多少时间。Python 的读取、工具和整轮分别受 2 秒、3 秒、离线 9 秒约束，重试共享工具剩余预算。Java 还有会话检查、校验和清理。上游已经放弃时要关闭流、取消未完成的任务、释放席位并撤销临时授权。调度停顿可能令异常在名义截止点后才被观察到。
+
+查看 [GuideBridge.readResponse](src/main/java/hub/GuideBridge.java) 和 [Python 只读客户端](assistant/runtime/io.py)。运行 `./demo faults --yes`，对照 [guide.jsonl.gz](evidence/v1.1.1/after/guide.jsonl.gz)。练习把 trace 和 id 对齐，找出一次 clock 超时及一次 shops 超时，解释为什么两次外层都可能返回 200。
+
+## 19 · 冷启动和稳定运行怎样分开
+
+区分容器启动、Flyway 迁移、第一次查询、第一笔带工具的问答、预热后的吞吐及重启后的再次冷读。一个成功的 SELECT 1 不经过 MyBatis 业务映射、Redis 输入快照和摘要序列化。预热公开读也不能替代第一次真实问答。
+
+从 [supervisor.start 与 prepare_reads](infra/supervisor.py) 进入，分别查看[原版未就绪](evidence/v1.1.1/logs/baseup.log)与[初版候选启动](evidence/v1.1.1/logs/gw.log)。运行 `./demo eval --yes`。练习记录每个节点的首次读、smoke、动态与全工具两组的首轮结果，比较按题复测与新建环境重跑的证据强度。
+
+## 20 · 如何证明收益可重复
+
+保留输入和失败，写清代码 SHA、数据重建方式、并发、客户端节奏、资源配额与实际调度。先固定实验，再做成组对照。热点试验轮换策略顺序，减少永远由第一组承担冷启动的偏差。若主机争用或探测缺口不同，不能把全部差异归给一处修改。
+
+阅读 [contention.plan](experiments/contention.py) 与 [soak.phase](experiments/soak.py)。用 `python3 evidence/v1.1.1/summarize.py` 复算[归档](evidence/v1.1.1/README.md)。练习为同一个结论分别列出支持证据、反例、样本量和下一次最小对照。保留失败组时仍成立的结论，才适合成为复盘的主张。
