@@ -166,9 +166,12 @@ class Evidence:
             )
             if len({s.id for s in rows}) != len(rows):
                 raise Fault("conflict")
+            city = self.plan.city
+            if city and len(city) > 2:
+                city = city.removesuffix("市")
             for row in rows:
                 if (
-                    row.city not in (self.plan.city, self.plan.city + "市")
+                    not city or row.city not in (city, city + "市")
                     or not all(re.fullmatch(HOURS, h) for h in row.hours)
                     or len({w.id for w in row.walls}) != len(row.walls)
                     or any(w.lastReset and w.lastReset > self.now for w in row.walls)
