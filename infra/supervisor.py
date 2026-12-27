@@ -219,13 +219,14 @@ def verify_offline():
 
 
 def concurrency(capture=False):
-    run(sys.executable,'tests/market.py')
+    run(PYTHON,'-m','pip','install','-q','-r','experiments/requirements.txt')
+    run(PYTHON,'tests/market.py')
     if capture:
         run(sys.executable,'evidence/verification/observe.py')
     for name in ('backend2','backend'):
         stop([name])
         start(name)
-    run(sys.executable,'tests/market.py','--restart-check')
+    run(PYTHON,'tests/market.py','--restart-check')
 
 
 def restart_stack():
@@ -238,7 +239,7 @@ def restart_stack():
     if not status():
         raise SystemExit('整栈重启未就绪')
     run(sys.executable,'tests/persistence.py','after')
-    run(sys.executable,'tests/market.py','--restart-check')
+    run(PYTHON,'tests/market.py','--restart-check')
 
 
 def verify():

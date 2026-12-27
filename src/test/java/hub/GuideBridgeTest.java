@@ -46,7 +46,8 @@ class GuideBridgeTest {
         });
         server.start();
         ReflectionTestUtils.setField(bridge,"guidePort",server.getAddress().getPort());
-        ReflectionTestUtils.setField(bridge,"timeoutMs",1500);
+        // Budget includes cold HttpClient, DNS and class loading. The server never finishes the body.
+        ReflectionTestUtils.setField(bridge,"timeoutMs",4000);
         try (var requests=Executors.newVirtualThreadPerTaskExecutor()) {
             var response=requests.submit(()->assertThrows(Fault.class,()->bridge.chat(q,null)));
             assertTrue(sent.await(5,TimeUnit.SECONDS));
