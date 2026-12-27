@@ -213,6 +213,9 @@ async def local(client, messages, tools, limits):
         if (n not in completed or n == "discover")
         and (n not in EXTRAS | {"confirm_gym"} or "候选" in completed)
     ]
+    if "discover" in names:
+        names.remove("discover")
+        names.extend("discover/" + k for k in info.get("可发现", []))
     if not names:
         raise Fault("bad_arguments")
     schema = {
@@ -246,6 +249,10 @@ async def local(client, messages, tools, limits):
     )
     result = json.loads(data["choices"][0]["message"]["content"])
     name = result["tool"]
+    if name not in names:
+        raise Fault("bad_arguments")
+    if name.startswith("discover/"):
+        return [("discover", {"names": [name.split("/", 1)[1]]})], usage(data)
     return [
         (name, {"shop": result.get("shop")} if name in EXTRAS | {"confirm_gym"} else {})
     ], usage(data)

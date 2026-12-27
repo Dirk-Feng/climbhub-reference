@@ -176,6 +176,18 @@ class CopilotTest(unittest.IsolatedAsyncioTestCase):
         r = await self.ask("换个问题，镁粉该如何使用？", r)
         self.assertEqual(r["memory"]["topics"], ["镁粉"])
 
+    async def test_lessons_match_available_visits(self):
+        for goal, section in [
+            ("稳定V3冲V4，脚法和静态平衡", "把练习带回线路"),
+            ("耐力", "用易线比较"),
+            ("读线", "从脚开始预演"),
+        ]:
+            data = (await self.ask(f"我在杭州，周三、周五晚上练两次{goal}。"))["data"]
+            self.assertEqual(data["plan"]["sessions"][1]["topic"], section)
+        joint = (await self.ask("杭州，明天下午练旗式平衡，找个馆。"))["data"]
+        self.assertNotIn("在直墙低位", joint["answer"])
+        self.assertIn("交叉旗式", joint["answer"])
+
     async def test_no_authority_from_summary(self):
         old = await self.ask(QUESTION, grant=GRANT)
         revoked = await self.ask("不要再查询我的次卡", old, grant=GRANT)
@@ -288,6 +300,11 @@ class CopilotTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(trace["usage"]["cached_tokens"], 12)
         self.assertEqual(trace["calls"][-1]["shopId"], 2)
         self.assertEqual(len(self.provider), 3)
+        facts = json.loads(self.provider[-1]["messages"][-1]["content"])["已有证据"][
+            "候选"
+        ]
+        self.assertEqual([item["km"] for item in facts], [1, 2])
+        self.assertNotIn("name", facts[0])
         self.assertNotIn("/api/guide/benefits", self.reads)
 
     @patch.dict(

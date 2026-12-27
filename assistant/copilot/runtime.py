@@ -385,6 +385,19 @@ class Copilot:
         if selected is not None:
             self.visits.sort(key=lambda v: v.shop != selected)
 
+    def candidate_facts(self):
+        # Include bounded attributes for a genuine preference trade-off, without
+        # sending merchant copy or private wallet details to the action chooser.
+        facts = []
+        for i, v in enumerate(self.visits, 1):
+            item = {"shop": v.shop, "cost": v.cost, "rank": i}
+            if self.task != "plan":
+                public = v.choices.public_summary()["ranked"]
+                row = next(x for x in public if x["id"] == v.shop)
+                item.update({k: val for k, val in row.items() if k != "id"})
+            facts.append(item)
+        return facts
+
     async def loop(self):
         limits = self.policy.limits
         allowed = set(CAPABILITIES) - {"discover"}
@@ -406,10 +419,7 @@ class Copilot:
                     )
                     self.select()
                     planned = True
-                    self.results["候选"] = [
-                        {"shop": v.shop, "cost": v.cost, "rank": i + 1}
-                        for i, v in enumerate(self.visits)
-                    ]
+                    self.results["候选"] = self.candidate_facts()
                 if self.visits:
                     required = (
                         sorted(self.days[0].required) if self.task != "plan" else []

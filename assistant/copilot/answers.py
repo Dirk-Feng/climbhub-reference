@@ -30,9 +30,17 @@ def retrieve(text, task, topics, hint):
                 ("overhang", "侧身减少摆动"),
                 ("overhang", "安排练习"),
             ]
-        elif re.search("读线|分段|冲V", focus) and not re.search(
-            "脚法|平衡|小脚点", focus
-        ):
+        elif "旗式" in focus:
+            stages = [("flag", s) for s in ("识别旗式", "交叉旗式", "什么时候换方法")]
+        elif "耐力" in focus:
+            stages = [
+                ("pacing", "标记快慢段落"),
+                ("pacing", "用易线比较"),
+                ("rest", "把休息纳入节奏"),
+            ]
+        elif "读线" in focus and "冲V" not in focus:
+            stages = [("read", s) for s in ("先读规则", "从脚开始预演", "更新解法")]
+        elif re.search("分段|冲V", focus) and not re.search("脚法|平衡|小脚点", focus):
             stages = [
                 ("project", "选择目标"),
                 ("project", "拆解难点"),
@@ -54,7 +62,11 @@ def retrieve(text, task, topics, hint):
             stages[2] = ("project", "把练习带回线路")
         stages.append(("recovery", "按负荷分开安排"))
     elif "旗式" in query:
-        stages = [("flag", "识别旗式"), ("flag", "侧向伸腿")]
+        stages = [
+            ("flag", "识别旗式"),
+            ("flag", "交叉旗式" if task == "joint" else "侧向伸腿"),
+            ("flag", "什么时候换方法"),
+        ]
     elif re.search("不(?:想|要|练).{0,2}小脚点", text):
         stages = [("balance", "静态平衡的三点支撑练习"), ("balance", "悬停检查")]
     elif re.search("小脚点|不敢踩|脚尖站不住|精准踩点", query) and not re.search(
@@ -137,9 +149,17 @@ def schedule(run):
     sessions = []
     remembered = []
     changes = []
+    exercises = [c for c in run.citations if c["doc_id"] != "recovery"]
+    if (
+        len(run.visits) == 2
+        and len(exercises) == 3
+        and exercises[0]["doc_id"] == "drill"
+        and exercises[-1]["doc_id"] == "project"
+    ):
+        # With two visits, combine balance and the transfer check on the second.
+        exercises = [exercises[0], exercises[-1]]
     for i, v in enumerate(run.visits):
         item = v.describe()
-        exercises = [c for c in run.citations if c["doc_id"] != "recovery"]
         source = exercises[i % len(exercises)] if exercises else None
         item.update(
             topic=source["section"] if source else "自主练习",
