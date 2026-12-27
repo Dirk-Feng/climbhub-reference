@@ -1,0 +1,21 @@
+test_exactly_full_page_vs_extra_candidate (assistant.test_venue_contract.Contract.test_exactly_full_page_vs_extra_candidate) ... FAIL
+test_overnight_plus_sixteen_ranges (assistant.test_venue_contract.Contract.test_overnight_plus_sixteen_ranges) ... ok
+
+======================================================================
+FAIL: test_exactly_full_page_vs_extra_candidate (assistant.test_venue_contract.Contract.test_exactly_full_page_vs_extra_candidate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/workspace/climbhub-reference/assistant/test_venue_contract.py", line 39, in test_exactly_full_page_vs_extra_candidate
+    self.assertEqual(count > 25, facts.truncated)
+AssertionError: False != True
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.012s
+
+FAILED (failures=1)
