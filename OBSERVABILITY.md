@@ -49,3 +49,11 @@ HTTP 200 只能确认请求处理结果。观察回执时要核对事件种类�
 ### 入口拥堵排查
 
 先按双 JVM 分别查看 `climb.purchase.entry.wait` 的累计等待时间与次数、`climb.purchase.busy{stage=entry}` 和 `climb.http.auth.busy`。再对照 Hikari 的 active、pending、timeout 和交易计数。前置过滤器发生的 429 或会话库不可用的 503 不会进入 `CommerceAdmission.buy`。使用 `climb.actions` 汇总客户端结果，不能把两层计数相加。数据库繁忙或传输中断后先按原编号查结果，禁止换号自动重付。
+
+## V1.1.1 的请求关联
+
+[客户端](tests/http_sample.py) 生成随机 UUID，在解析正文前记录真实状态、实例、首部时刻和字节数。无响应头时 HTTP 为 0，无法归属节点时 instance 为 0。先看 result，再看 error 和 unknown。空 503 可以同时是 unavailable、EmptyBody 和交易结果待查。售罄、限购、明确拒绝、限流、重放、助手降级各自统计。原始交易编号留在业务层，实验编号不能用来重放交易。
+
+在独立 LAB 栈，带格式合法 X-Lab-Id 的请求由 [BearerFilter](src/main/java/hub/security/AccessPolicy.java) 打开 [Diagnostics](src/main/java/hub/Diagnostics.java) 的线程局部范围。Spring 在写响应前返回 Server-Timing。耗时至少 250 ms 或记录到活动锁查询的请求，在 finally 清理范围并另记 lab-sample。序列化、响应写入与线程恢复都可能发生在 prepared 之后。事务监听器的 begin 含初始化，tx 包含其中的 SQL，commit 也在事务时间内。客户端读取、Caddy 上游耗时、应用线程与 SQL 的时间区间相互重叠。
+
+[实验遥测](experiments/telemetry.py) 将单调耗时和 Unix 微秒时刻分开保存。操作系统每秒采样，资源探测完成后再等十秒。连续两个样本间仍可能发生短暂饱和。参见[原始记录与统计方法](evidence/v1.1.1/README.md)及[长请求时间线](STABILITY_REPORT.md)。

@@ -2,6 +2,8 @@
 
 本地运行的多商家攀岩参考系统。岩友找馆、咨询助手、抢票、收通知，商家在不同门店核销同一张卡，平台治理主体与内容。全部主体、坐标、权益、订单均为虚构，支付只模拟成功确认。项目由 AI 在独立参考仓库实现，用于演示、复现实验与源码学习。
 
+**V1.1.1 稳定性专项** · [验收结论](STABILITY_REPORT.md) · [性能分析](PERFORMANCE_ENGINEERING.md) · [网关对照](GATEWAY_EXPERIMENT.md) · [热点交易](HOTSPOT_ENGINEERING.md) · [助手通信](ASSISTANT_STABILITY.md) · [原始记录与复算](evidence/v1.1.1)
+
 **V1.1 后端专题** · [交付与合流](V1_1_DELIVERY.md) · [实测记录](V1_1_ACCEPTANCE.md) · [部署与事务](BACKEND_ARCHITECTURE.md) · [数据库](DATABASE_OPTIMIZATION.md) · [缓存](REDIS_DESIGN.md) · [消息与日报](KAFKA_RELIABILITY.md) · [观测](OBSERVABILITY.md) · [容量](CAPACITY_REPORT.md) · [面试与技术栈](BACKEND_INTERVIEW_GUIDE.md)
 
 **历史 V1 第三轮交付** · [中文报告](ROUND3_DELIVERY.md) · [实测矩阵](ACCEPTANCE.md) · [三端截图](evidence/round3/screens) · [技术栈与源码](TECHNOLOGY.md) · [现场演示](DEMO_GUIDE.md)
@@ -48,7 +50,10 @@ CAPTURE=1 ./demo test --yes  # Java、MockMvc、独立 MySQL、离线评测、Pl
 ./demo concurrency --yes     # 限购、回滚、双实例跨店竞争、滚动重启
 ./demo perf --yes            # SQL、抢购、消息、缓存与线程池
 ./demo soak --yes            # 离线混合请求，默认持续 900 秒
-./demo faults --yes          # 中断本项目 Redis、Kafka 与 Java 进程，验证恢复
+./demo levels --yes          # 1、4、8、12、16 并发，达到停止条件就进入恢复段
+./demo contention --yes      # 两节点三种准入策略，三轮交替及业务核账
+./demo gateway --yes         # 比较两种探针，短暂停顿及真实进程退出
+./demo faults --yes          # 本实例的助手、Redis、Kafka 和 Java 故障与恢复
 ./demo eval --yes            # 离线规则、工具协议、多轮对照
 ./demo reset --yes           # 恢复初始演示
 ```
