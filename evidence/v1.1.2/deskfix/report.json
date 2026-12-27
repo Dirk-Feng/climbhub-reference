@@ -1,0 +1,23 @@
+{
+  "runId": "20261227T154011Z-41da82d51e8c",
+  "command": "desk-regression",
+  "capture": true,
+  "steps": {
+    "prepare": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 0.075
+    },
+    "desk": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 104.663
+    },
+    "ledger": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 9.017
+    }
+  },
+  "state": "passed"
+}

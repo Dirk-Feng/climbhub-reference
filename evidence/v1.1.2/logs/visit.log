@@ -1,0 +1,17 @@
+Sun Dec 27 15:38:09 UTC 2026
+f9168dd06b661637caa9efa8240201f1478813f4
+ M PERFORMANCE_ENGINEERING.md
+ M STABILITY_REPORT.md
+ M evidence/v1.1.2/inspect_runs.py
+?? evidence/v1.1.2/README.md
+?? evidence/v1.1.2/core/
+?? evidence/v1.1.2/host-full.jsonl
+?? evidence/v1.1.2/logs/core.log
+CLIMB_INSTANCE=finish112 CLIMB_PORT_BASE=32740 CAPTURE=0 python3 .run/work112/visit.py
+Traceback (most recent call last):
+  File "/workspace/climbhub-reference/.run/work112/visit.py", line 9, in <module>
+    rid,operator,shop,card=db("""SELECT v.request_id,a.username,v.shop_id,v.card_id
+    ^^^^^^^^^^^^^^^^^^^^^^
+ValueError: not enough values to unpack (expected 4, got 0)
+Sun Dec 27 15:38:11 UTC 2026
+exit=1

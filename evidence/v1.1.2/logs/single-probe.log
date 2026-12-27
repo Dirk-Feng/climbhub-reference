@@ -1,0 +1,62 @@
+Sun Dec 27 15:44:34 UTC 2026
+5ac2598bd0afa366cfca3344875cd3bc0b7b05de
+M  BACKEND_INTERVIEW_GUIDE.md
+M  MAC_M5_REPRODUCTION.md
+M  PERFORMANCE_ENGINEERING.md
+M  STABILITY_REPORT.md
+A  V1_1_2_DELIVERY.md
+M  V1_1_2_ENGINEERING_REVIEW.md
+A  evidence/v1.1.2/README.md
+A  evidence/v1.1.2/core/backend-gc.log.gz
+A  evidence/v1.1.2/core/backend2-gc.log.gz
+A  evidence/v1.1.2/core/browser-failed.json.gz
+A  evidence/v1.1.2/core/checks.json
+A  evidence/v1.1.2/core/consent.json
+A  evidence/v1.1.2/core/context.json
+A  evidence/v1.1.2/core/cross-store-trace.json
+A  evidence/v1.1.2/core/events.json
+A  evidence/v1.1.2/core/events.jsonl.gz
+A  evidence/v1.1.2/core/guide-trace.json
+A  evidence/v1.1.2/core/guide.jsonl.gz
+A  evidence/v1.1.2/core/http.jsonl.gz
+A  evidence/v1.1.2/core/java.json
+A  evidence/v1.1.2/core/market-check.json
+A  evidence/v1.1.2/core/metrics.json.gz
+A  evidence/v1.1.2/core/original.json.gz
+A  evidence/v1.1.2/core/payment.json
+A  evidence/v1.1.2/core/persistence.json
+A  evidence/v1.1.2/core/purchase-recovery.json
+A  evidence/v1.1.2/core/redeem-recovery.json
+A  evidence/v1.1.2/core/report.json
+A  evidence/v1.1.2/core/revision.json
+A  evidence/v1.1.2/core/round3.json.gz
+A  evidence/v1.1.2/core/startup.json
+A  evidence/v1.1.2/deskfix/after.json
+A  evidence/v1.1.2/deskfix/report.json
+A  evidence/v1.1.2/host-full.jsonl
+M  evidence/v1.1.2/inspect_runs.py
+A  evidence/v1.1.2/logs/core.log
+A  evidence/v1.1.2/logs/deskfix.log
+A  evidence/v1.1.2/logs/merchant.log
+A  evidence/v1.1.2/logs/pycase.log
+A  evidence/v1.1.2/logs/selector.log
+A  evidence/v1.1.2/logs/visit-detail.log
+A  evidence/v1.1.2/logs/visit-final.log
+A  evidence/v1.1.2/logs/visit.log
+CLIMB_INSTANCE=finish112 CLIMB_PORT_BASE=32740 CAPTURE=0 python3 .run/work112/probe-single.py
+32740 True
+32741 True
+32742 False
+32743 True
+32744 False
+32745 True
+32746 True
+32747 False
+32748 False
+32749 False
+assistant offline ok 1
+ch11_finish112	SYSTEM	REPEATABLE-READ 14.4	1 12 sample rows
+member linkage violations 0
+PASS single with assistant, DataGrip SQL and member linkage
+Sun Dec 27 15:44:39 UTC 2026
+exit=0

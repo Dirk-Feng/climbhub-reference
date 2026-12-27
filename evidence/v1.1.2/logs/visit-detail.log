@@ -1,0 +1,24 @@
+Sun Dec 27 15:38:59 UTC 2026
+f9168dd06b661637caa9efa8240201f1478813f4
+ M PERFORMANCE_ENGINEERING.md
+ M STABILITY_REPORT.md
+ M evidence/v1.1.2/inspect_runs.py
+?? evidence/v1.1.2/README.md
+?? evidence/v1.1.2/core/
+?? evidence/v1.1.2/host-full.jsonl
+?? evidence/v1.1.2/logs/core.log
+CLIMB_INSTANCE=finish112 CLIMB_PORT_BASE=32740 CAPTURE=0 python3 .run/work112/visit-detail.py
+Traceback (most recent call last):
+  File "/workspace/climbhub-reference/.run/work112/visit-detail.py", line 20, in <module>
+    balance()
+  File "/workspace/climbhub-reference/.run/work112/visit-detail.py", line 15, in balance
+    state=db(f"""SELECT c.remaining,COUNT(v.id)-COUNT(r.visit_id),COUNT(v.id),COUNT(DISTINCT v.request_id)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/climbhub-reference/.run/finish112/tests/common.py", line 22, in db
+    return subprocess.run(['docker','exec','-i',mysql_container(),'sh','-c',
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['docker', 'exec', '-i', 'eb69a8ad717161def70c671175ae646d3e920ca9a9d72be1992b83155f1cbc2c', 'sh', '-c', 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot --default-character-set=utf8mb4 -NB ch11_finish112']' returned non-zero exit status 1.
+Sun Dec 27 15:39:04 UTC 2026
+exit=1

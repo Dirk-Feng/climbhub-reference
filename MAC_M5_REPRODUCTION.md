@@ -116,6 +116,8 @@ CAPTURE=1 ./demo check --yes
 ./demo down
 ```
 
+安装 Playwright 后，在仓库根目录可先执行 `(cd web && node --test desk-visit.test.mjs browser-lab.test.mjs payment-recovery.test.mjs)` 检查定位器同号碰撞、失败隔离和未决支付。首次 up 后，若需独立复核整轮失败的 Python 用例，可运行 `(cd ".run/$CLIMB_INSTANCE" && .run/venv/bin/python -B -m unittest -v assistant.test_runtime.Protocol.test_bounded_retry_and_result_limit)`。此测试使用内存 MockTransport，不依赖模型或真实网络。
+
 也可用 `export CHROMIUM_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"` 指定本机浏览器。定点验证会检查普通订单恢复、关闭标签后重新登录、独立消息与商品页、前台核销及总账。报告取自当前命令打印的运行号。步骤状态与失败退出码均应保留。
 
 ## 4. 完整验收和独立实验

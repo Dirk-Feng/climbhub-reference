@@ -1,0 +1,40 @@
+{
+  "runId": "20261227T145938Z-09dda25119f3",
+  "steps": [
+    {
+      "path": "/api/merchant/1/products",
+      "status": 200,
+      "instance": "32744",
+      "trace": "86945caf-8955-4500-86fa-97a9ac6e052c"
+    },
+    {
+      "storage": "QuotaExceededError",
+      "payments": 0
+    },
+    {
+      "path": "/api/merchant/1/products",
+      "status": 200,
+      "instance": "32740",
+      "trace": "96ab5353-f00b-4a47-9c54-25106f7df2ee"
+    },
+    {
+      "path": "/api/merchant/1/products",
+      "status": 409,
+      "instance": "32744",
+      "trace": "fdb6399b-ca95-4595-8517-3f43617c7f90"
+    },
+    {
+      "path": "/api/pay",
+      "status": 409,
+      "instance": "32744",
+      "trace": "7e025746-cb94-4010-aede-844134123ae8"
+    },
+    {
+      "path": "/api/merchant/1/products",
+      "status": 200,
+      "instance": "32740",
+      "trace": "05919adb-c266-4f2c-9e9b-99e1fa2f4ba0"
+    }
+  ],
+  "sold": 0
+}

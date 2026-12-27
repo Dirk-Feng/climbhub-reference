@@ -1,0 +1,24 @@
+{
+  "crossStore": {
+    "visit": "22",
+    "shop": "10",
+    "card": "45",
+    "other": "9",
+    "logs": [
+      {
+        "traceId": "e5e63689-2f53-42f5-a87a-3646127735ba",
+        "route": "/api/merchant/{shop}/reverse",
+        "status": 200,
+        "instance": "32740",
+        "ms": 201.708395
+      },
+      {
+        "traceId": "35b0408e-3d23-48f3-bb0c-5c802459eb2c",
+        "route": "/api/merchant/{shop}/verify",
+        "status": 200,
+        "instance": "32744",
+        "ms": 162.752632
+      }
+    ]
+  }
+}

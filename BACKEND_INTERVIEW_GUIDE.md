@@ -176,4 +176,12 @@ core9 的 SELECT DATABASE() 发生在正式竞争之前，旧流程把容器 CLI
 
 在 [desk.py](tests/desk.py) 的 observer、hold_card、await_writers 和 [CommerceRedeem.decide](src/main/java/hub/CommerceRedeem.java) 的 lockCard 处分开调试。运行定点命令，先读 13 个检查点，再检查三次 lost 的原节点、恢复节点和 visit。追问同卡两会话的 SELECT 为何能看到旧状态，等待时取消先抢到锁会怎样，以及观察账号的最小授权。练习查证连接断开后事务回滚，别把清理日志当作业务结论。
 
+## 25 · 余额和流水总数都正确，为什么还是撤错了
+
+[这轮原始复核](evidence/v1.1.2/logs/visit-final.log) 中，卡 6 同时有流水 5 和 6。刷新时旧行暂存，脚本取会员与卡匹配的第一行，再等整行出现 #6。卡号已经满足这个条件，旧按钮会撤销流水 5。剩余次数仍为 2，4 笔到店、3 笔有效和 1 笔撤销都正确。仅凭聚合数值无法验证用户意图。
+
+增加 sleep 只能改变窗口。现在 [visitRow](web/browser-lab.mjs) 同时匹配第一列的流水号和会员卡单元格。[真实驱动](web/desk.e2e.mjs) 再核对确认框、原号查回的结果和数据库。多了对表格结构的依赖，修改列时也要维护定位器。断点选 Desk.vue 的 reverse、CommerceRedeem 的 receipt 与测试的 loseResponse。先在 web 下运行 `node --test desk-visit.test.mjs`，再运行独立实例的定点命令。尝试在表格中插入 60 或一张卡号同为 6 的旧行，证明错误行不会被操作。
+
+面试可追问，若两次消费涉及不同门店、评价资格或激活日期，撤错流水后只校正余额还会损坏哪些事实。进一步设计一条按 visit_id、request_id、shop_id 比对的断言，说明为什么这些标识符不能相互替代。
+
 **如何使用这些材料。** 代码、测试和记录由 AI 在独立参考环境完成。以上是复现任务和讨论线索。面试时区分阅读、独立重跑、亲自修改与实际生产经历。只有自己做过的步骤才适合用第一人称陈述。

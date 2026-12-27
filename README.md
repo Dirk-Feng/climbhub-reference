@@ -4,6 +4,8 @@
 
 **当前 V1.1.2** · [中文交付与未通过项](V1_1_2_DELIVERY.md) · [工程审查](V1_1_2_ENGINEERING_REVIEW.md) · [Mac M5 16 GB 本地指南](MAC_M5_REPRODUCTION.md) · [独立证据](evidence/v1.1.2) · [V2.1 合流方案](V2.1_INTEGRATION_PLAN.md) · [后端面试练习](BACKEND_INTERVIEW_GUIDE.md)
 
+整轮验收退出 1，36 项通过、4 项失败、1 项阻塞。前台撤销定位已修复并通过 13 步定点复测，整轮状态保留。详见[稳定性复核](STABILITY_REPORT.md)和[逐项状态](evidence/v1.1.2/core/report.json)。
+
 **历史 V1.1.1 稳定性专项** · [中文交付](V1_1_1_DELIVERY.md) · [Mac M3 复现](MAC_M3_REPRODUCTION.md) · [验收结论](STABILITY_REPORT.md) · [性能分析](PERFORMANCE_ENGINEERING.md) · [网关对照](GATEWAY_EXPERIMENT.md) · [热点交易](HOTSPOT_ENGINEERING.md) · [助手通信](ASSISTANT_STABILITY.md) · [原始记录与复算](evidence/v1.1.1)
 
 **V1.1 后端专题** · [交付与合流](V1_1_DELIVERY.md) · [实测记录](V1_1_ACCEPTANCE.md) · [部署与事务](BACKEND_ARCHITECTURE.md) · [数据库](DATABASE_OPTIMIZATION.md) · [缓存](REDIS_DESIGN.md) · [消息与日报](KAFKA_RELIABILITY.md) · [观测](OBSERVABILITY.md) · [容量](CAPACITY_REPORT.md) · [面试与技术栈](BACKEND_INTERVIEW_GUIDE.md)

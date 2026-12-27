@@ -1,0 +1,22 @@
+Sun Dec 27 15:39:07 UTC 2026
+f9168dd06b661637caa9efa8240201f1478813f4
+ M PERFORMANCE_ENGINEERING.md
+ M STABILITY_REPORT.md
+ M evidence/v1.1.2/inspect_runs.py
+?? evidence/v1.1.2/README.md
+?? evidence/v1.1.2/core/
+?? evidence/v1.1.2/host-full.jsonl
+?? evidence/v1.1.2/logs/core.log
+CLIMB_INSTANCE=finish112 CLIMB_PORT_BASE=32740 CAPTURE=0 python3 .run/work112/visit-detail.py
+visit=6 card 6 remaining active visits distinct 2 3 4 4
+visit card member shop decisionVisit reversed matchingReason
+5	6	1	1	5	1	1
+6	6	1	1	6	0	0
+GET original 5 32740 200 REVERSED 2 True
+GET original 5 32744 200 REVERSED 2 True
+GET original 6 32740 200 SUCCEEDED 2 True
+GET original 6 32744 200 SUCCEEDED 2 True
+visit=6 card 6 remaining active visits distinct 2 3 4 4
+PASS read-only evidence of wrong visit selected, browser still failed
+Sun Dec 27 15:39:16 UTC 2026
+exit=0
