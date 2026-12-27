@@ -3,6 +3,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 import json
+import os
 from pathlib import Path
 import secrets
 import subprocess
@@ -13,7 +14,7 @@ from common import api, db, login
 from market_lab import Lab, burst, claim, buy_path, check, digest, key, reconcile, request
 
 ROOT = Path(__file__).resolve().parents[1]
-CHECKPOINT = ROOT / '.run' / 'market-check.json'
+CHECKPOINT = Path(os.getenv('CH_ACCEPTANCE_DIR', ROOT / '.run')) / 'market-check.json'
 
 
 def expect(c, response, token, req=None, status=409):

@@ -4,19 +4,20 @@ import {existsSync} from 'node:fs'
 import {mkdir,writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
+import {evidenceDir,runId,webOrigin} from './browser-lab.mjs'
 
-const url='http://127.0.0.1:'+(process.env.CH_WEB_PORT==='18752'?'18752':'18742')
+const url=webOrigin()
 const clock=await fetch(url+'/api/public/clock').then(r=>r.json())
 assert.ok(clock.fixed && clock.now.startsWith('2026-06-10T10:00'),'Use a clean reference demo with the fixed clock')
 const capture=process.env.CAPTURE==='1'
-const dir='../evidence/screens'
+const dir=evidenceDir('screens')
 if(capture) await mkdir(dir,{recursive:true})
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||(['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync))})
 const errors=[],steps=[],screens=[]
 const stamp=randomUUID().slice(0,8)
 const reason='平衡区换线复测 '+stamp
 const traces=[],requests=[]
-const result={traces,requests,browser:'Chromium '+browser.version(),clock:clock.now,mode:'offline',steps,screens}
+const result={runId,traces,requests,browser:'Chromium '+browser.version(),clock:clock.now,mode:'offline',steps,screens}
 function pass(step){steps.push(step);console.log('✓',step)}
 async function open(path, mobile=false) {
   const page=await browser.newPage({locale:'zh-CN',viewport:mobile?{width:390,height:844}:{width:1366,height:860}})
@@ -103,9 +104,10 @@ async function ask(p,action,shop) {
   assert.ok(events.some(e=>e.type==='progress'))
   assert.equal(events.at(-1).type,'result')
   const answer=events.at(-1).data
-  const {strategy,id,rounds,calls,at,until}=answer.trace
-  traces.push({id,strategy,rounds,tools:calls.map(c=>c.name),shopId:answer.shopId,at,until,progress:events.length-1})
+  const {strategy,id,rounds,calls,at,until,status}=answer.trace
+  traces.push({id,status,strategy,rounds,tools:calls.map(c=>c.name),shopId:answer.shopId,at,until,progress:events.length-1})
   assert.equal(answer.mode,'offline')
+  assert.equal(status,shop===null?'clarify':'ok','找馆助手业务状态 '+status+' · '+id)
   assert.equal(answer.shopId,shop,answer.answer+' · '+JSON.stringify(answer.trace.calls))
   await p.locator('.answer').last().filter({hasText:shop===1?'云栖馆':shop===2?'江湾馆':'出发'}).waitFor()
   return answer
@@ -294,7 +296,6 @@ async function journey(){
   await button(m,'退出')
   await newBusiness(c,m,p)
   assert.deepEqual(errors,[])
-  if(capture)await writeFile(dir+'/browser.json',JSON.stringify(result,null,2)+'\n')
 }
 async function newBusiness(c,m,p){
   await nav(p,'经营主体')
@@ -620,4 +621,14 @@ async function newBusiness(c,m,p){
   await publish(useAt,false)
   pass('平台核对交易和双事件消费，查看统计和异常，隐藏与恢复新商品及活动，消费者刷新可见性一致，逐店下架')
 }
-try {await journey()} finally {await browser.close()}
+let passed=false
+try {
+  await journey()
+  passed=true
+} finally {
+  await browser.close()
+  if(capture){
+    const file=passed?'browser.json':'browser-failed.json'
+    await writeFile(dir+'/'+file,JSON.stringify({...result,passed},null,2)+'\n',{flag:'wx'})
+  }
+}

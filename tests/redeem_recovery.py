@@ -2,6 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from http.client import HTTPConnection
+from pathlib import Path
 import json
 import os
 import sys
@@ -149,6 +150,6 @@ if __name__ == '__main__':
             exercise(lab, evidence, cur)
     finally:
         if os.getenv('CAPTURE') == '1':
-            folder = ROOT / 'evidence/performance'
+            folder = Path(os.getenv('CH_ACCEPTANCE_DIR', ROOT)) / 'evidence/performance'
             folder.mkdir(exist_ok=True, parents=True)
             (folder / 'redeem-recovery.json').write_text(json.dumps(evidence, indent=2) + '\n')

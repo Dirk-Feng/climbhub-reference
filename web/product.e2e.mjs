@@ -1,19 +1,18 @@
-// Read-only follow-up to e2e.mjs on the isolated demo. No purchase or redemption.
+// Independent checks on the isolated demo. The platform case prepares its own order.
 import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {chromium} from 'playwright'
+import {evidenceDir,preparedOrder,runCases,runId,webOrigin} from './browser-lab.mjs'
 
-const port=process.env.CH_WEB_PORT
-const url='http://127.0.0.1:'+(['18752','18753'].includes(port)?port:'18742')
+const url=webOrigin()
 const clock=await fetch(url+'/api/public/clock').then(r=>r.json())
 assert.ok(clock.fixed && clock.now.startsWith('2026-06-10T10:00'))
-assert.equal((await fetch('http://127.0.0.1:18741/health').then(r=>r.json())).mode,'offline')
-const dir='../evidence/round3/screens', capture=process.env.CAPTURE==='1'
+const dir=evidenceDir('round3','screens'), capture=process.env.CAPTURE==='1'
 if(capture)await mkdir(dir,{recursive:true})
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||
   ['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync)})
-const checks={browser:'Chromium '+browser.version(),mode:'offline',screens:[],chat:[]}
+const checks={runId,passed:false,cases:{},browser:'Chromium '+browser.version(),mode:'offline',screens:[],chat:[]}
 const errors=[]
 const mobile={width:390,height:844},desktop={width:1440,height:960}
 const click=(p,name)=>p.getByRole('button',{name,exact:true}).click()
@@ -89,6 +88,7 @@ async function discovery(){
   await p.close()
 }
 async function guide(){
+  assert.equal((await fetch('http://127.0.0.1:18741/health').then(r=>r.json())).mode,'offline')
   const p=await open('/#chat',mobile)
   await click(p,'登录后可授权查询本人次卡')
   await p.getByText(/user1/).click()
@@ -175,6 +175,7 @@ async function merchant(){
   await p.close()
 }
 async function platform(){
+  const fixture=checks.fixture=await preparedOrder()
   const p=await open('/platform/')
   await sign(p,'platform')
   await p.locator('a[href="#shops/org/1"]').click()
@@ -189,8 +190,9 @@ async function platform(){
     nav(p,'模拟交易')
   ])
   const {items}=await response.json()
-  const order=items.find(o=>o.id!==1)
-  assert.ok(order,'请先运行原有 npm run e2e，保留一笔新订单用于核对双事件')
+  const order=items.find(o=>o.id===fixture.orderId)
+  assert.ok(order,'平台订单页没有本用例刚创建的普通订单')
+  assert.equal(order.cardId,fixture.cardId)
   const path='#operations/order/'+order.id
   const [events]=await Promise.all([
     p.waitForResponse(r=>r.url().includes('/api/platform/events?orderId='+order.id)),
@@ -223,11 +225,29 @@ async function platform(){
   await p.locator('.auth').waitFor()
   await p.close()
 }
+function isolated(action){
+  return async()=>{
+    const start=errors.length
+    try{
+      await action()
+    }finally{
+      // A timed-out guide page must not keep issuing requests during the platform case.
+      await Promise.all(browser.contexts().map(context=>context.close()))
+    }
+    assert.deepEqual(errors.slice(start),[])
+  }
+}
 try {
-  await discovery()
-  await guide()
-  await merchant()
-  await platform()
+  await runCases({
+    discovery:isolated(discovery),guide:isolated(guide),
+    merchant:isolated(merchant),platform:isolated(platform)
+  },checks.cases)
   assert.deepEqual(errors,[])
-  if(capture)await writeFile(dir+'/checks.json',JSON.stringify(checks,null,2)+'\n')
-} finally {await browser.close()}
+  checks.passed=true
+} finally {
+  await browser.close()
+  if(capture){
+    const file=checks.passed?'checks.json':'checks-failed.json'
+    await writeFile(dir+'/'+file,JSON.stringify(checks,null,2)+'\n')
+  }
+}

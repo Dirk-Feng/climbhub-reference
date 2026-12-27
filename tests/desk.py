@@ -2,18 +2,21 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, contextmanager
+from functools import partial
 import json
 import os
 from pathlib import Path
 import secrets
 from select import select
 import subprocess
+import sys
 import time
 
-from common import api, db, login, mysql_container
+from common import api, db as run_sql, login
 from market_lab import digest, key, request
 
 ROOT = Path(__file__).resolve().parents[1]
+db = partial(run_sql, timeout=20)
 
 
 def buy(token):
@@ -57,52 +60,128 @@ def balance(card, query=db):
     return list(map(int, row.split()))
 
 
+def cleanup(action, *args):
+    """An unwinding test keeps its original error, including when cleanup also fails."""
+    original = sys.exception()
+    try:
+        action(*args)
+    except Exception as error:
+        if original is None:
+            raise
+        original.add_note(f'清理失败 {getattr(action, "__name__", "resource")} {type(error).__name__}')
+
+
+@contextmanager
+def connection(user, password):
+    import pymysql
+    # The disposable local container generates its own certificate. TLS also supports
+    # MySQL 8 caching_sha2_password on a newly provisioned account without an RSA plugin.
+    conn = pymysql.connect(host='127.0.0.1', port=18743, database='climbhub_reference',
+                           user=user, password=password, autocommit=True,
+                           ssl={'check_hostname': False}, connect_timeout=8, read_timeout=5, write_timeout=5)
+    try:
+        with conn.cursor() as cur:
+            cur.execute('SELECT DATABASE(), @@autocommit')
+            assert cur.fetchone() == ('climbhub_reference', 1)
+        yield conn
+    finally:
+        cleanup(conn.close)
+
+
 @contextmanager
 def hold_card(card):
-    # Hold only the disposable test card. The browser can still read committed
-    # state while two HTTP requests queue for the same InnoDB balance row.
-    config = ROOT/'compose.yaml'
-    with subprocess.Popen(['docker', 'compose', '-p', 'climbhub-reference', '-f', str(config),
-                           'exec', '-T', 'db', 'sh', '-c',
-                           'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot --unbuffered -NB climbhub_reference'],
-                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as conn:
-        conn.stdin.write(f'START TRANSACTION; SELECT id FROM cards WHERE id={card} FOR UPDATE;\n')
-        conn.stdin.flush()
+    # This connection is deliberately separate from the observer's autocommit reads.
+    with connection('reference_app', 'ref-local-only') as conn, conn.cursor() as cur:
+        conn.begin()
         try:
-            assert conn.stdout.readline().strip() == str(card)
+            cur.execute('SELECT id FROM cards WHERE id=%s FOR UPDATE NOWAIT', (card,))
+            assert cur.fetchone() == (card,)
             yield
         finally:
-            conn.communicate('ROLLBACK;\n', timeout=10)
+            cleanup(conn.rollback)
 
 
 @contextmanager
 def observer():
-    """Keep one auto-commit reader outside the transaction that holds the disposable card."""
-    # docker exec per poll used to consume much of the real eight-second InnoDB wait budget.
-    with subprocess.Popen(['docker', 'exec', '-i', mysql_container(), 'sh', '-c',
-                           'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot --unbuffered -NB climbhub_reference'],
-                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as conn:
-        def single_row(sql):
-            if not sql.lstrip().upper().startswith('SELECT ') or ';' in sql:
-                raise ValueError('expected a single observer query')
-            conn.stdin.write(sql.strip()+';\n')
-            conn.stdin.flush()
-            if not select([conn.stdout], [], [], 8)[0]:
-                raise TimeoutError('lock observer stalled')
-            line=conn.stdout.readline()
-            if not line:
-                raise RuntimeError('lock observer closed')
-            return line.strip()
-        try:
-            assert single_row('SELECT DATABASE()') == 'climbhub_reference'
+    """Provision a short-lived reader before holding a lock. No CLI in the polling loop."""
+    user, password = 'desk_obs_'+key()[:16], secrets.token_urlsafe(24)
+    account = f"'{user}'@'%'"
+    started = time.monotonic()
+    try:
+        db(f"""
+            CREATE USER {account} IDENTIFIED BY '{password}' REQUIRE SSL WITH MAX_USER_CONNECTIONS 1;
+            GRANT SELECT ON performance_schema.data_locks TO {account};
+            GRANT SELECT ON climbhub_reference.cards TO {account};
+            GRANT SELECT ON climbhub_reference.visits TO {account};
+            GRANT SELECT ON climbhub_reference.reversals TO {account};
+        """)
+        provisioned = time.monotonic()
+        with connection(user, password) as conn, conn.cursor() as cur:
+            def single_row(sql):
+                if not sql.lstrip().upper().startswith('SELECT ') or ';' in sql:
+                    raise ValueError('expected a single observer query')
+                cur.execute(sql)
+                if cur.rowcount != 1:
+                    raise AssertionError(f'expected one observer row, got {cur.rowcount}')
+                return ' '.join(map(str, cur.fetchone()))
+
+            single_row('SELECT COUNT(*) FROM performance_schema.data_locks')
+            print('desk observer ready', dict(provisionMs=round(1000*(provisioned-started)),
+                    connectAndCheckMs=round(1000*(time.monotonic()-provisioned))), flush=True)
             yield single_row
-        finally:
-            conn.stdin.close()
+    finally:
+        cleanup(db, f"DROP USER IF EXISTS {account}")
+
+
+def stop_browser(child):
+    try:
+        child.stdin.close()
+        try:
+            code = child.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            child.terminate()
             try:
-                conn.wait(timeout=5)
+                child.wait(timeout=3)
             except subprocess.TimeoutExpired:
-                conn.terminate()
-                raise
+                child.kill()
+                child.wait(timeout=3)
+            raise
+        if code:
+            raise RuntimeError(f'desk browser exited {code}')
+    finally:
+        child.stdout.close()
+
+
+@contextmanager
+def browser(result):
+    child = subprocess.Popen(['node', 'desk.e2e.mjs', json.dumps(result)], cwd=ROOT/'web',
+                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0)
+    try:
+        yield child
+    finally:
+        cleanup(stop_browser, child)
+
+
+def checkpoints(child):
+    # The browser must wait for an acknowledgement between lines. A partial line
+    # must not bypass the deadline by blocking in a text wrapper's readline().
+    buffer = bytearray()
+    deadline = time.monotonic()+90
+    while True:
+        if not select([child.stdout], [], [], max(0, deadline-time.monotonic()))[0]:
+            raise TimeoutError('desk browser checkpoint stalled')
+        chunk = os.read(child.stdout.fileno(), 4096)
+        if not chunk:
+            if buffer:
+                raise RuntimeError('desk browser checkpoint truncated')
+            return
+        buffer.extend(chunk)
+        if len(buffer)>4096:
+            raise ValueError('desk browser checkpoint too large')
+        if buffer.endswith(b'\n'):
+            yield json.loads(buffer)
+            buffer.clear()
+            deadline = time.monotonic()+90
 
 
 def await_writers(card, count, query):
@@ -114,10 +193,11 @@ def await_writers(card, count, query):
             WHERE l.OBJECT_SCHEMA='climbhub_reference' AND l.OBJECT_NAME='cards'
               AND l.INDEX_NAME='PRIMARY' AND l.LOCK_STATUS='WAITING' AND l.LOCK_DATA='{card}'
         """)
+        remaining = deadline-time.monotonic()
+        assert remaining > 0, ('waiting writers', count, waiting)
         if int(waiting) == count:
             return
-        assert time.monotonic() < deadline, ('waiting writers', count, waiting)
-        time.sleep(.1)
+        time.sleep(min(.1, remaining))
 
 
 def cancel_in_flight(owner):
@@ -191,65 +271,72 @@ def main():
         api(members + '&by=OTHER', token=owner, status=400)
         assert not api(f'/merchant/4/members?q={card}&by=CARD', token=login('shop4'))
 
-    result = dict(card=card, member=target['memberId'], otherCard=other['id'], otherMember=other['memberId'],
+    result = dict(runId=os.getenv('CH_RUN_ID'), card=card, member=target['memberId'], otherCard=other['id'], otherMember=other['memberId'],
                   baseline=baseline)
     if not baseline:
         extra = api('/pay', dict(productId=1, price=88, requestId=key(), revision=1), login('user1'))['card']
         result['extraCard'] = extra['id']
     # Check MySQL at each stop before Playwright proceeds to another action.
     snapshots = []
-    with observer() as query, ExitStack() as locks, subprocess.Popen(['node', 'desk.e2e.mjs', json.dumps(result)], cwd=ROOT/'web', text=True,
-                          stdin=subprocess.PIPE, stdout=subprocess.PIPE) as child:
-        try:
-            for line in child.stdout:
-                checkpoint = json.loads(line)
-                if checkpoint.get('phase') == 'hold':
-                    locks.enter_context(hold_card(card))
-                if checkpoint.get('phase') == 'release':
-                    await_writers(card, 2, query)
-                actual = balance(card, query)
-                assert actual == checkpoint['expected'], (actual, checkpoint)
-                assert balance(other['id'], query) == [5, 0, 0, 0]
-                if not baseline:
-                    rid = checkpoint['request']
-                    path = f'/merchant/1/verify/{rid}'
-                    assert request(18744, path, owner)[1] == (404 if checkpoint['missing'] else 200)
-                    api(path, token=shop, status=404)
-                    api(f'/merchant/2/verify/{rid}', token=owner, status=404)
-                if checkpoint.get('phase') in ('rejected','cancelled'):
-                    expected = checkpoint['phase'].upper()
-                    receipt = api(path, token=owner)
-                    assert receipt['status'] == expected and receipt['visit'] is None
-                    cid = extra['id']
-                    assert balance(cid) == [0,1,1,1]
-                    body = dict(cardId=cid, memberId=extra['memberId'], orderId=extra['orderId'], requestId=rid)
-                    for change in (dict(cardId=card, orderId=target['orderId']), dict(memberId=other['memberId']),
-                                   dict(orderId=target['orderId'])):
-                        for suffix in ('','/cancel'):
-                            api('/merchant/1/verify'+suffix, body | change, owner, 409)
-                    if expected == 'CANCELLED':
-                        assert api('/merchant/1/verify/cancel', body, owner)['replay']
-                        assert api('/merchant/1/verify', body, owner, 409)['status'] == expected
-                        visit = int(db(f'SELECT id FROM visits WHERE card_id={cid} AND shop_id=2'))
-                        api('/merchant/2/reverse', dict(visitId=visit, reason='跨店冲突演示'), owner)
-                        assert api('/merchant/1/verify', body, owner, 409)['status'] == expected
-                        assert db(f"SELECT COUNT(*) FROM audit WHERE action='VERIFY_CANCEL' AND detail LIKE '%request={rid}%'") == '1'
-                        assert balance(cid) == [1,0,1,1]
-                        assert db(f"SELECT activated_at IS NULL FROM cards WHERE id={cid}") == '1'
-                if checkpoint.get('phase') == 'release':
-                    locks.close()
-                snapshots.append({'step': checkpoint['step'], 'balance': actual})
-                print('PASS', checkpoint['step'], actual)
-                child.stdin.write('ok\n')
-                child.stdin.flush()
-        finally:
-            child.stdin.close()
-        assert child.wait(timeout=20) == 0
+    with observer() as query, browser(result) as child, ThreadPoolExecutor(3) as reads, ExitStack() as locks:
+        for checkpoint in checkpoints(child):
+            if checkpoint.get('phase') == 'release':
+                await_writers(card, 2, query)
+            actual = balance(card, query)
+            assert actual == checkpoint['expected'], (actual, checkpoint)
+            assert balance(other['id'], query) == [5, 0, 0, 0]
+            if not baseline:
+                rid = checkpoint['request']
+                path = f'/merchant/1/verify/{rid}'
+                # Check authorization concurrently so independent lookups do not
+                # consume the application's real eight-second row-lock wait in series.
+                lookup = reads.submit(request, 18744, path, owner)
+                wrong_user = reads.submit(api, path, token=shop, status=404)
+                wrong_shop = reads.submit(api, f'/merchant/2/verify/{rid}', token=owner, status=404)
+                instance, code, receipt = lookup.result()
+                assert instance == 18744 and code == (404 if checkpoint['missing'] else 200)
+                wrong_user.result()
+                wrong_shop.result()
+                if lost := checkpoint.get('lost'):
+                    if instance == lost['instance']:
+                        instance, code, receipt = request(18740, path, owner)
+                    assert instance in (18740, 18744) and instance != lost['instance']
+                    assert code == 200 and receipt['replay'] and receipt['visit']['id'] == lost['visit']
+                    lost['recoveredOn'] = instance
+            if checkpoint.get('phase') in ('rejected','cancelled'):
+                expected = checkpoint['phase'].upper()
+                receipt = api(path, token=owner)
+                assert receipt['status'] == expected and receipt['visit'] is None
+                cid = extra['id']
+                assert balance(cid) == [0,1,1,1]
+                body = dict(cardId=cid, memberId=extra['memberId'], orderId=extra['orderId'], requestId=rid)
+                for change in (dict(cardId=card, orderId=target['orderId']), dict(memberId=other['memberId']),
+                               dict(orderId=target['orderId'])):
+                    for suffix in ('','/cancel'):
+                        api('/merchant/1/verify'+suffix, body | change, owner, 409)
+                if expected == 'CANCELLED':
+                    assert api('/merchant/1/verify/cancel', body, owner)['replay']
+                    assert api('/merchant/1/verify', body, owner, 409)['status'] == expected
+                    visit = int(db(f'SELECT id FROM visits WHERE card_id={cid} AND shop_id=2'))
+                    api('/merchant/2/reverse', dict(visitId=visit, reason='跨店冲突演示'), owner)
+                    assert api('/merchant/1/verify', body, owner, 409)['status'] == expected
+                    assert db(f"SELECT COUNT(*) FROM audit WHERE action='VERIFY_CANCEL' AND detail LIKE '%request={rid}%'") == '1'
+                    assert balance(cid) == [1,0,1,1]
+                    assert db(f"SELECT activated_at IS NULL FROM cards WHERE id={cid}") == '1'
+            if checkpoint.get('phase') == 'release':
+                locks.close()
+            snapshots.append(dict(step=checkpoint['step'], balance=actual, lost=checkpoint.get('lost')))
+            print('PASS', checkpoint['step'], actual, flush=True)
+            if checkpoint.get('phase') == 'hold':
+                locks.enter_context(hold_card(card))
+            child.stdin.write(b'ok\n')
     assert len(snapshots) == (2 if baseline else 13)
     if not baseline:
+        # Three distinct committed browser responses were intentionally lost.
+        assert len({s['lost']['visit'] for s in snapshots if s['lost']}) == 3
         cancel_in_flight(owner)
     if os.getenv('CAPTURE') == '1':
-        folder = ROOT/'evidence/round3/desk'
+        folder = Path(os.getenv('CH_ACCEPTANCE_DIR', ROOT))/'evidence/round3/desk'
         folder.mkdir(parents=True, exist_ok=True)
         result.update(columns=['remaining', 'active', 'visits', 'uniqueRequests'], checks=snapshots)
         name = 'before' if baseline else 'after'

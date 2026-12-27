@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
 import {createInterface} from 'node:readline'
 import {chromium} from 'playwright'
+import {evidenceDir,webOrigin} from './browser-lab.mjs'
 
 const {card,member,otherCard,otherMember,baseline,extraCard}=JSON.parse(process.argv[2])
 const replies=createInterface({input:process.stdin})[Symbol.asyncIterator]()
@@ -11,7 +12,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||
 const page=await browser.newPage({locale:'zh-CN',viewport:{width:1366,height:860}})
 page.setDefaultTimeout(12000)
 const issues=[], posts=[]
-const url='http://127.0.0.1:'+(process.env.CH_WEB_PORT==='18752'?'18752':'18742')
+const url=webOrigin()
 const verify='**/api/merchant/1/verify'
 page.on('pageerror',error=>issues.push(error.message))
 page.on('request',r=>{if(r.url().endsWith('/verify')&&r.method()==='POST')posts.push(r.postDataJSON())})
@@ -23,7 +24,8 @@ const modal=page.locator('dialog')
 const closed=()=>modal.waitFor({state:'detached'})
 const waitText=(scope,text)=>scope.getByText(text).first().waitFor()
 async function checkpoint(step,expected,missing=false,phase) {
-  console.log(JSON.stringify({step,expected,missing,phase,request:posts.at(-1).requestId}))
+  const request=posts.at(-1).requestId
+  console.log(JSON.stringify({step,expected,missing,phase,request,lost:lostByRequest.get(request)}))
   assert.equal((await replies.next()).value,'ok')
 }
 async function search(by='ANY',id=card){
@@ -38,6 +40,7 @@ async function search(by='ANY',id=card){
   await page.locator('.progress').waitFor({state:'hidden'})
   if(by==='CARD')await row(id).waitFor()
 }
+const lostByRequest=new Map()
 let lostVisit,inFlight
 async function loseResponse(commit=true){
   await page.route(verify,async route=>{
@@ -49,6 +52,11 @@ async function loseResponse(commit=true){
       const response=await route.fetch()
       assert.equal(response.status(),200)
       lostVisit=(await response.json()).visit
+      if(!baseline){
+        const instance=Number(response.headers()['x-instance'])
+        assert.ok([18740,18744].includes(instance))
+        lostByRequest.set(route.request().postDataJSON().requestId,{instance,visit:lostVisit.id})
+      }
     }
     await route.abort('failed')
   },{times:1})
@@ -60,7 +68,7 @@ async function loseResponse(commit=true){
 async function capture(name){
   if(process.env.CAPTURE!=='1')return
   await page.locator('.toast').evaluateAll(nodes=>nodes.forEach(node=>node.click()))
-  await page.screenshot({path:'../evidence/round3/desk/'+name+'.png',animations:'disabled'})
+  await page.screenshot({path:evidenceDir('round3','desk',name+'.png'),animations:'disabled'})
 }
 async function run(){
   await page.goto(url+'/merchant/')

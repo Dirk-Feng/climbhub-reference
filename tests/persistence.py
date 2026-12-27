@@ -1,6 +1,7 @@
 """Check committed business rows across a complete project stop/start, without exporting their contents."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import sys
 
@@ -31,7 +32,7 @@ def snapshot():
 if __name__ == "__main__":
     if not __debug__ or sys.argv[1:] not in (["before"], ["after"]):
         raise SystemExit("python3 tests/persistence.py before|after (assertions required)")
-    path = Path(__file__).resolve().parents[1] / ".run" / "persistence.json"
+    path = Path(os.getenv("CH_ACCEPTANCE_DIR", Path(__file__).resolve().parents[1] / ".run")) / "persistence.json"
     actual = snapshot()
     if sys.argv[1] == "before":
         path.write_text(json.dumps(actual, indent=2) + "\n")

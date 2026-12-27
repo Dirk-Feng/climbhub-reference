@@ -1,15 +1,14 @@
-// Run from the isolated demo after commerce.py. Only the product created here is edited.
+// Run from the isolated demo. Only the product created here is edited.
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
 import {existsSync} from 'node:fs'
 import {mkdir,writeFile} from 'node:fs/promises'
-import {resolve} from 'node:path'
+import {evidenceDir,runId,webOrigin} from './browser-lab.mjs'
 import {chromium} from 'playwright'
 
-assert.equal(process.env.CH_RUNTIME_ROOT,resolve('..'),'Use the isolated demo runner')
-const url='http://127.0.0.1:18742'
+const url=webOrigin()
 assert.deepEqual(await fetch(url+'/api/public/clock').then(r=>r.json()),{fixed:true,now:'2026-06-10T10:00:00'})
-const dir='../evidence/screens'
+const dir=evidenceDir('screens')
 const capture=process.env.CAPTURE==='1'
 if(capture)await mkdir(dir,{recursive:true})
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||
@@ -136,7 +135,7 @@ try{
   assert.equal(retired.enabled,false)
   assert.equal(retired.sold,0)
   assert.deepEqual(errors,[])
-  if(capture)await writeFile(dir+'/revision.json',JSON.stringify({steps,sold:retired.sold},null,2)+'\n')
+  if(capture)await writeFile(dir+'/revision.json',JSON.stringify({runId,steps,sold:retired.sold},null,2)+'\n')
   console.log('PASS unchanged price, stale merchant and shopper both receive 409, latest terms reloaded, zero sales')
 }finally{
   await browser.close()

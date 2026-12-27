@@ -14,14 +14,14 @@ if os.getenv('CH_RUNTIME_ROOT') != str(Path(__file__).resolve().parents[1]):
 def mysql_container():
     config = Path(__file__).resolve().parents[1] / 'compose.yaml'
     container = subprocess.check_output(['docker','compose','-p','climbhub-reference','-f',str(config),
-                                         'ps','-q','db'],text=True).strip()
+                                         'ps','-q','db'],text=True,timeout=20).strip()
     assert container and container.isalnum()
     return container
 
-def db(sql):
+def db(sql, *, timeout=None):
     return subprocess.run(['docker','exec','-i',mysql_container(),'sh','-c',
         'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot --default-character-set=utf8mb4 -NB climbhub_reference'],
-        input=sql, capture_output=True, text=True, check=True).stdout.strip()
+        input=sql, capture_output=True, text=True, check=True, timeout=timeout).stdout.strip()
 
 def api(path, data=None, token=None, status=200):
     headers={'Content-Type':'application/json'}

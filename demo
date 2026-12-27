@@ -106,7 +106,7 @@ def main():
         env = os.environ.copy()
         env.update(CLIMB_INSTANCE=INSTANCE, CLIMB_GUIDE_PORT=str(BASE+1),
                    CLIMBHUB_MODEL_MODE="offline", CH_RUNTIME_ROOT=str(ROOT))
-        for key in ("CH_WEB_PORT","JAVA_TOOL_OPTIONS","_JAVA_OPTIONS","JDK_JAVA_OPTIONS","SERVER_PORT"):
+        for key in ("CH_RUN_ID","CH_ACCEPTANCE_DIR","CH_WEB_PORT","JAVA_TOOL_OPTIONS","_JAVA_OPTIONS","JDK_JAVA_OPTIONS","SERVER_PORT"):
             env.pop(key,None)
         # Do not let workstation Spring overrides redirect local tests to other databases.
         env = {k:v for k,v in env.items() if not k.startswith(("SPRING_", "COMPOSE_", "CLIMBHUB_MODEL_KEY"))}

@@ -17,11 +17,22 @@ pipeline {
       }
     }
     stage('Build, unit tests, MySQL integration, browser and races') {
-      steps { sh 'CAPTURE=1 ./demo test --yes' }
+      steps {
+        sh 'mkdir -p .run/jenkins11/acceptance && : > .run/jenkins11/acceptance/latest'
+        sh 'CAPTURE=1 ./demo test --yes'
+      }
       post {
         always {
           junit allowEmptyResults: true, testResults: '.run/jenkins11/target/*-reports/TEST-*.xml'
-          archiveArtifacts allowEmptyArchive: true, artifacts: '.run/jenkins11/.run/*.json,.run/jenkins11/evidence/verification/*.json,.run/jenkins11/evidence/screens/browser.json'
+          script {
+            def base = '.run/jenkins11/acceptance'
+            if (fileExists("${base}/latest")) {
+              def current = readFile("${base}/latest").trim()
+              if (current && !(current ==~ /[0-9]{8}T[0-9]{6}Z-[a-f0-9]{12}/)) { error('验收编号格式错误') }
+              def folder = "${base}/${current}"
+              if (current) archiveArtifacts allowEmptyArchive: true, artifacts: "${folder}/*.json,${folder}/evidence/verification/*.json,${folder}/evidence/screens/browser.json"
+            }
+          }
         }
       }
     }

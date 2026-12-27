@@ -85,7 +85,9 @@ def healthy(name):
 
 def status():
     ok = True
-    for name in SERVICES:
+    mode = (RUN/'mode').read_text() if (RUN/'mode').exists() else 'up'
+    names = list(SERVICES) if mode=='up' else mode.split()[1:]
+    for name in names:
         alive = bool(owned(name)) and healthy(name)
         print(name, 'OK' if alive else f'未就绪，查看 .run/{name}.log')
         ok &= alive
@@ -94,6 +96,11 @@ def status():
         state=process.stdout.strip()
         print(service,state or '未运行')
         ok &= state=='healthy'
+    if mode!='up':
+        print('轻量模式',mode,'· MySQL 18743 · Redis 18745 · Kafka 18746')
+        if mode.startswith('dev'):
+            print('IDEA 后端未托管，需自行启停 · 18740', '响应正常' if healthy('backend') else '未响应')
+        return ok
     if ok:
         print('网关',GATEWAY,'· Java 18740/18744 · Agent 18741 · MySQL 18743 · Redis 18745 · Kafka 18746')
         print('北京时间', json.loads(get(18740, '/api/public/clock'))['now'],
@@ -147,11 +154,11 @@ def prepare_query(port, path):
         return json.loads(get(port,path,timeout=20))
 
 
-def start(name, *, retry_connection=True):
+def start(name, *, retry_connection=True, api=GATEWAY):
     cmd = SERVICES[name][2]
     log = RUN/(name+'.log')
     env = os.environ.copy()
-    env.update(CLIMB_DEMO_LOGIN='true',CLIMBHUB_JAVA_URL=GATEWAY+'/api/',CLIMBHUB_GATEWAY=GATEWAY,
+    env.update(CLIMB_DEMO_LOGIN='true',CLIMBHUB_JAVA_URL=api+'/api/',CLIMBHUB_GATEWAY=api,
                XDG_CONFIG_HOME=str(RUN/'config'),XDG_DATA_HOME=str(RUN/'data'))
     if name.startswith('backend'):
         # Local demo shares its CPU budget with a second JVM, Docker and the request driver.
@@ -211,15 +218,45 @@ def prepare_reads():
         prepare_query(18749,'/api/public/shops?page=1&size=5')
 
 
-def up():
-    doctor()
-    stop()
-    ensure_free()
-    run(*COMPOSE, 'up','-d','--wait')
-    run(sys.executable,'infra/caddy.py')
+def prepare_assistant():
     if not Path(PYTHON).exists():
         run(sys.executable,'-m','venv',str(RUN/'venv'))
     run(PYTHON,'-m','pip','install','--disable-pip-version-check','-q','-r','assistant/requirements.txt')
+
+
+def middleware(mode):
+    stop()
+    ensure_free()
+    (RUN/'mode').write_text(mode)
+    run(*COMPOSE, 'up','-d','--wait')
+
+
+def light(mode, guide):
+    # No Vite, reverse proxy or second JVM. All three data services stay real.
+    names=['backend'] if mode=='single' else []
+    if guide:
+        names.append('assistant')
+    middleware(' '.join([mode,*names]))
+    if mode=='single':
+        run('mvn','-B','-ntp','clean','package')
+        start('backend')
+    else:
+        path=ROOT/'src/main/resources/application.properties'
+        print('IDEA hub.Reference · Program arguments')
+        print('--spring.config.location="'+path.as_uri()+'" --demo.login=true --climb.guide.port=18741 --climb.lab=false',
+              '--CLIMB_INSTANCE='+os.environ['CLIMB_INSTANCE'])
+    if guide:
+        prepare_assistant()
+        start('assistant',api='http://127.0.0.1:18740')
+    if not status():
+        raise SystemExit(1)
+
+
+def up():
+    doctor()
+    middleware('up')
+    run(sys.executable,'infra/caddy.py')
+    prepare_assistant()
     run('mvn','-B','-ntp','clean','package')
     # Per-instance lockfile, platform and runtime fingerprint. Always rebuild the TypeScript bundle.
     deps=hashlib.sha256((WEB/'package-lock.json').read_bytes()+(WEB/'package.json').read_bytes()
@@ -244,24 +281,9 @@ def reset():
     up()
 
 
-class Checks:
-    """One attempt per suite. An independent later success cannot clear an earlier failure."""
-    def __init__(self):
-        self.failed=[]
-
-    def check(self,*args,cwd=ROOT):
-        try:
-            run(*args,cwd=cwd)
-            return True
-        except sp.CalledProcessError as exc:
-            name=' '.join(args[1:])
-            self.failed.append(name)
-            print('FAIL',name,'exit',exc.returncode,flush=True)
-            return False
-
-    def finish(self):
-        if self.failed:
-            raise SystemExit('未通过的验收步骤 ' + ' | '.join(self.failed))
+def new_checks(command=None, capture=False):
+    from infra.acceptance import Checks as Suite, new_run
+    return Suite(run, ROOT, command, new_run(ROOT, command) if command else None, capture)
 
 
 def require_offline_ready():
@@ -281,44 +303,66 @@ def require_offline_ready():
 
 
 def verify_offline(checks):
-    require_offline_ready()
-    if not __debug__ or os.getenv('PYTHONOPTIMIZE'):
-        raise SystemExit('请启用 Python 断言')
-    checks.check(PYTHON,'-m','unittest','discover','-s','assistant','-v')
-    checks.check(PYTHON,'-m','assistant','smoke')
-    checks.check(PYTHON,'evidence/agent/regression.py')
-    checks.check(PYTHON,'evidence/agent/evaluate.py','--output',str(RUN/'original.json'))
-    checks.check(PYTHON,'-m','evidence.agent.round3')
+    checks.check(PYTHON,'-m','unittest','discover','-s','assistant','-v',name='python')
+    if not checks.step('offline',require_offline_ready):
+        # Do not contact any model or an unverified stack. Leave every unstarted case visible.
+        return False
+    checks.check(PYTHON,'-m','assistant','smoke',name='smoke')
+    checks.check(PYTHON,'evidence/agent/regression.py',name='regression')
+    checks.check(PYTHON,'evidence/agent/evaluate.py','--output',str(checks.folder/'original.json'),name='original')
+    checks.check(PYTHON,'-m','evidence.agent.round3','--output',str(checks.folder/'round3.json'),name='round3')
     for probe in ('consent','context'):
-        try:
+        def collect():
             result=sp.check_output([PYTHON,'-m','evidence.agent.'+probe],text=True).strip()
             json.loads(result)
-        except (sp.CalledProcessError,json.JSONDecodeError) as exc:
-            checks.failed.append(probe)
-            print('FAIL',probe,type(exc).__name__,flush=True)
-            continue
-        (RUN/(probe+'.json')).write_text(result+'\n',encoding='utf-8')
-        print('PASS',probe,flush=True)
+            (checks.folder/(probe+'.json')).write_text(result+'\n',encoding='utf-8')
+            print('PASS',probe,flush=True)
+        checks.step(probe,collect)
+    return True
 
 
-def concurrency(checks,capture=False):
-    run(PYTHON,'-m','pip','install','-q','-r','experiments/requirements.txt')
-    checkpoint=checks.check(PYTHON,'tests/market.py')
-    if checkpoint and capture:
-        checks.check(sys.executable,'evidence/verification/observe.py')
-    checks.check(PYTHON,'tests/redeem_recovery.py')
+def browser_checks(checks):
+    checks.check(sys.executable,'tests/visibility.py',name='visibility')
+    checks.check('npm','run','e2e',cwd=WEB,name='browser')
+    for feature in ('product','events','payment'):
+        checks.check('node',feature+'.e2e.mjs',cwd=WEB,name=feature)
+    checks.check(PYTHON,'tests/desk.py',name='desk',needs=('driver-deps',))
+    for script in ('schedule','governance','commerce'):
+        checks.check(sys.executable,'tests/'+script+'.py',name=script)
+    checks.check('node','revision.e2e.mjs',cwd=WEB,name='revision')
+
+
+def rotate_logs(checks, stage):
+    # The JVM supervisor opens its log in write mode on each start.
+    for name in SERVICES:
+        source=RUN/(name+'.log')
+        if source.exists():
+            folder=checks.folder/stage
+            folder.mkdir(exist_ok=True)
+            shutil.copyfile(source,folder/source.name)
+
+
+def rolling(checks):
+    rotate_logs(checks,'before-rolling')
     for name in ('backend2','backend'):
         stop([name])
         start(name)
-    if checkpoint:
-        checks.check(PYTHON,'tests/market.py','--restart-check')
-    else:
-        print('原始市场回归失败，禁止复用上次数据的重启检查点',flush=True)
-    return checkpoint
 
 
-def restart_stack(checks,checkpoint):
-    run(sys.executable,'tests/persistence.py','before')
+def concurrency(checks, capture=False):
+    checks.check(PYTHON,'tests/purchase_recovery.py',name='purchase',needs=('driver-deps',))
+    checks.check(PYTHON,'tests/market.py',name='market')
+    if capture:
+        for kind, needs in [('metrics',()),('guide-trace',()),('purchase-trace',('browser',)),
+                            ('cross-store-trace',('market',))]:
+            checks.check(sys.executable,'evidence/verification/observe.py',kind,name=kind,needs=needs)
+    checks.check(PYTHON,'tests/redeem_recovery.py',name='redeem',needs=('driver-deps',))
+    checks.step('rolling',lambda: rolling(checks))
+    checks.check(PYTHON,'tests/market.py','--restart-check',name='market-rolling',needs=('market','rolling'))
+
+
+def restart_stack(checks):
+    rotate_logs(checks,'before-restart')
     stop()
     run(*COMPOSE,'stop')
     run(*COMPOSE,'up','-d','--wait')
@@ -327,40 +371,62 @@ def restart_stack(checks,checkpoint):
     prepare_reads()
     if not status():
         raise SystemExit('整栈重启未就绪')
-    checks.check(sys.executable,'tests/persistence.py','after')
-    if checkpoint:
-        checks.check(PYTHON,'tests/market.py','--restart-check')
-    checks.check(sys.executable,'tests/reconcile.py')
 
 
-def verify():
-    checks=Checks()
-    checks.check(sys.executable,'-m','unittest','discover','-s','tests','-p','test_http_sample.py')
-    checks.check(sys.executable,'-m','unittest','discover','-s','tests','-p','test_supervisor.py')
-    checks.check(sys.executable,'-m','unittest','discover','-s','experiments','-p','test_gateway.py')
-    checks.check('mvn','-B','-ntp','failsafe:integration-test','failsafe:verify')
-    verify_offline(checks)
-    checks.check(sys.executable,'tests/visibility.py')
-    checks.check('npm','run','e2e',cwd=WEB)
-    checks.check('node','product.e2e.mjs',cwd=WEB)
-    checks.check('node','events.e2e.mjs',cwd=WEB)
-    checks.check(sys.executable,'tests/desk.py')
-    for script in ('tests/schedule.py','tests/governance.py','tests/commerce.py'):
-        checks.check(sys.executable,script)
-    checks.check('node','revision.e2e.mjs',cwd=WEB)
-    checkpoint=concurrency(checks,capture=os.getenv('CAPTURE')=='1')
-    checks.check(sys.executable,'tests/reconcile.py')
-    restart_stack(checks,checkpoint)
+def verify(checks, cmd):
+    if cmd=='test':
+        for name, folder, pattern in [('http-tests','tests','test_http_sample.py'),
+                                      ('driver-tests','tests','test_supervisor.py'),
+                                      ('desk-tests','tests','test_desk.py'),
+                                      ('gateway-tests','experiments','test_gateway.py')]:
+            checks.check(sys.executable,'-m','unittest','discover','-s',folder,'-p',pattern,name=name)
+        checks.check('node','--test','browser-lab.test.mjs','payment-recovery.test.mjs',cwd=WEB,name='browser-tests')
+        checks.check('mvn','-B','-ntp','failsafe:integration-test','failsafe:verify',name='mysql-it')
+    if cmd!='concurrency' and not verify_offline(checks):
+        return
+    if cmd=='eval':
+        return
+    checks.check(PYTHON,'-m','pip','install','-q','-r','experiments/requirements.txt',name='driver-deps')
+    if cmd=='test':
+        browser_checks(checks)
+    concurrency(checks, capture=cmd=='test' and checks.report['capture'])
+    if cmd=='test':
+        checks.check(sys.executable,'tests/reconcile.py',name='ledger')
+        checks.check(sys.executable,'tests/persistence.py','before',name='snapshot')
+        checks.step('restart',lambda: restart_stack(checks))
+        checks.check(sys.executable,'tests/persistence.py','after',name='persistence',needs=('snapshot','restart'))
+        checks.check(PYTHON,'tests/market.py','--restart-check',name='market-restart',needs=('market','restart'))
+        checks.check(sys.executable,'tests/reconcile.py',name='final-ledger',needs=('restart',))
+
+
+def focused(checks):
+    # Exercise new fixtures without relying on the main journey or running a capacity test.
+    def ready():
+        if not (RUN/'mode').exists() or (RUN/'mode').read_text()!='up':
+            raise SystemExit('定点回归需要双节点 ./demo up 实例')
+        require_offline_ready()
+        clock=json.loads(get(18740,'/api/public/clock'))
+        if not clock['fixed'] or clock['now']!='2026-06-10T10:00:00':
+            raise SystemExit('定点回归需要固定演示时钟')
+    if checks.step('prepare',ready):
+        checks.check(PYTHON,'-m','pip','install','-q','-r','experiments/requirements.txt',name='driver-deps')
+        checks.check(PYTHON,'tests/purchase_recovery.py',name='purchase',needs=('driver-deps',))
+        for feature in ('payment','events','product'):
+            checks.check('node',feature+'.e2e.mjs',cwd=WEB,name=feature)
+        checks.check(PYTHON,'tests/desk.py',name='desk',needs=('driver-deps',))
+        checks.check(sys.executable,'tests/reconcile.py',name='ledger')
     checks.finish()
-    print('PASS · 端到端验收已完成。测试会留下业务记录，使用 ./demo reset --yes 恢复初始演示。')
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     rebuild={'reset','test','concurrency','perf','faults','eval','soak','gateway','levels','contention'}
-    parser.add_argument('command',choices=sorted(rebuild|{'up','down','doctor','status','logs','live'}))
-    parser.add_argument('--yes',action='store_true',help='确认清空本参考项目专用卷并重建虚构数据')
+    parser.add_argument('command',choices=sorted(rebuild|{'check','dev','single','up','down','doctor','status','logs','live'}))
+    parser.add_argument('--yes',action='store_true',help='确认执行写入测试，重建类命令将清空本参考项目专用卷')
+    parser.add_argument('--assistant', action='store_true',help='轻量模式额外启动离线助手')
     args=parser.parse_args()
+    if args.assistant and args.command not in ('dev','single'):
+        parser.error('--assistant 仅用于 dev 或 single')
     cmd=args.command
     if cmd=='doctor':
         doctor()
@@ -379,33 +445,42 @@ def main():
             raise SystemExit('请先 ./demo up')
         os.environ['CLIMBHUB_JAVA_URL']=GATEWAY+'/api/'
         run(PYTHON,'-m','assistant','live')
+    elif cmd in ('dev','single'):
+        os.environ['CLIMB_LAB']='false'
+        light(cmd,args.assistant)
     elif cmd=='up':
         os.environ['CLIMB_LAB']='false'
         up()
     elif cmd=='down':
         stop()
         run(*COMPOSE,'stop')
+    elif cmd=='check':
+        if not args.yes or not __debug__ or os.getenv('PYTHONOPTIMIZE'):
+            parser.error('定点回归会写入虚构订单并核销，请启用断言并加 --yes')
+        os.environ.update(CLIMB_TIME='2026-06-10T10:00',CLIMBHUB_JAVA_URL=GATEWAY+'/api/')
+        focused(new_checks(cmd,os.getenv('CAPTURE')=='1'))
     elif cmd in rebuild:
         if not args.yes:
             parser.error('此操作会清空 ClimbHub Reference 的 MySQL / Kafka 专用卷并重建虚构数据，请加 --yes')
         if not __debug__ or os.getenv('PYTHONOPTIMIZE'):
             parser.error('请启用 Python 断言')
-        doctor()
         os.environ['CLIMB_LAB']='true' if cmd in ('faults','perf','soak','levels','gateway','contention') else 'false'
         if cmd!='reset':
             os.environ.update(CLIMB_TIME='2026-06-10T10:00',CLIMBHUB_MODEL_MODE='offline',
                               CLIMBHUB_JAVA_URL=GATEWAY+'/api/',CLIMB_CACHE_ENABLED='true')
-        reset()
-        if cmd=='test':
-            verify()
-        elif cmd in ('eval','concurrency'):
-            checks=Checks()
-            if cmd=='eval':
-                verify_offline(checks)
-            else:
-                concurrency(checks)
+        if cmd in ('test','eval','concurrency'):
+            checks=new_checks(cmd,os.getenv('CAPTURE')=='1')
+            def prepare():
+                doctor()
+                reset()
+            if checks.step('prepare',prepare):
+                verify(checks,cmd)
             checks.finish()
-        elif cmd in ('perf','faults','soak','levels','gateway','contention'):
+            print('PASS ·',cmd,'验收已完成。测试会留下业务记录，使用 ./demo reset --yes 恢复初始演示。')
+            return
+        doctor()
+        reset()
+        if cmd in ('perf','faults','soak','levels','gateway','contention'):
             run(PYTHON,'-m','pip','install','-q','-r','experiments/requirements.txt')
             if cmd in ('soak','levels','contention','gateway'):
                 script='soak' if cmd=='levels' else cmd
