@@ -4,10 +4,23 @@ import argparse
 import json
 from pathlib import Path
 
-from .fixtures import DATA, read_cases
-from .judge import sourced
+from .fixtures import DATA, read_cases, wallet
+from .judge import payable, sourced
 from .report import aggregate, report
 from .runner import STRATEGIES, sha, trials
+
+
+def check_allocation(turn):
+    """Recheck a positive benefit judgement from the quoted sessions."""
+    result = turn["result"]
+    rows = (result.get("plan") or {}).get("sessions", [])
+    if sid := result.get("shopId"):
+        venue = next(c for c in result["candidates"] if c["id"] == sid)
+        at = turn["trace"]["at"]
+        until = turn["trace"]["until"]
+        rows = [dict(venue, shopId=sid, date=at[:10], start=at[11:], end=until[11:])]
+    if (not rows and turn["expected"] != "empty") or not payable(rows, wallet(turn["wallet"])):
+        raise ValueError("无法从记录的权益快照复现模拟抵扣")
 
 
 def check(directory):
@@ -44,6 +57,8 @@ def check(directory):
                 for turn in row["turns"]:
                     if manifest["mode"] == "offline" and turn.get("usage"):
                         raise ValueError("离线记录中出现 Token")
+                    if turn["metrics"].get("benefits"):
+                        check_allocation(turn)
                     for item in turn["result"].get("citations", []):
                         if not sourced(item):
                             raise ValueError(f"{item['id']} 在当前版本中不可定位")

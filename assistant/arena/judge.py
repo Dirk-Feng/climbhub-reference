@@ -52,6 +52,7 @@ def payable(rows, benefits):
     if not free:
         return True
     remaining = [c["remaining"] for c in benefits]
+    uses = [0] * len(benefits)  # A time card has no remaining count.
     expiry = [datetime.fromisoformat(c["expiresAt"]) for c in benefits]
     labels = {"TIME": "时间卡", "COUNT": "次卡", "SINGLE": "已有单次票"}
 
@@ -69,8 +70,9 @@ def payable(rows, benefits):
                 continue
             previous = expiry[i]
             before = remaining[i]
-            if card.get("activationDays") and before == card["remaining"]:
+            if card.get("activationDays") and not uses[i]:
                 expiry[i] = at + timedelta(days=card["activationDays"])
+            uses[i] += 1
             if before is not None:
                 remaining[i] -= 1
             compatible = (
@@ -81,6 +83,7 @@ def payable(rows, benefits):
             )
             if compatible and allocate(n + 1):
                 return True
+            uses[i] -= 1
             remaining[i], expiry[i] = before, previous
         return False
 

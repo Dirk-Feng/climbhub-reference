@@ -71,6 +71,11 @@ class JudgeTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(payable(both, wallet("boundary")))
         self.assertTrue(payable(both, wallet("month")))
         self.assertTrue(payable([visit(10, 1), visit(12, 1, 88)], wallet("boundary")))
+        # A second visit cannot slide a time pass's activation date forward.
+        fresh = [dict(wallet("month")[0], activationDays=2)]
+        days = [visit(day, 1) for day in (10, 11, 12)]
+        self.assertTrue(payable(days[:2], fresh))
+        self.assertFalse(payable(days, fresh))
 
     def test_underquoted(self):
         checks, errors = {}, []
