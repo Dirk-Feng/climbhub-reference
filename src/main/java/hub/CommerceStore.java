@@ -158,12 +158,16 @@ interface CommerceStore {
     record Visit(long id, long shopId, String shopName, long cardId, long memberId, String name,
                  LocalDateTime usedAt, boolean reversed, LocalDateTime reversedAt, String reason, boolean reviewed) {}
 
-    String VISITS = """
-        SELECT v.id,v.shop_id,s.name shop_name,v.card_id,o.member_id,o.name,v.used_at,
+    String VISIT_COLUMNS = """
+        v.id,v.shop_id,s.name shop_name,v.card_id,o.member_id,o.name,v.used_at,
                r.visit_id IS NOT NULL reversed,r.reversed_at,r.reason,w.visit_id IS NOT NULL reviewed
-        FROM visits v JOIN cards c ON c.id=v.card_id JOIN orders o ON o.id=c.order_id JOIN shops s ON s.id=v.shop_id
+        """;
+    String VISIT_JOINS = """
+        JOIN cards c ON c.id=v.card_id JOIN orders o ON o.id=c.order_id JOIN shops s ON s.id=v.shop_id
         LEFT JOIN reversals r ON r.visit_id=v.id LEFT JOIN reviews w ON w.visit_id=v.id
         """;
+
+    String VISITS = "SELECT " + VISIT_COLUMNS + " FROM visits v " + VISIT_JOINS;
 
     @Select("SELECT remaining FROM cards WHERE id=#{card}")
     Integer remaining(long card);
@@ -180,11 +184,18 @@ interface CommerceStore {
         """)
     long visitCount(long buyer);
 
-    @Select("<script>" + VISITS + """
-        WHERE v.member_id=#{member} AND o.member_id=v.member_id
-        <if test="reversedOnly">AND r.visit_id IS NOT NULL</if>
-        <if test="before != null">AND v.id &lt; #{before}</if>
-        ORDER BY v.id DESC LIMIT #{size}
+    // Page ids before fetching display rows. A hot member can own almost all visits
+    // immediately after an import. Do not let a global reversals scan drive this page.
+    @Select("<script>SELECT STRAIGHT_JOIN " + VISIT_COLUMNS + """
+        FROM (
+            SELECT x.id FROM visits x FORCE INDEX (ix_member_visit)
+            <if test="reversedOnly">STRAIGHT_JOIN reversals rx ON rx.visit_id=x.id</if>
+            WHERE x.member_id=#{member}
+            <if test="before != null">AND x.id &lt; #{before}</if>
+            ORDER BY x.id DESC LIMIT #{size}
+        ) page_ids JOIN visits v ON v.id=page_ids.id
+        """ + VISIT_JOINS + """
+        WHERE o.member_id=v.member_id ORDER BY v.id DESC
         </script>
         """)
     List<Visit> memberVisits(long member, boolean reversedOnly, Long before, int size);

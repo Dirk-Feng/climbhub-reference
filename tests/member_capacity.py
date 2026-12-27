@@ -86,6 +86,28 @@ def measure(path, token, samples):
     return result, json.loads(body)
 
 
+def plans(member, reversed_only):
+    # Mirror the two CommerceStore.memberVisits shapes, after the HTTP samples.
+    # Do not publish result rows. The control and candidate must return the same page.
+    columns = """v.id,v.shop_id,s.name shop_name,v.card_id,o.member_id,o.name,v.used_at,
+        r.visit_id IS NOT NULL reversed,r.reversed_at,r.reason,w.visit_id IS NOT NULL reviewed"""
+    joins = """JOIN cards c ON c.id=v.card_id JOIN orders o ON o.id=c.order_id JOIN shops s ON s.id=v.shop_id
+        LEFT JOIN reversals r ON r.visit_id=v.id LEFT JOIN reviews w ON w.visit_id=v.id"""
+    condition = "AND r.visit_id IS NOT NULL" if reversed_only else ""
+    prior = f"""SELECT {columns} FROM visits v {joins}
+        WHERE v.member_id={int(member)} AND o.member_id=v.member_id {condition} ORDER BY v.id DESC LIMIT 21"""
+    reversal = "STRAIGHT_JOIN reversals rx ON rx.visit_id=x.id" if reversed_only else ""
+    current = f"""SELECT STRAIGHT_JOIN {columns} FROM (
+        SELECT x.id FROM visits x FORCE INDEX (ix_member_visit) {reversal}
+        WHERE x.member_id={int(member)} ORDER BY x.id DESC LIMIT 21
+        ) page_ids JOIN visits v ON v.id=page_ids.id {joins}
+        WHERE o.member_id=v.member_id ORDER BY v.id DESC"""
+    first = db(prior)
+    assert len(first.splitlines()) == 21 and first == db(current)
+    return {name: dict(sql=sql, plan=db("EXPLAIN ANALYZE " + sql).replace("\\n", "\n"))
+            for name, sql in [('beforePageJoin',prior), ('afterPageJoin',current)]}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--variant', choices=['before','after'], required=True)
@@ -117,6 +139,7 @@ def main():
                     ids = [v['id'] for v in entries]
                     assert len(ids) == 40 and ids == sorted(set(ids), reverse=True)
                     assert name != 'reversals' or all(v['reversed'] for v in entries)
+            result['plans'] = dict(visits=plans(member,False), reversals=plans(member,True))
         report=json.dumps(result,ensure_ascii=False,indent=2)
         if args.output:
             with open(args.output,'w') as result_file:
