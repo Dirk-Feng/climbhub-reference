@@ -288,15 +288,16 @@ class Copilot:
                 f"部分时段只核对了距离最近的 {PAGE_LIMIT * PAGE_SIZE} 家，范围之外可能还有可行或更优选择。"
             )
         if self.task == "plan":
+            # "Other requirements" carries constraints forward. Only a lock on
+            # *sessions* or venues pins prior shop/wall pairs during re-solving.
+            pin = re.search(
+                r"(?:其他|其余|别的|剩下)(?:的|几|所有|各|两|一|其余|都|场次?|安排|日期|馆|岩馆|店|门店){0,6}(?:不要变|不变|不动|保留|照旧|别动)|(?:馆|墙区|门店)(?:都)?(?:不变|别动)",
+                self.turn.message,
+            )
             self.visits, self.cheapest, count = solve(
                 self.days,
                 m,
-                bool(
-                    re.search(
-                        "(?:其他|其余|别的|剩下).{0,6}(?:不变|不动|保留|照旧|别动)|不要变",
-                        self.turn.message,
-                    )
-                ),
+                fixed=bool(pin),
             )
             self.trace["allocations"] = count
         else:

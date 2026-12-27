@@ -1,0 +1,158 @@
+{
+  "clock": "2026-06-10T10:00",
+  "model": "offline",
+  "runs": [
+    {
+      "split": "dev",
+      "experiment": "B",
+      "variant": "dynamic",
+      "n": 69,
+      "turns": 103,
+      "passed": 69,
+      "finalOnly": 69,
+      "meanMs": 321.3,
+      "p50Ms": 122.92,
+      "p95Ms": 1566.9,
+      "issues": {},
+      "reportedUsageTurns": 0,
+      "fallbackTurns": 0,
+      "providerOnly": [
+        0,
+        0
+      ],
+      "usage": null,
+      "schemaBytes": 84583,
+      "messageBytes": 247986,
+      "knowledgeBytes": 58119,
+      "calls": 249,
+      "rounds": 160,
+      "duplicates": 0,
+      "providerCalls": 0,
+      "toolMs": 36802.63,
+      "httpReads": 394,
+      "contextBytes": 110933,
+      "hard": [
+        77,
+        77
+      ],
+      "followup": [
+        34,
+        34
+      ],
+      "clarification": [
+        5,
+        5
+      ],
+      "schedule": [
+        18,
+        18
+      ],
+      "fees": [
+        66,
+        66
+      ],
+      "benefits": [
+        14,
+        14
+      ],
+      "topic": [
+        23,
+        23
+      ],
+      "sourceChecks": [
+        125,
+        125
+      ],
+      "publicChecks": [
+        85,
+        85
+      ],
+      "factErrors": 0,
+      "businessOutcome": [
+        77,
+        77
+      ],
+      "model": "offline"
+    },
+    {
+      "split": "holdout",
+      "experiment": "B",
+      "variant": "dynamic",
+      "n": 51,
+      "turns": 87,
+      "passed": 47,
+      "finalOnly": 47,
+      "meanMs": 154.43,
+      "p50Ms": 105.7,
+      "p95Ms": 485.19,
+      "issues": {
+        "source-topic": 2,
+        "budget-state": 1,
+        "fees": 2,
+        "no-plan": 1,
+        "slots": 1,
+        "selection": 1,
+        "venue": 1
+      },
+      "reportedUsageTurns": 0,
+      "fallbackTurns": 0,
+      "providerOnly": [
+        0,
+        0
+      ],
+      "usage": null,
+      "schemaBytes": 70597,
+      "messageBytes": 219460,
+      "knowledgeBytes": 55347,
+      "calls": 208,
+      "rounds": 137,
+      "duplicates": 0,
+      "providerCalls": 0,
+      "toolMs": 14882.76,
+      "httpReads": 332,
+      "contextBytes": 99843,
+      "hard": [
+        66,
+        68
+      ],
+      "followup": [
+        35,
+        36
+      ],
+      "clarification": [
+        3,
+        3
+      ],
+      "schedule": [
+        21,
+        22
+      ],
+      "fees": [
+        56,
+        58
+      ],
+      "benefits": [
+        11,
+        11
+      ],
+      "topic": [
+        15,
+        17
+      ],
+      "sourceChecks": [
+        120,
+        120
+      ],
+      "publicChecks": [
+        80,
+        80
+      ],
+      "factErrors": 0,
+      "businessOutcome": [
+        66,
+        68
+      ],
+      "model": "offline"
+    }
+  ]
+}

@@ -221,3 +221,14 @@ class DialogueEdits(IsolatedAsyncioTestCase):
         t = (await f.ask(SINGLE + "找馆"))["data"]["trace"]
         self.assertEqual(t["usage"]["total_tokens"], 42)
         self.assertEqual(t["decisionSource"], "fallback")
+
+    async def test_keep_requirements_can_still_change_venue(self):
+        f = Fixture(2)
+        f.rows[0]["minPrice"] = 75
+        f.rows[1]["facilities"] = ["停车场"]
+        first = await f.ask(PLAN + "总预算160元")
+        self.assertEqual(first["data"]["plan"]["total"], 150)
+        none = await f.ask("两场都要停车场", first["memory"])
+        self.assertIsNone(none["data"]["plan"])
+        final = await f.ask("改成总预算190元，其余要求不变", none["memory"])
+        self.assertEqual(report(final)["visits"], [(2, "单次票", 90)] * 2)
