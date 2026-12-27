@@ -76,7 +76,7 @@ flowchart TD
 
 ## 验证与监控
 
-- `mvn -Dtest=MessagingIT,BoardWorkersTest test` 包含独立 MySQL 8.4、MockMvc、线程池与上下文测试。IT 中两个逻辑领取者共用数据库，用更新数据库到期时刻控制确定性时序。另一个场景在旧待办之后放入 111 条已完成事件。重建并发测试持有日报锁时提交新订单，原有待消费事件和新事件随后均应只入账一次。
+- `mvn -Dtest=MessagingIT,BoardWorkersTest test` 包含独立 MySQL 8.4、MockMvc、线程池与上下文测试。其中 originalPredicatesReproduceLostBacklogAndRegressedDelivery 在同一隔离测试库上执行 757559f 的旧 SQL 条件，用来复现 V1 状态回退和漏查待办。它没有同时启动旧版程序。对照组和修复组都让两个逻辑领取者共用数据库，用更新数据库到期时刻控制确定性时序。另一个场景在旧待办之后放入 111 条已完成事件。重建并发测试持有日报锁时提交新订单，原有待消费事件和新事件随后均应只入账一次。
 - `web/events.e2e.mjs` 依赖隔离回归的实际订单，覆盖点选统计、筛选、联查、核对和重建。测试截图与接口结果由受控启动器归档。仅在确认归属的独立实例执行 `CAPTURE=1 ./demo test --yes`。
 - `./demo faults --yes` 在隔离实例停止和恢复 Kafka，模拟领取后发送前、投影提交后确认前进程退出，验证重复 REPORT、无效信封、死信重放和回执归属。`./demo perf --yes` 的投递实验记录 HTTP 返回时积压和排空耗时。是否实际通过以 V1.1 验收记录为准。
 - Actuator 中 `climb.events.claim` 统计领取 SQL 执行时间，包含空轮询，未计入代理返回后的事务提交时间。`climb.events.send` 统计发出到 Broker 返回的耗时。`climb.events.sent` 计 Broker 成功确认，`climb.events.send.errors` 计发送失败。`climb.events.ignored` 区分过期回写和已终态。每 15 秒采样 `climb.events.backlog`，按状态看待发送、等回执和死信。双 JVM 读取同一个库，跨实例取最大值，避免重复累加。

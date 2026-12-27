@@ -57,6 +57,45 @@ class MessagingIT {
     String state() {
         return db.sql("SELECT status FROM sale_events WHERE id=2").query(String.class).single();
     }
+
+    @Test void originalPredicatesReproduceLostBacklogAndRegressedDelivery() {
+        // Control copied from 757559f EventConsole.recent and EventStore.claim/published.
+        // Same SQL predicates against the new fixture, without launching an old JVM.
+        int pending=db.sql("SELECT COUNT(*) FROM sale_events WHERE status='PENDING'")
+            .query(Integer.class).single();
+        var visible=db.sql("SELECT id FROM sale_events ORDER BY needs_replay DESC,id DESC LIMIT 100")
+            .query(Long.class).list();
+        assertEquals(1,pending);
+        assertEquals(100,visible.size());
+        assertFalse(visible.contains(2L));
+
+        var transactions=new TransactionTemplate(tx);
+        for (int i=0;i<2;i++) {
+            transactions.executeWithoutResult(status -> {
+                var ids=db.sql("""
+                    SELECT id FROM sale_events WHERE status IN ('PENDING','SENT')
+                    AND retry_at<=UTC_TIMESTAMP(6) ORDER BY retry_at,id LIMIT 32 FOR UPDATE SKIP LOCKED
+                    """).query(Long.class).list();
+                assertEquals(java.util.List.of(2L),ids);
+                assertEquals(1,db.sql("""
+                    UPDATE sale_events SET attempts=attempts+1,retry_at=UTC_TIMESTAMP(6)+INTERVAL 12 SECOND
+                    WHERE id IN (:ids)
+                    """).param("ids",ids).update());
+            });
+            if (i==0) db.sql("UPDATE sale_events SET retry_at=UTC_TIMESTAMP(6) WHERE id=2").update();
+        }
+        String settle="""
+            UPDATE sale_events SET status=?,failure=?,
+                retry_at=TIMESTAMPADD(SECOND,IF(?,90,LEAST(30,attempts*2)),UTC_TIMESTAMP(6))
+            WHERE id=? AND status IN ('PENDING','SENT')
+            """;
+        assertEquals(1,db.sql(settle).params("SENT","",true,2).update());
+        assertEquals("SENT",state());
+        assertEquals(1,db.sql(settle).params("PENDING","BROKER_UNAVAILABLE",false,2).update());
+        assertEquals("PENDING",state());
+        System.out.println("V1 SQL control: pending=1, visible pending=0 after 111 deliveries; B=SENT, late A=PENDING");
+    }
+
     @Test void lateSenderCannotUndoNewerPublish() {
         double previous = meters.counter("climb.events.ignored","reason","stale").count();
         var a=store.claim().getFirst();
@@ -73,6 +112,7 @@ class MessagingIT {
         assertEquals("DONE",state());
         assertEquals(112, db.sql("SELECT n FROM daily_sales WHERE shop_id=1").query(Long.class).single());
         assertEquals(112, db.sql("SELECT COUNT(*) FROM event_receipts").query(Integer.class).single());
+        System.out.println("V1.1: B=SENT, late A ignored, REPORT twice, orders=112, receipts=112");
     }
 
     @Test void replayFencesTheDeadSendEvenBeforeTheNextClaim() throws Exception {
@@ -112,6 +152,7 @@ class MessagingIT {
                 .andExpect(jsonPath("$.events[0].id").value(2))
                 .andExpect(jsonPath("$.hasMore").value(false));
         }
+        System.out.println("V1.1: serial/pool/virtual each found pending event #2 behind 111 deliveries");
         mvc.perform(get("/api/platform/events?kind=REPORT&from=2026-06-10&to=2026-06-10&size=10&page=11")
                 .header("Authorization",platform)).andExpect(status().isOk())
             .andExpect(jsonPath("$.events[0].id").value(13))
