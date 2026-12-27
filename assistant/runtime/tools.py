@@ -154,26 +154,32 @@ class Evidence:
         self.seen.add((name, shop))
         return shop
 
+    rank_limit = 8
+
+    async def read_page(self, page, page_size=25):
+        params = dict(city=self.plan.city, page=page, size=page_size, compact=True, **self.plan.window())
+        if self.plan.km is not None:
+            params["km"] = self.plan.km
+        return self.validate_page(await self.java.get("public/shops", **params), page_size)
+
+    def validate_page(self, raw, page_size):
+        rows = TypeAdapter(list[Venue]).validate_python(raw)
+        if len(rows) > page_size or len({s.id for s in rows}) != len(rows):
+            raise Fault("conflict")
+        for row in rows:
+            if (
+                row.city.removesuffix("市") != self.plan.city
+                or not all(re.fullmatch(HOURS, h) for h in row.hours)
+                or len({w.id for w in row.walls}) != len(row.walls)
+                or any(w.lastReset and w.lastReset > self.now for w in row.walls)
+            ):
+                raise Fault("conflict")
+        return rows
+
     async def fetch(self, name, shop):
         window = self.plan.window()
         if name == "find_gyms":
-            params = dict(city=self.plan.city, page=1, size=25, **window)
-            if self.plan.km is not None:
-                params["km"] = self.plan.km
-            rows = TypeAdapter(list[Venue]).validate_python(
-                await self.java.get("public/shops", **params)
-            )
-            if len({s.id for s in rows}) != len(rows):
-                raise Fault("conflict")
-            for row in rows:
-                if (
-                    row.city.removesuffix("市") != self.plan.city
-                    or not all(re.fullmatch(HOURS, h) for h in row.hours)
-                    or len({w.id for w in row.walls}) != len(row.walls)
-                    or any(w.lastReset and w.lastReset > self.now for w in row.walls)
-                ):
-                    raise Fault("conflict")
-            return rows
+            return await self.read_page(1)
         if name == "my_passes":
             rows = await self.java.get("guide/cards", at=window["at"])
             valid = {}
@@ -185,7 +191,7 @@ class Evidence:
             return valid
         candidate, wall = self.pair(shop)
         if name == "confirm_gym":
-            current = Venue.model_validate(await self.java.get(f"public/shops/{shop}", **window))
+            current = Venue.model_validate(await self.java.get(f"public/shops/{shop}", compact=True, **window))
             if current != candidate:
                 raise Fault("conflict")
             return {"confirmed": shop}
@@ -344,7 +350,7 @@ class Evidence:
                 self.excluded[reason] += 1
             else:
                 self.ranked.append((row, wall))
-        self.ranked = sorted(self.ranked, key=self.score, reverse=True)[:8]
+        self.ranked = sorted(self.ranked, key=self.score, reverse=True)[:self.rank_limit]
 
     def public_summary(self):
         return {

@@ -58,7 +58,7 @@ def compose(facts, proposal, trace):
         raise Fault("incomplete")
     label = f"{p.city} · 北京时间 {p.day} {p.window()['at'][-5:]}–{p.window()['until'][-5:]}"
     if facts.truncated:
-        label += "（仅核对距离最近的 25 家）"
+        label += f"（仅核对距离最近的 {len(facts.venues)} 家）"
     if not facts.ranked:
         reasons = "、".join(f"{key} {n} 家" for key, n in facts.excluded.items())
         reason = reasons or ("参考点距离范围内没有公开馆" if p.km else "未找到公开岩馆")

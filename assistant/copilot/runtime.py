@@ -18,10 +18,20 @@ from assistant.runtime.quantities import GRADE
 from assistant.runtime.schema import Fault
 
 from . import answers
-from .planner import Choices, shortlist, solve, wallet
+from .planner import (
+    MODEL_LIMIT,
+    PAGE_LIMIT,
+    PAGE_SIZE,
+    TRANSITION_LIMIT,
+    Choices,
+    shortlist,
+    solve,
+    wallet,
+)
 from .provider import CAPABILITIES, EXTRAS, Decisions, build_context, mode
 from .skills import ROUTES
 from .state import (
+    PAY_LABEL,
     REVOKE,
     TECH,
     Summary,
@@ -126,12 +136,12 @@ class Copilot:
         self.emit("解析本轮条件和上次的修改")
         if REVOKE.search(text):
             m.revoked = True
-            m.pay = "off"
+            m.pay, m.kind, m.pending_card = "off", "ANY", False
             return self.stop(
                 "clarify", "已停止本对话的权益查询。需要时请重新勾选授权。"
             )
         if m.revoked or m.opted_in and not t.grant:
-            m.pay = "off"
+            m.pay, m.kind, m.pending_card = "off", "ANY", False
             m.revoked = True
         # A partner on the wall can be mentioned without asking for account data.
         # Retain V1's full check for any identity, credential or transaction cue.
@@ -189,6 +199,8 @@ class Copilot:
             ):
                 m.plan.grade = grade[0].upper()
         else:
+            if self.task == "plan":
+                answers.prepare_goals(t)
             self.plan, slots = bind(t, self.task, self.now)
             if self.reading:
                 self.reading.augment(t, self.plan, slots)
@@ -201,6 +213,7 @@ class Copilot:
                 self.notice.append("未获本轮读卡授权，按单次票估算。")
             if issue := question(self.plan, slots, m, self.now):
                 raise Clarify(issue)
+            m.pending_card = False
             self.read_passes = bool(m.pay != "off" and t.grant and not m.revoked)
             self.days = [Choices(self.java, self.plan, self.now, t, s) for s in slots]
             if self.task != "plan":
@@ -220,6 +233,26 @@ class Copilot:
 
     def select(self):
         m = self.turn.memory
+        scope = self.trace["scope"] = {
+            "days": [
+                {
+                    "date": str(f.slot.day),
+                    "pages": f.pages,
+                    "scanned": len(f.venues),
+                    "eligibleBeforePayment": len(f.ranked),
+                }
+                for f in self.days
+            ],
+            "truncated": any(f.truncated for f in self.days),
+            "pageSize": PAGE_SIZE,
+            "pageLimit": PAGE_LIMIT,
+            "modelLimit": MODEL_LIMIT,
+            "transitionLimit": TRANSITION_LIMIT,
+        }
+        if scope["truncated"]:
+            self.notice.append(
+                f"部分时段只核对了距离最近的 {PAGE_LIMIT * PAGE_SIZE} 家，范围之外可能还有可行或更优选择。"
+            )
         if self.task == "plan":
             self.visits, self.cheapest, count = solve(
                 self.days,
@@ -231,10 +264,13 @@ class Copilot:
             self.trace["allocations"] = count
         else:
             self.visits = shortlist(self.days[0])
-            ids = {v.shop for v in self.visits}
-            self.days[0].ranked = [p for p in self.days[0].ranked if p[0].id in ids]
-        if any(f.truncated for f in self.days):
-            self.notice.append("只核对了各时段距离最近的 25 家，不保证全城最优。")
+            f = self.days[0]
+            scope["eligibleAfterPayment"] = len(self.visits)
+            # Project for the model only after all feasible options have been ranked.
+            self.visits = self.visits[:MODEL_LIMIT]
+            by_id = {pair[0].id: pair for pair in f.ranked}
+            f.ranked = [by_id[v.shop] for v in self.visits]
+        scope["shownToPolicy"] = len(self.visits)
         self.trace["excluded"] = dict(sum((f.excluded for f in self.days), Counter()))
 
     async def confirm(self):
@@ -277,7 +313,12 @@ class Copilot:
                 raise Fault("bad_arguments")
             try:
                 self.citations = await asyncio.to_thread(
-                    answers.retrieve, self.turn.message, self.task, topics, redact(hint)
+                    answers.retrieve,
+                    self.turn.message,
+                    self.task,
+                    topics,
+                    redact(hint),
+                    self,
                 )
             except (RuntimeError, OSError, ValueError, ImportError):
                 self.notice.append("本地教材暂不可用。")
@@ -392,6 +433,8 @@ class Copilot:
                 raise Fault("bad_arguments")
         if selected is not None:
             self.visits.sort(key=lambda v: v.shop != selected)
+            if self.task != "plan":
+                self.days[0].ranked.sort(key=lambda p: p[0].id != selected)
 
     def candidate_facts(self):
         # Include bounded attributes for a genuine preference trade-off, without
@@ -509,9 +552,19 @@ class Copilot:
             m.previous = []
             if m.wall_type and "墙型不符" in self.trace["excluded"]:
                 reasons += f"。无法同时确认{m.wall_type}墙区和其他硬条件"
+            if m.pay == "required":
+                reasons += (
+                    f"。每次都需可用的{PAY_LABEL[m.kind]}，请核对适用馆、余次和有效期"
+                )
+            partial = self.trace.get("scope", {}).get("truncated", False)
             self.stop(
-                "none",
-                f"没有满足全部条件的方案。{reasons}。可调整预算、日期或设施，再查一次。",
+                "partial" if partial else "none",
+                (
+                    "已查范围内暂未找到方案，无法判断全城是否有解。"
+                    if partial
+                    else "没有满足全部条件的方案。"
+                )
+                + f"{reasons}。可调整预算、日期或设施，再查一次。",
             )
         elif self.task == "plan":
             self.answer = answers.schedule(self)
@@ -553,7 +606,9 @@ class Copilot:
             if m.total is not None:
                 conditions.append(f"新增总预算 ≤ {m.total} 元")
         if m.pay != "off":
-            conditions.append("优先用卡" if m.pay == "prefer" else "必须用卡")
+            conditions.append(
+                ("优先使用" if m.pay == "prefer" else "必须使用") + PAY_LABEL[m.kind]
+            )
         self.trace.update(
             task=self.task,
             summaryBytes=size(memory),
@@ -565,11 +620,14 @@ class Copilot:
                 self.plan.model_dump(mode="json", exclude_defaults=True),
                 windows=[d.slot.label() for d in self.days],
                 payment=m.pay,
+                kind=m.kind,
                 total=m.total,
             ),
         )
         if self.java.pass_instance:
             self.trace["passInstance"] = self.java.pass_instance
+        if self.task in ("plan", "joint", "knowledge") and self.rag:
+            self.trace["grounding"] = "supported" if self.citations else "insufficient"
         if self.trace.get("fallback"):
             self.notice.append("模型未完成本轮决策，已切换到离线规则。")
         data = {
@@ -599,6 +657,14 @@ async def execute(
     except (TimeoutError, httpx.TimeoutException):
         run.stop("error", "本轮查询超时，未完成最新核对，请稍后重查。")
     except Fault as error:
+        if str(error) == "search_budget":
+            run.trace["scope"]["truncated"] = True
+            run.trace["failure"] = "search_budget"
+            run.stop(
+                "partial",
+                "计算已达到本轮搜索上限，暂时无法判断是否存在可行方案。请减少可选日期或缩小范围后重试。",
+            )
+            return run.result()
         run.trace["failure"] = str(error)
         run.stop(
             "denied" if str(error) == "denied" else "error",

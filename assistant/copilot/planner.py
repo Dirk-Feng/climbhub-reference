@@ -10,6 +10,8 @@ from assistant.facts import _label
 from assistant.runtime.schema import Fault, Identifier, Strict
 from assistant.runtime.tools import Evidence
 
+from .state import PAY_LABEL
+
 
 class Benefit(Strict):
     key: str = Field(min_length=1, max_length=128)
@@ -37,7 +39,38 @@ async def wallet(java, window):
     return cards
 
 
+PAGE_SIZE = 25
+PAGE_LIMIT = 8
+MODEL_LIMIT = 8
+TRANSITION_LIMIT = 30000
+
+
 class Choices(Evidence):
+    # A full last page is conservatively marked incomplete. No claim of global optimality.
+    rank_limit = PAGE_SIZE * PAGE_LIMIT
+
+    async def fetch(self, name, shop):
+        if name != "find_gyms":
+            return await super().fetch(name, shop)
+        rows = []
+        seen = set()
+        for page in range(1, PAGE_LIMIT + 1):
+            batch = await self.read_page(page, PAGE_SIZE)
+            self.pages = page
+            for row in batch:
+                if row.id in seen or (rows and row.distanceKm < rows[-1].distanceKm):
+                    raise Fault("conflict")
+                seen.add(row.id)
+                rows.append(row)
+            if len(batch) < PAGE_SIZE:
+                break
+        return rows
+
+    def apply(self, name, shop, value):
+        super().apply(name, shop, value)
+        if name == "find_gyms":
+            self.truncated = len(value) >= self.rank_limit
+
     def __init__(self, java, plan, now, turn, slot):
         super().__init__(java, slot.bind(plan), now, turn.memory)
         self.slot = slot
@@ -99,11 +132,11 @@ class Visit:
         )
 
 
-def payments(facts, shop, ledger):
+def payments(facts, shop, ledger, *, only=...):
     """Expand all feasible ways to pay. Ledger values are (uses, simulated expiry)."""
     memory = facts.memory
     at = datetime.fromisoformat(facts.plan.window()["at"])
-    for card in facts.benefits:
+    for card in facts.benefits if only is ... else [only] if only is not None else []:
         if memory.pay == "off" or shop.id not in card.shopIds:
             continue
         if memory.pay == "required" and memory.kind not in ("ANY", card.type):
@@ -126,8 +159,24 @@ def payments(facts, shop, ledger):
             Visit(facts, shop.id, 0, label, left, expiry),
             {**ledger, card.key: (used + 1, expiry)},
         )
-    if memory.pay != "required" and shop.minPrice is not None:
+    if (
+        (only is ... or only is None)
+        and memory.pay != "required"
+        and shop.minPrice is not None
+    ):
         yield Visit(facts, shop.id, shop.minPrice), ledger
+
+
+def preference(visit):
+    m = visit.choices.memory
+    return int(
+        m.pay == "prefer"
+        and (
+            visit.payment == "单次票"
+            if m.kind == "ANY"
+            else visit.payment != PAY_LABEL[m.kind]
+        )
+    )
 
 
 def shortlist(facts):
@@ -135,10 +184,14 @@ def shortlist(facts):
     for shop, _ in facts.ranked:
         options = list(payments(facts, shop, {}))
         if options:
-            result.append(min((v for v, _ in options), key=lambda v: v.cost))
+            result.append(
+                min((v for v, _ in options), key=lambda v: (v.cost, preference(v)))
+            )
         else:
             facts.excluded["无适用权益或票价未知"] += 1
-    return sorted(result, key=lambda v: v.cost != 0 and facts.memory.pay != "off")
+    return sorted(
+        result, key=lambda v: (v.cost != 0 and facts.memory.pay != "off", preference(v))
+    )
 
 
 def solve(days, memory, fixed=False):
@@ -150,11 +203,30 @@ def solve(days, memory, fixed=False):
                 c.key, c.model_dump(exclude={"eligible"})
             ) != c.model_dump(exclude={"eligible"}):
                 raise Fault("conflict")
-    paths = {(0, ()): (0, 0, [], {})}
+    paths = {(0, ()): (0, (0, 0), [], {})}
     transitions = 0
     for facts in days:
         next_paths = {}
         old = next((v for v in memory.previous_plan if v.slot == facts.slot), None)
+        # Among shops with identical future resource effects, retain just the
+        # cheapest cash offer and best-ranked eligible shop per instrument.
+        # Eligibility at this time is ledger-dependent. Do not prune inactive cards.
+        options = {}
+        for rank, (shop, wall) in enumerate(facts.ranked):
+            if fixed and old and (shop.id, wall.id) != (old.shop, old.wall):
+                continue
+            if (
+                memory.pay != "required"
+                and shop.minPrice is not None
+                and (None not in options or options[None][1].minPrice > shop.minPrice)
+            ):
+                options[None] = (rank, shop, None)
+            if memory.pay != "off":
+                for c in facts.benefits:
+                    if memory.pay == "required" and memory.kind not in ("ANY", c.type):
+                        continue
+                    if c.key not in options and shop.id in c.shopIds:
+                        options[c.key] = (rank, shop, c)
         for (n, _), (total, penalty, visits, ledger) in paths.items():
 
             def keep(money, score, items, state, next_paths=next_paths):
@@ -164,16 +236,13 @@ def solve(days, memory, fixed=False):
                     next_paths[key] = (money, score, items, state)
 
             if n < memory.maximum:
-                for rank, (shop, wall) in enumerate(facts.ranked):
-                    if fixed and old and (shop.id, wall.id) != (old.shop, old.wall):
-                        continue
-                    for visit, state in payments(facts, shop, ledger):
-                        transitions += 1
-                        if transitions > 30000:
-                            raise Fault("limit")
-                        keep(
-                            total + visit.cost, penalty + rank, visits + [visit], state
-                        )
+                for rank, shop, card in options.values():
+                    transitions += 1
+                    if transitions > TRANSITION_LIMIT:
+                        raise Fault("search_budget")
+                    for visit, state in payments(facts, shop, ledger, only=card):
+                        score = (penalty[0] + preference(visit), penalty[1] + rank)
+                        keep(total + visit.cost, score, visits + [visit], state)
             if not fixed or not old:
                 keep(total, penalty, visits, ledger)
         paths = next_paths

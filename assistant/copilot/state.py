@@ -50,18 +50,20 @@ class Previous(Strict):
     slot: Slot
     shop: Identifier
     wall: Identifier
+    exercise_id: str | None = Field(None, max_length=100)
     payment: Literal["次卡", "时间卡", "单次票", "已有单次票"]
 
 
 class Summary(Memory):
     task: Literal["knowledge", "joint", "plan", "search"] | None = None
+    lesson_goals: list[str] = Field(default_factory=list, max_length=7)
     topics: list[str] = Field(default_factory=list, max_length=8)
     windows: list[Slot] = Field(default_factory=list, max_length=7)
     minimum: int = Field(1, ge=1, le=7)
     maximum: int = Field(1, ge=1, le=7)
     total: Money | None = None
     pay: Literal["off", "prefer", "required"] = "off"
-    kind: Literal["COUNT", "TIME", "ANY"] = "ANY"
+    kind: Literal["COUNT", "TIME", "SINGLE", "ANY"] = "ANY"
     quoted_total: int | None = Field(None, ge=0, le=7000000)
     previous_plan: list[Previous] = Field(default_factory=list, max_length=7)
     wall_type: str | None = Field(None, max_length=12)
@@ -94,9 +96,100 @@ EDIT = re.compile(r"第([一二两三四五六七\d])(?:次|场)")
 TECH = re.compile(
     "镁粉|粉袋|小脚点|脚点|脚法|精准踩点|圆包|捏点|小边|指边|捏握|侧拉|旗式|岩鞋|热身|恢复|开门|攀岩鞋|装备|礼仪|定线|抱石垫|安静脚|踩点|落脚|平衡|缓板|重心|髋|横移|仰角|热身|恢复|张力|读线|掉脚|耐力|发力|摆荡|侧身|压脚|落地|换脚|冲V[0-9]+|技巧|训练|拉伸|动作|静态|动态|新手"
 )
-CARD = re.compile(
-    "次卡|次数卡|时间卡|月卡|年卡|我的卡|自己的卡|现有卡|我的票|票夹|已有票|权益|卡券|余次|刷卡|票卡抵"
+# Normalize only the benefit noun in the V1 parser projection. Its card boolean
+# cannot represent instrument types or modality. Keep that decision in Summary.
+CARD_TYPES = {
+    "COUNT": r"次数卡|计次卡|次卡|次票包|次券|次包|刷次",
+    "TIME": r"时间卡|期限卡|时长卡|月卡|季卡|年卡|周卡|畅爬卡|不限次卡",
+    "SINGLE": r"(?:已有|现有|我有的?|我的|手里(?:的)?|票夹[里中]的?|已买的?|买过的)(?:那张|的)?单次[票券]|单次票券",
+    "ANY": r"已有票卡|现有票卡|用卡|我的卡|自己的卡|现有卡|已有卡|手上的卡|我的票|票夹|已有票|权益|卡券|余次|刷卡|票卡抵|票卡能用",
+}
+CARD = re.compile("|".join(f"(?P<{k}>{words})" for k, words in CARD_TYPES.items()))
+PAY_LABEL = {
+    "COUNT": "次卡",
+    "TIME": "时间卡",
+    "SINGLE": "已有单次票",
+    "ANY": "已有票卡",
+}
+CARD_OFF = re.compile(
+    r"不必|不用|取消|撤销|不查|不考虑|不要求|无需|去掉|解除|别用|不想用|不再用|放宽|不要限制|不限制|不限定|不强求|不需要"
 )
+CARD_SOFT = re.compile(
+    r"最好|优先|尽量|能否|可以用|如果能|能用就|能刷就|希望|倾向|首选|优选|用不了.{0,4}(?:也行|再买|自费)"
+)
+CARD_HARD = re.compile(
+    r"只(?:能|想|去|接受|考虑|选|使用|用|刷|找)|必须|一定|务必|非得|仅|限用|才去"
+)
+
+
+def update_payment(m, text):
+    # Process local clauses in order so an edit does not inherit e.g. 优先停车.
+    for part in re.split(r"[,，。；;！!？?]|但是|不过", text):
+        matches = list(CARD.finditer(part))
+        if not matches:
+            if re.search(
+                r"改成自费|改为自费|直接自费|只买单次票|不看卡|取消卡种要求|取消卡券限制",
+                part,
+            ):
+                m.pay, m.kind = "off", "ANY"
+            continue
+        if (
+            m.pay != "off"
+            and re.search("余次|变了|用完|余额", part)
+            and not re.search("改|换|取消|必须|只用|优先", part)
+        ):
+            continue
+        target = next(
+            (h for h in reversed(matches) if h.lastgroup != "ANY"), matches[-1]
+        )
+        before, after = part[: target.start()], part[target.end() :]
+        local = re.split(
+            r"停车场?|车位|淋浴|洗澡|储物柜|咖啡|空调|预算|元|换线|便宜|离我近|而是|换成|改为|改成",
+            before,
+        )[-1]
+        cues = sorted(
+            (
+                (h.start(), key)
+                for key, rx in (
+                    ("off", CARD_OFF),
+                    ("prefer", CARD_SOFT),
+                    ("required", CARD_HARD),
+                )
+                for h in rx.finditer(local)
+            )
+        )
+        pay = cues[-1][1] if cues else "required"
+        if target[0] == "用卡" and re.search("不(?:再)?$|无须$|不使$", before):
+            pay = "off"
+        if re.match(
+            "优先|最好|能用就|用不了.{0,4}(?:也行|自费)", after
+        ) and not re.search("停车|淋浴|咖啡|换线", after):
+            pay = "prefer"
+        if re.match(
+            "(?:的)?(?:条件|要求|限制)?(?:取消|不再需要|不用了|算了|无所谓|不限)", after
+        ):
+            pay = "off"
+        if (
+            re.search(r"(?:改用|换成|改成|改为|换用)$", before)
+            and not cues
+            and m.pay != "off"
+        ):
+            pay = m.pay
+        kind = target.lastgroup
+        if len(
+            {match.lastgroup for match in matches if match.lastgroup != "ANY"}
+        ) > 1 and re.search("或者|或是|或|都行|均可", part):
+            raise Clarify("请指定一种票卡，或说「已有票卡都行」。")
+        if (
+            kind == "ANY"
+            and m.kind != "ANY"
+            and re.search("用卡条件不变|沿用|照旧", part)
+        ):
+            continue
+        m.pay, m.kind = pay, kind if pay != "off" else "ANY"
+        m.pending_card = False
+
+
 REVOKE = re.compile(
     r"(?:撤回|撤销|收回|取消|不再?|停止|拒绝)(?:本次|查询)?授权|(?:不再|不要再?|别(?!人)再?|停止|拒绝|禁止|不允许|不想).{0,6}(?:查询?|使用|读取|访问|调取|用).{0,8}(?:卡|票夹|权益)"
 )
@@ -177,6 +270,7 @@ def route(text, m):
             text,
         )
     )
+    business = business or bool(CARD.search(text))
     teaching = bool(TECH.search(text) or re.search("练习|怎么练|教我|如何练", text))
     if m.task == "plan" and not (
         re.search("单独找|只找|只推荐一家", text)
@@ -284,6 +378,12 @@ def update_schedule(text, m, now, p):
         if not 1 <= lo <= hi <= 7:
             raise Clarify("一次可以安排 1 到 7 场，请确认次数。")
         m.minimum, m.maximum = lo, hi
+    if (
+        order
+        and not dates
+        and (focus_terms(text) or re.search("练|主题|内容|课程", text))
+    ):
+        order = None
     if order or (
         before and len(dates) >= 2 and change and dates[0].start() < change.start()
     ):
@@ -355,13 +455,19 @@ def bind(turn, task, now):
     else:
         simple = text
     # Preserve city on terse follow-ups. Do not interpret a bare imperative as a new city.
-    p = extract(turn.history, simple, now, m)
+    # Keep card edits separate from time, budget and facility parsing.
+    p = extract(turn.history, CARD.sub("次卡", simple), now, m)
     if edit := re.search(
         r"(?:改到|换到|改去|城市改为)([一-鿿]{2,5}?)(?:市)?(?=明天|后天|今天|，|。|$)",
         text,
     ):
-        if DATE.search(edit[1]) or re.search(
-            "周|时间|星期|下午|上午|晚上|预算|今天|明天|后天|今早|明早|傍晚|点", edit[1]
+        if (
+            CARD.search(edit[1])
+            or DATE.search(edit[1])
+            or re.search(
+                "周|时间|星期|下午|上午|晚上|预算|今天|明天|后天|今早|明早|傍晚|点",
+                edit[1],
+            )
         ):
             p.city = m.plan.city or p.city
         else:
@@ -387,27 +493,7 @@ def bind(turn, task, now):
         p.reference = None
     if not m.turns and p.card:
         m.pay = "required"
-    if CARD.search(text) and not (
-        m.pay != "off" and re.search("余次|变了|用完|余额", text)
-    ):
-        m.pay = (
-            "off"
-            if re.search(
-                r"(?:不必|不用|不查|取消|不考虑|无需).{0,6}(?:卡|票夹|权益)", text
-            )
-            else (
-                "prefer"
-                if re.search("最好|优先|尽量|能否|可以用|如果能|能用就", text)
-                else "required"
-            )
-        )
-        m.kind = (
-            "TIME"
-            if re.search("月卡|年卡|时间卡", text)
-            else "COUNT"
-            if "次卡" in text
-            else "ANY"
-        )
+    update_payment(m, text)
     p.card = False
     if CLEAR_BUDGET.search(text):
         p.budget = p.prefer_budget = None

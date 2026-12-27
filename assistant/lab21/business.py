@@ -3,44 +3,42 @@
 import asyncio
 import json
 import os
+
 import httpx
 
 from assistant.copilot import Turn, execute
 
 
 def card(kind, shops, n=2, **updates):
-    return (
-        dict(
-            type=kind,
-            key=kind + str(shops[0]),
-            shopIds=shops,
-            remaining=None if kind == "TIME" else n,
-            expiresAt="2026-07-01T00:00",
-        )
-        | updates
-    )
+    return {
+        "type": kind,
+        "key": kind + str(shops[0]),
+        "shopIds": shops,
+        "remaining": None if kind == "TIME" else n,
+        "expiresAt": "2026-07-01T00:00",
+    } | updates
 
 
 def venue(i):
-    return dict(
-        id=i,
-        name=f"练习馆{i}",
-        city="杭州",
-        distanceKm=i,
-        facilities=[],
-        status="OPEN",
-        minPrice=90,
-        walls=[
-            dict(
-                id=i,
-                name="练习区",
-                style="缓板",
-                sport="抱石",
-                status="OPEN",
-                lastReset=None,
-            )
+    return {
+        "id": i,
+        "name": f"练习馆{i}",
+        "city": "杭州",
+        "distanceKm": i,
+        "facilities": [],
+        "status": "OPEN",
+        "minPrice": 90,
+        "walls": [
+            {
+                "id": i,
+                "name": "练习区",
+                "style": "缓板",
+                "sport": "抱石",
+                "status": "OPEN",
+                "lastReset": None,
+            }
         ],
-    )
+    }
 
 
 class Fixture:
@@ -98,15 +96,17 @@ def report(result):
     d, m = result["data"], result["memory"]
     t = d["trace"]
     rows = d["plan"]["sessions"] if d["plan"] else d["candidates"][:1]
-    return dict(
-        status=t["status"],
-        pay=m.get("pay", "off"),
-        kind=m.get("kind", "ANY"),
-        visits=[(s.get("shopId", s.get("id")), s["payment"], s["cost"]) for s in rows],
-        scope=t.get("scope"),
-        allocations=t.get("allocations"),
-        answer=d["answer"][:145],
-    )
+    return {
+        "status": t["status"],
+        "pay": m.get("pay", "off"),
+        "kind": m.get("kind", "ANY"),
+        "visits": [
+            (s.get("shopId", s.get("id")), s["payment"], s["cost"]) for s in rows
+        ],
+        "scope": t.get("scope"),
+        "allocations": t.get("allocations"),
+        "answer": d["answer"][:145],
+    }
 
 
 async def probe():
@@ -119,7 +119,7 @@ async def probe():
                 **report(await Fixture(1, [card("TIME", [1])]).ask(message)),
             )
         for n in (8, 9, 25, 26, 50, 100, 180, 220):
-            for i in sorted({1, 8, 9 if n >= 9 else n, n // 2, n}):
+            for i in sorted({1, 8, min(9, n), n // 2, n}):
                 demo = Fixture(n, [card("COUNT", [i])])
                 message = prefix + "只去我的次卡能用的馆。"
                 data = report(await demo.ask(message))
