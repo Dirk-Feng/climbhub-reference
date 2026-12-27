@@ -17,7 +17,7 @@ from assistant.intent import Clarify
 
 from .answer import compose
 from .constraints import QUESTIONS, RESET, clarification, combine, extract, forbidden
-from .io import Java, size
+from .io import Java, size, together
 from .policy import SYSTEM, Live, Offline, briefing
 from .schema import Fault, Memory, Turn
 from .tools import TOOLS, Evidence, definitions
@@ -68,6 +68,8 @@ class Harness:
 
     def stop(self, status, answer):
         self.trace["status"] = status
+        self.shop, self.cards = None, []
+        self.trace["evidence"] = []
         self.answer = answer
         return "end"
 
@@ -248,15 +250,16 @@ class Harness:
             except Fault as exc:
                 entry["status"] = str(exc)
                 raise
+            except asyncio.CancelledError:
+                entry["status"] = "cancelled"
+                raise
             finally:
                 entry.setdefault("status", "bad_data")
                 entry["ms"] = ms(started)
 
-        results = await asyncio.gather(*(read(*job) for job in jobs), return_exceptions=True)
+        results = await together(*(read(*job) for job in jobs))
         values = {}
         for (entry, name, shop), result in zip(jobs, results):
-            if isinstance(result, BaseException):
-                raise result
             self.facts.apply(name, shop, result)
             values[id(entry)] = result
         # 同批查卡与搜索都完成后，交集只发送一次，另一条工具消息仍须按 ID 回执。
@@ -315,7 +318,7 @@ class Harness:
             if self.plan.card:
                 probes.append(self.facts.fetch("my_passes", None))
             started = monotonic()
-            verified = await asyncio.wait_for(asyncio.gather(*probes), 3)
+            verified = await asyncio.wait_for(together(*probes), 3)
             self.trace["finalCheck"] = {"reads": len(probes), "ms": ms(started)}
             if self.plan.card and verified[-1].get(shop) != self.facts.passes.get(shop):
                 raise Fault("conflict")
@@ -342,6 +345,7 @@ class Harness:
             callCount=len(self.trace["calls"]),
             httpCalls=self.java.requests,
             retries=self.java.retries,
+            reads=self.java.reads,
             summaryBytes=size(memory.model_dump(mode="json")),
         )
         self.trace["linkedReads"] = self.java.linked
@@ -388,11 +392,15 @@ GRAPH = workflow()
 async def execute(turn: Turn, client, emit=lambda _: None, provider=None, budget=None):
     started = monotonic()
     run = Harness(turn, client, emit, provider)
+    maximum = 25 if run.provider.mode == "live" else 9
+    budget = maximum if budget is None else min(maximum, budget)
+    run.trace["budgetMs"] = round(budget * 1000)
+    run.java.deadline = started + budget
     try:
         with tracing_context(enabled=False):
             await asyncio.wait_for(
                 GRAPH.ainvoke({"route": "prepare"}, context=run, config={"recursion_limit": 24}),
-                timeout=budget or (25 if run.provider.mode == "live" else 9),
+                timeout=max(0, run.java.deadline - monotonic()),
             )
     except Clarify as exc:
         run.stop("clarify", str(exc))

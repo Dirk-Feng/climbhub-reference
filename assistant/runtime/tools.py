@@ -1,13 +1,14 @@
 """The only model-visible tools. All business checks and effective values come from Java."""
 
-import asyncio
 import re
 from collections import Counter
+from copy import deepcopy
 from datetime import datetime, timedelta
 from typing import Literal
 
 from pydantic import BaseModel, Field, StrictInt, TypeAdapter, ValidationError
 
+from .io import together
 from .schema import Candidate, Fault, Identifier, Memory, NoArgs, Plan, Sport
 
 
@@ -81,20 +82,28 @@ TOOLS = {
 SUPPLEMENTS = {"reviews": "peer_samples", "calendar": "calendar", "offers": "market"}
 
 
+# Compile only static schemas at process start. Tool visibility, evidence and grants stay per turn.
+_DEFINITIONS = {
+    name: {
+        "type": "function",
+        "function": {
+            "name": name,
+            "description": description,
+            "strict": True,
+            "parameters": {"required": [], **arguments.model_json_schema()},
+        },
+    }
+    for name, (arguments, description) in TOOLS.items()
+}
+_VENUES = TypeAdapter(list[Venue])
+_PASSES = TypeAdapter(list[Pass])
+_PRODUCTS = TypeAdapter(list[Product])
+_CAMPAIGNS = TypeAdapter(list[Campaign])
+
+
 def definitions(names):
-    return [
-        {
-            "type": "function",
-            "function": {
-                "name": name,
-                "description": TOOLS[name][1],
-                "strict": True,
-                "parameters": {"required": [], **TOOLS[name][0].model_json_schema()},
-            },
-        }
-        for name in TOOLS
-        if name in names
-    ]
+    # Isolate a mutable provider request, and keep the original registry order.
+    return deepcopy([schema for name, schema in _DEFINITIONS.items() if name in names])
 
 
 def matches_balance(wall):
@@ -161,7 +170,7 @@ class Evidence:
             params = dict(city=self.plan.city, page=1, size=CANDIDATE_LIMIT + 1, **window)
             if self.plan.km is not None:
                 params["km"] = self.plan.km
-            rows = TypeAdapter(list[Venue]).validate_python(
+            rows = _VENUES.validate_python(
                 await self.java.get("public/shops", **params)
             )
             if len({s.id for s in rows}) != len(rows):
@@ -181,7 +190,7 @@ class Evidence:
         if name == "my_passes":
             rows = await self.java.get("guide/cards", at=window["at"])
             valid = {}
-            for card in TypeAdapter(list[Pass]).validate_python(rows):
+            for card in _PASSES.validate_python(rows):
                 if card.expiresAt <= datetime.fromisoformat(window["at"]):
                     raise Fault("conflict")
                 for supported in card.shopIds:
@@ -246,12 +255,12 @@ class Evidence:
                 )
             return {"special": bool(day["special"]), "hours": day["hours"], "events": pending[:4]}
         if name == "market":
-            products, campaigns = await asyncio.gather(
+            products, campaigns = await together(
                 self.java.get("public/products", shopId=shop, size=20),
                 self.java.get("public/campaigns", shopId=shop, size=20),
             )
-            products_page = TypeAdapter(list[Product]).validate_python(products["items"])
-            campaigns_page = TypeAdapter(list[Campaign]).validate_python(campaigns["items"])
+            products_page = _PRODUCTS.validate_python(products["items"])
+            campaigns_page = _CAMPAIGNS.validate_python(campaigns["items"])
             if any(item.shopId != shop for item in products_page + campaigns_page):
                 raise Fault("conflict")
             offers = [p for p in products_page if p.remaining is None or p.remaining > 0]
