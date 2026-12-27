@@ -59,7 +59,10 @@ export const errorText = (e:unknown) => e instanceof Error ? e.message : '服务
 type Params = Record<string, string | number | boolean | null | undefined>
 
 // Keep the credential in one module. Both JSON and streaming requests share expiry handling.
-export async function request(path:string, body?:object|null, query:Params={}, signal?:AbortSignal, sent=token) {
+export async function request(path:string, body?:object|null, query:Params={}, options:{
+  signal?:AbortSignal, sent?:string|null, method?:'PUT'|'DELETE'
+}={}) {
+  const {signal,sent=token,method=body?'POST':'GET'}=options
   const qs = new URLSearchParams()
   for(const [k,v] of Object.entries(query)){
     if(v !== '' && v != null && v !== false) qs.set(k,String(v))
@@ -69,7 +72,7 @@ export async function request(path:string, body?:object|null, query:Params={}, s
   if (body) headers.set('Content-Type','application/json')
   try {
     const res = await fetch('/api' + path + (qs.size ? '?' + qs : ''), {
-      method:body ? 'POST' : 'GET', headers, body:body ? JSON.stringify(body) : undefined,
+      method, headers, body:body ? JSON.stringify(body) : undefined,
       cache:'no-store', signal:signal ?? AbortSignal.timeout(45000)
     })
     if(res.status === 401 && sent && sent === token && path !== '/login') clearUser()
@@ -100,7 +103,7 @@ export async function login(fields:{username:string,password?:string}) {
   const expected = {public:['USER'],merchant:['SHOP','OWNER'],platform:['PLATFORM']}
   if(!expected[area].includes(result.actor.role)) {
     // A valid password on the wrong portal may already have created a server session.
-    await request('/logout',{}, {}, AbortSignal.timeout(5000),result.token).catch(()=>undefined)
+    await request('/logout',{}, {}, {signal:AbortSignal.timeout(5000),sent:result.token}).catch(()=>undefined)
     throw new Error('账号与当前入口不匹配')
   }
   sessionStorage.setItem(sessionKey, result.token)

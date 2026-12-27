@@ -5,7 +5,7 @@ export const area = first === 'platform' || first === 'merchant' ? first : 'publ
 export const title = {public:'攀岩找馆', merchant:'商家工作台', platform:'平台治理'}[area]
 export const page = ref(location.hash.slice(1))
 
-const publicPages = ['', 'chat', 'wallet', 'visits', 'market', 'account', 'orders', 'messages'] as const
+const publicPages = ['', 'chat', 'arena', 'wallet', 'visits', 'market', 'account', 'orders', 'messages'] as const
 type Tab = typeof publicPages[number]
 type Detail = 'shop' | 'product' | 'campaign' | 'order'
 type Route = {name: Tab, id?: undefined} | {name: Detail, id:number}

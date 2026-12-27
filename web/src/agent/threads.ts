@@ -9,7 +9,7 @@ export interface Turn {
   error?:string
   expired?:boolean
 }
-interface Thread {
+export interface Thread {
   key:string
   conversationId?:string
   consent:boolean
@@ -104,7 +104,7 @@ export function useThreads(){
     }
     const history=thread.turns.filter(t=>t.reply).slice(-6).map(t=>t.question)
     const input={
-      message:message.trim(),history,consent:thread.consent&&!!actor.value,
+      version:2 as const,message:message.trim(),history,consent:thread.consent&&!!actor.value,
       renewConsent:thread.renewConsent&&thread.consent&&!!actor.value,
       conversationId:thread.conversationId,strategy:strategy.value
     }
@@ -138,6 +138,7 @@ export function useThreads(){
       }
     }
   }
+  function cancel(){current?.abort()}
   onUnmounted(()=>{clearInterval(sweep);current?.abort()})
-  return {sessions,selected,active,draft,strategy,waiting,setConsent,start,switchTo,remove,send}
+  return {sessions,selected,active,draft,strategy,waiting,setConsent,start,switchTo,remove,send,cancel}
 }
