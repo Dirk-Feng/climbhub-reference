@@ -1,0 +1,23 @@
+验收编号 20261227T144308Z-21304612693c test /tmp/tmpm_w28wvj/acceptance/20261227T144308Z-21304612693c
+验收编号 20261227T144308Z-bff2e4c274ee test /tmp/tmpm_w28wvj/acceptance/20261227T144308Z-bff2e4c274ee
+FAIL browser CalledProcessError exit 17
+BLOCKED purchase-trace ['browser']
+.验收编号 20261227T144308Z-e8dd304166b5 test /tmp/tmpbmz9umlt/acceptance/20261227T144308Z-e8dd304166b5
+验收编号 20261227T144309Z-1bd87451aa8c test /tmp/tmpbmz9umlt/acceptance/20261227T144309Z-1bd87451aa8c
+.验收编号 20261227T144309Z-6fccb735474f test /tmp/tmpszmmi0m8/acceptance/20261227T144309Z-6fccb735474f
+FAIL market CalledProcessError exit 17
+BLOCKED cross-store-trace ['market']
+BLOCKED market-rolling ['market']
+BLOCKED market-restart ['market']
+.FAIL early CalledProcessError exit 1
+.验收编号 20261227T144309Z-94399c0774bb test /tmp/tmpoqxhg7lb/acceptance/20261227T144309Z-94399c0774bb
+.验收编号 20261227T144309Z-6c3910c68bb6 test /tmp/tmpbyvyjdzn/acceptance/20261227T144309Z-6c3910c68bb6
+FAIL driver-deps CalledProcessError exit 17
+BLOCKED desk ['driver-deps']
+BLOCKED purchase ['driver-deps']
+BLOCKED redeem ['driver-deps']
+..
+----------------------------------------------------------------------
+Ran 7 tests in 0.984s
+
+OK

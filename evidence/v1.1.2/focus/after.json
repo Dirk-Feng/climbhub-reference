@@ -1,0 +1,171 @@
+{
+  "runId": "20261227T145439Z-9896346efad8",
+  "card": 11,
+  "member": 1,
+  "otherCard": 12,
+  "otherMember": 11,
+  "baseline": false,
+  "extraCard": 13,
+  "columns": [
+    "remaining",
+    "active",
+    "visits",
+    "uniqueRequests"
+  ],
+  "checks": [
+    {
+      "step": "服务器已提交，浏览器未收到回包",
+      "balance": [
+        4,
+        1,
+        1,
+        1
+      ],
+      "lost": {
+        "instance": 32740,
+        "visit": 1,
+        "recoveredOn": 32744
+      }
+    },
+    {
+      "step": "换会员、切店、刷新与重开只查原结果",
+      "balance": [
+        4,
+        1,
+        1,
+        1
+      ],
+      "lost": {
+        "instance": 32740,
+        "visit": 1,
+        "recoveredOn": 32744
+      }
+    },
+    {
+      "step": "合法下一次到店独立计账",
+      "balance": [
+        3,
+        2,
+        2,
+        2
+      ],
+      "lost": null
+    },
+    {
+      "step": "请求未送达，无额外流水",
+      "balance": [
+        3,
+        2,
+        2,
+        2
+      ],
+      "lost": null
+    },
+    {
+      "step": "原编号重试仅扣一次",
+      "balance": [
+        2,
+        3,
+        3,
+        3
+      ],
+      "lost": null
+    },
+    {
+      "step": "撤销后恢复显示已撤销，不再扣减",
+      "balance": [
+        2,
+        3,
+        4,
+        4
+      ],
+      "lost": {
+        "instance": 32740,
+        "visit": 4,
+        "recoveredOn": 32744
+      }
+    },
+    {
+      "step": "两笔同编号请求均等待同一卡行锁，查询暂未可见",
+      "balance": [
+        2,
+        3,
+        4,
+        4
+      ],
+      "lost": null
+    },
+    {
+      "step": "释放锁后共享一张回执与一次扣减",
+      "balance": [
+        1,
+        4,
+        5,
+        5
+      ],
+      "lost": null
+    },
+    {
+      "step": "最后一次已扣完，刷新后仍能核对",
+      "balance": [
+        0,
+        5,
+        6,
+        6
+      ],
+      "lost": {
+        "instance": 32744,
+        "visit": 6,
+        "recoveredOn": 32740
+      }
+    },
+    {
+      "step": "已用完的卡片不能发起新核销",
+      "balance": [
+        0,
+        5,
+        6,
+        6
+      ],
+      "lost": {
+        "instance": 32744,
+        "visit": 6,
+        "recoveredOn": 32740
+      }
+    },
+    {
+      "step": "浏览器存储不可写，未发送核销",
+      "balance": [
+        0,
+        5,
+        6,
+        6
+      ],
+      "lost": {
+        "instance": 32744,
+        "visit": 6,
+        "recoveredOn": 32740
+      }
+    },
+    {
+      "step": "跨店余次被用尽，拒绝响应丢失后查回并原号重试",
+      "balance": [
+        0,
+        5,
+        6,
+        6
+      ],
+      "lost": null
+    },
+    {
+      "step": "主动取消后同号不能再核销，即使另一家店撤销恢复余额",
+      "balance": [
+        0,
+        5,
+        6,
+        6
+      ],
+      "lost": null
+    }
+  ]
+}

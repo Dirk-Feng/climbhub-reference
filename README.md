@@ -2,7 +2,9 @@
 
 本地运行的多商家攀岩参考系统。岩友找馆、咨询助手、抢票、收通知，商家在不同门店核销同一张卡，平台治理主体与内容。全部主体、坐标、权益、订单均为虚构，支付只模拟成功确认。项目由 AI 在独立参考仓库实现，用于演示、复现实验与源码学习。
 
-**V1.1.1 稳定性专项** · [中文交付](V1_1_1_DELIVERY.md) · [Mac M3 复现](MAC_M3_REPRODUCTION.md) · [验收结论](STABILITY_REPORT.md) · [性能分析](PERFORMANCE_ENGINEERING.md) · [网关对照](GATEWAY_EXPERIMENT.md) · [热点交易](HOTSPOT_ENGINEERING.md) · [助手通信](ASSISTANT_STABILITY.md) · [原始记录与复算](evidence/v1.1.1)
+**当前 V1.1.2** · [中文交付与未通过项](V1_1_2_DELIVERY.md) · [工程审查](V1_1_2_ENGINEERING_REVIEW.md) · [Mac M5 16 GB 本地指南](MAC_M5_REPRODUCTION.md) · [独立证据](evidence/v1.1.2) · [V2.1 合流方案](V2.1_INTEGRATION_PLAN.md) · [后端面试练习](BACKEND_INTERVIEW_GUIDE.md)
+
+**历史 V1.1.1 稳定性专项** · [中文交付](V1_1_1_DELIVERY.md) · [Mac M3 复现](MAC_M3_REPRODUCTION.md) · [验收结论](STABILITY_REPORT.md) · [性能分析](PERFORMANCE_ENGINEERING.md) · [网关对照](GATEWAY_EXPERIMENT.md) · [热点交易](HOTSPOT_ENGINEERING.md) · [助手通信](ASSISTANT_STABILITY.md) · [原始记录与复算](evidence/v1.1.1)
 
 **V1.1 后端专题** · [交付与合流](V1_1_DELIVERY.md) · [实测记录](V1_1_ACCEPTANCE.md) · [部署与事务](BACKEND_ARCHITECTURE.md) · [数据库](DATABASE_OPTIMIZATION.md) · [缓存](REDIS_DESIGN.md) · [消息与日报](KAFKA_RELIABILITY.md) · [观测](OBSERVABILITY.md) · [容量](CAPACITY_REPORT.md) · [面试与技术栈](BACKEND_INTERVIEW_GUIDE.md)
 
@@ -12,7 +14,7 @@
 
 ## 从零启动
 
-Linux 或 macOS 需要 JDK 21、Maven 3.9、Node.js 22.12+ 与 npm、Python 3.11/3.12（含 venv 和 pip）、curl、Docker Engine 25+ 与支持 `start_interval` 的 Compose 2.20.2+。先运行 Docker Desktop 或 Docker Engine。首次下载依赖与 Caddy 2.10.2，需要访问 Maven Central、PyPI、npm、Docker Hub 和 GitHub Releases。Apple Silicon 选原生 arm64 工具链，建议为 Docker 分配 4 核、6 GB 以上。实测环境为 Linux x86_64，未实测 Mac。
+Linux 或 macOS 需要 JDK 21、Maven 3.9、Node.js 22.12+ 与 npm、Python 3.11/3.12（含 venv 和 pip）、curl、Docker Engine 25+ 与支持 `start_interval` 的 Compose 2.20.2+。先运行 Docker Desktop 或 Docker Engine。首次下载依赖与 Caddy 2.10.2，需要访问 Maven Central、PyPI、npm、Docker Hub 和 GitHub Releases。Apple Silicon 选原生 arm64 工具链，16 GB 设备建议先给 Docker 3–4 核、4 GB，完整验收可试 5–6 GB。实测环境为 Linux x86_64，未实测 Mac。
 
 ```bash
 git clone --branch codex/backend-v1.1 https://github.com/Dirk-Feng/climbhub-reference.git
@@ -32,6 +34,21 @@ export CLIMB_INSTANCE=v11 CLIMB_PORT_BASE=19740
 | [平台](http://127.0.0.1:19742/platform/) | platform |
 
 管理端点击演示账号填入初始密码 `Climb123!`。新开户或重置时只显示一次临时凭证，首次登录强制改密。各入口独立登录退出，可同时开三个标签页。
+
+### 只调 Java 与快速验证
+
+在已停止本实例进程后，`./demo dev` 只启动 MySQL、Redis、Kafka，输出 IDEA 启动 hub.Reference 所需的参数。`./demo single` 再由启动器托管一个 JVM。两者都可以追加 `--assistant` 让离线助手直读本机第一个节点。轻量模式不启动 Caddy 或 Web。IDEA 手动启动的 JVM 也要手动停止。多门店、交易、消息和数据访问仍使用实际实现。
+
+```bash
+mvn test
+python3 -m unittest discover -s tests -p 'test_*.py'
+python3 -m unittest discover -s experiments -p test_gateway.py
+(cd web && npm ci && node --test browser-lab.test.mjs payment-recovery.test.mjs)
+# 以下需要 Docker，本地真实 MySQL 独立集成
+mvn verify
+```
+
+在全新固定时钟双节点 `./demo up` 后，`CAPTURE=1 ./demo check --yes` 独立运行普通购买恢复、关标签登录查回、消息、商品、前台核销和核账。需要 Chromium，会写入虚构数据，不清卷。该命令用来验证没有主浏览器订单的情形。若已手动购买或改过种子数据，请换新实例，避免污染验收前提。完整命令另见下文。
 
 ## 先体验这三件事
 
@@ -58,7 +75,7 @@ CAPTURE=1 ./demo test --yes  # Java、MockMvc、独立 MySQL、离线评测、Pl
 ./demo reset --yes           # 恢复初始演示
 ```
 
-实验留存虚构订单供核对。新结果只写入 `.run/$CLIMB_INSTANCE/{evidence,.run}`。同实例下一次运行可能覆盖结果，请先另存。实验后可用 `./demo up` 保留数据并退出故障注入模式。统一入口依赖当前 checkout 的 `.run`，不要同时从另一个目录启动同名 Compose 项目。端口冲突先检查 `./demo status`。
+验收类命令 test、check、eval、concurrency 各自在 `.run/$CLIMB_INSTANCE/acceptance/<运行号>/` 保存结果。命令会打印编号，`report.json` 列出每步 passed、failed、blocked 或 not_run。running 表示尚无最终结论。即使后续步骤通过，前面失败仍令整轮退出非零。浏览器与追踪记录见该目录下的 evidence，CAPTURE=1 启用原有采集检查。独立性能与故障实验仍写入实例的 evidence/performance 和 .run，同实例下一次实验可能覆盖这些文件，请先另存。实验后可用 `./demo up` 保留数据并退出故障注入模式。统一入口依赖当前 checkout 的 `.run`，不要同时从另一个目录启动同名 Compose 项目。端口冲突先检查 `./demo status`。
 
 每个终端沿用相同的两个变量。实例名以小写字母开头，最多 16 位小写字母或数字。起始端口取 19000 至 49000 的整十数，保留连续 10 个。多个 checkout 要选不同端口段。启动器以实例和路径计算 Compose 项目名，检查容器、网络与卷标签，渲染 V1 的本机端口和脚本，构建、PID、进程日志均在实例目录。不要直接在根目录执行 compose、故障脚本或把实例目录移到别处复用。示例和 V1 历史文档若出现 1874x，须按实际实例换算。使用本机 Unix socket 的 Docker context，Mac 上先确认 `docker info`，如 Testcontainers 无法发现 Desktop，可按本机 context 设置 `export DOCKER_HOST="$(docker context inspect --format '{{.Endpoints.docker.Host}}')"`。
 

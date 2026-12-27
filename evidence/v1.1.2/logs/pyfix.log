@@ -1,0 +1,58 @@
+Sun Dec 27 14:49:33 UTC 2026
+14039cf9b4d7a8f450d0e8d9a47c3c23e2349635
+ M .github/workflows/backend-v11.yml
+ M ASSISTANT_STABILITY.md
+ M Jenkinsfile
+ M assistant/runtime/api.py
+ M assistant/runtime/harness.py
+ M assistant/runtime/io.py
+ M demo
+ M evidence/verification/observe.py
+ M infra/supervisor.py
+ M src/main/java/hub/Explore.java
+ M src/main/java/hub/GuideAccess.java
+ M src/main/java/hub/GuideBridge.java
+ M src/main/java/hub/security/AccessPolicy.java
+ M src/test/java/hub/GuideBridgeTest.java
+ M src/test/java/hub/SecurityIT.java
+ M tests/common.py
+ M tests/desk.py
+ M tests/market.py
+ M tests/persistence.py
+ M tests/redeem_recovery.py
+ M tests/test_supervisor.py
+ M web/desk.e2e.mjs
+ M web/e2e.mjs
+ M web/events.e2e.mjs
+ M web/product.e2e.mjs
+ M web/revision.e2e.mjs
+?? assistant/test_read_deadline.py
+?? infra/acceptance.py
+?? src/main/java/hub/GuideReadDeadline.java
+?? src/test/java/hub/GuideReadDeadlineTest.java
+?? tests/test_desk.py
+?? web/browser-lab.mjs
+?? web/browser-lab.test.mjs
+?? web/payment.e2e.mjs
+CLIMB_INSTANCE=finish112 CLIMB_PORT_BASE=32740 CAPTURE=0 .run/finish112/.run/venv/bin/python -B -m unittest assistant.test_read_deadline -v
+test_bridge_clock_saves_one_read_but_keeps_fresh_confirmation (assistant.test_read_deadline.ReadDeadlines.test_bridge_clock_saves_one_read_but_keeps_fresh_confirmation) ... {"id":"edac3443caba4beda27071d7dc6c8130","rounds":3,"httpCalls":3,"calls":[{"name":"find_gyms","batch":1,"ms":10.0,"status":"ok","summary":"读取 2 家公开馆","bytes":248},{"name":"confirm_gym","batch":2,"ms":10.0,"shopId":90,"status":"ok","summary":"关键事实一致","bytes":16}],"status":"ok","strategy":"dynamic","ms":30.0,"budgetMs":9000,"clockMs":10.0,"clockSource":"http","retries":0,"reads":[{"route":"public/clock","attempt":1,"budgetMs":2000.0,"readId":"9c050bda9ffa4edc877a04974d22ff76","phase":"complete","http":200,"headersMs":10.0,"status":"ok","ms":10.0},{"route":"public/shops","attempt":1,"budgetMs":2000.0,"readId":"313ed59963894c77b7be28b6f4ddc729","phase":"complete","http":200,"headersMs":10.0,"status":"ok","ms":10.0},{"route":"public/shops/{id}","attempt":1,"budgetMs":2000.0,"readId":"09e2c18263c84f9c8104e2afe3fef074","phase":"complete","http":200,"headersMs":10.0,"status":"ok","ms":10.0}]}
+Executing <Task pending name='Task-2' coro=<ReadDeadlines.test_bridge_clock_saves_one_read_but_keeps_fresh_confirmation() running at /workspace/climbhub-reference/assistant/test_read_deadline.py:48> wait_for=<Future pending cb=[Task.task_wakeup()] created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py:448> cb=[_run_until_complete_cb() at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py:181] created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 1.441 seconds
+{"id":"dc9dfd1bc2bb445a84d8ded60ef5d8c0","rounds":3,"httpCalls":2,"calls":[{"name":"find_gyms","batch":1,"ms":10.0,"status":"ok","summary":"读取 2 家公开馆","bytes":248},{"name":"confirm_gym","batch":2,"ms":10.0,"shopId":90,"status":"ok","summary":"关键事实一致","bytes":16}],"status":"ok","strategy":"dynamic","ms":20.0,"budgetMs":9000,"clockMs":0.0,"clockSource":"bridge","retries":0,"reads":[{"route":"public/shops","attempt":1,"budgetMs":2000.0,"readId":"424338fb1bea40f5b50c162ce99e1d16","phase":"complete","http":200,"headersMs":10.0,"status":"ok","ms":10.0},{"route":"public/shops/{id}","attempt":1,"budgetMs":2000.0,"readId":"5f2e4643210947b8ac4777f5b2549701","phase":"complete","http":200,"headersMs":10.0,"status":"ok","ms":10.0}]}
+Executing <Task finished name='Task-2' coro=<ReadDeadlines.test_bridge_clock_saves_one_read_but_keeps_fresh_confirmation() done, defined at /workspace/climbhub-reference/assistant/test_read_deadline.py:46> result=None created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 0.149 seconds
+ok
+test_children_inherit_remaining_tool_time_without_leaking_into_next_call (assistant.test_read_deadline.ReadDeadlines.test_children_inherit_remaining_tool_time_without_leaking_into_next_call) ... ok
+test_expired_absolute_budget_cannot_restart_on_entry (assistant.test_read_deadline.ReadDeadlines.test_expired_absolute_budget_cannot_restart_on_entry) ... {"id":"c88225eab14248af991e9bbddc0dd8f5","rounds":0,"httpCalls":0,"calls":[],"status":"timeout","strategy":"dynamic","ms":0.0,"budgetMs":0,"retries":0,"reads":[]}
+{"id":"6773987d913f435a8b072abeefd85380","rounds":3,"httpCalls":3,"calls":[{"name":"find_gyms","batch":1,"ms":10.0,"status":"ok","summary":"读取 2 家公开馆","bytes":248},{"name":"confirm_gym","batch":2,"ms":10.0,"shopId":90,"status":"ok","summary":"关键事实一致","bytes":16}],"status":"ok","strategy":"dynamic","ms":30.0,"budgetMs":8000,"clockMs":10.0,"clockSource":"http","retries":0,"reads":[{"route":"public/clock","attempt":1,"budgetMs":2000.0,"readId":"9949627e91784cfebed1cc4e49b4c8c5","phase":"complete","http":200,"headersMs":10.0,"status":"ok","ms":10.0},{"route":"public/shops","attempt":1,"budgetMs":2000.0,"readId":"71015be8f51945ab8fa131c2a95fbff7","phase":"complete","http":200,"headersMs":10.0,"status":"ok","ms":10.0},{"route":"public/shops/{id}","attempt":1,"budgetMs":2000.0,"readId":"6e19c6ef54c84906b2a152aabd5672f2","phase":"complete","http":200,"headersMs":10.0,"status":"ok","ms":10.0}]}
+Executing <Task finished name='Task-81' coro=<ReadDeadlines.test_expired_absolute_budget_cannot_restart_on_entry() done, defined at /workspace/climbhub-reference/assistant/test_read_deadline.py:63> result=None created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 0.107 seconds
+ok
+test_late_body_cannot_be_used_if_timer_was_not_scheduled (assistant.test_read_deadline.ReadDeadlines.test_late_body_cannot_be_used_if_timer_was_not_scheduled) ... ok
+test_late_headers_stop_before_reading_body (assistant.test_read_deadline.ReadDeadlines.test_late_headers_stop_before_reading_body) ... ok
+test_partial_response_closed_without_replay (assistant.test_read_deadline.ReadDeadlines.test_partial_response_closed_without_replay) ... ok
+test_pool_connect_and_expired_remote_read_are_not_retried (assistant.test_read_deadline.ReadDeadlines.test_pool_connect_and_expired_remote_read_are_not_retried) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 2.027s
+
+OK
+Sun Dec 27 14:49:42 UTC 2026
+exit=0

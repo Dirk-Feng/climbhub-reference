@@ -1,0 +1,94 @@
+Sun Dec 27 14:47:28 UTC 2026
+245415b0be8ad733f7dc43e519dea2b0bc4382bd
+ M COMMERCE.md
+ M assistant/runtime/api.py
+ M assistant/runtime/harness.py
+ M assistant/runtime/io.py
+ M demo
+ M evidence/verification/observe.py
+ M infra/supervisor.py
+ M src/main/java/hub/CommerceApi.java
+ M src/main/java/hub/CommerceCheckout.java
+ M src/main/java/hub/Explore.java
+ M src/main/java/hub/GuideAccess.java
+ M src/main/java/hub/GuideBridge.java
+ M src/main/java/hub/OrderSubmission.java
+ M src/main/java/hub/security/AccessPolicy.java
+ M src/test/java/hub/CheckoutIT.java
+ M src/test/java/hub/GuideBridgeTest.java
+ M src/test/java/hub/OrderSubmissionTest.java
+ M src/test/java/hub/SecurityIT.java
+ M tests/common.py
+ M tests/desk.py
+ M tests/market.py
+ M tests/persistence.py
+ M tests/redeem_recovery.py
+ M tests/test_supervisor.py
+ M web/desk.e2e.mjs
+ M web/e2e.mjs
+ M web/events.e2e.mjs
+ M web/product.e2e.mjs
+ M web/revision.e2e.mjs
+ M web/src/hub.ts
+ M web/src/market/Checkout.vue
+ M web/src/market/checkout.ts
+?? assistant/test_read_deadline.py
+?? infra/acceptance.py
+?? src/main/java/hub/GuideReadDeadline.java
+?? src/test/java/hub/GuideReadDeadlineTest.java
+?? tests/purchase_recovery.py
+?? tests/test_desk.py
+?? web/browser-lab.mjs
+?? web/browser-lab.test.mjs
+?? web/payment-recovery.test.mjs
+?? web/payment.e2e.mjs
+?? web/src/market/paymentRecovery.ts
+CLIMB_INSTANCE=finish112 CLIMB_PORT_BASE=32740 CAPTURE=0 bash .run/work112/fast
+.......desk observer ready {'provisionMs': 0, 'connectAndCheckMs': 0}
+......验收编号 20261227T144729Z-aaa6bc440846 test /tmp/tmps1yfcjhy/acceptance/20261227T144729Z-aaa6bc440846
+验收编号 20261227T144729Z-32d6b2689ffc test /tmp/tmps1yfcjhy/acceptance/20261227T144729Z-32d6b2689ffc
+FAIL browser CalledProcessError exit 17
+BLOCKED purchase-trace ['browser']
+.验收编号 20261227T144729Z-dff1a655b213 test /tmp/tmpiy_5mtrk/acceptance/20261227T144729Z-dff1a655b213
+验收编号 20261227T144729Z-61b915c816ee test /tmp/tmpiy_5mtrk/acceptance/20261227T144729Z-61b915c816ee
+.验收编号 20261227T144729Z-528571179c5e test /tmp/tmpzhpgmsuj/acceptance/20261227T144729Z-528571179c5e
+FAIL market CalledProcessError exit 17
+BLOCKED cross-store-trace ['market']
+BLOCKED market-rolling ['market']
+BLOCKED market-restart ['market']
+.FAIL early CalledProcessError exit 1
+.验收编号 20261227T144730Z-4b2fa9455872 test /tmp/tmp2q91pkzn/acceptance/20261227T144730Z-4b2fa9455872
+.验收编号 20261227T144730Z-84089f65a5e4 test /tmp/tmpc14mm9q5/acceptance/20261227T144730Z-84089f65a5e4
+FAIL driver-deps CalledProcessError exit 17
+BLOCKED desk ['driver-deps']
+BLOCKED purchase ['driver-deps']
+BLOCKED redeem ['driver-deps']
+..
+----------------------------------------------------------------------
+Ran 20 tests in 1.946s
+
+OK
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 0.005s
+
+OK
+✔ guide failure still runs both later cases and still fails the suite (16.627448ms)
+✔ two independent fixtures wait only for their own events and submit payment once each (778.837436ms)
+✔ a payment refusal cannot be replaced with a historical order (60.266898ms)
+✔ order-specific drill-down rejects data from another order (19.477235ms)
+✔ browser output is namespaced by the current acceptance directory (5.861206ms)
+✔ closing a tab retains the quote for this buyer only and preserves independent requests (5.136954ms)
+✔ older session quote can be recovered and corrupt storage cannot supply a new request (0.913261ms)
+✔ only explicit ordinary business decisions can retire an uncertain payment (0.685855ms)
+✔ malformed success and a different order never confirm the pending quote (2.282697ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3306.78976
+Sun Dec 27 14:47:37 UTC 2026
+exit=0

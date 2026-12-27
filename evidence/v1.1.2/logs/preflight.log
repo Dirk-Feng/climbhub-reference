@@ -1,0 +1,57 @@
+Sun Dec 27 14:58:43 UTC 2026
+3eccd1051e1baac03653207ea1edb327c62936ad
+ M BACKEND_INTERVIEW_GUIDE.md
+ M CONTRACT.md
+ M MAC_M3_REPRODUCTION.md
+ M OBSERVABILITY.md
+ M README.md
+?? MAC_M5_REPRODUCTION.md
+?? V1_1_2_ENGINEERING_REVIEW.md
+?? V2.1_INTEGRATION_PLAN.md
+?? evidence/v1.1.2/
+CLIMB_INSTANCE=finish112 CLIMB_PORT_BASE=32740 CAPTURE=0 bash .run/work112/preflight
+Sun Dec 27 14:58:43 UTC 2026
+Linux 6.18.64 x86_64
+800000 200000
+17179869184
+Filesystem      Size  Used Avail Use% Mounted on
+overlay          32G   26G  4.0G  87% /
+V1.1 {'project': 'ch11-finish112-b59bc876ce1ca9e4', 'port': 32740, 'schema': 'ch11_finish112'} /workspace/climbhub-reference/.run/finish112
+Python 3.12.14 · /workspace/climbhub-reference/.run/finish112
+curl curl 8.14.1 (x86_64-pc-linux-gnu) libcurl/8.14.1 OpenSSL/3.5.7 zlib/1.3.1 brotli/1.1.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.64.0 nghttp3/1.8.0 librtmp/2.3 OpenLDAP/2.6.10
+java openjdk version "21.0.13" 2026-10-20
+javac javac 21.0.13
+mvn Apache Maven 3.9.11 (3e54c93a704957b63ee3494413a2b544fd3d825b)
+node v24.22.3
+npm 11.19.1
+docker Docker Compose version v2.40.3
+docker 29.9.2
+Chromium /usr/bin/chromium
+V1.1 {'project': 'ch11-finish112-b59bc876ce1ca9e4', 'port': 32740, 'schema': 'ch11_finish112'} /workspace/climbhub-reference/.run/finish112
+backend OK
+backend2 OK
+gateway OK
+assistant OK
+frontend OK
+db healthy
+redis healthy
+kafka healthy
+网关 http://127.0.0.1:32749 · Java 32740/32744 · Agent 32741 · MySQL 32743 · Redis 32745 · Kafka 32746
+北京时间 2026-06-10T10:00:00 · 模型 offline
+岩友 http://127.0.0.1:32742/   商家 http://127.0.0.1:32742/merchant/   平台 http://127.0.0.1:32742/platform/
+虚构数据 · 模拟支付 · 各入口登录页及 README.md 可查演示身份
+ch11-finish112-b59bc876ce1ca9e4-redis-1 47.62% 6.564GiB / 16GiB
+ch11-finish112-b59bc876ce1ca9e4-db-1 486.90% 6.565GiB / 16GiB
+ch11-finish112-b59bc876ce1ca9e4-kafka-1 60.01% 6.564GiB / 16GiB
+## codex/backend-v1.1
+ M BACKEND_INTERVIEW_GUIDE.md
+ M CONTRACT.md
+ M MAC_M3_REPRODUCTION.md
+ M OBSERVABILITY.md
+ M README.md
+?? MAC_M5_REPRODUCTION.md
+?? V1_1_2_ENGINEERING_REVIEW.md
+?? V2.1_INTEGRATION_PLAN.md
+?? evidence/v1.1.2/
+Sun Dec 27 14:59:03 UTC 2026
+exit=0

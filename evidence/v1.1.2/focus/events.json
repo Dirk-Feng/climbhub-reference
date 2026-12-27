@@ -1,0 +1,61 @@
+{
+  "runId": "20261227T145439Z-9896346efad8",
+  "fixture": {
+    "orderId": 9,
+    "cardId": 9
+  },
+  "browser": "156.0.8078.79",
+  "pending": 0,
+  "delivered": 7,
+  "orderId": "9",
+  "check": {
+    "shopId": 1,
+    "day": "2026-06-10",
+    "sales": {
+      "orders": 2,
+      "amount": 456
+    },
+    "deferred": {
+      "orders": 0,
+      "amount": 0
+    },
+    "expected": {
+      "orders": 2,
+      "amount": 456
+    },
+    "before": {
+      "orders": 2,
+      "amount": 456
+    },
+    "after": {
+      "orders": 2,
+      "amount": 456
+    },
+    "consistent": true
+  },
+  "rebuilt": {
+    "shopId": 1,
+    "day": "2026-06-10",
+    "sales": {
+      "orders": 2,
+      "amount": 456
+    },
+    "deferred": {
+      "orders": 0,
+      "amount": 0
+    },
+    "expected": {
+      "orders": 2,
+      "amount": 456
+    },
+    "before": {
+      "orders": 2,
+      "amount": 456
+    },
+    "after": {
+      "orders": 2,
+      "amount": 456
+    },
+    "consistent": true
+  }
+}

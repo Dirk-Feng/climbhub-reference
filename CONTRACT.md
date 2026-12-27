@@ -14,6 +14,17 @@
 - POST `/chat/stream` 同样入参，按行返回 NDJSON，按 type 处理进度、result（最终 data）或 error。响应发出后出错仍可能是 HTTP 200，须检查终结帧。POST `/chat/forget` 传 conversationId 清空。并发同一线程后完成的旧轮返回 409。
 - Java → Python 内部请求只带问题、受限摘要、策略、可选临时读授权等。Python 用临时 Bearer 访问 `/guide/cards?at=...`，返回本人有效次数卡的 shopIds、remaining、expiresAt。拒绝身份替换、额外参数和常规登录 token。详见 [Agent](AGENT_DESIGN.md)。
 
+## V1.1.2 的失败与恢复语义
+
+| 场景 | 客户端判断 |
+|---|---|
+| POST `/pay` 传 productId、整数元 price、revision、requestId | 2xx 且回执结构正确才确认发卡，replay 表示原单。普通购买已在买家锁内明确拒绝的响应含 `code=PURCHASE_REJECTED`，同时保留 message、traceId 与原 HTTP 状态。编号已用于不同报价时原单仍有效，需查明原交易。 |
+| 断线、未知响应、未明确裁决的错误 | 保留原编号，身份失效先恢复同一用户登录。GET `/orders/request/{requestId}` 返回本人的 order、card，核对订单和原报价。404 只能说明此时对该身份不可见。重试用原编号与原载荷，另起编号代表用户同意另一笔支付。 |
+| Java → Python 内部调用 | `X-Guide-Now` 为无时区的北京业务时间，缺省仍查 public/clock。X-Guide-Budget-Ms 和 X-Guide-Deadline-Ms 表示剩余毫秒及同机 Unix 截止毫秒。取最严边界。HTTP 200 仍要检查业务 trace.status，流式还要验唯一终帧。 |
+| Python → Java 子读 | `X-Request-Id` 传父 trace，`X-Guide-Read-Id` 每次尝试生成 32 位小写十六进制编号，`X-Guide-Read-Until-Ms` 为 13 位 UTC epoch 毫秒。仅列表、单店 summary=true 与受限次数卡读取支持本次自限。到期 408 不能当作空候选，非法头不增加任何授权。Java 回包另发自己的 X-Request-Id。 |
+
+版本边界见 [V2.1 合流方案](V2.1_INTEGRATION_PLAN.md)。当前没有 V2 的 benefits 授权和偏好接口，单店精简读取用 summary=true。契约回归见 [SecurityIT](src/test/java/hub/SecurityIT.java)、[CheckoutIT](src/test/java/hub/CheckoutIT.java)、[跨节点下单](tests/purchase_recovery.py) 与 [读时限](assistant/test_read_deadline.py)。
+
 ## 会话与治理
 
 - POST /login {username,password} → {token,actor}。演示 user1、user2 只传 username；platform、owner1、owner2、shop1 至 shop4 初始统一 Climb123!。Actor={id,name,role:"OWNER"|"SHOP"|"PLATFORM"|"USER",orgId:number|null,shopId:number|null,mustChange:boolean}。GET /me → Actor。POST /logout {}。POST /password {oldPassword,newPassword} → {ok:true}（8~64 字符，修改后重新登录）。临时凭证强制改密。

@@ -1,0 +1,48 @@
+{
+  "runId": "20261227T145439Z-9896346efad8",
+  "command": "check",
+  "capture": true,
+  "steps": {
+    "prepare": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 3.153
+    },
+    "driver-deps": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 1.781
+    },
+    "purchase": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 12.371
+    },
+    "payment": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 31.136
+    },
+    "events": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 19.493
+    },
+    "product": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 32.135
+    },
+    "desk": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 111.611
+    },
+    "ledger": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 11.858
+    }
+  },
+  "state": "passed"
+}

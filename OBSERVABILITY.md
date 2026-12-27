@@ -4,7 +4,7 @@
 
 ## 从一笔业务开始
 
-1. CAPTURE=1 ./demo test --yes。输出在 .run/实例/evidence/verification。脚本 observe.py 在滚动重启前读取两台实例；重启会清空进程内计数。在开发者工具查看响应的 X-Instance、X-Request-Id，只记录这两个字段。
+1. CAPTURE=1 ./demo test --yes。输出在 .run/实例/acceptance/运行号/evidence/verification。metrics、guide-trace、purchase-trace 和 cross-store-trace 分别留证，全部齐备才额外生成 observed.json、traces.json。脚本 observe.py 在滚动重启前读取两台实例；重启会清空进程内计数。在开发者工具查看响应的 X-Instance、X-Request-Id，只记录这两个字段。
 2. 付款按订单号在平台精确查询，核对订单、发卡、销售日、通知、两个事件、各回执节点。浏览器丢响应时，可从订单的 sale_events.trace_id 反向定位 MOCK_PAY 审计。日志 project-sale 表示尝试，projection-committed 才表示提交成功。重放不会再累计。
 3. 核销与撤销是不同 HTTP 请求，用 visits.id 与 reversals.visit_id 关联，核销尝试还能定位被拒和被取消的操作。按 audit.trace_id 找同一条 HTTP 日志，确认处理端口和状态。回看卡余额时，已撤销到店必须剔除。
 4. 找馆入口的请求号传给 Python Turn.traceId。Python 向 Java 发起只读请求，Java 为子请求另生成编号，日志 linked-read 记录 parentTrace。外部客户端可能伪造该提示，绝不能用于身份认证、幂等或权限判断。原始输入、摘要和授权不进跟踪样本。

@@ -143,3 +143,37 @@ Spring Boot 的默认测试依赖是 Jupiter 6，沿用 JUnit 5 编程模型。M
 保留输入和失败，写清代码 SHA、数据重建方式、并发、客户端节奏、资源配额与实际调度。先固定实验，再做成组对照。热点试验轮换策略顺序，减少永远由第一组承担冷启动的偏差。若主机争用或探测缺口不同，不能把全部差异归给一处修改。
 
 阅读 [contention.plan](experiments/contention.py) 与 [soak.phase](experiments/soak.py)。用 `python3 evidence/v1.1.1/summarize.py` 复算[归档](evidence/v1.1.1/README.md)。练习为同一个结论分别列出支持证据、反例、样本量和下一次最小对照。保留失败组时仍成立的结论，才适合成为复盘的主张。
+
+## 21 · 客户端等了 30 秒，服务端却在第 46 秒成交
+
+**先讲事实。** [load1 原始分段](evidence/v1.1.1/load1/spans.jsonl.gz) 的 trace 617c1b56 关联第 32 单。客户端超时并不能回滚另一个进程的事务。旧页面把待确认报价放在 sessionStorage，关页会丢失原号。若生成新号重发，数据库会正确地把它当作另一笔交易。
+
+**画一条两行的时间线。** 浏览器写入报价，POST，读超时，原号 GET 暂未命中，重新登录查回。下面一行是服务端核身份、锁买家、查重、锁商品、发卡、同事务事件、审计、提交。将断点放在 [ordinary](src/main/java/hub/CommerceCheckout.java) 的 replay 前和 issue 末尾。再看 [测试驱动](tests/purchase_recovery.py) 的 buyer_locked、uncommittedAtTimeout 和 lateCommit。驱动用真实 InnoDB 锁控制顺序，客户端 250 ms 的读取窗口是故障注入，不用于衡量 30 秒 SLA。
+
+| 备选 | 代价和验证 |
+|---|---|
+| 增大等待或自动重发 | 无法排除提交后丢包，长等待占用资源。只能对已证明回滚的 1213 牺牲者做有限重试。 |
+| 编号与终态同事务 | 首次原号的结果在提交前不可见。买家锁、唯一键和载荷比对防止重放发两张卡。现有 API 的 404 无法证明从未到达。 |
+| 单独持久化受理流水 | 有机会支持跨设备查询受理中状态，需要额外事务、恢复任务和悬挂意图治理。本例未实现。 |
+
+执行 [M5 指南](MAC_M5_REPRODUCTION.md) 的定点回归，核对 [关闭标签页测试](web/payment.e2e.mjs) 是否只有一次 POST。追问同一编号但换了金额、关闭本地存储、授权过期、不同请求买同一商品各会怎样。亲手在临时分支增加一条测试，要求查询别人原号与查询不存在原号对外一致。
+
+## 22 · 一个 200 能否证明助手答对了
+
+把 [core9](evidence/v1.1.1/core9/guide.jsonl.gz) 的 f4caff06 与 [入口 HTTP](evidence/v1.1.1/core9/http.jsonl.gz) 对齐。Python find_gyms 已被取消，Java 可能已经发出进度和 200。原先只有子读返回首部时才拿到 Java trace，未收首部的读取不能精准定位。对比整轮加时、每次重试重新计时和共享剩余时限，后者能限制单次失败对其他请求的影响，但不保证操作系统及时调度。
+
+断点选 GuideBridge.prepare、readResponse、finish 与 [ReadAttempt.observe](assistant/runtime/io.py)。在 `assistant/test_read_deadline.py` 看同一问题使用桥接时刻少一次 GET 的等值测试，再读迟到正文测试。两者都是模拟。运行真实栈后，沿 readId → parentTrace → 实例 → 最终业务状态核对。追问为何业务时间可以固定而真实截止点必须移动，如何保证自限头无法升级权限，JDBC 已经发出的 SELECT 何时真正停止。练习添加一个无效末帧场景，同时断言不续授权、不写摘要、下一轮仍能取得许可。
+
+## 23 · 主浏览器挂了，商品和消息为什么还值得测
+
+原程序从已有交易中挑订单。助手超时可能在第一笔购买之前中断，消息页自然看不到两条投影。保留全局夹具会让上一轮旧数据制造假阳性。现在 [browser-lab.mjs](web/browser-lab.mjs) 为每个用例各下一笔真实普通单，按具体订单等 NOTICE 和 REPORT。浏览器主单追踪仍依赖主流程，对应步骤为 blocked 且整轮非零。代价是多两笔交易、独立会话和投影等待。
+
+在 [Checks.step](infra/acceptance.py) 观察状态变化。执行 `python3 -m unittest discover -s tests -p test_supervisor.py`。模拟返回码 17 是刻意的失败输入，测试应确认后续校验完成、当前轮目录无旧 browser.json、总结果仍失败。追问子进程被杀时如何识别 running、没有开始的步骤能否算失败、CI 如何避免拿到旧检查点。自己改一条依赖边并让测试先失败，再解释为什么这条边属于业务前提。
+
+## 24 · 锁观察本身会不会改变锁竞争
+
+core9 的 SELECT DATABASE() 发生在正式竞争之前，旧流程把容器 CLI、命令行客户端和查询都计入 8 秒窗口。清理又可能覆盖首错。可以延长等待、在应用埋睡眠或换成预就绪的观察连接。本轮采用第三种，分离持锁者、观察者和两个 JVM 的访问。真实等待者仍须在原窗口内出现，撤销后必须同时查余额、流水和激活时间。
+
+在 [desk.py](tests/desk.py) 的 observer、hold_card、await_writers 和 [CommerceRedeem.decide](src/main/java/hub/CommerceRedeem.java) 的 lockCard 处分开调试。运行定点命令，先读 13 个检查点，再检查三次 lost 的原节点、恢复节点和 visit。追问同卡两会话的 SELECT 为何能看到旧状态，等待时取消先抢到锁会怎样，以及观察账号的最小授权。练习查证连接断开后事务回滚，别把清理日志当作业务结论。
+
+**如何使用这些材料。** 代码、测试和记录由 AI 在独立参考环境完成。以上是复现任务和讨论线索。面试时区分阅读、独立重跑、亲自修改与实际生产经历。只有自己做过的步骤才适合用第一人称陈述。

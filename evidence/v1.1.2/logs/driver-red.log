@@ -1,0 +1,34 @@
+验收编号 20261227T144244Z-c9895396d0b7 test /tmp/tmpu_ay6jxa/acceptance/20261227T144244Z-c9895396d0b7
+验收编号 20261227T144244Z-9c314f1f8a30 test /tmp/tmpu_ay6jxa/acceptance/20261227T144244Z-9c314f1f8a30
+FAIL browser CalledProcessError exit 17
+BLOCKED purchase-trace ['browser']
+.验收编号 20261227T144244Z-676c813b657b test /tmp/tmp2ohjqhp7/acceptance/20261227T144244Z-676c813b657b
+验收编号 20261227T144245Z-7c01912d930e test /tmp/tmp2ohjqhp7/acceptance/20261227T144245Z-7c01912d930e
+.验收编号 20261227T144245Z-d745a2b9ee36 test /tmp/tmpdwh1h3ys/acceptance/20261227T144245Z-d745a2b9ee36
+FAIL market CalledProcessError exit 17
+BLOCKED cross-store-trace ['market']
+BLOCKED market-rolling ['market']
+BLOCKED market-restart ['market']
+.python: can't open file '/tmp/tmp27waynm5/early': [Errno 2] No such file or directory
+FAIL early CalledProcessError exit 2
+python: can't open file '/tmp/tmp27waynm5/late': [Errno 2] No such file or directory
+FAIL late CalledProcessError exit 2
+F验收编号 20261227T144245Z-9a6716a746bb test /tmp/tmp629b08aq/acceptance/20261227T144245Z-9a6716a746bb
+.验收编号 20261227T144245Z-7507a4b7c81d test /tmp/tmp5dewxnfi/acceptance/20261227T144245Z-7507a4b7c81d
+FAIL driver-deps CalledProcessError exit 17
+BLOCKED desk ['driver-deps']
+BLOCKED purchase ['driver-deps']
+BLOCKED redeem ['driver-deps']
+..
+======================================================================
+FAIL: test_failure_survives_subsequent_success (test_supervisor.AcceptanceTest.test_failure_survives_subsequent_success)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/climbhub-reference/tests/test_supervisor.py", line 52, in test_failure_survives_subsequent_success
+    self.assertTrue(checks.check("python", "late"))
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.415s
+
+FAILED (failures=1)
