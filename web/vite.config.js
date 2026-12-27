@@ -4,6 +4,7 @@ import {arenaData} from './arena-data.js'
 
 export default defineConfig({
   plugins: [vue(),arenaData()],
+  build:{rollupOptions:{input:['index.html','arena.html']}},
   server: {
     strictPort: true,
     port: 18742,

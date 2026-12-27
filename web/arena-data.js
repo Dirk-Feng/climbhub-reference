@@ -10,7 +10,7 @@ function report(path){
   catch(e){if(e.code!=='ENOENT')throw e;return null}
 }
 function results(){
-  const folders=['arena','arena/pilot','arena/regression','arena/local','arena/remote']
+  const folders=['arena','arena/pilot','arena/dev-hybrid','arena/regression','arena/local','arena/remote']
   const agent=[]
   for(const path of folders){
     const summary=report(path)

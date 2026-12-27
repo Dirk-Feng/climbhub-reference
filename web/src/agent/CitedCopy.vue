@@ -6,7 +6,10 @@ defineEmits<{cite:[source:Citation,claim:string]}>()
 // Treat model output as text. Only link references present in this same response.
 const parts=computed(()=>props.text.split(/(\[\d+\])/g).map((text,i,all)=>{
   const source=i%2?props.sources?.[Number(text.slice(1,-1))-1]:undefined
-  return {text,source,claim:source?all[i-1]?.trim().split('\n').at(-1):undefined}
+  // ClimbHub marks verified teaching headings as “section [N]”. A shop name
+  // or unrelated business sentence containing the same numeral is plain text.
+  const claim=all[i-1]?.trim().split('\n').at(-1)
+  return {text,source:claim===source?.section?source:undefined,claim}
 }))
 </script>
 <template>

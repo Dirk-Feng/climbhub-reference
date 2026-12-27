@@ -24,8 +24,10 @@ const paragraphs=computed(()=>reply.answer.split(/\n{2,}/).map(text=>{
 }))
 const timing=computed(()=>({at:reply.trace.at,until:reply.trace.until}))
 function claim(i:number){
-  const exercise=reply.plan?.sessions.find(s=>s.citationId===reply.citations?.[i]?.id)?.exercise
-  return exercise||reply.answer.split('\n').find(s=>s.includes('['+(i+1)+']'))||''
+  const session=reply.plan?.sessions.find(s=>s.citationId===reply.citations?.[i]?.id)
+  const exercise=session&&session.date+' '+session.start+' · '+session.topic
+  const section=reply.citations?.[i]?.section
+  return exercise||(section&&reply.answer.split('\n').includes(section+' ['+(i+1)+']')?section:'')
 }
 </script>
 <template>
@@ -53,7 +55,7 @@ function claim(i:number){
           <small><strong>{{recommendation.price!=null?'¥'+recommendation.price+' 起':'票价未知'}}</strong> · 距参考点 {{recommendation.distanceKm}} km</small>
           <small v-if="recommendation.cost!=null"><strong>预计新增 ¥{{recommendation.cost}}</strong> · {{recommendation.payment}}</small>
           <small v-if="recommendation.remaining!=null">预计用后余 {{recommendation.remaining}} 次</small>
-          <small v-if="recommendation.expiresAt">有效至 {{time(recommendation.expiresAt)}}</small>
+          <small v-if="recommendation.expiresAt">预计有效至 {{time(recommendation.expiresAt)}}</small>
         </span>
         <ChevronRight/>
       </button>
@@ -79,7 +81,7 @@ function claim(i:number){
       <button v-for="(item,i) in reply.citations" :key="item.id" class="plain"
         @click="$emit('cite',item,claim(i))">
         <b>{{i+1}}</b>
-        <span>{{item.title}} <small>· {{item.section}}</small></span>
+        <span>{{item.title}} <small>· {{item.section}}{{claim(i)?'':' · 延伸阅读'}}</small></span>
         <ArrowUpRight/>
       </button>
     </section>

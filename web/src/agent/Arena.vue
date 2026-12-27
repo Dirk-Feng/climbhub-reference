@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import {computed,onMounted,ref} from 'vue'
 import {ChevronLeft,ChartColumn,RefreshCw} from '@lucide/vue'
-import {time} from '../hub'
-import {modes,strategies} from './stream'
+import {modes,strategies} from './labels'
+
+defineProps<{standalone?:boolean}>()
 
 type Split='dev'|'holdout'
 type Pair=[number,number]
 type Experiment='A'|'B'|'C'|'D'|'E'
-type Metric='hard'|'clarification'|'benefits'|'fees'|'followup'|'schedule'|'topic'|'sourceChecks'|'publicChecks'
+type Metric='hard'|'clarification'|'benefits'|'fees'|'followup'|'schedule'|'topic'|'sourceChecks'|'publicChecks'|'businessOutcome'
 interface AgentRun extends Partial<Record<Metric,Pair>> {
   split:Split
   experiment:Experiment
@@ -16,6 +17,10 @@ interface AgentRun extends Partial<Record<Metric,Pair>> {
   passed:number
   turns:number
   model?:string
+  fallbackTurns?:number
+  providerOnly?:Pair
+  providerCalls?:number
+  usage?:Record<string,number>
   meanMs:number
   p95Ms:number
   calls:number
@@ -44,16 +49,16 @@ interface Reports {
 
 const experiments={A:'知识检索',B:'工具发现',C:'长期对话',D:'联合任务',E:'费用与排期'}
 const labels:Record<string,string>={
-  arena:'首次评测','arena/pilot':'开发试跑','arena/regression':'回归评测','arena/local':'本地模型','arena/remote':'远程模型'
+  arena:'首次评测','arena/dev-hybrid':'混合检索开发试跑','arena/pilot':'开发试跑','arena/regression':'回归评测','arena/local':'工具决策实测','arena/remote':'工具决策实测'
 }
 const names:Record<string,string>={
   ...strategies,recent:'近期原话',summary:'结构化摘要',mixed:'摘要与原话',selective:'按任务选择',
   java:'仅业务查询',joint:'业务与知识',single:'单次推荐',multi:'多日规划',changed:'变更重排',
-  bm25:'BM25',dense:'Dense',hybrid:'Hybrid',rerank:'Hybrid + Rerank',rewrite:'Query Rewrite'
+  bm25:'BM25',lexical:'BM25 + 同义词',dense:'Dense',hybrid:'Hybrid',rerank:'Hybrid + Rerank',rewrite:'Hybrid + 同义词'
 }
 const metrics:Record<Metric,string>={
   hard:'硬条件',clarification:'追问',followup:'多轮修改',fees:'费用',
-  benefits:'权益',schedule:'排期',topic:'引用主题',sourceChecks:'引用定位',publicChecks:'公开事实'
+  benefits:'权益',schedule:'排期',topic:'引用主题',sourceChecks:'引用定位',publicChecks:'公开事实',businessOutcome:'业务结果'
 }
 const data=ref<Reports>()
 const failed=ref(false)
@@ -90,7 +95,8 @@ onMounted(load)
 <template>
   <section class="arena stack">
     <div class="row spread">
-      <a href="#chat" class="row"><ChevronLeft/>返回助手</a>
+      <a v-if="standalone" href="/#chat" class="logo"><img src="/mark.svg" alt="">ClimbHub</a>
+      <a v-else href="#chat" class="row"><ChevronLeft/>返回助手</a>
       <button class="outline small" :disabled="loading" @click="load"><RefreshCw/>重新读取</button>
     </div>
     <header>
@@ -122,7 +128,7 @@ onMounted(load)
       </div>
       <template v-if="selected==='A'">
         <p>按标注问题比较前五条的召回率。排名质量和查询耗时分开记录，召回率不代表回答正确率。</p>
-        <div v-if="rag?.length" class="records">
+        <div v-if="rag?.length" class="records methods">
           <article v-for="r in rag" :key="r.method">
             <div class="row spread">
               <h3>{{names[r.method]||r.method}}</h3>
@@ -145,9 +151,11 @@ onMounted(load)
       </template>
       <template v-else>
         <p v-if="report">
-          {{modes[report.model]||report.model}} · 演示时间 {{time(report.clock)}}<br>
+          {{modes[report.model]||report.model}} · 演示时间 {{report.clock.replace('T',' ').slice(0,16)}}<br>
           每个任务全部轮次通过才计为成功。耗时按每轮统计，工具调用和字节数为全程累计。
           <template v-if="report.model==='offline'">离线决策器反映程序行为，无法据此推断真实模型的能力。</template>
+          <template v-else>应用任务成功率包括降级后的结果。只有每轮均实际调用模型且无降级的任务才计入全程模型样本。</template>
+          <template v-if="selected==='D'">联合任务要求知识引用，可展开分项核对业务表现。</template>
           <template v-if="selected==='E'">各组是不同类型的任务，难度和样本量会影响结果。</template>
         </p>
         <div v-if="runs?.length" class="records">
@@ -157,14 +165,23 @@ onMounted(load)
               <small>{{r.passed}} / {{r.n}} 例</small>
             </div>
             <small v-if="r.model&&r.model!==report?.model">{{r.model}}</small>
-            <div class="row spread primary">任务成功率 <strong>{{r.n?percent(r.passed/r.n):'—'}}</strong></div>
+            <div class="row spread primary">应用任务成功率 <strong>{{r.n?percent(r.passed/r.n):'—'}}</strong></div>
             <progress :value="r.passed" :max="r.n||1" aria-label="任务成功率"/>
+            <p v-if="report?.model!=='offline'" class="notice">
+              {{r.fallbackTurns??'未知'}} 轮降级。
+              <template v-if="r.providerOnly?.[1]">全程模型样本通过 {{r.providerOnly[0]}} / {{r.providerOnly[1]}} 例。</template>
+              <template v-else>缺少全程模型样本，无法判断模型表现。</template>
+            </p>
             <dl>
               <dt>对话轮次</dt><dd>{{r.turns}}</dd>
               <dt>平均耗时</dt><dd>{{format(r.meanMs)}} ms</dd>
               <dt>P95</dt><dd>{{format(r.p95Ms)}} ms</dd>
               <dt>工具调用</dt><dd>{{r.calls}}</dd>
               <dt>工具定义</dt><dd>{{format(r.schemaBytes)}} B</dd>
+              <template v-if="r.providerCalls">
+                <dt>模型调用</dt><dd>{{r.providerCalls}}</dd>
+              </template>
+              <template v-for="(v,k) in r.usage" :key="k"><dt>{{k}}</dt><dd>{{format(v)}}</dd></template>
               <dt>模型消息</dt><dd>{{format(r.messageBytes)}} B</dd>
               <dt>知识上下文</dt><dd>{{format(r.knowledgeBytes)}} B</dd>
             </dl>
@@ -187,7 +204,7 @@ onMounted(load)
 </template>
 <style scoped>
 .arena {max-width:1040px;margin:auto}
-.arena a {font-weight:600;font-size:14px}
+.arena a.row {font-weight:600;font-size:14px}
 .arena header {border-radius:20px;color:white;padding:26px 30px;background:repeating-radial-gradient(ellipse at 95% -60%,transparent 0 28px,#ffffff14 29px 30px),#123e33}
 .arena h1 {margin:10px 0 6px}
 .arena header p {color:#dbece5}
@@ -211,6 +228,7 @@ dl {display:grid;grid-template-columns:1fr auto;gap:7px;font-size:13px;margin:10
 dt {color:var(--muted)}
 dd {margin:0;text-align:right;font-variant-numeric:tabular-nums}
 details {margin-top:14px}
+@media(min-width:860px){.methods {grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:680px) {
   .arena header {padding:21px 18px}
   .tabs {gap:4px}

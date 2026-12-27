@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {ArrowUpRight,CalendarDays,CalendarSync,ChevronRight,Clock3,NotebookTabs,Ticket} from '@lucide/vue'
-import {time} from '../hub'
+import {time,shift} from '../hub'
 import type {Citation,Plan,Session} from './stream'
 import CitedCopy from './CitedCopy.vue'
 
@@ -12,6 +12,10 @@ defineEmits<{
   budget:[]
 }>()
 const weekday=(date:string)=>'周'+'日一二三四五六'[new Date(date+'T12:00:00Z').getUTCDay()]
+function timing(s:Session){
+  const endDay=s.end<=s.start?shift(s.date,1):s.date
+  return {at:s.date+'T'+s.start,until:endDay+'T'+s.end}
+}
 const sourceOf=(session:Session)=>props.sources?.find(c=>c.id===session.citationId)
 </script>
 
@@ -36,19 +40,19 @@ const sourceOf=(session:Session)=>props.sources?.find(c=>c.id===session.citation
       <div class="date"><small>{{s.date.slice(5).replace('-','/')}}</small><b>{{weekday(s.date)}}</b></div>
       <div class="session">
         <div class="row spread">
-          <b class="row when"><Clock3/>{{s.start}}–{{s.end}}</b>
+          <b class="row when"><Clock3/>{{s.start}}–{{s.end<=s.start?'次日':''}}{{s.end}}</b>
           <button v-if="editable" class="plain reschedule" :aria-label="'第'+(i+1)+'次改期'" @click="$emit('change',i,s)">
             <CalendarSync/>改期
           </button>
         </div>
         <h3>{{s.topic}}</h3>
-        <button class="plain destination" @click="$emit('visit',s.shopId,{at:s.date+'T'+s.start,until:s.date+'T'+s.end})">
+        <button class="plain destination" @click="$emit('visit',s.shopId,timing(s))">
           {{s.shop}} · {{s.wall}} <ArrowUpRight/>
         </button>
         <p>
           <CitedCopy :text="s.exercise" :sources="sources" @cite="(c,t)=>$emit('cite',c,t)"/>
           <button v-if="sourceOf(s)" class="plain drill" :aria-label="'第'+(i+1)+'次练习依据'"
-            @click="$emit('cite',sourceOf(s)!,s.exercise)"><NotebookTabs/>依据</button>
+            @click="$emit('cite',sourceOf(s)!,s.date+' '+s.start+' · '+s.topic)"><NotebookTabs/>依据</button>
         </p>
         <div class="row spread fees">
           <div>
@@ -56,7 +60,7 @@ const sourceOf=(session:Session)=>props.sources?.find(c=>c.id===session.citation
             <small>
               {{s.price==null?'单次票价待确认':'单次票 ¥'+s.price}}
               <template v-if="s.remaining!=null"> · 预计用后余 {{s.remaining}} 次</template>
-              <template v-if="s.expiresAt"> · 有效至 {{time(s.expiresAt)}}</template>
+              <template v-if="s.expiresAt"> · 预计有效至 {{time(s.expiresAt)}}</template>
             </small>
           </div>
           <b>新增 ¥{{s.cost}}</b>

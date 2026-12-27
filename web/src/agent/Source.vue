@@ -5,9 +5,9 @@ import type {Citation} from './stream'
 defineProps<{source:Citation,claim:string}>()
 </script>
 <template>
-  <Modal heading="知识来源">
+  <Modal :heading="claim?'知识来源':'延伸阅读'">
     <div class="stack reading">
-      <section v-if="claim">
+      <section v-if="claim&&claim!==source.section">
         <small>对应建议</small>
         <p>{{claim}}</p>
       </section>

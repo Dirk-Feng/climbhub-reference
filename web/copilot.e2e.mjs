@@ -5,18 +5,23 @@ import {existsSync} from 'node:fs'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {chromium} from 'playwright'
 
+const onlyArena=process.argv.includes('--arena')
 const port=process.env.CH_WEB_PORT||'18742'
-assert.ok(['18742','18752','18753'].includes(port))
+assert.ok(['18742','18752','18753','18757'].includes(port))
 const origin='http://127.0.0.1:'+port
-const clock=await fetch(origin+'/api/public/clock').then(r=>r.json())
-assert.ok(clock.fixed&&clock.now.startsWith('2026-06-10T10:00'),'请使用固定时钟的独立演示环境')
-assert.equal((await fetch('http://127.0.0.1:18741/health').then(r=>r.json())).mode,'offline')
+const site={}
+if(!onlyArena){
+  const clock=await fetch(origin+'/api/public/clock').then(r=>r.json())
+  assert.ok(clock.fixed&&clock.now.startsWith('2026-06-10T10:00'),'请使用固定时钟的独立演示环境')
+  assert.equal((await fetch('http://127.0.0.1:18741/health').then(r=>r.json())).mode,'offline')
+  Object.assign(site,{clock:clock.now,mode:'offline',turns:[]})
+}
 const capture=process.env.CAPTURE==='1',dir='../evidence/v2/web'
 if(capture)await mkdir(dir,{recursive:true})
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||
   ['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync)})
 const desktop={width:1440,height:1000},mobile={width:390,height:844}
-const result={browser:'Chromium '+browser.version(),clock:clock.now,mode:'offline',screens:[],turns:[],checks:[]}
+const result={browser:'Chromium '+browser.version(),...site,screens:[],checks:[]}
 const page=await browser.newPage({locale:'zh-CN',viewport:desktop})
 page.setDefaultTimeout(20000)
 // CDP can discard streamed bodies. Observe a clone without touching the real reader.
@@ -224,32 +229,79 @@ async function memory(){
 
 async function dashboard(){
   const loaded=page.waitForResponse(origin+'/arena-summary.json')
-  await page.getByRole('link',{name:'评测看板'}).click()
+  if(onlyArena){
+    page.on('request',req=>{if(new URL(req.url()).pathname.startsWith('/api/'))errors.push('独立看板访问业务接口')})
+    await page.goto(origin+'/arena.html')
+  }else await page.getByRole('link',{name:'评测看板'}).click()
   const reports=await(await loaded).json()
   await page.locator('.arena .sheet').waitFor()
-  if(reports.rag.length){
-    await page.locator('.tabs button').first().click()
-    const rows=reports.rag.filter(r=>r.split==='holdout'&&r.chunking==='heading')
-    if(rows.length){
-      assert.equal(await page.locator('.records article').count(),rows.length)
-      await snap('retrieval')
-    }
+  const cards=page.locator('.records article')
+  const select=page.getByLabel('数据集')
+  const tabs=page.locator('.tabs button')
+  const labels=await tabs.allTextContents()
+  assert.equal(labels.length,5)
+  const rates=async values=>{
+    assert.deepEqual(await cards.locator('strong').allTextContents(),values.map(x=>(100*x).toFixed(1)+'%'))
+    await widthCheck()
   }
-  if(reports.agent.length){
-    await page.locator('.tabs button').nth(1).click()
-    await page.getByLabel('数据集').selectOption('holdout')
-    if(await page.locator('.records article').count())await snap('arena')
+  if(onlyArena){
+    assert.ok(reports.rag.some(r=>r.split==='holdout'),'缺少检索留出集汇总')
+    assert.ok(reports.agent.some(g=>g.path==='arena'&&g.runs.some(r=>r.split==='holdout')),'缺少 Agent 留出集汇总')
+    await tabs.first().click()
+    for(const split of ['holdout','dev']){
+      await select.selectOption(split)
+      for(const method of ['heading','fixed']){
+        await page.getByLabel('切分策略').selectOption(method)
+        const subset=reports.rag.filter(r=>r.split===split&&r.chunking===method)
+        await rates(subset.map(r=>r.recall5))
+        if(split==='holdout'&&method==='heading'&&subset.length)await snap('retrieval',desktop,page.locator('.tabs'))
+      }
+    }
+    result.ragRows=reports.rag.length
+    result.agentRuns=[]
+    for(const [i,g] of reports.agent.entries()){
+      const record=page.getByLabel('实验记录')
+      await tabs.nth(1).click()
+      await record.selectOption(String(i))
+      for(const split of new Set(g.runs.map(r=>r.split))){
+        await select.selectOption(split)
+        for(const [n,experiment] of ['B','C','D','E'].entries()){
+          await tabs.nth(1+n).click()
+          const subset=g.runs.filter(r=>r.split===split&&r.experiment===experiment)
+          await rates(subset.map(r=>r.passed/r.n))
+          if(subset.length&&experiment==='B'){
+            await cards.first().locator('summary').click()
+            assert.ok((await cards.first().locator('details').getAttribute('open'))!=null)
+            if(g.model!=='offline'){
+              const warning=await cards.first().locator('.notice').innerText()
+              assert.ok(warning.includes('降级'))
+              if(!subset[0].providerOnly?.[1])assert.ok(warning.includes('无法判断模型表现'))
+            }
+            if(g.path==='arena'&&split==='holdout')await snap('arena',desktop,page.locator('.arena'))
+            if(g.path==='arena/local')await snap('local',desktop,page.locator('.tabs'))
+            await page.setViewportSize(mobile)
+            await widthCheck()
+            await page.setViewportSize(desktop)
+          }
+        }
+      }
+      result.agentRuns.push({path:g.path,rows:g.runs.length,mode:g.model})
+    }
+    note('逐组核对汇总文件与显示百分比、检查模型降级标注与手机宽度')
+    return
   }
   await page.getByRole('link',{name:'返回助手'}).click()
   await answer.waitFor()
-  note('评测入口与返回保留对话')
+  note('评测入口与返回助手')
 }
 
 try{
-  await knowledge()
-  await schedule()
-  await memory()
+  if(!onlyArena){
+    await knowledge()
+    await schedule()
+    await memory()
+  }
   await dashboard()
   assert.deepEqual(errors,[])
-  if(capture)await writeFile(dir+'/browser.json',JSON.stringify(result,null,2)+'\n')
+  if(capture)await writeFile(dir+(onlyArena?'/dashboard.json':'/browser.json'),JSON.stringify(result,null,2)+'\n')
 }finally{await browser.close()}
