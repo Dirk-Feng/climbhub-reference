@@ -8,3 +8,5 @@
 - hostSamples 的进程 CPU 累积时钟、内存页及线程列见 procUnits，容器只采主进程。旧驱动 rssBytes 实为整个 cgroup memory.current，新版已更名。old/baseline.stat 从第一阶段之前开始独立每秒采样，首列 Unix 微秒，后续为 /proc/stat 总 cpu 行的原始字段。times 为 Docker 最近五次探测的起止时间和退出码，只覆盖相应窗口。未对缺测区间插值。
 
 用 `python3 evidence/v1.1.1/summarize.py` 重算，传入子目录名可限定单次实验，v1.1 表示历史长测。P 分位按原始样本升序后取向上取整的秩，包含失败。QPS 分母为各段实测时长之和，单类型也用全程时长。SQL、GC、命令数等累计值取首尾有效样本之差，滚动最大值可能包含开测前事件。单进程 CPU 份额换算为占用核数，主进程以外的容器命令和其余宿主活动未归因。缺失值不表示零。
+
+gw 是初版网关对照的失败记录。after 是 8f52ee3 共用同一组容器和 Java 进程顺序进行的 21 组 quick 抢购、丢响应核销和 180 秒混合诊断。网关失败后已恢复为新配置。after/soak.json.gz 的总数仅针对该次新机构，afterledger 包括先前仍留存的模拟流水。quick 预热和 10 人组均不计入正式对照。该目录的 JVM 记录还包括网关阶段，分析时用 startUs、endUs、client 过滤。

@@ -1,0 +1,17 @@
+Sun Dec 27 07:08:08 UTC 2026
+8f52ee39e1c4af0ecb3bc0ea33b4accf648c2a2b
+CLIMB_INSTANCE=stability CLIMB_PORT_BASE=26740 CAPTURE=1 bash ../inside experiments/soak.py
+{'phase': 'warm', 'workers': 1, 'startUs': 1798355297871824, 'endUs': 1798355306943272, 'seconds': 9.071, 'requests': 19, 'httpPerSecond': 2.09, 'okPerSecond': 2.09, 'orderTps': 0.11, 'outcomes': Counter({'list-200': 7, 'detail-200': 7, 'pay-200': 1, 'verify-200': 1, 'members-200': 1, 'board-200': 1, 'assistant-200': 1}), 'wire': Counter({'200': 19}), 'count': 19, 'maximum': 1081.889, 'p50': 183.538, 'p95': 1081.889, 'p99': 1081.889, 'aboveMs': {'2000': 0, '5000': 0, '10000': 0, '20000': 0}}
+{'phase': 'ramp', 'workers': 4, 'startUs': 1798355306952538, 'endUs': 1798355325925380, 'seconds': 18.958, 'requests': 147, 'httpPerSecond': 7.75, 'okPerSecond': 7.75, 'orderTps': 0.422, 'outcomes': Counter({'detail-200': 60, 'list-200': 51, 'pay-200': 8, 'board-200': 7, 'verify-200': 7, 'assistant-200': 7, 'members-200': 7}), 'wire': Counter({'200': 147}), 'count': 147, 'maximum': 1711.41, 'p50': 203.503, 'p95': 718.802, 'p99': 1255.5, 'aboveMs': {'2000': 0, '5000': 0, '10000': 0, '20000': 0}}
+{'phase': 'steady', 'workers': 8, 'startUs': 1798355326019847, 'endUs': 1798355477997789, 'seconds': 151.974, 'requests': 1675, 'httpPerSecond': 11.02, 'okPerSecond': 10.98, 'orderTps': 0.553, 'outcomes': Counter({'detail-200': 672, 'list-200': 583, 'board-200': 84, 'pay-200': 84, 'members-200': 84, 'verify-200': 83, 'assistant-200': 79, 'assistant-assistant_timeout': 5, 'pay-unavailable': 1}), 'wire': Counter({'200': 1674, '503': 1}), 'count': 1675, 'maximum': 19413.342, 'p50': 205.905, 'p95': 1155.371, 'p99': 8756.407, 'aboveMs': {'2000': 46, '5000': 34, '10000': 11, '20000': 0}}
+{'phase': 'recovery', 'workers': 2, 'startUs': 1798355478139394, 'endUs': 1798355490505882, 'seconds': 12.366, 'requests': 21, 'httpPerSecond': 1.7, 'okPerSecond': 1.7, 'orderTps': 0.081, 'outcomes': Counter({'list-200': 13, 'board-200': 2, 'assistant-200': 2, 'pay-200': 1, 'verify-200': 1, 'members-200': 1, 'detail-200': 1}), 'wire': Counter({'200': 21}), 'count': 21, 'maximum': 5611.795, 'p50': 79.011, 'p95': 5347.768, 'p99': 5611.795, 'aboveMs': {'2000': 4, '5000': 2, '10000': 0, '20000': 0}}
+PASS sales, cards, visits, receipts, projection 94
+Traceback (most recent call last):
+  File "/workspace/lab111/base/.run/stability/experiments/soak.py", line 149, in <module>
+    main()
+  File "/workspace/lab111/base/.run/stability/experiments/soak.py", line 145, in main
+    assert all(k.endswith('-200') for p in data['phases'] for k in p['outcomes'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Sun Dec 27 07:11:32 UTC 2026
+exit=1
