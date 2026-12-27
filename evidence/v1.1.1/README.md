@@ -34,3 +34,5 @@ faults1 冷启失败，faults2 的助手故障检查完成后，coherence 开始
 以下独立命令直接调用本实例已渲染的原脚本，复用 faults2 的专属 LAB 栈和模拟时钟。依次为 redis1、kafka1、eval1、levels1、trade1、gwfinal、kafka2。每次启动前保留归属与健康检查，仍使用同一 Caddy 双节点和隔离数据。故障和实验使用新的夹具，结束后停用本次机构、保留流水。各命令后另跑 tests/reconcile.py，见同名加 ledger 的日志。eval1 是两策略 116 题的独立评测，没有用 measure 忽略失败。命令日志中的 inside 仅切换到该副本的 .run/verify111 目录，传入启动器的实例、固定时钟、端口、网关、离线与 LAB 环境，执行本实例虚拟环境的 Python。只读分析不需要它。独立重现应从 README 的 ./demo 入口使用新实例。
 
 复用实例的脱敏服务端记录可能包括此前阶段。重启还会覆盖节点的本次日志。统计使用每个驱动单独写入的逐次样本。查日志时以 client、trace、绝对时间核实。不要重复累计重复归档的数据。trade1 的分位和准入表用 `python3 -B evidence/v1.1.1/hotspot.py` 重算，`*-summary.json.gz` 保留原驱动输出。
+
+kafka2 完成且全库核账后额外运行 gccontrol1 和 gcserial1，分别是一次 300 秒 G1 与 Serial GC 单因素诊断。保存的 gc_trial.py 是仅供核验当时试验过程的程序，不由 demo 安装或执行。它需要已经确认归属的项目专用 LAB 栈，从相应实例根目录用其虚拟环境执行，固定 CLIMB_SOAK_SECONDS=300，入参依次为 g1、serial，每组后运行 tests/reconcile.py。使用本实例启动器检查 PID、以原 JVM 参数加显式 GC 选项重启两节点，核对 GC 日志首行。双节点的切换只作用在本次实验，后续标准命令重新构建默认实例。用户复现实测以 README 规定的独立标准命令为准。

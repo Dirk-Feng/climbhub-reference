@@ -1,0 +1,12 @@
+Sun Dec 27 12:10:10 UTC 2026
+c77a1b8adab0497465c664ebb7658e2fa11479a9
+CLIMB_INSTANCE=verify111 CLIMB_PORT_BASE=30740 CAPTURE=1 bash ../inside experiments/faults.py
+PASS broker outage and durable retry
+backend2 公开查询就绪 4.942s
+PASS BEFORE_SEND
+backend2 公开查询就绪 4.944s
+PASS BEFORE_ACK
+PASS repeated REPORT x3 without extra revenue or receipts
+PASS duplicate, malformed, DEAD, replay, ownership, projection reconciliation
+Sun Dec 27 12:15:11 UTC 2026
+exit=0

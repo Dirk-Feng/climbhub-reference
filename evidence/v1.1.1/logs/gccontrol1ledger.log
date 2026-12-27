@@ -1,0 +1,16 @@
+Sun Dec 27 12:23:21 UTC 2026
+c77a1b8adab0497465c664ebb7658e2fa11479a9
+CLIMB_INSTANCE=verify111 CLIMB_PORT_BASE=30740 CAPTURE=1 bash ../inside tests/reconcile.py
+PASS redemption decisions
+PASS order/card/member
+PASS debit/reversal
+PASS ordinary stock
+PASS campaign stock
+PASS buyer quota
+PASS outbox/receipt
+PASS outbox clock and routing
+PASS notifications
+PASS projection
+reconciled {'orders': 1008, 'cards': 1008, 'visits': 193, 'reversals': 0, 'sale_events': 2014, 'event_receipts': 2014, 'notices': 1007}
+Sun Dec 27 12:23:34 UTC 2026
+exit=0
