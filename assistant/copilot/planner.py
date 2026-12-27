@@ -183,6 +183,13 @@ def shortlist(facts):
     result = []
     for shop, _ in facts.ranked:
         options = list(payments(facts, shop, {}))
+        if options and facts.memory.extra_limit is not None:
+            options = [
+                pair for pair in options if pair[0].cost <= facts.memory.extra_limit
+            ]
+            if not options:
+                facts.excluded["新增费用超过预算"] += 1
+                continue
         if options:
             result.append(
                 min((v for v, _ in options), key=lambda v: (v.cost, preference(v)))

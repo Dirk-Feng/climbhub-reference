@@ -702,6 +702,8 @@ class Copilot:
             conditions += [d.slot.label() for d in self.days]
             if m.total is not None:
                 conditions.append(f"新增总预算 ≤ {m.total} 元")
+        if self.task in ("search", "joint") and m.extra_limit is not None:
+            conditions.append(f"本次新增费用 ≤ {m.extra_limit} 元")
         if m.pay != "off":
             conditions.append(
                 ("优先使用" if m.pay == "prefer" else "必须使用") + PAY_LABEL[m.kind]
@@ -718,6 +720,7 @@ class Copilot:
                 windows=[d.slot.label() for d in self.days],
                 payment=m.pay,
                 kind=m.kind,
+                extraLimit=m.extra_limit if self.task != "plan" else None,
                 total=m.total,
             ),
         )

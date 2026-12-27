@@ -226,7 +226,9 @@ async def local(client, messages, tools, limits, stage):
         ids = ids[:1]
     stage.update(actionChoices=len(names), candidateChoices=len(ids))
     properties = {"tool": {"enum": names}, "shop": {"enum": [None, *ids]}}
-    if "knowledge" in names and not info.get("整周"):
+    # The tiny decoder was filling query even when selecting find_gyms.
+    # Expose a rewrite parameter only for a dedicated knowledge step.
+    if names == ["knowledge"] and not info.get("整周"):
         properties["query"] = {"type": "string", "maxLength": 30}
     schema = {
         "type": "object",

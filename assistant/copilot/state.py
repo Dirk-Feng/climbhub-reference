@@ -62,6 +62,7 @@ class Summary(Memory):
     minimum: int = Field(1, ge=1, le=7)
     maximum: int = Field(1, ge=1, le=7)
     total: Money | None = None
+    extra_limit: Money | None = None
     pay: Literal["off", "prefer", "required"] = "off"
     kind: Literal["COUNT", "TIME", "SINGLE", "ANY"] = "ANY"
     quoted_total: int | None = Field(None, ge=0, le=7000000)
@@ -465,6 +466,31 @@ def update_schedule(text, m, now, p):
             m.total = amount
 
 
+# Incremental spend and posted ticket price are independent. A covered
+# visit may cost zero even when its venue posts a much more expensive ticket.
+EXTRA = re.compile(
+    r"(?:新增|额外|另付|再付|自付|自费|补差|补交|补钱|掏钱|另花|再花|(?:实在不行|否则|用不了|不能用|没卡|没有卡|刷不了)(?:再买|就买|买)?单次票)"
+    r"(?:花费|开销|费用|支出|预算|总额|金额|最多|不超过|上限|是|为|调到|改为|改到|在|花|付|只|再|也)*"
+    r"(?P<amount>\d+(?:\.\d+)?)(?![\d.])(?:元|块|以内)?(?!次|场|小时|分钟|公里|点)"
+)
+
+
+def incremental_limit(text, m):
+    if CLEAR_BUDGET.search(text) or re.search(
+        "取消(?:自费|自付|额外|补差)(?:限制|上限)", text
+    ):
+        m.extra_limit = None
+    values = {
+        int(float(hit["amount"])) if len(hit["amount"]) < 12 else 1000001
+        for hit in EXTRA.finditer(text)
+    }
+    if len(values) > 1 or any(v > 1000000 for v in values):
+        raise Clarify("请提供一个明确的本次新增费用上限。")
+    if values:
+        m.extra_limit = values.pop()
+    return EXTRA.sub("", text)
+
+
 def bind(turn, task, now):
     """Merge explicit edits first. Apply optional preferences to a fresh projection only."""
     m = turn.memory
@@ -515,7 +541,7 @@ def bind(turn, task, now):
         simple = "，".join(scrub)
         simple = re.sub(PERIOD, "", RANGE.sub("", SINGLE.sub("", simple)))
     else:
-        simple = text
+        simple = incremental_limit(text, m)
     # Preserve city on terse follow-ups. Do not interpret a bare imperative as a new city.
     # Keep card edits separate from time, budget and facility parsing.
     p = extract(turn.history, CARD.sub("次卡", simple), now, m)
@@ -558,7 +584,14 @@ def bind(turn, task, now):
     update_payment(m, text)
     p.card = False
     if CLEAR_BUDGET.search(text):
-        p.budget = p.prefer_budget = None
+        # A replacement bound after cancellation applies within the same turn.
+        tail = text[list(CLEAR_BUDGET.finditer(text))[-1].end() :]
+        if (
+            not list(prices(tail))
+            or task == "plan"
+            and not re.search("单次票|单场|每次", tail)
+        ):
+            p.budget = p.prefer_budget = None
         if "budget" not in m.ignore:
             m.ignore.append("budget")
     if "停车" in text and "parking" not in m.ignore:

@@ -175,3 +175,15 @@ class DialogueEdits(IsolatedAsyncioTestCase):
         self.assertEqual(second["data"]["shopId"], 1)
         third = await f.ask("上限降成80", second["memory"])
         self.assertEqual(report(third)["status"], "none")
+
+    async def test_zero_outlay_is_not_zero_ticket_price(self):
+        f = Fixture(3, [card("COUNT", [2])])
+        f.rows[1]["minPrice"] = 126
+        got = await f.ask(SINGLE + "优先用次卡，额外预算0元")
+        self.assertEqual([v["id"] for v in got["data"]["candidates"]], [2])
+        self.assertEqual(report(got)["visits"], [(2, "次卡", 0)])
+        got = await f.ask("取消预算限制，改为单次票不超过90元", got["memory"])
+        self.assertEqual(report(got)["visits"], [(1, "单次票", 90)])
+        got = await f.ask(SINGLE + "优先用次卡，实在不行单次票不超85")
+        self.assertEqual(report(got)["visits"], [(2, "次卡", 0)])
+        self.assertEqual(len(got["data"]["candidates"]), 1)
