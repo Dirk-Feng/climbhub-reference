@@ -19,7 +19,7 @@ class AcceptanceTest(unittest.TestCase):
         self.addCleanup(env.stop)
         root = Path(__file__).resolve().parents[1]
         source = root / "infra/supervisor.py"
-        with TemporaryDirectory() as tmp, patch.dict(os.environ, CH_RUNTIME_ROOT=tmp):
+        with TemporaryDirectory() as tmp, patch.dict(os.environ, CH_RUNTIME_ROOT=str(Path(tmp).resolve())):
             original = Path.cwd()
             try:
                 path = shutil.copyfile(source if source.exists() else root / "demo", Path(tmp) / "demo")
@@ -151,3 +151,18 @@ class AcceptanceTest(unittest.TestCase):
             self.env["light"]("single",False)
             self.env["start"].assert_called_once_with("backend")
             self.env["run"].assert_called_once_with("mvn","-B","-ntp","clean","package")
+
+
+class RuntimeRootTest(unittest.TestCase):
+    def test_supervisor_setup_under_symlinked_tempdir(self):
+        root = Path(self.enterContext(TemporaryDirectory()))
+        target = root / "private"
+        target.mkdir()
+        alias = root / "var"
+        alias.symlink_to(target, target_is_directory=True)
+        case = AcceptanceTest()
+        self.addCleanup(case.doCleanups)
+        with patch("tempfile.tempdir", str(alias)):
+            case.setUp()
+        self.assertEqual(Path(case.tmp.name).parent, alias)
+        self.assertEqual(case.env["RUN"].parent.parent, target.resolve())
