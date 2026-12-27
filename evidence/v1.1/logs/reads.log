@@ -1,0 +1,67 @@
+Sun Dec 27 04:35:58 UTC 2026
+3aa7867e5814b8cb7d3ac08aec89adffa7ea97b4
+CLIMB_INSTANCE=check11 CLIMB_PORT_BASE=19740 CAPTURE=1 bash /workspace/scratch/lab.sh delivery reads reconcile
+Sun Dec 27 04:36:00 UTC 2026
++ delivery
+sync 12 1446.586 4.18 0 2.9
+async 12 2207.919 3.7 4 3.72
+sync 48 2385.173 4.95 0 9.7
+async 48 638.213 14.59 7 3.71
+async 48 944.828 8.19 4 6.08
+sync 48 4156.682 2.47 0 19.47
+sync 48 559.176 15.81 0 3.05
+async 48 679.2 14.68 4 3.56
+Sun Dec 27 04:36:58 UTC 2026
++ reads
+backend 公开查询就绪 3.716s
+backend2 公开查询就绪 2.680s
+off 344.301 2089.137 12.47 288.0
+off 523.393 1647.757 11.42 288.0
+off 253.968 1021.81 20.69 288.0
+backend 公开查询就绪 4.355s
+backend2 公开查询就绪 6.382s
+cold 361.255 1431.517 2.27 54.0
+hot 176.388 432.041 39.59 0.0
+one-node-direct 128.339 480.702 48.9 0.0
+expiry 347.72 758.755 38.29 15.0
+cold 173.581 501.87 5.32 54.0
+hot 151.293 359.044 46.43 0.0
+one-node-direct 156.164 454.357 40.95 0.0
+expiry 444.565 1088.556 27.36 24.0
+cold 150.53 271.273 6.41 54.0
+hot 139.172 265.303 51.26 0.0
+one-node-direct 107.84 198.954 65.92 0.0
+expiry 241.818 486.778 56.92 3.0
+mode=serial 60.715 157.843 13.66 0.0
+mode=pool 44.592 127.44 17.87 0.0
+mode=virtual 53.599 125.617 16.5 0.0
+mode=pool 91.376 453.67 7.23 0.0
+mode=virtual 60.348 222.098 11.93 0.0
+mode=serial 64.49 193.225 12.51 0.0
+mode=virtual 60.103 175.27 12.11 0.0
+mode=serial 69.011 228.349 11.42 0.0
+mode=pool 62.378 204.194 12.8 0.0
+mode=serial 174.119 331.078 31.3 0.0
+mode=pool 130.882 416.65 32.09 0.0
+mode=virtual 131.076 426.891 32.9 0.0
+mode=pool 131.706 232.093 42.95 0.0
+mode=virtual 185.688 435.52 25.98 0.0
+mode=serial 272.195 799.473 17.58 0.0
+mode=virtual 143.594 339.914 33.99 0.0
+mode=serial 240.306 1238.545 14.08 0.0
+mode=pool 156.781 841.399 22.88 0.0
+Sun Dec 27 04:43:28 UTC 2026
++ reconcile
+PASS redemption decisions
+PASS order/card/member
+PASS debit/reversal
+PASS ordinary stock
+PASS campaign stock
+PASS buyer quota
+PASS outbox/receipt
+PASS outbox clock and routing
+PASS notifications
+PASS projection
+reconciled {'orders': 484, 'cards': 484, 'visits': 10000, 'reversals': 1000, 'sale_events': 966, 'event_receipts': 966, 'notices': 483}
+Sun Dec 27 04:43:39 UTC 2026
+exit=0

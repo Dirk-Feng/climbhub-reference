@@ -1,0 +1,7 @@
+Sun Dec 27 04:43:51 UTC 2026
+8b05f7175a2065953b12b6007544f8801c406068
+CLIMB_INSTANCE=check11 CLIMB_PORT_BASE=19740 CAPTURE=1 .run/venv/bin/python experiments/database.py --events-only
+dead-page [2.573, 2.93, 2.059, 3.231, 3.921, 2.862]
+notice-page [1.834, 1.873, 2.259, 3.011, 5.636, 5.697]
+Sun Dec 27 04:44:01 UTC 2026
+exit=0

@@ -48,7 +48,7 @@ V1 的拒绝响应丢失后可出现 409、404、409。丢弃本地编号会掩�
 
 列表和总数可在相邻快照返回。精确订单联查必须在同一快照。读 [BoardWorkers.read、aggregate](src/main/java/hub/messaging/BoardWorkers.java)，分别追踪 serial、pool、virtual 的任务提交、超时、队满与 finally。父请求执行列表，聚合只显式传递 traceId。虚拟线程用信号量保护数据库，线程池用有界队列。总数暂时不可用时返回 partial，不能显示为零。
 
-看 `experiments/reads.py` 的 1、6 并发轮换测试。追问 CompletableFuture.cancel 是否肯定中止 JDBC、为什么 @Transactional 不会自动传播。练习在 BoardWorkersTest 注入慢聚合，同时证明后续请求没有继承前一个 trace。比较尾延迟、CPU、连接占用，避免仅凭线程数选择实现。
+看 [1、6 并发轮换测试](CAPACITY_REPORT.md#java-21-看板读并发)。6 并发时三个模式的 P95 分别为 913、579、420 ms，单并发下串行 P99 最低。追问 CompletableFuture.cancel 是否肯定中止 JDBC、为什么 @Transactional 不会自动传播。练习在 BoardWorkersTest 注入慢聚合，同时证明后续请求没有继承前一个 trace。比较尾延迟、CPU、连接占用，避免仅凭线程数选择实现。
 
 ## 9 · 观测与容量
 
@@ -74,6 +74,7 @@ V1 的拒绝响应丢失后可出现 409、404、409。丢弃本地编号会掩�
 | Vue 3、TypeScript、Vite | 岩友、商家、平台三个入口 | 核心业务实际使用 |
 | Maven、Surefire、Failsafe、JUnit Jupiter、Mockito、MockMvc、Testcontainers、Playwright | 构建、单元、独立 MySQL 和真实页面 | 工程基础设施实际使用 |
 | Docker Compose、Caddy、Actuator、Micrometer、Prometheus 文本导出、结构化日志 | 本地多进程、网关与指标 | 工程基础设施实际使用 |
+| CompletableFuture、有界 ThreadPoolExecutor、Java 21 虚拟线程、PyMySQL、redis-py | [消息看板、存储引擎查询、缓存和端到端对照](CAPACITY_REPORT.md) | 可选实验实际运行 |
 | Jenkins、GitHub Actions 手动工作流 | 只读仓库权限、分层执行 | 仅提供实现或配置，未连接远端执行器 |
 | Saga、TCC、多机副本与独立部署、专用时序数据库和分布式追踪后端 | 架构演进 | 仅进行设计讨论 |
 

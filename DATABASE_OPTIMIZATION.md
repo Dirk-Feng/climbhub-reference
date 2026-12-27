@@ -3,7 +3,7 @@
 ## 先看三类证据
 
 - [前台容量驱动](tests/member_capacity.py) 经过 Bearer、权限、MyBatis、JSON 与真实 MySQL，直连第一个 JVM，预热 10 次，再顺序读取 100 次。用 performance_schema 摘要相减，按表限定应用 SELECT，排除定时任务与采样 SQL。每个摘要执行次数必须正好等于样本数。rows examined 是服务器执行语句检查的行，rows sent 是数据库发给 JDBC 的行，bodyBytes 是最后一次未压缩 HTTP body。三者不能相互替代。
-- [SQL 对照](experiments/database.py) 只在本实例的独立性能 schema 中做。通过 [scale.sql](experiments/scale.sql) 复制表定义并生成倾斜样本，前 1 万笔集中给 1 号会员，前 2 万笔集中给 1 号店，其他按固定周期分配。每笔订单两条适用关系和两条模拟消息。这里未复制外键和消费回执，消息永远不会进入应用投递器。真实写事务在应用库和 Testcontainers 分别验证。
+- [SQL 对照](experiments/database.py) 只在本实例的独立性能 schema 中做。通过 [scale.sql](experiments/scale.sql) 复制表定义并生成倾斜样本，前 1 万笔集中给 1 号会员，前 2 万笔集中给 1 号店，其他按固定周期分配。每笔订单两条适用关系和两条模拟消息。这里未复制外键，首轮没有回执。额外的 --events-only 只为 DONE 行生成延迟一秒的虚构回执，供联表计划对照。消息永远不会进入应用投递器。真实写事务在应用库和 Testcontainers 分别验证。
 - [双 JVM 核账](tests/reconcile.py) 先等待 Outbox 排空，再逐项核对。历史订单 #1 原本没有 Outbox。核算余额时扣除已撤销的到店，首个有效到店决定激活时间。日报按销售店与业务日和原交易双向比较。结果与原始计划见[容量报告](CAPACITY_REPORT.md)。
 
 ## 查询改动与阅读计划

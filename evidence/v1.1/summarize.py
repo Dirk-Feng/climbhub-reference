@@ -68,12 +68,19 @@ def workers():
               'memory MiB',max(x['usage'][1]['memory_bytes'] for x in stats)//2**20)
 
 
-def orders():
-    measured=[t for t in load('c')['trials'] if not t['warmup']]
+def flash(name):
+    print('flash',name)
+    measured=[t for t in load(name)['trials'] if not t['warmup']]
     for key,rows in grouped(measured,lambda r:(r['concurrency'],r['mode'])):
         summarize(key,[dict(ms=[s['ms'] for s in r['raw']],qps=r['requestsPerSec']) for r in rows])
         print('  median TPS',median(r['ordersPerSec'] for r in rows),
               'results',sum((Counter(r['results']) for r in rows),Counter()))
+
+
+def orders():
+    flash('c')
+    if any((ROOT/'performance').glob('flash-final.json*')):
+        flash('flash-final')
     for key,rows in grouped(load('d')['trials'],lambda r:r['mode']):
         summarize(key,[r['stats'] for r in rows])
         print('  median drained events/s',median(r['eventsPerSecThroughDrain'] for r in rows),
