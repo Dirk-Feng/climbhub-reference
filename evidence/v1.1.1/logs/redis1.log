@@ -1,0 +1,6 @@
+Sun Dec 27 11:30:07 UTC 2026
+c77a1b8adab0497465c664ebb7658e2fa11479a9
+CLIMB_INSTANCE=verify111 CLIMB_PORT_BASE=30740 CAPTURE=1 bash ../inside experiments/coherence.py
+PASS shared login, cache invalidation, concurrent refresh, Redis outage, stock/replay and organization revocation
+Sun Dec 27 11:30:45 UTC 2026
+exit=0

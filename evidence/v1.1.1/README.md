@@ -28,3 +28,9 @@ load1、load2 均由 c77a1b8 单分支 GitHub 副本运行，使用相同 verify
 本轮构建环境统一采用 `MAVEN_OPTS="-XX:ActiveProcessorCount=2 -XX:TieredStopAtLevel=1"`、`MAVEN_ARGS="-DargLine=-XX:TieredStopAtLevel=1"`，npm 优先使用本地缓存，pip 关闭版本探测。运行时 Java 参数另见 infra/supervisor.py。quota 和 period 必须成对相除，本环境不同采集时点出现过 400000/100000 和 800000/200000，均为 4 核。节流周期数不能直接当成节流秒数。
 
 core6 开始为 c77a1b8 的完整流程。browser 仅保留浏览器版本、时钟、离线标志、步骤和截图尺寸。observed 保留订单到响应、审计和投影的关联，traces 为跨服务追踪，after 为前台核销脚本的数据库观测。core6 的 116 题在聊天 503 时中断，原评分程序没有生成整份 JSON。core6 的日志和独立套件可用于复核当轮已完成步骤，无法给出该次 116 题完整得分。
+
+faults1 冷启失败，faults2 的助手故障检查完成后，coherence 开始前的服务健康断言失败。cold-threads 为第二次启动 30744 冷读超时后，在自有 JVM 通过 JDK Thread.print 提取的请求线程与状态，采到时工作线程已等待新任务，没有观察到当时的阻塞栈。不能用这份记录排除先前的等待。
+
+以下独立命令直接调用本实例已渲染的原脚本，复用 faults2 的专属 LAB 栈和模拟时钟。依次为 redis1、kafka1、eval1、levels1、trade1、gwfinal、kafka2。每次启动前保留归属与健康检查，仍使用同一 Caddy 双节点和隔离数据。故障和实验使用新的夹具，结束后停用本次机构、保留流水。各命令后另跑 tests/reconcile.py，见同名加 ledger 的日志。eval1 是两策略 116 题的独立评测，没有用 measure 忽略失败。命令日志中的 inside 仅切换到该副本的 .run/verify111 目录，传入启动器的实例、固定时钟、端口、网关、离线与 LAB 环境，执行本实例虚拟环境的 Python。只读分析不需要它。独立重现应从 README 的 ./demo 入口使用新实例。
+
+复用实例的脱敏服务端记录可能包括此前阶段。重启还会覆盖节点的本次日志。统计使用每个驱动单独写入的逐次样本。查日志时以 client、trace、绝对时间核实。不要重复累计重复归档的数据。trade1 的分位和准入表用 `python3 -B evidence/v1.1.1/hotspot.py` 重算，`*-summary.json.gz` 保留原驱动输出。

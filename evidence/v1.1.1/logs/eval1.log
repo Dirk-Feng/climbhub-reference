@@ -1,0 +1,13 @@
+Sun Dec 27 11:34:08 UTC 2026
+c77a1b8adab0497465c664ebb7658e2fa11479a9
+CLIMB_INSTANCE=verify111 CLIMB_PORT_BASE=30740 CAPTURE=1 bash ../inside -m evidence.agent.round3 --output .run/eval1.json
+dynamic r3-remove-two ['selection', 'outcome', 'missing 停车场'] []
+original dynamic [63, 63] {'calls': 91, 'batches': 79, 'decisions': 125, 'httpCalls': 151, 'schemaBytes': 49733, 'messageBytes': 329700, 'toolBytes': 11324, 'turns': 63, 'averageMs': 300.19, 'p95Ms': 1259.74}
+original full [63, 63] {'calls': 91, 'batches': 79, 'decisions': 125, 'httpCalls': 151, 'schemaBytes': 223616, 'messageBytes': 329700, 'toolBytes': 11324, 'turns': 63, 'averageMs': 211.13, 'p95Ms': 546.23}
+challenge dynamic [52, 53] {'calls': 67, 'batches': 60, 'decisions': 98, 'httpCalls': 117, 'schemaBytes': 38133, 'messageBytes': 250469, 'toolBytes': 7229, 'turns': 53, 'averageMs': 236.82, 'p95Ms': 668.63}
+challenge full [53, 53] {'calls': 69, 'batches': 62, 'decisions': 101, 'httpCalls': 119, 'schemaBytes': 179606, 'messageBytes': 258409, 'toolBytes': 7454, 'turns': 53, 'averageMs': 364.6, 'p95Ms': 1456.69}
+combined dynamic [115, 116] {'calls': 158, 'batches': 139, 'decisions': 223, 'httpCalls': 268, 'schemaBytes': 87866, 'messageBytes': 580169, 'toolBytes': 18553, 'turns': 116, 'averageMs': 271.24, 'p95Ms': 1091.05}
+combined full [116, 116] {'calls': 160, 'batches': 141, 'decisions': 226, 'httpCalls': 270, 'schemaBytes': 403222, 'messageBytes': 588109, 'toolBytes': 18778, 'turns': 116, 'averageMs': 281.25, 'p95Ms': 682.38}
+Offline regression failed. Inspect .run/eval1.json.
+Sun Dec 27 11:39:52 UTC 2026
+exit=1
