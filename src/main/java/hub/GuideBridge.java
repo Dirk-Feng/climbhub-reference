@@ -25,18 +25,20 @@ class GuideBridge {
         Thread.ofPlatform().daemon(true).name("guide-response-timeout").factory());
     private final JsonMapper json;
     private final GuideAccess access;
+    private final GuidePreferences preferences;
     private final MeterRegistry meters;
     private final String instance;
 
-    record Question(String message, List<String> history, Boolean consent, Boolean renewConsent, String conversationId, String strategy) {}
+    record Question(String message, List<String> history, Boolean consent, Boolean renewConsent, String conversationId, String strategy, Integer version) {}
     record Forget(String conversationId) {}
     private record Request(String message, List<String> history, String grant, JsonNode memory,
                            String strategy, String traceId) {}
     private record Event(String type, String stage, ObjectNode data, JsonNode memory) {}
 
-    GuideBridge(GuideAccess access, JsonMapper json, MeterRegistry meters,
+    GuideBridge(GuideAccess access, GuidePreferences preferences, JsonMapper json, MeterRegistry meters,
                 @Value("${server.port}") String instance) {
         this.access=access;
+        this.preferences=preferences;
         this.json=json;
         this.meters=meters;
         this.instance=instance;
@@ -72,7 +74,8 @@ class GuideBridge {
     private ObjectNode exchange(Question question, String auth, HttpServletResponse output) {
         String message=required(question.message(),500);
         String strategy=Objects.requireNonNullElse(question.strategy(),"dynamic");
-        check(List.of("full","dynamic").contains(strategy),"工具模式无效");
+        boolean v2 = Integer.valueOf(2).equals(question.version());
+        check(List.of("full","dynamic").contains(strategy) || v2 && "discover".equals(strategy),"工具模式无效");
         List<String> history=Objects.requireNonNullElse(question.history(),List.of());
         check(history.size()<=6,"对话过长");
         history=history.stream().map(s->required(s,500)).toList();
@@ -82,8 +85,13 @@ class GuideBridge {
         long started=System.nanoTime();
         try {
             String trace=Objects.requireNonNullElseGet(MDC.get("traceId"),()->UUID.randomUUID().toString());
-            var payload=new Request(message,history,turn.grant(),turn.memory(),strategy,trace);
-            var request=HttpRequest.newBuilder(URI.create("http://127.0.0.1:18741/chat/stream"))
+            ObjectNode payload=json.valueToTree(new Request(message,history,turn.grant(),turn.memory(),strategy,trace));
+            if (v2 && auth!=null) {
+                var profile=preferences.read();
+                if (profile.enabled()) payload.set("profile", json.valueToTree(profile));
+            }
+            String route=v2 ? "/v2/chat/stream" : "/chat/stream";
+            var request=HttpRequest.newBuilder(URI.create("http://127.0.0.1:18741"+route))
                 .version(HttpClient.Version.HTTP_1_1).timeout(Duration.ofSeconds(30))
                 .header("Content-Type","application/json")
                 .POST(HttpRequest.BodyPublishers.ofByteArray(json.writeValueAsBytes(payload))).build();
@@ -134,6 +142,14 @@ class GuideBridge {
     Map<String,Boolean> forget(@RequestBody Forget body,@RequestHeader(value="Authorization",required=false) String auth) {
         access.forget(body.conversationId(),auth);
         return Map.of("ok",true);
+    }
+
+    @GetMapping("/guide/benefits")
+    List<Commerce.Benefit> benefits(@RequestParam LocalDateTime at,HttpServletRequest request,HttpServletResponse response) {
+        check(request.getParameterMap().size()==1 && request.getParameterValues("at").length==1,"只允许指定查询时间");
+        response.setHeader("X-Guide-Instance",instance);
+        response.setHeader("Cache-Control","no-store");
+        return access.benefits(at);
     }
 
     @GetMapping("/guide/cards")

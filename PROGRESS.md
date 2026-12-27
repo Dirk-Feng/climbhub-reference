@@ -1,5 +1,6 @@
 # V2 进度
 
+- ea3bf78 后在 V1 原 jar 重跑 [116 例](evidence/v2/baseline/v1.json)，两策略各 116/116。V15 偏好迁移和只读权益扩展编译后，SecurityIT 和 CheckoutIT 合计 8/8，V1 单元 11/11。命令见 README。
 - 基线：远端 main 为合并 PR #1 的 757559f，已推 v1.0.0。新分支 codex/agent-v2，无 main 写入。V1 Python 原测试 43 通过，三个 Compose 服务健康。启动用 ./demo doctor 和 ./demo up。
 - 冻结：3255efd 检索 72 题，c99e0f4 任务 120 例。bbd6905 已接入首批本地章节和 BM25。开发期间仅在开发集迭代，保留第一次留出结果。
 - 正在进行：Java 授权投影与偏好、检索模型、编排、Web、Arena。待验证：双实例、跨日期余额、模型及最终干净构建。当前网络无法直连 Hugging Face，改用许可允许的公开 npm 权重。

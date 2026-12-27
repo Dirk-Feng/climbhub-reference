@@ -112,7 +112,16 @@ class GuideAccess {
 
     @Transactional(readOnly=true, isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     public List<Commerce.Pass> cards(LocalDateTime at) {
-        long user = db.sql("""
+        return commerce.eligible(grantedUser(),at);
+    }
+
+    @Transactional(readOnly=true, isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    public List<Commerce.Benefit> benefits(LocalDateTime at) {
+        return commerce.benefits(grantedUser(),at,auth.bearer());
+    }
+
+    private long grantedUser() {
+        return db.sql("""
             SELECT a.id FROM guide_grants g
               JOIN guide_threads h ON h.digest=g.thread_digest
               JOIN sessions s ON s.digest=h.owner_digest
@@ -120,7 +129,7 @@ class GuideAccess {
             WHERE g.digest=? AND g.expires_at>UTC_TIMESTAMP(6) AND h.expires_at>UTC_TIMESTAMP(6)
               AND s.expires_at>UTC_TIMESTAMP() AND a.enabled AND a.role='USER' AND NOT a.must_change
             """).param(Auth.digest(auth.bearer())).query(Long.class).optional().orElseThrow(Auth::denied);
-        return commerce.eligible(user,at);
+
     }
 
     private static Fault expired() {

@@ -189,6 +189,26 @@ class Commerce {
                 visits.getOrDefault(m.id(), List.of()))).toList();
     }
 
+    record Benefit(String key, String type, List<Long> shopIds, Integer remaining,
+                   LocalDateTime startsAt, LocalDateTime expiresAt, Integer activationDays, boolean eligible) {}
+
+    // Preserve the same alias only inside this turn, including reads on a second JVM.
+    // Include an unused card after its activation deadline if a prior simulated visit
+    // could activate it. It cannot be used at that later date without that visit.
+    public List<Benefit> benefits(long user, LocalDateTime at, String grant) {
+        var rows = store.benefits(user,clock.now());
+        if (rows.size()>256) throw new Fault(409,"票卡过多，请在票夹中核对");
+        var scopes = scopes(rows,true);
+        var usable = Set.of("UNUSED","ACTIVE");
+        return rows.stream().filter(b -> usable.contains(b.status(at)) ||
+                    b.activatedAt()==null && b.status(at).equals("EXPIRED"))
+                .map(b -> new Benefit(Auth.digest(grant + ":" + b.id()), b.type(),
+                    scopes.getOrDefault(b.id(),List.of()).stream().map(Scope::shopId).toList(),
+                    b.remaining(), b.activatedAt()==null ? b.purchasedAt() : b.activatedAt(),
+                    b.expiresAt(), b.activatedAt()==null ? b.days() : null, usable.contains(b.status(at))))
+                .filter(b -> !b.shopIds().isEmpty()).toList();
+    }
+
     record Pass(List<Long> shopIds, int remaining, LocalDateTime expiresAt) {}
 
     /** Never send card, member, buyer, order or visit identifiers to the guide. */
