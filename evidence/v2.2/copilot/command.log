@@ -67,33 +67,33 @@ Chromium /usr/bin/chromium
 + /workspace/climbhub-reference/.run/v22/.run/venv/bin/python -m pip install --disable-pip-version-check -q -r assistant/requirements.txt
 + mvn -B -ntp clean package
 [INFO] Scanning for projects...
-[INFO] 
+[INFO]
 [INFO] ----------------------< local.climbhub:reference >----------------------
 [INFO] Building reference 1.0.0
 [INFO]   from pom.xml
 [INFO] --------------------------------[ jar ]---------------------------------
-[INFO] 
+[INFO]
 [INFO] --- clean:3.5.0:clean (default-clean) @ reference ---
 [INFO] Deleting /workspace/climbhub-reference/.run/v22/target
-[INFO] 
+[INFO]
 [INFO] --- resources:3.3.1:resources (default-resources) @ reference ---
 [INFO] Copying 1 resource from src/main/resources to target/classes
 [INFO] Copying 20 resources from src/main/resources to target/classes
-[INFO] 
+[INFO]
 [INFO] --- compiler:3.14.1:compile (default-compile) @ reference ---
 [INFO] Recompiling the module because of changed source code.
 [INFO] Compiling 46 source files with javac [debug parameters release 21] to target/classes
-[INFO] 
+[INFO]
 [INFO] --- resources:3.3.1:testResources (default-testResources) @ reference ---
 [INFO] skip non existing resourceDirectory /workspace/climbhub-reference/.run/v22/src/test/resources
-[INFO] 
+[INFO]
 [INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ reference ---
 [INFO] Recompiling the module because of changed dependency.
 [INFO] Compiling 18 source files with javac [debug parameters release 21] to target/test-classes
-[INFO] 
+[INFO]
 [INFO] --- surefire:3.5.5:test (default-test) @ reference ---
 [INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
-[INFO] 
+[INFO]
 [INFO] -------------------------------------------------------
 [INFO]  T E S T S
 [INFO] -------------------------------------------------------
@@ -132,15 +132,15 @@ OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader clas
 [INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.161 s -- in hub.security.PurchaseAdmissionTest
 [INFO] Running hub.CommerceTest
 [INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.050 s -- in hub.CommerceTest
-[INFO] 
+[INFO]
 [INFO] Results:
-[INFO] 
+[INFO]
 [INFO] Tests run: 34, Failures: 0, Errors: 0, Skipped: 0
-[INFO] 
-[INFO] 
+[INFO]
+[INFO]
 [INFO] --- jar:3.4.2:jar (default-jar) @ reference ---
 [INFO] Building jar: /workspace/climbhub-reference/.run/v22/target/reference-1.0.0.jar
-[INFO] 
+[INFO]
 [INFO] --- spring-boot:4.0.5:repackage (repackage) @ reference ---
 [INFO] Replacing main artifact /workspace/climbhub-reference/.run/v22/target/reference-1.0.0.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
 [INFO] The original artifact has been renamed to /workspace/climbhub-reference/.run/v22/target/reference-1.0.0.jar.original
