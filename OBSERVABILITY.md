@@ -33,3 +33,15 @@ max_over_time(hikaricp_connections_pending[5m])
 ```
 
 死信非零先按状态、订单或类型定位，确认原订单和回执，修正错误后重放。发现 REPORT 已有回执但日报不符时按店、业务日期先核对，再执行重建。积压递增且回执停滞时先确认消费者分配、数据库连接与 Broker 健康；不能盲目重发全部订单。故障恢复后重新运行 tests/reconcile.py 对应的全量核对（由 demo 的 test、perf、faults、soak 入口自动执行）。
+
+## 从 267463d 干净克隆截取的三条链路
+
+以下是相同一轮数据，编号只用于本次核对，重建后会复用。[浏览器记录](evidence/v1.1/browser/browser.json) · [关联结果](evidence/v1.1/traces/traces.json) · [数据库联查](evidence/v1.1/traces/facts.txt) · [两个节点的指标摘录](evidence/v1.1/traces/observed.json)。
+
+| 入口 | 追踪前缀与实例 | 最后应该看到什么 |
+|---|---|---|
+| 消费者 POST /api/pay | 19840f68，19740 返回 200 | 审计 71，订单 3 和卡 3，门店范围 5、6，一条通知。NOTICE 4 和 REPORT 5 均为 DONE，两个回执由 19740 提交 |
+| 销售店 1 发卡，在门店 2 核销和撤销 | 4ddb8f85 与 853dfc76，19740 分别返回 200 | 卡 17 的到店 21 关联门店 2，另有门店 1 的到店 20。两条都找到撤销，余额 1。两个 HTTP 调用通过到店号关联 |
+| Java 到 Python 再回查 Java | 主请求 78d342f5，19740 | Python 记录 3 次 HTTP。子请求 5ef33acd 由 19740 处理，612938cf 与 5ef56ab8 由 19744 处理，三个 parentTrace 一致且均为 200 |
+
+HTTP 200 只能确认请求处理结果。观察回执时要核对事件种类、提交状态与业务表。积压 gauge 在数据库已排空后可能还保留上次采样值，重启也会清空本地计数。单次观察不能计算窗口趋势。这里用了应用追踪号和手工关联，未实现 W3C span 树。
