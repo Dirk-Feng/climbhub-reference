@@ -5,9 +5,10 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from assistant.facts import _label
 from assistant.rag.guided import library
 
-from .state import negated, number
+from .state import COUNT, negated, number
 
 
 @dataclass(frozen=True)
@@ -180,13 +181,14 @@ COURSES = {
     ),
 }
 PATTERNS = {
-    key: re.compile(c.keywords, re.IGNORECASE) for key, c in COURSES.items() if c.keywords
+    key: re.compile(c.keywords, re.IGNORECASE)
+    for key, c in COURSES.items()
+    if c.keywords
 }
 POSITION = re.compile(r"第([一二两三四五六七1-7])(?:场|次|天|节)|首场|最后一场")
 UNSAFE = re.compile(
     "指力板|悬挂板|极限指力|负重|禁食|速降|冰镐|冰攀|攀冰|伤病|术后|康复|治疗|诊断|徒手独攀|无保护|冲坠|打结|跳抓|竞速"
 )
-CHANGE = re.compile("改为|改成|改练|换成|调整为|改练习|换个|替换|取消")
 NEGATIVE = re.compile("不要|不想|不练|别练|取消|避开|排除")
 
 
@@ -213,7 +215,7 @@ def goals(text):
     # the named technique. Likewise a wall is usually context, not a goal.
     if (
         "project" in found
-        and re.search("冲[Vv]4", text)
+        and re.search("冲[Vv][0-9]+", text)
         and "drill" in found
         and "balance" in found
     ):
@@ -239,7 +241,7 @@ def _request(text):
         return found
     # Unknown explicit skills must never fall back to an unrelated default.
     if re.search(
-        r"(?:专(?:门|项)?练|想练习?|练习|训练目标[为是]?|练)(?!习?\s*(?:[0-9一二两三四五六七八九]|次|场|一下|训练|攀岩|抱石|难度|晚上|周|计划|安排|[，。！？、]))[\u4e00-\u9fa5A-Za-z]{2,}",
+        r"(?:专(?:门|项)?练|想练习?|练习|训练目标[为是]?|(?<!训)练)\s*(?!习?\s*(?:[0-9一二两三四五六七八九]|次|场|一下|训练|攀岩|抱石|难度|晚上|周|计划|安排|[，。！？、]))[\u4e00-\u9fa5A-Za-z]{2,}",
         text,
     ):
         return ["unknown"]
@@ -271,6 +273,13 @@ def prepare_goals(turn):
             m.lesson_goals = assignments[:7]
             return
     requested = _request(text)
+    if (
+        old
+        and requested == ["basic"]
+        and not re.search("练基础|练入门|改.{0,3}(?:基础|入门)", text)
+    ):
+        # "我是新手" describes the climber and need not replace a pending skill.
+        return
     if requested:
         if "加练" in text or "还想练" in text:
             requested = list(dict.fromkeys(old + requested))
@@ -299,10 +308,27 @@ def reference(code, phase, total, grade):
     sequence = course.steps
     if code == "transfer" and total == 2:
         sequence = (sequence[0], sequence[-1])
-    if code == "project" and grade == "V3":
+    if code == "project" and grade:
         sequence = ("选择目标", *sequence)
     source = sequence[phase % len(sequence)]
     return tuple(source.split("/", 1)) if "/" in source else (code, source)
+
+
+def move_goals(run, selected):
+    """Move a goal with its visit, keeping dates not involved in a swap stable."""
+    memory = run.turn.memory
+    before = [x.slot.day for x in memory.previous_plan]
+    after = [x.day for x in memory.windows]
+    if len(selected) < 2 or len(before) != len(after):
+        return selected
+    removed = set(before) - set(after)
+    added = set(after) - set(before)
+    if len(added) != 1 or len(removed) != 1:
+        return selected
+    ordered = {day: selected[i % len(selected)] for i, day in enumerate(before)}
+    ordered[added.pop()] = ordered.pop(removed.pop())
+    memory.lesson_goals = [ordered[d] for d in after]
+    return memory.lesson_goals
 
 
 def curriculum(text, topics, run):
@@ -310,7 +336,14 @@ def curriculum(text, topics, run):
     lib = library()
     selected = resolve_goals(text, topics, run)
     grade = run.plan.grade if run else None
-    count = run.turn.memory.maximum if run else 3
+    if run and run.turn.memory.lesson_goals and not getattr(run, "lessons", None):
+        selected = move_goals(run, selected)
+    requested = COUNT.search(text)
+    count = (
+        run.turn.memory.maximum
+        if run
+        else (number(requested[2] or requested[1]) if requested else 3)
+    )
     count = min(7, max(count, 1))
     selections = []
     citations = {}
@@ -361,14 +394,26 @@ def session(run, visit, index, item):
     )
     prep = "请教练协助，先从低位体验" if beginner else "选低于平时难度的线路"
     if wall.sport == "难度":
-        prep = "先由现场人员确认保护安排，再选易线"
+        prep = "先由现场人员确认保护安排，再选易线" + (
+            "，请教练带练" if beginner else ""
+        )
+    elif code == "pacing":
+        prep += "，仅在允许的短线比较节奏，勿擅自串线"
     repeated = [c for c, _ in choices[:index] if c == code]
     if repeated:
         prep += "，对照上次的动作感受"
     if len(repeated) >= len(course.steps):
         prep += "，记录这次与上次的差别"
     if course.required:
-        prep += f"，先确认有{course.required}"
+        prep += f"，先确认有{course.required}，若缺少就跳过"
+    if code in ("slab", "overhang", "vertical"):
+        expected = {
+            "slab": "缓板|斜板",
+            "overhang": "仰角|负角|陡墙",
+            "vertical": "直墙|直壁|垂壁",
+        }[code]
+        if not re.search(expected, wall.style):
+            prep += "。当前墙区未标明所需墙型，请勿在不匹配的墙面照做"
     if (
         code in ("balance", "drill", "tiny", "weight", "transfer")
         and "仰角" in wall.style
@@ -381,5 +426,5 @@ def session(run, visit, index, item):
         exercise=row["text"],
         citationId=row["id"],
         supported=True,
-        practice=f"{wall.sport} · {wall.style} · {minutes} 分钟。{grade_note}{prep}。{duration}。",
+        practice=f"{wall.sport} · {_label(wall.style)} · {minutes} 分钟。{grade_note}{prep}。{duration}。",
     )
