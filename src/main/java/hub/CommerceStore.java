@@ -11,8 +11,15 @@ interface CommerceStore {
     @Select("SELECT LAST_INSERT_ID()")
     long insertedId();
 
-    @Select("SELECT org_id FROM shops WHERE id=#{shopId}")
-    Long shopOrg(long shopId);
+    // MyBatis fills one fresh holder from the JDBC insert result. Never reuse an earlier key.
+    final class GeneratedId {
+        private long id;
+        public void setId(long value) { id=value; }
+        long require() {
+            if (id<=0) throw new IllegalStateException("missing generated id");
+            return id;
+        }
+    }
 
     @Select("SELECT revision FROM products WHERE id=#{id} AND shop_id=#{shopId} FOR UPDATE")
     Long lockOfferForEdit(long id, long shopId);
@@ -47,10 +54,10 @@ interface CommerceStore {
     Purchase purchase(long buyer, String requestId);
 
     @Insert("""
-        INSERT INTO members(org_id,consumer_id,joined_at) VALUES(#{org},#{buyer},#{now})
+        INSERT INTO members(org_id,consumer_id,joined_at) VALUES((SELECT org_id FROM shops WHERE id=#{shopId}),#{buyer},#{now})
         ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)
         """)
-    void ensureMember(long org, long buyer, LocalDateTime now);
+    void ensureMember(long shopId, long buyer, LocalDateTime now);
 
     @Insert("""
         INSERT INTO orders(member_id,consumer_id,request_id,product_id,shop_id,name,type,price,uses,days,purchased_at,
@@ -58,11 +65,13 @@ interface CommerceStore {
         VALUES(#{member},#{buyer},#{requestId},#{p.id},#{p.shopId},#{p.name},#{p.type},#{price},#{p.uses},
                #{p.days},#{now},#{campaignId},#{title},#{slot},#{quota})
         """)
-    void issueOrder(long member, long buyer, String requestId, CommerceCatalog.Product p, int price, LocalDateTime now,
+    @Options(useGeneratedKeys=true,keyProperty="key.id")
+    void issueOrder(GeneratedId key, long member, long buyer, String requestId, CommerceCatalog.Product p, int price, LocalDateTime now,
                     Long campaignId, String title, Integer slot, Integer quota);
 
     @Insert("INSERT INTO cards(order_id,remaining,activate_by) VALUES(#{orderId},#{uses},#{activateBy})")
-    void issueCard(long orderId, Integer uses, LocalDateTime activateBy);
+    @Options(useGeneratedKeys=true,keyProperty="key.id")
+    void issueCard(GeneratedId key, long orderId, Integer uses, LocalDateTime activateBy);
 
     @Insert("""
         INSERT INTO card_scope(card_id,shop_id)

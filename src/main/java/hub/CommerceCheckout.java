@@ -68,7 +68,7 @@ class CommerceCheckout {
         if (product.price() != in.price()) throw new Fault(409, "票价已变化，请刷新后重新确认");
         Fault.check(in.revision() != null, "缺少商品版本，请刷新后重新确认权益");
         if (product.revision() != in.revision()) throw new Fault(409, "权益已变化，请刷新后重新确认");
-        if (catalog.sell(product.id()) != 1) throw soldOut();
+        if (timed("stock", () -> catalog.sell(product.id())) != 1) throw soldOut();
         return issue(buyer, product, in.requestId(), product.price(), clock.now(), null, null);
     }
 
@@ -117,17 +117,20 @@ class CommerceCheckout {
                          Promotion campaign, Integer slot) {
         long member, order, card;
         try (var ignored = Diagnostics.stage("member")) {
-            store.ensureMember(store.shopOrg(p.shopId()), buyer, now);
+            // The member upsert can reuse an existing id. Keep LAST_INSERT_ID(id) for that case.
+            store.ensureMember(p.shopId(), buyer, now);
             member = store.insertedId();
         }
         try (var ignored = Diagnostics.stage("order")) {
-            store.issueOrder(member, buyer, request, p, price, now, campaign == null ? null : campaign.id(),
+            var id = new CommerceStore.GeneratedId();
+            store.issueOrder(id, member, buyer, request, p, price, now, campaign == null ? null : campaign.id(),
                     campaign == null ? null : campaign.title(), slot, campaign == null ? null : campaign.limitPerUser());
-            order = store.insertedId();
+            order = id.require();
         }
         try (var ignored = Diagnostics.stage("card")) {
-            store.issueCard(order, p.uses(), now.plusDays(30));
-            card = store.insertedId();
+            var id = new CommerceStore.GeneratedId();
+            store.issueCard(id, order, p.uses(), now.plusDays(30));
+            card = id.require();
             if (store.copyScope(card, p.id()) == 0) throw new Fault(409, "票卡缺少适用门店");
         }
         try (var ignored = Diagnostics.stage("outbox")) {

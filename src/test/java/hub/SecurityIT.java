@@ -23,6 +23,25 @@ class SecurityIT {
     @Autowired MockMvc mvc;
     @Autowired JdbcClient db;
 
+    @Autowired GuideAccess access;
+
+    @Test void freshThreadStartsAtOneAndSupersededGuestCannotCommit() {
+        var first=access.begin(null,null,false,false);
+        try {
+            assertEquals(1L,first.revision());
+            assertTrue(first.memory().isEmpty());
+            assertNull(first.grant());
+            var next=access.begin(first.conversationId(),null,false,false);
+            assertEquals(2L,next.revision());
+            assertThrows(Fault.class,()->access.complete(first,first.memory()));
+            access.complete(next,next.memory());
+            assertEquals(3L,db.sql("SELECT revision FROM guide_threads WHERE digest=?")
+                    .param(first.key()).query(Long.class).single());
+        } finally {
+            access.forget(first.conversationId(),null);
+        }
+    }
+
     @Test void probesAreAnonymousAndPrivateTimingsStayDisabledInNormalMode() throws Exception {
         for (var path:new String[]{"/api/live","/api/health"}) {
             mvc.perform(get(path).header("X-Lab-Id","00000000-0000-0000-0000-000000000001"))

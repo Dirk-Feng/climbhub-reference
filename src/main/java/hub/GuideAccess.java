@@ -44,30 +44,37 @@ class GuideAccess {
         var owner = owner(authorization, consent);
         var id = conversationId == null ? Auth.secret(32) : required(conversationId, 64);
         String key = Auth.digest(id);
+        ObjectNode memory;
+        long revision;
         if (conversationId == null) {
+            // A fresh random primary key has no predecessor, grants or summary to invalidate.
             db.sql("DELETE FROM guide_threads WHERE expires_at <= UTC_TIMESTAMP(6) LIMIT 32").update();
             db.sql("""
-                INSERT INTO guide_threads(digest,owner_digest,summary,expires_at)
-                VALUES (?, ?, JSON_OBJECT(), UTC_TIMESTAMP(6) + INTERVAL 20 MINUTE)
+                INSERT INTO guide_threads(digest,owner_digest,summary,revision,expires_at)
+                VALUES (?, ?, JSON_OBJECT(), 1, UTC_TIMESTAMP(6) + INTERVAL 20 MINUTE)
                 """).params(key, owner).update();
+            memory = json.createObjectNode();
+            revision = 1;
+        } else {
+            Summary previous = db.sql("""
+                SELECT revision, summary FROM guide_threads
+                WHERE digest=? AND owner_digest <=> ? AND expires_at>UTC_TIMESTAMP(6) FOR UPDATE
+                """).params(key, owner).query(Summary.class).optional().orElseThrow(GuideAccess::expired);
+            // 筛选条件归 plan 管理。拒绝读卡是会话级偏好，不能随 plan 清空或由旧的 consent=true 恢复。
+            memory = (ObjectNode) json.readTree(previous.summary());
+            if (!consent && memory.path("opted_in").asBoolean(false)) {
+                memory.put("revoked", true);
+                memory.put("opted_in", false);
+                if (memory.path("plan") instanceof ObjectNode plan) plan.put("card", false);
+            }
+            // Superseding a turn, including withdrawal of consent, invalidates any in-flight access.
+            db.sql("DELETE FROM guide_grants WHERE thread_digest=?").param(key).update();
+            db.sql("""
+                UPDATE guide_threads SET summary=?, revision=revision+1, expires_at=UTC_TIMESTAMP(6)+INTERVAL 20 MINUTE
+                WHERE digest=?
+                """).params(json.writeValueAsString(memory),key).update();
+            revision = previous.revision() + 1;
         }
-        Summary previous = db.sql("""
-            SELECT revision, summary FROM guide_threads
-            WHERE digest=? AND owner_digest <=> ? AND expires_at>UTC_TIMESTAMP(6) FOR UPDATE
-            """).params(key, owner).query(Summary.class).optional().orElseThrow(GuideAccess::expired);
-        // 筛选条件归 plan 管理。拒绝读卡是会话级偏好，不能随 plan 清空或由旧的 consent=true 恢复。
-        ObjectNode memory = (ObjectNode) json.readTree(previous.summary());
-        if (!consent && memory.path("opted_in").asBoolean(false)) {
-            memory.put("revoked", true);
-            memory.put("opted_in", false);
-            if (memory.path("plan") instanceof ObjectNode plan) plan.put("card", false);
-        }
-        // Superseding a turn, including withdrawal of consent, invalidates any in-flight access.
-        db.sql("DELETE FROM guide_grants WHERE thread_digest=?").param(key).update();
-        db.sql("""
-            UPDATE guide_threads SET summary=?, revision=revision+1, expires_at=UTC_TIMESTAMP(6)+INTERVAL 20 MINUTE
-            WHERE digest=?
-            """).params(json.writeValueAsString(memory),key).update();
         String grant = null;
         if (consent && (renew || !memory.path("revoked").asBoolean(false))) {
             // 同意只对当轮签发凭据。续授权需本轮成功提交后才改变持久状态。
@@ -78,7 +85,7 @@ class GuideAccess {
                 VALUES (?,?,UTC_TIMESTAMP(6)+INTERVAL 35 SECOND)
                 """).params(Auth.digest(grant), key).update();
         }
-        return new Turn(id, key, previous.revision() + 1, memory, grant);
+        return new Turn(id, key, revision, memory, grant);
     }
 
     @Transactional
