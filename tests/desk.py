@@ -6,10 +6,11 @@ import json
 import os
 from pathlib import Path
 import secrets
+from select import select
 import subprocess
 import time
 
-from common import api, db, login
+from common import api, db, login, mysql_container
 from market_lab import digest, key, request
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,8 +48,8 @@ def collision():
     return target, other
 
 
-def balance(card):
-    row = db(f"""
+def balance(card, query=db):
+    row = query(f"""
         SELECT c.remaining,COUNT(v.id)-COUNT(r.visit_id),COUNT(v.id),COUNT(DISTINCT v.request_id)
         FROM cards c LEFT JOIN visits v ON v.card_id=c.id LEFT JOIN reversals r ON r.visit_id=v.id
         WHERE c.id={card} GROUP BY c.id
@@ -74,10 +75,40 @@ def hold_card(card):
             conn.communicate('ROLLBACK;\n', timeout=10)
 
 
-def await_writers(card, count):
+@contextmanager
+def observer():
+    """Keep one auto-commit reader outside the transaction that holds the disposable card."""
+    # docker exec per poll used to consume much of the real eight-second InnoDB wait budget.
+    with subprocess.Popen(['docker', 'exec', '-i', mysql_container(), 'sh', '-c',
+                           'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot --unbuffered -NB climbhub_reference'],
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as conn:
+        def single_row(sql):
+            if not sql.lstrip().upper().startswith('SELECT ') or ';' in sql:
+                raise ValueError('expected a single observer query')
+            conn.stdin.write(sql.strip()+';\n')
+            conn.stdin.flush()
+            if not select([conn.stdout], [], [], 8)[0]:
+                raise TimeoutError('lock observer stalled')
+            line=conn.stdout.readline()
+            if not line:
+                raise RuntimeError('lock observer closed')
+            return line.strip()
+        try:
+            assert single_row('SELECT DATABASE()') == 'climbhub_reference'
+            yield single_row
+        finally:
+            conn.stdin.close()
+            try:
+                conn.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                conn.terminate()
+                raise
+
+
+def await_writers(card, count, query):
     deadline = time.monotonic()+8
     while True:
-        waiting = db(f"""
+        waiting = query(f"""
             SELECT COUNT(DISTINCT l.ENGINE_TRANSACTION_ID)
             FROM performance_schema.data_locks l
             WHERE l.OBJECT_SCHEMA='climbhub_reference' AND l.OBJECT_NAME='cards'
@@ -91,7 +122,7 @@ def await_writers(card, count):
 
 def cancel_in_flight(owner):
     """Two JVMs wait on the same row. InnoDB may select either writer first."""
-    with ThreadPoolExecutor(max_workers=2) as pool:
+    with observer() as query, ThreadPoolExecutor(max_workers=2) as pool:
         for cancel_first in (True, False):
             card = buy(login('user1'))
             cid = card['id']
@@ -101,12 +132,12 @@ def cancel_in_flight(owner):
             paths = [route + '/cancel', route] if cancel_first else [route, route + '/cancel']
             with hold_card(cid):
                 first = pool.submit(request, 18740, paths[0], owner, body)
-                await_writers(cid, 1)
+                await_writers(cid, 1, query)
                 assert request(18744, route + '/' + rid, owner)[1] == 404
                 second = pool.submit(request, 18744, paths[1], owner, body)
-                await_writers(cid, 2)
+                await_writers(cid, 2, query)
                 assert request(18740, route + '/' + rid, owner)[1] == 404
-                assert balance(cid) == [5,0,0,0]
+                assert balance(cid, query) == [5,0,0,0]
             results = [first.result(), second.result()]
             assert [r[0] for r in results] == [18740, 18744]
             _, cancel_code, cancelled = results[0 if cancel_first else 1]
@@ -125,7 +156,7 @@ def cancel_in_flight(owner):
             else:
                 assert post_code == 409 and cancelled['status'] == 'CANCELLED' and posted['visit'] is None
                 assert api(route, body, owner, 409)['status'] == 'CANCELLED'
-                assert balance(cid) == [5,0,0,0]
+                assert balance(cid, query) == [5,0,0,0]
             assert db(f"SELECT activated_at IS NULL FROM cards WHERE id={cid}") == '1'
             assert db(f"SELECT COUNT(*) FROM redemption_attempts WHERE request_id='{rid}'") == '1'
             print('PASS locked verify/cancel', paths[0], 'first,', cancelled['status'], balance(cid))
@@ -167,7 +198,7 @@ def main():
         result['extraCard'] = extra['id']
     # Check MySQL at each stop before Playwright proceeds to another action.
     snapshots = []
-    with ExitStack() as locks, subprocess.Popen(['node', 'desk.e2e.mjs', json.dumps(result)], cwd=ROOT/'web', text=True,
+    with observer() as query, ExitStack() as locks, subprocess.Popen(['node', 'desk.e2e.mjs', json.dumps(result)], cwd=ROOT/'web', text=True,
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE) as child:
         try:
             for line in child.stdout:
@@ -175,10 +206,10 @@ def main():
                 if checkpoint.get('phase') == 'hold':
                     locks.enter_context(hold_card(card))
                 if checkpoint.get('phase') == 'release':
-                    await_writers(card, 2)
-                actual = balance(card)
+                    await_writers(card, 2, query)
+                actual = balance(card, query)
                 assert actual == checkpoint['expected'], (actual, checkpoint)
-                assert balance(other['id']) == [5, 0, 0, 0]
+                assert balance(other['id'], query) == [5, 0, 0, 0]
                 if not baseline:
                     rid = checkpoint['request']
                     path = f'/merchant/1/verify/{rid}'

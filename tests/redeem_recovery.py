@@ -8,7 +8,7 @@ import sys
 import time
 
 from common import api
-from desk import ROOT, await_writers
+from desk import ROOT, await_writers, observer
 from market_lab import Lab, key, request
 
 sys.path.insert(0, str(ROOT / 'experiments'))
@@ -67,10 +67,10 @@ def exercise(lab, evidence, cur):
     # when the first write finished. This simulates loss at the client, not packet loss.
     pending = HTTPConnection('127.0.0.1', FIRST, timeout=10)
     try:
-        with hold_card(cid):
+        with observer() as query, hold_card(cid):
             pending.request('POST', '/api' + route, json.dumps(original).encode(), {
                 'Authorization': 'Bearer ' + lab.shopper, 'Content-Type': 'application/json'})
-            await_writers(cid, 1)
+            await_writers(cid, 1, query)
             lookup(SECOND, original, 404)
             snapshot('inFlight', [1, 0, 0, 0])
         end = time.monotonic() + 15
@@ -107,11 +107,11 @@ def exercise(lab, evidence, cur):
     # Both HTTP transactions are actually queued on the same card. The lock scheduler
     # is free to run either first. A retry before the reversal must still be rejected.
     with ThreadPoolExecutor(2) as pool:
-        with hold_card(cid):
+        with observer() as query, hold_card(cid):
             attempt = pool.submit(call, SECOND, route, retry, (200, 409))
             reversal = pool.submit(call, FIRST, lab.merchant + '/reverse',
                                    dict(visitId=visit, reason='双节点并发核销纠错'))
-            await_writers(cid, 2)
+            await_writers(cid, 2, query)
             assert lookup(FIRST, retry)['status'] == 'REJECTED'
         posted, reversed_visit = attempt.result(), reversal.result()
     assert reversed_visit['id'] == visit and reversed_visit['reversed']
