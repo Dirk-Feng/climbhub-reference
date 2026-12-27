@@ -341,11 +341,20 @@ def windows(text, now, plan, old):
 
 
 def update_schedule(text, m, now, p):
-    count = COUNT.search(text)
+    # "再查一次" changes freshness, not the requested number of sessions.
+    count = COUNT.search(
+        re.sub(
+            r"(?:查|核实|核对|看看|重试|查询|确认|再来|刷新|算|复查|检查|更新)(?:一|1)次",
+            "",
+            text,
+        )
+    )
     order = EDIT.search(text)
     change = re.search("改到|改为|换成|换到|挪到|移到|改成|改至|调整到", text)
     dates = list(DATE.finditer(text))
     before = m.windows or [v.slot for v in m.previous_plan]
+    if order and not before and not change:
+        order = None
     if order and m.previous_plan:
         before = [v.slot for v in m.previous_plan]
     if (

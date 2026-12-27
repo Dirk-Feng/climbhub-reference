@@ -26,16 +26,25 @@ def reader(client):
 
 
 @server.tool(annotations=READ)
-async def knowledge(query: Query, k: Annotated[int, Field(ge=1, le=5)] = 3) -> dict[str, Any]:
+async def knowledge(
+    query: Query,
+    k: Annotated[int, Field(ge=1, le=5)] = 3,
+    previous: Annotated[str, Field(max_length=100)] = "",
+) -> dict[str, Any]:
     """检索攀岩教材。返回可追溯章节，不能据此确认营业、价格或票夹。"""
     if not query.strip():
         raise ValueError("请输入检索词")
-    return {"citations": await asyncio.to_thread(search, query, k)}
+    return {"citations": await asyncio.to_thread(search, query, k, previous=previous)}
 
 
 @server.tool(annotations=READ)
 async def gyms(
-    city: City, at: datetime, minutes: Annotated[int, Field(ge=1, le=720)] = 60
+    city: City,
+    at: datetime,
+    minutes: Annotated[int, Field(ge=1, le=1440)] = 60,
+    page: Annotated[int, Field(ge=1, le=8)] = 1,
+    size: Annotated[int, Field(ge=1, le=25)] = 25,
+    km: Annotated[float, Field(gt=0, le=5000)] | None = None,
 ) -> dict[str, Any]:
     """按北京时间查询公开场馆及设施、墙区、营业和最低在售单次票价。at 为不带时区的分钟。"""
     if (
@@ -46,12 +55,12 @@ async def gyms(
     ):
         raise ValueError("需为同一天内的北京时间")
     plan = Plan(
-        city=city, day=at.date(), start=at.hour * 60 + at.minute, minutes=minutes
+        city=city, km=km, day=at.date(), start=at.hour * 60 + at.minute, minutes=minutes
     )
     async with httpx.AsyncClient(trust_env=False) as client:
         java = reader(client)
         now = datetime.fromisoformat((await java.get("public/clock"))["now"])
-        venues = await Evidence(java, plan, now, Memory()).fetch("find_gyms", None)
+        venues = await Evidence(java, plan, now, Memory()).read_page(page, size)
         return {"venues": [v.model_dump(mode="json") for v in venues], **plan.window()}
 
 
@@ -66,6 +75,7 @@ async def calendar(
             "calendar": [
                 {
                     "date": r["date"],
+                    "special": r["special"],
                     "status": r["status"],
                     "hours": r["hours"],
                     "events": [

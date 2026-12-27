@@ -29,6 +29,7 @@ from .planner import (
     wallet,
 )
 from .provider import CAPABILITIES, EXTRAS, Decisions, build_context, mode
+from .public import RemoteReads, public_reads
 from .skills import ROUTES
 from .state import (
     PAY_LABEL,
@@ -82,6 +83,7 @@ class Copilot:
         self.trace = {
             "id": turn.traceId,
             "strategy": turn.strategy,
+            "transport": os.environ.get("CLIMBHUB_PUBLIC_TOOLS", "direct"),
             "mode": mode(),
             "modelName": (
                 os.getenv("CLIMBHUB_MODEL_NAME")
@@ -154,6 +156,17 @@ class Copilot:
         if reject := forbidden(policy_text):
             return self.stop("denied", reject)
         self.task = route(text, m)
+        # A knowledge detour may leave a schedule to resume. An explicit return
+        # reuses constraints, then always re-queries business facts.
+        if (
+            m.windows
+            and re.search(
+                "回到.*计划|接着排|原来的计划|接着刚才的日程|重新规划|继续安排|按原计划|第.场",
+                text,
+            )
+            and not re.search("单独找|只找", text)
+        ):
+            self.task = "plan"
         if self.task == "profile":
             self.draft = profile_draft(text)
             return self.stop(
@@ -199,9 +212,18 @@ class Copilot:
             ):
                 m.plan.grade = grade[0].upper()
         else:
-            if self.task == "plan":
-                answers.prepare_goals(t)
-            self.plan, slots = bind(t, self.task, self.now)
+            try:
+                if self.task == "plan":
+                    answers.prepare_goals(t)
+                self.plan, slots = bind(t, self.task, self.now)
+            except (Clarify, ValueError, OverflowError):
+                # Invalid edits are atomic. A *missing* city/date, handled below,
+                # intentionally retains the user's valid partial plan.
+                t.memory = self.prior.model_copy(
+                    deep=True, update={"revoked": m.revoked}
+                )
+                self.plan = t.memory.plan
+                raise
             if self.reading:
                 self.reading.augment(t, self.plan, slots)
             if m.pay != "off" and (m.revoked or not t.grant):
@@ -218,7 +240,9 @@ class Copilot:
             self.days = [Choices(self.java, self.plan, self.now, t, s) for s in slots]
             if self.task != "plan":
                 self.trace.update(**self.days[0].plan.window())
-        self.trace["skills"] = ROUTES[self.task]
+        self.trace["skills"] = (
+            [] if os.environ.get("CLIMBHUB_SKILLS") == "off" else ROUTES[self.task]
+        )
         self.messages = build_context(t, self.context, self.trace["skills"], self.now)
         self.trace["contextBytes"] = size(self.messages)
         self.needs = []
@@ -229,7 +253,11 @@ class Copilot:
         if self.read_passes:
             self.needs.append("my_passes")
         self.trace["required"] = list(self.needs)
-        await self.loop()
+        async with public_reads(self.java, self.trace) as channel:
+            self.public = channel
+            for day in self.days:
+                day.java = channel
+            await self.loop()
 
     def select(self):
         m = self.turn.memory
@@ -312,6 +340,19 @@ class Copilot:
             if not isinstance(hint, str) or len(hint) > 120:
                 raise Fault("bad_arguments")
             try:
+                prefetched = None
+                if isinstance(self.public, RemoteReads) and self.task != "plan":
+                    focus = " ".join(topics)
+                    raw = redact(
+                        hint
+                        or (focus if self.task == "joint" else "")
+                        or self.turn.message
+                    ).strip()[:200]
+                    prefetched = (
+                        await self.public.call(
+                            "knowledge", query=raw, k=4, previous=focus[-100:]
+                        )
+                    )["citations"]
                 self.citations = await asyncio.to_thread(
                     answers.retrieve,
                     self.turn.message,
@@ -319,6 +360,7 @@ class Copilot:
                     topics,
                     redact(hint),
                     self,
+                    prefetched,
                 )
             except (RuntimeError, OSError, ValueError, ImportError):
                 self.notice.append("本地教材暂不可用。")
@@ -361,6 +403,30 @@ class Copilot:
             "status": "error",
             "summary": STAGES[name],
         }
+        if name == "knowledge":
+            entry["params"] = (
+                "检索词长度 " + str(len(args.get("query") or self.turn.message)) + " 字"
+            )
+        elif name == "discover":
+            entry["params"] = "、".join(
+                sorted(args.get("names") or set(self.pending) & catalog)
+            )
+        elif name == "my_passes":
+            entry["params"] = f"本人授权 · {len(self.days)} 个入场时段"
+        elif name == "find_gyms":
+            entry["params"] = f"{len(self.days)} 个时段 · 每页 {PAGE_SIZE} 家"
+        elif name == "confirm_gym":
+            entry["params"] = "按已选时段回读 Java"
+        entry["transport"] = (
+            "mcp"
+            if isinstance(self.public, RemoteReads)
+            and (
+                name in {"calendar", "find_gyms"}
+                or name == "knowledge"
+                and self.task != "plan"
+            )
+            else "direct"
+        )
         trace["calls"].append(entry)
         if self.visits and name in EXTRAS | {"confirm_gym"}:
             entry["shopId"] = self.visits[0].shop
@@ -507,6 +573,23 @@ class Copilot:
             try:
                 await parallel(*(self.perform(n, a, catalog) for n, a in batch))
             except Fault as e:
+                if (
+                    str(e) == "timeout"
+                    and not self.repaired
+                    and monotonic() - self.start < 9
+                ):
+                    # Entire batch has drained. Retry only missing public reads.
+                    failed = {n for n, _ in batch if n not in self.results}
+                    if failed and failed <= {
+                        "find_gyms",
+                        "calendar",
+                        "peer_samples",
+                        "market",
+                    }:
+                        self.repaired = True
+                        self.trace["retryReason"] = "public_timeout"
+                        self.notice.append("公开查询曾超时，已重新查询。")
+                        continue
                 if str(e) != "conflict" or self.repaired:
                     raise
                 self.repaired = True
@@ -516,7 +599,7 @@ class Copilot:
                 self.visits = []
                 planned = False
                 self.days = [
-                    Choices(self.java, self.plan, self.now, self.turn, f.slot)
+                    Choices(self.public, self.plan, self.now, self.turn, f.slot)
                     for f in self.days
                 ]
                 self.notice.append("复核时排期或权益发生变化，已重新计算。")
@@ -548,7 +631,11 @@ class Copilot:
                     "取消预算限制，重新规划",
                 ]
             else:
-                self.follow = ["取消预算限制", "取消次卡要求", "改到后天下午"]
+                self.follow = ["取消预算限制"]
+                if m.pay != "off":
+                    self.follow.append("取消用卡条件")
+                if self.task != "plan":
+                    self.follow.append("改到后天下午")
             m.previous = []
             if m.wall_type and "墙型不符" in self.trace["excluded"]:
                 reasons += f"。无法同时确认{m.wall_type}墙区和其他硬条件"
@@ -570,7 +657,9 @@ class Copilot:
             self.answer = answers.schedule(self)
             self.follow = [
                 "重新核对计划",
-                "周三改到周四，其他不变",
+                "第二场改到晚上，其他不变"
+                if len(self.visits) > 1
+                else "第一场改到下午",
                 "必须有停车场",
                 "取消预算限制",
             ]
@@ -627,7 +716,27 @@ class Copilot:
         if self.java.pass_instance:
             self.trace["passInstance"] = self.java.pass_instance
         if self.task in ("plan", "joint", "knowledge") and self.rag:
-            self.trace["grounding"] = "supported" if self.citations else "insufficient"
+            self.trace["grounding"] = (
+                "insufficient"
+                if not self.citations
+                else "partial"
+                if self.trace.get("groundingDetail", {}).get("unresolved")
+                else "supported"
+            )
+            if self.schedule and any(
+                not s.get("supported", True) for s in self.schedule["sessions"]
+            ):
+                self.trace["grounding"] = (
+                    "partial"
+                    if any(s.get("supported") for s in self.schedule["sessions"])
+                    else "insufficient"
+                )
+        if self.trace["mode"] == "offline":
+            self.trace["decisionSource"] = "offline"
+        elif self.trace.get("fallback"):
+            self.trace["decisionSource"] = "fallback"
+        else:
+            self.trace["decisionSource"] = "model" if self.trace["model"] else "policy"
         if self.trace.get("fallback"):
             self.notice.append("模型未完成本轮决策，已切换到离线规则。")
         data = {
@@ -672,6 +781,8 @@ async def execute(
                 "conflict": "排期或权益持续变化，请稍后重查。",
                 "denied": "请登录并重新授权本人票卡。",
                 "limit": "超过本轮查询预算，请缩小条件后重试。",
+                "mcp_unavailable": "公开查询服务未就绪，请检查本机 MCP 依赖后重试。",
+                "mcp_response": "公开查询返回异常，未能完成核对，请稍后重试。",
             }.get(str(error), "暂时无法取得完整业务依据，请稍后再试。"),
         )
     except (ValueError, OverflowError):
