@@ -99,6 +99,18 @@ class GuideAccess {
         if (n != 1) throw expired();
     }
 
+    // begin() already persisted an explicit withdrawal. On a degraded answer use that state,
+    // not the in-memory version prepared for a possible one-turn renewal.
+    @Transactional(readOnly=true)
+    public boolean revokedAfterFailure(Turn turn) {
+        String summary=db.sql("""
+            SELECT h.summary FROM guide_threads h LEFT JOIN sessions s ON s.digest=h.owner_digest
+            WHERE h.digest=? AND h.revision=? AND h.expires_at>UTC_TIMESTAMP(6)
+              AND (h.owner_digest IS NULL OR s.expires_at>UTC_TIMESTAMP())
+            """).params(turn.key(),turn.revision()).query(String.class).optional().orElseThrow(GuideAccess::expired);
+        return json.readTree(summary).path("revoked").asBoolean(false);
+    }
+
     public void release(Turn turn) {
         if (turn.grant() != null)
             db.sql("DELETE FROM guide_grants WHERE digest=?").param(Auth.digest(turn.grant())).update();

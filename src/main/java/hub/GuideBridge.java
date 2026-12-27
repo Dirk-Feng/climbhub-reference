@@ -1,6 +1,7 @@
 package hub;
 
 import io.micrometer.core.instrument.MeterRegistry;
+import jakarta.annotation.PreDestroy;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.*;
@@ -21,10 +22,11 @@ import static hub.Fault.*;
 @RequestMapping("/api")
 class GuideBridge {
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
-    private static final ScheduledExecutorService TIMEOUTS = Executors.newSingleThreadScheduledExecutor(
+    private final ScheduledThreadPoolExecutor timeouts = new ScheduledThreadPoolExecutor(1,
         Thread.ofPlatform().daemon(true).name("guide-response-timeout").factory());
     // Two instances share one Python process with twelve seats. Reject overflow before issuing a grant.
-    private final Semaphore turns = new Semaphore(6);
+    private static final int SLOTS = 6;
+    private final Semaphore turns = new Semaphore(SLOTS);
     @Value("${climb.guide.timeout-ms:30000}") private int timeoutMs;
     private final JsonMapper json;
     private final GuideAccess access;
@@ -44,6 +46,14 @@ class GuideBridge {
         this.json=json;
         this.meters=meters;
         this.instance=instance;
+        timeouts.setRemoveOnCancelPolicy(true);
+        meters.gauge("climb.guide.active",turns,s->SLOTS-s.availablePermits());
+    }
+
+    @PreDestroy
+    void shutdown() {
+        http.shutdownNow();
+        timeouts.shutdownNow();
     }
 
     @PostMapping("/chat")
@@ -110,56 +120,109 @@ class GuideBridge {
         boolean consent=Boolean.TRUE.equals(question.consent());
         boolean renew=Boolean.TRUE.equals(question.renewConsent()) || message.matches("(?:我)?(?:重新|再次)授权[。！!]?");
         long started=System.nanoTime();
-        var turn=access.begin(question.conversationId(),auth,consent,renew);
+        long deadline=started+TimeUnit.MILLISECONDS.toNanos(Math.min(30000,timeoutMs));
+        var turn=meters.timer("climb.guide.phase","step","begin")
+                .record(()->access.begin(question.conversationId(),auth,consent,renew));
         try {
             String trace=Objects.requireNonNullElseGet(MDC.get("traceId"),()->UUID.randomUUID().toString());
             var payload=new Request(message,history,turn.grant(),turn.memory(),strategy,trace);
-            long remaining=TimeUnit.MILLISECONDS.toNanos(timeoutMs)-(System.nanoTime()-started);
-            if (remaining<=0) throw unavailable();
-            var request=HttpRequest.newBuilder(URI.create("http://127.0.0.1:"+guidePort+"/chat/stream"))
-                .version(HttpClient.Version.HTTP_1_1).timeout(Duration.ofNanos(remaining))
-                .header("Content-Type","application/json")
-                .POST(HttpRequest.BodyPublishers.ofByteArray(json.writeValueAsBytes(payload))).build();
-            var response=http.send(request,HttpResponse.BodyHandlers.ofInputStream());
-            try (var stream=response.body(); var lines=new BufferedReader(new InputStreamReader(stream,java.nio.charset.StandardCharsets.UTF_8))) {
-                if (response.statusCode()!=200) throw unavailable();
-                // The JDK InputStream body handler returns on headers. Bound a stalled response body too.
-                long left=TimeUnit.MILLISECONDS.toNanos(timeoutMs)-(System.nanoTime()-started);
-                ScheduledFuture<?> limit=TIMEOUTS.schedule(()->{
-                    try { stream.close(); } catch (IOException ignored) { }
-                }, Math.max(0,left),TimeUnit.NANOSECONDS);
-                try {
-                    for (int i=0;i<48;i++) {
-                        String line=nextEvent(lines);
-                        var event=json.readValue(line,Event.class);
-                        if ("progress".equals(event.type()) && event.stage()!=null) {
-                            if (output!=null) send(output,Map.of("type","progress","stage",event.stage()));
-                        } else if ("result".equals(event.type()) && event.data()!=null
-                                && event.memory()!=null && event.memory().isObject()
-                                && event.data().path("trace").isObject() && event.data().path("answer").isString()) {
-                            access.complete(turn,event.memory());
-                            ObjectNode data=event.data();
-                            data.put("conversationId",turn.conversationId());
-                            JsonNode stats=data.path("trace");
-                            if (stats instanceof ObjectNode details) details.put("instance",instance);
-                            meters.summary("climb.guide.rounds","strategy",strategy).record(stats.path("rounds").asInt(0));
-                            meters.summary("climb.guide.calls","strategy",strategy).record(stats.path("callCount").asInt(0));
-                            return data;
-                        } else throw unavailable();
-                    }
-                } finally {
-                    limit.cancel(false);
-                }
-            }
+            var request=prepare(payload,deadline);
+            var result=readResponse(request,deadline,output);
+            if (deadline-System.nanoTime()<=0) throw unavailable();
+            return meters.timer("climb.guide.phase","step","complete").record(()->finish(result,turn,strategy));
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } catch (IOException | tools.jackson.core.JacksonException e) {
             // Responses, URLs and request objects may contain private data.
         } finally {
-            access.release(turn);
-            meters.timer("climb.guide.turn","strategy",strategy).record(System.nanoTime()-started,TimeUnit.NANOSECONDS);
+            try {
+                meters.timer("climb.guide.phase","step","release").record(()->access.release(turn));
+            } finally {
+                meters.timer("climb.guide.turn","strategy",strategy).record(System.nanoTime()-started,TimeUnit.NANOSECONDS);
+            }
         }
         throw unavailable();
+    }
+
+    private HttpRequest prepare(Request payload,long deadline) {
+        byte[] bytes=json.writeValueAsBytes(payload);
+        long remaining=deadline-System.nanoTime();
+        // Relative budget only. Keep room for transport, final validation and grant cleanup.
+        long pythonMs=TimeUnit.NANOSECONDS.toMillis(remaining)-250;
+        if (pythonMs<=0) throw unavailable();
+        return HttpRequest.newBuilder(URI.create("http://127.0.0.1:"+guidePort+"/chat/stream"))
+            .version(HttpClient.Version.HTTP_1_1).timeout(Duration.ofNanos(remaining))
+            .header("Content-Type","application/json")
+            .header("X-Guide-Budget-Ms",Long.toString(pythonMs))
+            .POST(HttpRequest.BodyPublishers.ofByteArray(bytes)).build();
+    }
+
+    private Event readResponse(HttpRequest request,long deadline,HttpServletResponse output)
+            throws IOException, InterruptedException {
+        long sent=System.nanoTime();
+        HttpResponse<InputStream> response;
+        try {
+            response=http.send(request,HttpResponse.BodyHandlers.ofInputStream());
+        } finally {
+            meters.timer("climb.guide.phase","step","headers").record(System.nanoTime()-sent,TimeUnit.NANOSECONDS);
+        }
+        long headers=System.nanoTime();
+        try (var stream=response.body();
+             var lines=new BufferedReader(new InputStreamReader(stream,java.nio.charset.StandardCharsets.UTF_8))) {
+            long left=deadline-System.nanoTime();
+            if (response.statusCode()!=200 || left<=0) throw unavailable();
+            // The JDK InputStream handler returns on headers. Bound the response body and EOF too.
+            ScheduledFuture<?> limit=timeouts.schedule(()->{
+                try { stream.close(); } catch (IOException ignored) { }
+            },left,TimeUnit.NANOSECONDS);
+            try {
+                for (int i=0;i<48;i++) {
+                    var event=json.readValue(nextEvent(lines),Event.class);
+                    if (event==null || deadline-System.nanoTime()<=0) throw unavailable();
+                    if ("progress".equals(event.type()) && event.stage()!=null) {
+                        if (output!=null) send(output,Map.of("type","progress","stage",event.stage()));
+                    } else if ("result".equals(event.type()) && event.data()!=null
+                            && event.memory()!=null && event.memory().isObject()
+                            && event.data().path("trace").path("status").isString()
+                            && event.data().path("answer").isString()) {
+                        // Drain the HTTP framing before reusing the connection and committing this turn.
+                        if (lines.read()!=-1) throw unavailable();
+                        return event;
+                    } else throw unavailable();
+                }
+                throw unavailable();
+            } finally {
+                limit.cancel(false);
+            }
+        } finally {
+            meters.timer("climb.guide.phase","step","body").record(System.nanoTime()-headers,TimeUnit.NANOSECONDS);
+        }
+    }
+
+    private ObjectNode finish(Event event,GuideAccess.Turn turn,String strategy) {
+        ObjectNode data=event.data();
+        var stats=(ObjectNode)data.path("trace");
+        String status=stats.path("status").asString();
+        if (List.of("ok","clarify","denied").contains(status)) {
+            access.complete(turn,event.memory());
+        } else {
+            // A valid Python timeout is an explicit degraded reply. Never apply its proposed
+            // memory or accidentally renew a previously withdrawn authorization.
+            boolean revoked=access.revokedAfterFailure(turn);
+            var permission=json.createObjectNode();
+            permission.put("allowed",false);
+            permission.put("revoked",revoked);
+            data.set("access",permission);
+            data.putNull("shopId");
+            data.putArray("candidates");
+            meters.counter("climb.guide.degraded","reason","timeout".equals(status)?"tool_timeout":"tool_error")
+                  .increment();
+        }
+        data.put("conversationId",turn.conversationId());
+        stats.put("instance",instance);
+        meters.summary("climb.guide.rounds","strategy",strategy).record(stats.path("rounds").asInt(0));
+        meters.summary("climb.guide.calls","strategy",strategy).record(stats.path("callCount").asInt(0));
+        return data;
     }
 
     private static Fault unavailable() { return new Fault(503,"找馆助手暂时不可用，请稍后再试"); }
