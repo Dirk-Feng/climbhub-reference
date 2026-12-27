@@ -20,15 +20,26 @@ class Explore {
                 List<String> hours,Integer minPrice,List<Commerce.Item> products,List<WallView> walls) {}
     record Filter(String city,LocalDateTime at,LocalDateTime until,Double lat,Double lng,Double km,
                   String facility,Integer maxPrice,Boolean open,String sport,Integer page,Integer size) {}
+    record Summary(long id,String name,String city,List<String> facilities,double distanceKm,
+                   String status,List<String> hours,Integer minPrice,List<WallView> walls) {
+        Summary(Shop s) {
+            this(s.id(),s.name(),s.city(),s.facilities(),s.distanceKm(),s.status(),s.hours(),s.minPrice(),s.walls());
+        }
+    }
+
     @GetMapping
-    List<Shop> list(@ModelAttribute Filter filters) { return discovery.search(null,filters); }
+    List<?> list(@ModelAttribute Filter filters,@RequestParam(defaultValue="false") boolean compact) {
+        var shops=discovery.search(null,filters,compact);
+        return compact ? shops.stream().map(Summary::new).toList() : shops;
+    }
 
     @GetMapping("/{id}")
-    Shop one(@PathVariable long id,@RequestParam(required=false) LocalDateTime at,
+    Object one(@PathVariable long id,@RequestParam(defaultValue="false") boolean compact,@RequestParam(required=false) LocalDateTime at,
              @RequestParam(required=false) LocalDateTime until,@RequestParam(required=false) Double lat,
              @RequestParam(required=false) Double lng) {
-        return discovery.search(id,new Filter(null,at,until,lat,lng,null,null,null,null,null,1,1))
+        var shop=discovery.search(id,new Filter(null,at,until,lat,lng,null,null,null,null,null,1,1),compact)
             .stream().findFirst().orElseThrow(()->new Fault(404,"未找到公开岩馆"));
+        return compact ? new Summary(shop) : shop;
     }
     @GetMapping("/{id}/calendar")
     List<Day> month(@PathVariable long id,@RequestParam String month) {
@@ -47,7 +58,7 @@ class Discovery {
     Discovery(Venues venues,Commerce commerce,VenueCache cache,Timebox clock,Auth auth) {
         this.venues=venues;this.commerce=commerce;this.cache=cache;this.clock=clock;this.auth=auth;
     }
-    List<Shop> search(Long id,Filter f) {
+    List<Shop> search(Long id,Filter f,boolean compact) {
         var now=clock.now();
         var at=f.at()==null?now:f.at();
         var end=f.until()==null?at.plusNanos(1):f.until();
@@ -72,7 +83,11 @@ class Discovery {
             var rows=venues.places(id,city,lat,lng,tags,f.maxPrice(),f.km(),batch,offset);
             if(rows.isEmpty()) break;
             var inputs=cache.read(rows);
-            var items=commerce.productsBatch(rows.stream().map(Venues.Place::id).toList());
+            var ids=rows.stream().map(Venues.Place::id).toList();
+            // Both paths share one published-shop snapshot. Do not even load the scopes on a quote.
+            Map<Long,List<Commerce.Item>> items=compact?Map.of():commerce.productsBatch(ids);
+            Map<Long,Integer> prices=new HashMap<>();
+            if(compact) for(var price:venues.prices(ids)) prices.put(price.shopId(),price.price());
             for(var p:rows) {
                 var snapshot=inputs.get(p.id());
                 var schedule=snapshot.plan();
@@ -85,7 +100,7 @@ class Discovery {
                 var facilities=p.facilities().isBlank()?List.<String>of():List.of(p.facilities().split(","));
                 out.add(new Shop(p.id(),p.name(),p.brand(),p.city(),p.address(),p.lat(),p.lng(),facilities,p.intro(),p.notice(),
                     Math.round(p.km()*100)/100.0,plan.status(),plan.reason(),schedule.day(at.toLocalDate()).hours(),
-                    Commerce.minPrice(products),products,walls));
+                    compact?prices.get(p.id()):Commerce.minPrice(products),products,walls));
                 if (out.size()==size) break;
             }
             if(rows.size()<batch) break;
