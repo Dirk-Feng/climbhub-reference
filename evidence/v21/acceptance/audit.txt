@@ -1,0 +1,48 @@
+V1 四份冻结脚本、两轮各两种策略与 116 个场景一致
+Verified 864 queries, 8428 citations and 24 aggregates
+已核对看板数据与原始记录 82 行 Agent 汇总
+arena/regression dev dynamic 相对首测 {'n': 69, 'gained': ['range'], 'lost': []}
+arena/regression dev full 相对首测 {'n': 69, 'gained': ['range'], 'lost': []}
+arena/regression dev discover 相对首测 {'n': 69, 'gained': ['range'], 'lost': []}
+arena/regression holdout dynamic 相对首测 {'n': 51, 'gained': ['unknown3', 'unknown4', 'implicit', 'j-news', 'j-follow'], 'lost': []}
+arena/regression holdout full 相对首测 {'n': 51, 'gained': ['unknown3', 'unknown4', 'implicit', 'j-news', 'j-follow'], 'lost': []}
+arena/regression holdout discover 相对首测 {'n': 51, 'gained': ['unknown3', 'unknown4', 'implicit', 'j-news', 'j-follow'], 'lost': []}
+checks/final-arena dev dynamic 相对首测 {'n': 69, 'gained': ['range'], 'lost': []}
+checks/final-arena dev full 相对首测 {'n': 69, 'gained': ['range'], 'lost': []}
+checks/final-arena dev discover 相对首测 {'n': 69, 'gained': ['range'], 'lost': []}
+checks/final-arena holdout dynamic 相对首测 {'n': 51, 'gained': ['unknown3', 'unknown4', 'implicit', 'j-news', 'j-follow'], 'lost': []}
+checks/final-arena holdout full 相对首测 {'n': 51, 'gained': ['unknown3', 'unknown4', 'implicit', 'j-news', 'j-follow'], 'lost': []}
+checks/final-arena holdout discover 相对首测 {'n': 51, 'gained': ['unknown3', 'unknown4', 'implicit', 'j-news', 'j-follow'], 'lost': []}
+checks/review-arena dev dynamic 相对首测 {'n': 69, 'gained': ['range'], 'lost': []}
+checks/review-arena dev full 相对首测 {'n': 69, 'gained': ['range'], 'lost': []}
+checks/review-arena dev discover 相对首测 {'n': 69, 'gained': ['range'], 'lost': ['depleted']}
+checks/review-arena holdout dynamic 相对首测 {'n': 51, 'gained': ['unknown3', 'unknown4', 'implicit', 'j-news', 'j-follow'], 'lost': []}
+checks/review-arena holdout full 相对首测 {'n': 51, 'gained': ['unknown3', 'unknown4', 'implicit', 'j-news', 'j-follow'], 'lost': []}
+checks/review-arena holdout discover 相对首测 {'n': 51, 'gained': ['unknown3', 'unknown4', 'implicit', 'j-news', 'j-follow'], 'lost': []}
+真实 Java 网关对话 11 轮，已检查改期与撤权后的重新估价
+500 组分配、集成记录、两组 MCP、13 轮对话和 14 张截图尺寸核对完成
+Q&A 24 known questions, source texts, model quotes, four treatment summaries and ablation checked
+Curriculum 20 sessions, 3 deliberate evidence gaps
+Legacy topical overlap 1 23 / 25
+Legacy topical overlap 2 25 / 25
+Final adaptive answers unchanged 24
+Draft source and token accounting 3 801
+timings 72 rankings, 20 chapter bundles, 28 scaling samples
+serial 72 rankings, 20 chapter bundles, 28 scaling samples
+核对 86 对业务快照、MySQL 完整与轻量列表
+复核 4 × 28 轮、3 组 MCP 成对结果及 Skills 开关
+核对验收版本、串行退出状态、冻结 V1、持久化记录、V2 联调与两轮 MCP
+first 核对独立问答和真实模型逐步动作
+regression 核对独立问答和真实模型逐步动作
+逐场核算价格、时段和练习原文 {'plans': 139, 'linked': 290}
+逐场核算价格、时段和练习原文 {'plans': 139, 'linked': 290}
+逐场核算价格、时段和练习原文 {'plans': 20, 'linked': 38, 'withheld': 2}
+逐场核算价格、时段和练习原文 {'plans': 5, 'linked': 10}
+同一验收版本的独立评测和模型请求记录匹配
+训练来源 offline {'dynamic_scenarios': 120, 'responses_with_plan': 40, 'sessions': 84, 'source_sets': Counter({'begin,read': 35, 'begin,log,read': 3, 'drill,silent': 1, 'drill': 1})}
+训练来源 arena {'dynamic_scenarios': 120, 'responses_with_plan': 40, 'sessions': 84, 'source_sets': Counter({'begin,read': 35, 'begin,log,read': 3, 'drill,silent': 1, 'drill': 1})}
+V2 预检、两次全量 Arena、干净副本 64 会话、两轮 500 组穷举
+acceptance/lexical 重新计算 288 次检索和引用定位
+acceptance/retrieval 重新计算 864 次检索和引用定位
+web 已核对 14 轮、 6 组看板记录与截图尺寸
+web/final 已核对 14 轮、 9 组看板记录与截图尺寸

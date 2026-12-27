@@ -2,7 +2,13 @@
 
 本地运行的多商家攀岩参考系统。岩友找馆、咨询助手、抢票、收通知，商家在不同门店核销同一张卡，平台治理主体与内容。全部主体、坐标、权益、订单均为虚构，支付只模拟成功确认。项目由 AI 在独立参考仓库实现，用于演示、复现实验与源码学习。
 
-**V2 攀岩助手** · [交付报告](AGENT_V2_DELIVERY.md) · [图解架构](AGENT_V2_ARCHITECTURE.md) · [界面与截图](WEB_V2.md) · [知识检索](RAG_DESIGN.md) · [独立评测](AGENT_EVALUATION.md) · [源码与面试](AGENT_INTERVIEW_GUIDE.md)
+**V2.1 攀岩助手** · [中文交付报告](V21_DELIVERY.md) · [改期与来源截图](V21_WEB.md) · [支付、求解和工具](V21_ENGINEERING.md) · [独立评测与本地推理](V21_EVALUATION.md) · [教材、引用与性能](V21_RAG.md) · [源码与面试](V21_INTERVIEW.md)
+
+可以先试「杭州周三和周五晚上，安排两场捏点训练，只使用次数卡」。用 user1 登录并勾选票卡授权后，查看每一场的动作原文、预计余次和新增费用，再改为「只使用时间卡」与「优先使用时间卡」。服务默认离线，无需密钥。计划只读，资料不足与搜索未完成会单独说明。
+
+![比较场馆和费用](evidence/v21/web/final/compare.png)
+
+**V2 归档** · [交付报告](AGENT_V2_DELIVERY.md) · [图解架构](AGENT_V2_ARCHITECTURE.md) · [界面与截图](WEB_V2.md) · [知识检索](RAG_DESIGN.md) · [独立评测](AGENT_EVALUATION.md) · [源码与面试](AGENT_INTERVIEW_GUIDE.md)
 
 ClimbHub Copilot 可以陪你从“为什么小脚点踩不稳”走到“这周哪几天、在哪面墙练、还需花多少钱”。在浏览器里可以展开教材原文、改一场训练、核对整周费用或停用个性化。所有主体和交易均为虚构。默认离线决策，真实查询本地 Java 和中文教材。已实测本地 BGE、成对精排和小规模 Qwen 工具决策，未调用外部生成服务。
 
@@ -39,6 +45,19 @@ cd climbhub-reference
 3. 初始数据可排三场，预计新增 0 元。把第三场改到周日下午，观察前两场和整周余次。到票夹检查原卡，规划不扣次。取消授权后再问，留意估价依据。
 4. [评测看板](http://127.0.0.1:18742/arena.html) 可独立查看首次试验，具体失败案例见 [Arena 报告](AGENT_EVALUATION.md)。切换实验记录，比较本地模型首测和复测。原始数据见 [复测记录](evidence/v2/checks/local-retest)。
 
+## V2.1 快速核对
+
+完成首次启动后，从项目根目录执行。第一条只读已有档案，不访问服务。第二条调用真实 Python 执行循环，使用独立的合成业务数据。最后两条用 Chromium 分别检查正在运行的助手和 Arena。
+
+```bash
+.run/venv/bin/python -m evidence.v21.verify
+.run/venv/bin/python -m assistant.arena21
+npm --prefix web run e2e:v21
+npm --prefix web run e2e:v21 -- --arena
+```
+
+本地模型服务启动后用 `CLIMBHUB_MODEL_MODE=local ./demo up`。执行 `./demo mcp-install` 后可以用 `CLIMBHUB_PUBLIC_TOOLS=mcp ./demo up` 切换公开查询。技能可用 `CLIMBHUB_SKILLS=off ./demo up` 关闭。变量可组合，单次启动有效。完整 Mac 和 Linux 复现操作见[交付报告第九节](V21_DELIVERY.md)。
+
 ## V2 可选能力与只读实验
 
 在根目录按需运行。神经检索和 MCP 的依赖独立安装。Qwen 权重与服务都可省略。下列指令不重建交易数据。
@@ -54,7 +73,7 @@ cd climbhub-reference
 ./demo mcp-test
 ```
 
-跨服务实验需要先启动默认时钟的演示库。评测会在 .run 下新建记录。核对全部归档用 `.run/venv/bin/python -m evidence.v2.verify`。其中检索部分可独立用 `python3 -m evidence.v2.rag.verify`，对话部分用 `.run/venv/bin/python -m assistant.arena.audit`。真实本地模型的下载、服务启动、用量和失败分析见 [模型与权限](AGENT_V2_ARCHITECTURE.md)。仓库不附带权重或密钥。V2 模型与长期偏好分别开关。
+跨服务实验需要先启动默认时钟的演示库。评测会在 .run 下新建记录。核对历史 V2 归档用 `.run/venv/bin/python -m evidence.v2.verify`。其中检索部分可独立用 `python3 -m evidence.v2.rag.verify`，对话部分用 `.run/venv/bin/python -m assistant.arena.audit`。真实本地模型的下载、服务启动、用量和失败分析见 [模型与权限](AGENT_V2_ARCHITECTURE.md)。仓库不附带权重或密钥。V2 模型与长期偏好分别开关。
 
 ## 三端联动
 

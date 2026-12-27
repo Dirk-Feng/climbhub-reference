@@ -1,0 +1,50 @@
++ mvn -B -ntp clean package
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
++ npm ci --no-audit --no-fund
++ npm run build
+> build
+> check
+> vue-tsc --noEmit
+✓ built in 8.88s
++ git rev-parse HEAD
+68973765776dfa789974398294c3ae935d115788
++ CAPTURE=1
++ V21_WEB_RUN=final
++ npm --prefix web run e2e:v21 -- --arena
+
+> e2e:v21
+> node copilot-v21.e2e.mjs --arena
+
+✓ 核对独立、配对、真实模型与回退分母，确认失败编号和同题复测标签
+✓ 对照复核原文与冻结映射，验证首条支持度三分类与比例
+✓ 对照单次、多日的八种规模及查询上限，核对响应体积、历史失败与 V2 基线入口
+✓ 独立看板无需业务接口，触屏切换五个分区并核对 320 与 390 像素宽度
++ npm --prefix web run e2e:v2 -- --arena
+
+> e2e:v2
+> node copilot.e2e.mjs --arena
+
+✓ 逐组核对汇总文件与显示百分比、检查模型降级标注与手机宽度
++ CAPTURE=1
++ V21_WEB_RUN=final
++ npm --prefix web run e2e:v21
+
+> e2e:v21
+> node copilot-v21.e2e.mjs
+
+✓ 未授权拒绝、卡种切换、必要与优先、取消条件、费用对比、场地差异、详情返回与工具摘要
+✓ 触屏逐场核对三种目标、六段原文、资料不足、改期与用卡前后差异、引用翻页、320 至 430 像素宽度
++ ./demo status
+backend OK
+backend2 OK
+gateway OK
+assistant OK
+frontend OK
+db healthy
+redis healthy
+kafka healthy
+网关 http://127.0.0.1:18749 · Java 18740/18744 · Agent 18741 · MySQL 18743 · Redis 18745 · Kafka 18746
+北京时间 2026-06-10T10:00:00 · 模型 offline
+岩友 http://127.0.0.1:18742/   商家 http://127.0.0.1:18742/merchant/   平台 http://127.0.0.1:18742/platform/
+虚构数据 · 模拟支付 · 各入口登录页及 README.md 可查演示身份

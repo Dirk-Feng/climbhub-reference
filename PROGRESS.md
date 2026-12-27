@@ -1,3 +1,13 @@
+# V2.1 进度
+
+**待审查**　[PR #2](https://github.com/Dirk-Feng/climbhub-reference/pull/2) 保持打开，未合并。仅使用 `codex/agent-v2` 与本参考工程的独立数据。入口见[十节中文报告](V21_DELIVERY.md)、[体验指南](V21_WEB.md)、[独立实验](V21_EVALUATION.md)、[岗位学习路线](V21_INTERVIEW.md)。
+
+- `9a76228` 保留 V2，`1090f00` 冻结 64 个新会话。首测 45/64，读题修复后 60/64。保留未授权、最近和时段歧义的 4 个失败。
+- `37b4ef9` 修复模型选馆后的补查编号。第一次完整验收在浏览器快捷改期处失败，保留记录。`91cf78b` 恢复入口，在另一全新克隆串行跑完 [20 个阶段](evidence/v21/acceptance/progress.txt)。V1 两组 116/116。V2 两种检索的三策略均 119/120。未改变顶绳证据要求。
+- 相同 27 题本地 Qwen 最终任务通过 23 → 27 → 27。严格工具决策且完成任务 19 → 23 → 14，分母均为 26 个有模型请求的会话。最终 12 个会话经过回退。不可把模型参与或程序恢复计作自主完成。
+- `6897376` 仅更新 Arena 展示、数据投影与对应断言，使最终配对实验也可查看。Java、Python、训练安排和交易逻辑保持 `91cf78b`。复核命令为 `.run/venv/bin/python -m evidence.v21.verify`。
+- 克隆后用 `./demo doctor`、`./demo up`、`./demo status`。下一步优先新增未见的多门店偏好测试、由专业教练审查教材、在 Mac 上评估真实模型的超时比例。
+
 # V2 进度
 
 **交付阶段**　[PR #2](https://github.com/Dirk-Feng/climbhub-reference/pull/2) 等待审查，保持未合并。[交付报告](AGENT_V2_DELIVERY.md) · [复跑命令](README.md) · [首测与修复后对照](AGENT_EVALUATION.md)。当前代码从 `codex/agent-v2` 克隆后执行 `./demo doctor`、`./demo up`、`./demo status`。归档核对用 `.run/venv/bin/python -m evidence.v2.verify`。
