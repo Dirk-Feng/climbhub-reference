@@ -1,11 +1,27 @@
 package hub.messaging;
 
 import java.nio.ByteBuffer;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import static org.mockito.Mockito.*;
 import org.apache.kafka.common.header.internals.RecordHeaders;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class DeliveryHeaderTest {
+    @Test void idlePollsRemainBoundedAndLocalCommitWakesNextTick() {
+        var store=mock(EventStore.class);
+        try (var meters = new SimpleMeterRegistry()) {
+            var relay=new KafkaDelivery(null,store,null,meters,"notice","report");
+            for (int i=0;i<4;i++) relay.relay();
+            verify(store).claim();
+            relay.relay();
+            verify(store,times(2)).claim();
+            when(store.consumeWakeup()).thenReturn(true);
+            relay.relay();
+            verify(store,times(3)).claim();
+        }
+    }
+
     @Test void onlyTheCurrentDispatchCanReportAnExhaustedConsumer() {
         var headers = new RecordHeaders();
         assertEquals(0, KafkaDelivery.failureLease(headers));

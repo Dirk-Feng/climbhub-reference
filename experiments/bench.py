@@ -38,7 +38,7 @@ def metadata():
     return dict(version=revision.stdout.strip() or 'archive',sha256=digest.hexdigest(),platform=platform.platform(),
                 python=platform.python_version(),at=datetime.now(timezone.utc).isoformat(),
                 host_cpus=os.cpu_count(),cgroup_cpu=read('cpu.max'),cgroup_memory=read('memory.max'),
-                java='2 x JDK21 '+('custom flags' if 'JAVA_TOOL_OPTIONS' in os.environ else '-XX:ActiveProcessorCount=2 -Xmx512m -XX:TieredStopAtLevel=1'),mysql=db('SELECT VERSION()'))
+                java='2 x JDK21 '+('custom flags' if 'JAVA_TOOL_OPTIONS' in os.environ else '-XX:ActiveProcessorCount=2 -Xms256m -Xmx512m -XX:TieredStopAtLevel=1'),mysql=db('SELECT VERSION()'))
 
 def usage():
     cpu=dict(line.split() for line in (read('cpu.stat') or '').splitlines())

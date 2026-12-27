@@ -61,10 +61,21 @@ class KafkaDelivery {
             new FixedBackOff(350,2));
     }
 
+    // Only the fixed-delay scheduler touches this field. There is no concurrent relay invocation.
+    private int idleTicks;
+
     @Scheduled(fixedDelay=150,initialDelay=1200)
     void relay() {
+        if (!store.consumeWakeup() && idleTicks>0) {
+            idleTicks--;
+            return;
+        }
+        idleTicks=0;
         var batch=store.claim();
-        if (batch.isEmpty()) return;
+        if (batch.isEmpty()) {
+            idleTicks=3; // Keep polling for peer crashes, manual replays and expiring leases.
+            return;
+        }
         lab.barrier("BEFORE_SEND",batch.getFirst().id());
         // Never do JDBC in the producer I/O callback. Settle each lease on the scheduler thread.
         Map<EventStore.Dispatch,CompletableFuture<Boolean>> pending=new LinkedHashMap<>();

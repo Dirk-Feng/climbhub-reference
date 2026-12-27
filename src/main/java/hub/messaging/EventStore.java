@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicBoolean;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.slf4j.*;
 import org.springframework.beans.factory.annotation.Value;
@@ -20,6 +21,10 @@ public class EventStore {
     public record Dispatch(long id,String kind,long routingKey,String traceId,long leaseVersion) {}
     private record Sale(long id,long orderId,String kind,String status,String traceId,long consumerId,
                         long shopId,int price,String name,LocalDateTime purchasedAt,Long lagMicros) {}
+    // A lossy, JVM-local latency hint only. Due rows are always rediscovered by periodic claims.
+    private final AtomicBoolean newWork = new AtomicBoolean();
+    boolean consumeWakeup() { return newWork.getAndSet(false); }
+
     private final JdbcClient db;
     private final MeterRegistry meters;
     private final String instance;
@@ -42,6 +47,9 @@ public class EventStore {
             FROM orders o CROSS JOIN (SELECT 'NOTICE' kind UNION ALL SELECT 'REPORT') t WHERE o.id=?
             """).params(trace,order).update();
         if(n!=2) throw new IllegalStateException("missing order");
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override public void afterCommit() { newWork.set(true); }
+        });
     }
 
 

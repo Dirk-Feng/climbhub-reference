@@ -89,3 +89,9 @@ flowchart TD
 ### 从一次真实故障跟踪事件
 
 [演练原始数据](evidence/v1.1/performance/faults.json) 中先看 fields，再比较 BEFORE_ACK 的 during 和 after。事件 16 在节点 21740 已有一条回执，终止该进程后 offsetRedelivery 在节点 21744 记录 duplicate。然后看 reportDuplicate，同订单的日报事件 17 被手工重复投递三次，before 与 after 的销售额和通知数不变。最后看 poison 的事件 19，DEAD 时回执为零，人工重放后变为一。可以把这些证据和 MessagingIT 的迟到回写断言分开讲，前者验证消费效果，后者验证领取状态裁决。
+
+## V1.1.1 空轮询与恢复
+
+两个 JVM 每 150 ms 都开一次空领取事务，理论上每秒约 13 次，包含连接获取、查询和结束事务。双节点共用同一 MySQL。现在 [KafkaDelivery.relay](src/main/java/hub/messaging/KafkaDelivery.java) 发现空批后跳过三次调度，连续空闲时理论上降到每秒约 3.3 次。实测需扣除调度延迟和事务自身耗时。有积压时继续保持原节奏。
+
+[EventStore.enqueue](src/main/java/hub/messaging/EventStore.java) 只在提交后设置本进程的布尔提示，可提前结束休眠。多个提示允许合并，事务回滚也不会提前发消息。提示不包含订单号，不能确认交付。若本机在提交后宕机、丢失提示或另一个进程执行了人工重放，仍由周期扫描和原租约机制恢复。代价是空闲时其他进程发现到期事件可能额外等待约 450 ms，另加调度和数据库延迟。一次领取、发送、回执和投影的责任边界保持不变。

@@ -92,7 +92,9 @@ def scrape(operator,port):
           'hikaricp_connections_acquire_seconds_sum','hikaricp_connections_acquire_seconds_max',
           'hikaricp_connections_timeout_total','tomcat_threads_busy_threads','tomcat_threads_current_threads',
           'tomcat_threads_config_max_threads','climb_guide_active','climb_guide_degraded_total',
-          'climb_mybatis_seconds_count','climb_mybatis_seconds_sum')
+          'climb_mybatis_seconds_count','climb_mybatis_seconds_sum',
+          'climb_events_claim_seconds_count','climb_events_claim_seconds_sum',
+          'climb_events_send_seconds_count','climb_events_send_seconds_sum')
     data=Counter()
     try:
         conn.request('GET','/actuator/prometheus',headers={'Authorization':'Bearer '+operator})

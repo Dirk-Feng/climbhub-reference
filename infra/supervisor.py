@@ -155,7 +155,7 @@ def start(name, *, retry_connection=True):
                XDG_CONFIG_HOME=str(RUN/'config'),XDG_DATA_HOME=str(RUN/'data'))
     if name.startswith('backend'):
         # Local demo shares its CPU budget with a second JVM, Docker and the request driver.
-        env.setdefault('JAVA_TOOL_OPTIONS','-XX:ActiveProcessorCount=2 -Xmx512m -XX:TieredStopAtLevel=1'
+        env.setdefault('JAVA_TOOL_OPTIONS','-XX:ActiveProcessorCount=2 -Xms256m -Xmx512m -XX:TieredStopAtLevel=1'
                        +f' -Xlog:gc,safepoint:file=.run/{name}-gc.log:utctime,uptimemillis:filecount=3,filesize=4M')
     if name!='assistant':
         env = {k:v for k,v in env.items() if not k.startswith('CLIMBHUB_MODEL_')}
