@@ -244,38 +244,67 @@ def reset():
     up()
 
 
-def verify_offline():
+class Checks:
+    """One attempt per suite. An independent later success cannot clear an earlier failure."""
+    def __init__(self):
+        self.failed=[]
+
+    def check(self,*args,cwd=ROOT):
+        try:
+            run(*args,cwd=cwd)
+            return True
+        except sp.CalledProcessError as exc:
+            name=' '.join(args[1:])
+            self.failed.append(name)
+            print('FAIL',name,'exit',exc.returncode,flush=True)
+            return False
+
+    def finish(self):
+        if self.failed:
+            raise SystemExit('未通过的验收步骤 ' + ' | '.join(self.failed))
+
+
+def verify_offline(checks):
     if not status():
         raise SystemExit(1)
     if json.loads(get(18741,'/health'))['mode']!='offline':
         raise SystemExit('回归禁止调用真实模型')
     if not __debug__ or os.getenv('PYTHONOPTIMIZE'):
         raise SystemExit('请启用 Python 断言')
-    run(PYTHON,'-m','unittest','discover','-s','assistant','-v')
-    run(PYTHON,'-m','assistant','smoke')
-    run(PYTHON,'evidence/agent/regression.py')
-    run(PYTHON,'evidence/agent/evaluate.py','--output',str(RUN/'original.json'))
-    run(PYTHON,'-m','evidence.agent.round3')
+    checks.check(PYTHON,'-m','unittest','discover','-s','assistant','-v')
+    checks.check(PYTHON,'-m','assistant','smoke')
+    checks.check(PYTHON,'evidence/agent/regression.py')
+    checks.check(PYTHON,'evidence/agent/evaluate.py','--output',str(RUN/'original.json'))
+    checks.check(PYTHON,'-m','evidence.agent.round3')
     for probe in ('consent','context'):
-        result=sp.check_output([PYTHON,'-m','evidence.agent.'+probe],text=True).strip()
-        json.loads(result)
+        try:
+            result=sp.check_output([PYTHON,'-m','evidence.agent.'+probe],text=True).strip()
+            json.loads(result)
+        except (sp.CalledProcessError,json.JSONDecodeError) as exc:
+            checks.failed.append(probe)
+            print('FAIL',probe,type(exc).__name__,flush=True)
+            continue
         (RUN/(probe+'.json')).write_text(result+'\n',encoding='utf-8')
         print('PASS',probe,flush=True)
 
 
-def concurrency(capture=False):
+def concurrency(checks,capture=False):
     run(PYTHON,'-m','pip','install','-q','-r','experiments/requirements.txt')
-    run(PYTHON,'tests/market.py')
-    if capture:
-        run(sys.executable,'evidence/verification/observe.py')
-    run(PYTHON,'tests/redeem_recovery.py')
+    checkpoint=checks.check(PYTHON,'tests/market.py')
+    if checkpoint and capture:
+        checks.check(sys.executable,'evidence/verification/observe.py')
+    checks.check(PYTHON,'tests/redeem_recovery.py')
     for name in ('backend2','backend'):
         stop([name])
         start(name)
-    run(PYTHON,'tests/market.py','--restart-check')
+    if checkpoint:
+        checks.check(PYTHON,'tests/market.py','--restart-check')
+    else:
+        print('原始市场回归失败，禁止复用上次数据的重启检查点',flush=True)
+    return checkpoint
 
 
-def restart_stack():
+def restart_stack(checks,checkpoint):
     run(sys.executable,'tests/persistence.py','before')
     stop()
     run(*COMPOSE,'stop')
@@ -285,27 +314,31 @@ def restart_stack():
     prepare_reads()
     if not status():
         raise SystemExit('整栈重启未就绪')
-    run(sys.executable,'tests/persistence.py','after')
-    run(PYTHON,'tests/market.py','--restart-check')
-    run(sys.executable,'tests/reconcile.py')
+    checks.check(sys.executable,'tests/persistence.py','after')
+    if checkpoint:
+        checks.check(PYTHON,'tests/market.py','--restart-check')
+    checks.check(sys.executable,'tests/reconcile.py')
 
 
 def verify():
-    run(sys.executable,'-m','unittest','discover','-s','tests','-p','test_http_sample.py')
-    run(sys.executable,'-m','unittest','discover','-s','experiments','-p','test_gateway.py')
-    run('mvn','-B','-ntp','failsafe:integration-test','failsafe:verify')
-    verify_offline()
-    run(sys.executable,'tests/visibility.py')
-    run('npm','run','e2e',cwd=WEB)
-    run('node','product.e2e.mjs',cwd=WEB)
-    run('node','events.e2e.mjs',cwd=WEB)
-    run(sys.executable,'tests/desk.py')
+    checks=Checks()
+    checks.check(sys.executable,'-m','unittest','discover','-s','tests','-p','test_http_sample.py')
+    checks.check(sys.executable,'-m','unittest','discover','-s','tests','-p','test_supervisor.py')
+    checks.check(sys.executable,'-m','unittest','discover','-s','experiments','-p','test_gateway.py')
+    checks.check('mvn','-B','-ntp','failsafe:integration-test','failsafe:verify')
+    verify_offline(checks)
+    checks.check(sys.executable,'tests/visibility.py')
+    checks.check('npm','run','e2e',cwd=WEB)
+    checks.check('node','product.e2e.mjs',cwd=WEB)
+    checks.check('node','events.e2e.mjs',cwd=WEB)
+    checks.check(sys.executable,'tests/desk.py')
     for script in ('tests/schedule.py','tests/governance.py','tests/commerce.py'):
-        run(sys.executable,script)
-    run('node','revision.e2e.mjs',cwd=WEB)
-    concurrency(capture=os.getenv('CAPTURE')=='1')
-    run(sys.executable,'tests/reconcile.py')
-    restart_stack()
+        checks.check(sys.executable,script)
+    checks.check('node','revision.e2e.mjs',cwd=WEB)
+    checkpoint=concurrency(checks,capture=os.getenv('CAPTURE')=='1')
+    checks.check(sys.executable,'tests/reconcile.py')
+    restart_stack(checks,checkpoint)
+    checks.finish()
     print('PASS · 端到端验收已完成。测试会留下业务记录，使用 ./demo reset --yes 恢复初始演示。')
 
 
@@ -352,10 +385,13 @@ def main():
         reset()
         if cmd=='test':
             verify()
-        elif cmd=='eval':
-            verify_offline()
-        elif cmd=='concurrency':
-            concurrency()
+        elif cmd in ('eval','concurrency'):
+            checks=Checks()
+            if cmd=='eval':
+                verify_offline(checks)
+            else:
+                concurrency(checks)
+            checks.finish()
         elif cmd in ('perf','faults','soak','levels','gateway','contention'):
             run(PYTHON,'-m','pip','install','-q','-r','experiments/requirements.txt')
             if cmd in ('soak','levels','contention','gateway'):
