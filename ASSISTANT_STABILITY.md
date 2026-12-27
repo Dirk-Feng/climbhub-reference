@@ -1,0 +1,119 @@
+# V1.1.1 找馆助手的跨语言时限和故障恢复
+
+## 为什么会看到 HTTP 200 和“未能核实”同时出现
+
+V1.1 保留了两种失败信号。Java 没拿到合法的完整结果时，未提交响应通常是 503，已经开始发送的流使用 error 事件。Python 在截止时间内返回了结构完整的降级答案时，HTTP 可以是 200，业务状态仍为 `trace.status=timeout` 或其他失败值。性能统计必须读取后者。
+
+在 [上一版完整命令](evidence/v1.1/logs/finalcore.log#L354) 中，首次 smoke 的时钟查询 242.04 ms，第一次 `find_gyms` 用时 2,026.39 ms，未重试，整轮 2,404.91 ms。此时只收到时钟读取的关联编号。能定位到第一批查询超过了 Python 的单次读取时限，缺少该次请求的首部、连接等待和 SQL 明细，无法单独认定数据库或冷机编译哪个占主导。smoke 运行在新的命令行 Python 进程中，经过网关调用只读 Java 接口，和浏览器通过桥接发问覆盖的组件不同。
+
+[旧 900 秒原始样本](evidence/v1.1/performance/soak.json.gz) 的 `rawFields` 只包含路径类型、状态、入口节点和客户端耗时。597 次助手请求里，21740 有 303 次成功，21744 有 287 次成功、6 次业务超时，另有 1 次网关错误。预热后的爬升阶段有两次超时，耗时 4,343.530 和 8,223.959 ms。稳定阶段四次分别为 6,166.160、20,263.439、6,535.455 和 4,581.650 ms。六次入口均为第二个 JVM，子请求会再次经网关分发，不能由入口推断哪个 JVM 或哪条 SQL 慢。旧样本缺少逐次 Python 读取和调度记录，只能把这六次定位到业务时限触发，不能将它们全部归因于与 smoke 相同的步骤。
+
+[原验收记录](V1_1_ACCEPTANCE.md#8b05f71-分段复测与间歇性超时) 还保留了两种策略三次 116 题的原始结果。首轮 dynamic 115，full 116。第二轮 dynamic 116，full 115。第三轮两者才都为 116。按轮保留结果，冻结题、预期行为、评分和工具上限均未改动。
+
+## 一次找馆怎样占用资源
+
+```mermaid
+sequenceDiagram
+    participant B as 浏览器与 Vite
+    participant G as Caddy
+    participant J as 入口 Java
+    participant P as Python
+    participant R as 只读 Java 实例
+    participant D as MySQL 与 Redis
+    B->>G: POST /api/chat/stream
+    G->>J: 选择一个入口
+    J->>D: 核验会话，递增版本，按授权发短期读凭据
+    D-->>J: 事务提交并归还数据库连接
+    J->>P: NDJSON，剩余毫秒、必要摘要、临时读凭据
+    loop 有界工具批次
+        P->>G: 白名单 GET，父请求编号
+        G->>R: 重新选路
+        R->>D: 公开范围、排班、价目或本人次卡
+        D-->>R: 读快照
+        R-->>G: 子请求编号、实例、事实
+        G-->>P: 有界响应
+    end
+    P-->>J: 完整终帧与流结束
+    J->>D: 校验版本和身份，按结果提交或保持摘要，释放临时授权
+    J-->>G: 返回结果或错误
+    G-->>B: 流式显示
+```
+
+每个 JVM 的 [GuideBridge](src/main/java/hub/GuideBridge.java) 仍只允许 6 个同时问答。等待 Python 的入口占用 Servlet 工作线程，连接数和计算资源与普通请求共享。[GuideAccess](src/main/java/hub/GuideAccess.java) 在调用 Python 前完成 begin 事务，等待期间没有持有该事务的数据连接。两台 Java 共用 Python 的 12 个席位。Python 复用 FastAPI lifespan 内的 HTTPX 客户端，连接及空闲连接上限均为 24，不跟随重定向、不使用环境代理。较大的并行工具批次仍可能排队，连接池等待计入 GET 预算。
+
+助手拿不到会话的写凭证。公开事实不带授权头，只有 `guide/cards` 可携带当轮短期凭据且只能传入时刻。Java 再次验证登录、对话、主体和凭据有效性。候选保持 25 家加一条探测，确认首选时再读摘要，每次 Java 响应上限 256 KiB，特殊日期和 17 段展示约束不变。跨轮复用的只有工具结构和 HTTP 客户端，排班、卡券、价格和身份判断在当轮重新获取。
+
+## 一层时限不能代替另一层
+
+| 层 | 约束 | 作用 |
+|---|---|---|
+| [浏览器](web/src/agent/threads.ts) | 聊天 37 s，普通 API 默认 45 s | 聊天显式传入 AbortController，不能用普通 API 默认值推算 |
+| [网关](infra/Caddyfile) | 上游拨号 500 ms，响应头 42 s，负载均衡尝试窗口 2 s | 响应头时限在收到首部后结束，不能约束整个流。聊天界面可能先退出 |
+| Java 入口 | Python 连接 2 s，默认总预算 30 s，读凭据有效期至多 35 s | 从 begin 前计时。HTTP 请求和取完正文共用剩余额度，另外保留 250 ms 给传输、校验和收尾 |
+| [Python 驱动](assistant/runtime/harness.py) | 离线 9 s，已有外部模式上限 25 s | `X-Guide-Budget-Ms` 可缩短计算时间，不能提高本地上限。缺少此头则保持旧客户端语义 |
+| [Python 回读](assistant/runtime/io.py) | 工具 3 s，单个 GET 2 s，重试前等待 40 ms | 仅对 502/503/504 和 HTTP 传输故障至多重试一次，超时、拒绝和业务冲突不重试，第二次仍受工具和总时限约束 |
+
+时限使用各进程的单调时钟，跨进程传递剩余时长，不要求双方时钟起点相同。Java 仍有自己的最终检查，收到响应首部后用可取消的定时任务关闭迟迟不结束的正文。只有完整终帧之后读到 EOF 才允许提交，便于干净的 HTTP/1.1 连接回到池中。取消任务会从定时器队列移除，Spring 生命周期结束时关闭客户端和定时器。
+
+**这些数值不等同于用户必定在指定秒数内收到结果。** CPU 调度、同步 JSON 处理、等待协程清理、Java 数据库收尾和浏览器下行写入可能跨过截止点。Python 超时和 20 秒客户端长尾可以同时成立。诊断时要对照请求开始、Java 入站、读取首部、Python 失败、授权释放和客户端结束，避免将它们相加重复计时。
+
+## 取消、降级和状态
+
+- Python 的 [流式接口](assistant/runtime/api.py) 每次有进度就输出，静默 2 秒时补发进度供下游检测断开。ASGI 2.3 的 disconnect 和 2.4 下的发送异常都会关闭生成器、取消后台任务、等待清理，再归还席位。并行工具中任意请求失败时，同组仍在等待的兄弟任务会收到取消并被回收。原先 `asyncio.gather` 在一项失败时可能留下仍在读取的任务，新增离线测试在旧实现上观察到异常返回时另一项清理尚未完成。
+- 前端取消不保证所有下游计算立即停止。断开需经过代理和 Servlet 传播，已经执行的 JDBC 读取可能继续到返回或超时，流完成后才断开也无法回滚已提交的摘要。端到端断开的实测与模拟场景要分开报告。
+- 未通过完整性检查或下行进度写入失败时，Java 不应用拟提交摘要。结构完整的技术降级答案保留失败状态、清空推荐，只读校验持久化会话版本和撤权状态，避免把本轮续授权误当成已生效。业务上的正常回答、澄清、拒绝仍使用原有版本条件更新。进入新一轮、退出登录或撤权会使旧凭据失效。
+- Java 的 finally 显式删除当轮凭据并归还席位。若数据库本身不可用，删除仍可能失败，剩余保护来自短有效期及每次读卡的检查。Python 停机由 Java 报不可用，直接找馆和交易不依赖 Python。
+
+## 可复测的证据与观测点
+
+开发检查点 `f7d0fba` 使用本项目 Python 3.12 离线环境执行 `python -m unittest discover -s assistant`，54 项通过。新增的 [8 项测试](assistant/test_bridge_stability.py) 使用合成响应、ASGI 断开和受控超时，覆盖并发槽满、清理完成后返还席位、低预算降级、能力凭据脱敏、重试和静态结构隔离。Java 检查点 `a60c281` 的 [GuideBridgeTest](src/test/java/hub/GuideBridgeTest.java) 使用本机 HTTP 替身和模拟会话，检查不完整正文、重复终帧、浏览器进度写入异常、续授权保护及后续健康请求。完整版本是否通过须对照本轮运行 SHA 和整套命令日志。旧版的 [停机实验](evidence/v1.1/performance/assistant-faults.json) 属于 8b05f71，不计作本轮结果。
+
+在新建并已确认归属的专用实例上，使用 `CAPTURE=1 ./demo test --yes` 覆盖两种冻结策略及真实授权链，另用 `./demo faults --yes` 检查停机、断流、六个慢流、拒绝第七个请求、交易主链、恢复与有效凭据数量。两条命令都会重建该实例数据。首次失败与同题复测要分开记录。
+
+| 观察点 | 如何读 |
+|---|---|
+| `climb.guide.active` 与 `climb.guide.degraded` | 按实例看同时占用数，再按 busy、upstream、tool_timeout、tool_error 分组，成功状态和降级不能合并 |
+| `climb.guide.phase` 和 `climb.guide.turn` | 对照 begin、headers、body、complete、release 与整轮耗时。body 包括转发进度的时间，complete 包括技术降级时的会话校验 |
+| Python 结构化日志 | 按 id 关联入口，reads 项包含归一化路径、尝试次数、预算、收到的 HTTP 状态及首部耗时、关联编号、节点、总耗时和结果。未收到首部时不会伪造 HTTP 状态。整个回合超时被取消的子任务可显示 cancelled |
+| 子请求关联 | 入口 traceId 对应 Python id，子读取返回独立编号。并行读取有重叠，不能相加当作墙钟时长。记录不包含问题正文、查询字符串、原始权限凭据和返回实体 |
+
+## 局部对照与成本
+
+Pydantic 参数结构和列表校验器以前随每轮工具选择重复构造，现于进程启动时编译。每轮仍按授权和当前阶段筛选工具，深复制传给决策实现，避免污染后续请求。代价是一次性的导入成本和常驻少量结构。以下是 Python 3.12 的单线程 CPU 微测，完整六工具结构加 26 个无墙区的合成摘要，每组 50 次，六轮交替。每轮每次调用的微秒数如下。
+
+| 方式 | 六轮样本 | 中位数 μs |
+|---|---|---:|
+| 每次生成 | 3883.52、11998.27、3539.84、5062.18、4567.56、3148.93 | 4225.54 |
+| 预编译并复制 | 2878.80、1123.18、278.98、362.35、177.50、131.15 | 320.67 |
+
+本段只测结构构造和校验，未运行网关、模型、Redis 或数据库。共享主机上方差较大，不据此推断整体 QPS、首次调用稳定性或数据库尾延迟。
+
+在项目根目录启用已有本地 Python 环境，用下面的代码复核。
+
+```python
+from statistics import median
+from time import thread_time_ns
+from assistant.runtime.tools import TOOLS, Venue, _VENUES, definitions
+from pydantic import TypeAdapter
+rows = [dict(id=i+1, name="样本", city="杭州", status="OPEN", distanceKm=1,
+             minPrice=60, facilities=[], walls=[]) for i in range(26)]
+
+def before():
+    tools = [{"type":"function", "function":{"name":k, "description":d, "strict":True,
+              "parameters":{"required":[], **a.model_json_schema()}}} for k,(a,d) in TOOLS.items()]
+    return tools, TypeAdapter(list[Venue]).validate_python(rows)
+
+def after():
+    return definitions(TOOLS), _VENUES.validate_python(rows)
+
+assert before() == after()
+samples = {"before":[], "after":[]}
+for i in range(6):
+    for op in ((before,after) if i%2==0 else (after,before)):
+        start = thread_time_ns()
+        for _ in range(50):
+            op()
+        samples[op.__name__].append(round((thread_time_ns()-start)/50000, 2))
+for k,v in samples.items():
+    print(k, v, "median", round(median(v), 2))
+```
