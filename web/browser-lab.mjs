@@ -77,3 +77,11 @@ export async function runCases(cases,outcomes){
   }
   if(failures.length)throw new AggregateError(failures,'独立浏览器检查未全部通过')
 }
+
+// 刷新时表格暂时保留旧行。卡号、会员号和流水号可相同，必须匹配流水列自己的文本节点。
+export function visitRow(page,visit,member,card){
+  for(const id of [visit,member,card])assert.ok(Number.isSafeInteger(id)&&id>0)
+  return page.locator('tbody tr')
+    .filter({has:page.locator(`td:first-child:text-is("#${visit}")`)})
+    .filter({has:page.getByRole('cell',{name:`#${member} / #${card}`,exact:true})})
+}

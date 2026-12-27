@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
 import {createInterface} from 'node:readline'
 import {chromium} from 'playwright'
-import {evidenceDir,webOrigin} from './browser-lab.mjs'
+import {evidenceDir,visitRow,webOrigin} from './browser-lab.mjs'
 
 const {card,member,otherCard,otherMember,baseline,extraCard}=JSON.parse(process.argv[2])
 const replies=createInterface({input:process.stdin})[Symbol.asyncIterator]()
@@ -155,9 +155,9 @@ async function recover(){
   await checkpoint('原编号重试仅扣一次',[2,3,3,3])
   await loseResponse()
   await button('刷新记录')
-  const latest=page.locator('tbody tr').filter({hasText:'#'+member+' / #'+card}).first()
-  await waitText(latest,'#'+lostVisit.id)
-  await click(latest,'撤销')
+  const target=visitRow(page,lostVisit.id,member,card)
+  await click(target,'撤销')
+  await waitText(modal,'的流水 #'+lostVisit.id+' 后')
   await modal.getByLabel('撤销原因').fill('补查前已撤销')
   await button('确认撤销')
   await closed()
