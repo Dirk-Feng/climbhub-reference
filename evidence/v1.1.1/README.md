@@ -22,3 +22,7 @@ cpu 目录保留 afc93dc 退出后在其独立实例做的 Linux 临时调度诊
 重算相邻有效完成的最大间隔时合并所有请求类型，包含阶段转换。十秒桶按墙钟划分，桶内第一至最后一个有效样本用于计算 steal 和完成数，仅显示其中有 5 秒以上请求完成的桶，缺测不补零。助手按 trace 关联，旧版缺少子读和重试字段时不能据空计数推断没有尝试。
 
 core4 和 core5 来自全新 bb3dabe 副本的两次完整命令。core4 在集成阶段后未通过单次网关就绪判断。core5 中的 gateway-events、http、guide 和本次 GC 日志保存于滚动重启之前，覆盖至启动额外核销驱动。之后启动器会覆盖同名日志。gc.log.0 等轮转文件可能来自前轮，须按照绝对时间过滤。persistence 记录整栈重启前逐表的行数与摘要，重启后的等值检查在日志。redeem-recovery 含额外核销场景的数据库观测。请检查每一套件是否确实执行到相应断言。
+
+load1、load2 均由 c77a1b8 单分支 GitHub 副本运行，使用相同 verify111 与 30740–30749，重建所选实例数据。未设 CLIMB_SOAK_SECONDS。Docker 只保留最近五条健康检查的时间与退出码。events 保存项目投影日志中事件、订单、种类、节点、重复标志与脱敏编号。warnings 仅保留时间、来源、等级与异常类名，去掉异常正文和调用参数。用 `python3 -B evidence/v1.1.1/receipts.py load1` 按客户端编号查慢请求，取 Java traceId，再匹配两种 projection-committed 和数据库汇总。服务端提交不能改写客户端观测。没有找到日志也不足以推断交易未提交。
+
+本轮构建环境统一采用 `MAVEN_OPTS="-XX:ActiveProcessorCount=2 -XX:TieredStopAtLevel=1"`、`MAVEN_ARGS="-DargLine=-XX:TieredStopAtLevel=1"`，npm 优先使用本地缓存，pip 关闭版本探测。运行时 Java 参数另见 infra/supervisor.py。quota 和 period 必须成对相除，本环境不同采集时点出现过 400000/100000 和 800000/200000，均为 4 核。节流周期数不能直接当成节流秒数。
