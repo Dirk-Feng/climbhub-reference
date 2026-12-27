@@ -100,8 +100,14 @@ interface CommerceStore {
     @Select(BALANCES + " WHERE o.id=#{orderId}")
     Balance issued(long orderId);
 
-    @Select("<script>" + BALANCES + " WHERE o.member_id IN " + CommerceCatalog.BATCH + " ORDER BY o.id DESC</script>")
-    List<Balance> memberCards(List<Long> ids);
+    @Select("<script>" + BALANCES + """
+        WHERE o.member_id=#{member}
+        <if test="cardId != null">AND c.id=#{cardId}</if>
+        <if test="before != null">AND o.id &lt; #{before}</if>
+        ORDER BY o.id DESC LIMIT #{size}
+        </script>
+        """)
+    List<Balance> memberCards(long member, Long cardId, Long before, int size);
 
     // An operator can inspect a same-organization card without necessarily being able to redeem it.
     @Select(BALANCES + """
@@ -119,27 +125,35 @@ interface CommerceStore {
         """)
     int activateAndDebit(long id, LocalDateTime now);
 
-    record Member(long id, String name) {}
+    record Member(long id, String name, LocalDateTime joinedAt) {}
+    record MemberName(long id, String name) {}
+
+    @Select("""
+        SELECT m.id,a.name,m.joined_at FROM members m JOIN accounts a ON a.id=m.consumer_id
+        WHERE m.org_id=#{org} AND m.id=#{member}
+        """)
+    Member member(long org, long member);
+
+    @Select("""
+        SELECT m.id FROM cards c JOIN orders o ON o.id=c.order_id JOIN members m ON m.id=o.member_id
+        WHERE c.id=#{id} AND m.org_id=#{org}
+        """)
+    Long cardOwner(long org, long id);
 
     @Select("""
         <script>
         SELECT m.id,a.name FROM members m JOIN accounts a ON a.id=m.consumer_id
         WHERE m.org_id=#{org}
         <choose>
-          <when test="memberNumber != null or cardNumber != null">
-            <trim prefix="AND (" suffix=")" prefixOverrides="OR ">
-              <if test="memberNumber != null">OR m.id=#{memberNumber}</if>
-              <if test="cardNumber != null">OR m.id=(
-                SELECT o.member_id FROM cards c JOIN orders o ON o.id=c.order_id WHERE c.id=#{cardNumber})
-              </if>
-            </trim>
+          <when test="memberNumber != null or cardOwner != null">
+            AND (m.id=#{memberNumber} OR m.id=#{cardOwner})
           </when>
           <when test="q.length() > 0">AND LOCATE(#{q},a.name)>0</when>
         </choose>
         ORDER BY m.id DESC LIMIT #{size} OFFSET #{offset}
         </script>
         """)
-    List<Member> members(long org, String q, Long memberNumber, Long cardNumber, int size, long offset);
+    List<MemberName> members(long org, String q, Long memberNumber, Long cardOwner, int size, long offset);
 
     record Visit(long id, long shopId, String shopName, long cardId, long memberId, String name,
                  LocalDateTime usedAt, boolean reversed, LocalDateTime reversedAt, String reason, boolean reviewed) {}
@@ -166,8 +180,14 @@ interface CommerceStore {
         """)
     long visitCount(long buyer);
 
-    @Select("<script>" + VISITS + " WHERE o.member_id IN " + CommerceCatalog.BATCH + " ORDER BY v.id DESC</script>")
-    List<Visit> memberVisits(List<Long> ids);
+    @Select("<script>" + VISITS + """
+        WHERE v.member_id=#{member} AND o.member_id=v.member_id
+        <if test="reversedOnly">AND r.visit_id IS NOT NULL</if>
+        <if test="before != null">AND v.id &lt; #{before}</if>
+        ORDER BY v.id DESC LIMIT #{size}
+        </script>
+        """)
+    List<Visit> memberVisits(long member, boolean reversedOnly, Long before, int size);
 
     @Select(VISITS + " WHERE v.shop_id=#{shop} ORDER BY v.id DESC LIMIT #{size} OFFSET #{offset}")
     List<Visit> shopVisits(long shop, int size, long offset);

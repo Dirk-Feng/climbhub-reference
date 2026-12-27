@@ -38,14 +38,7 @@ class Commerce {
     record Item(long id, long revision, long shopId, String shopName, String name, String type,
                 int price, Integer uses, int days, List<Long> shopIds, List<String> shopNames,
                 boolean enabled, boolean hidden, Integer stock,
-                @JsonInclude(JsonInclude.Include.NON_NULL) Integer sold, Integer remaining) {
-        boolean available() { return enabled && !hidden && (remaining == null || remaining > 0); }
-    }
-
-    static Integer minPrice(List<Item> products) {
-        return products.stream().filter(p -> "SINGLE".equals(p.type()) && p.available())
-                .map(Item::price).min(Integer::compareTo).orElse(null);
-    }
+                @JsonInclude(JsonInclude.Include.NON_NULL) Integer sold, Integer remaining) {}
 
     private List<Item> items(List<Product> products, boolean open) {
         if (products.isEmpty()) return List.of();
@@ -146,7 +139,7 @@ class Commerce {
         return catalog.cardScope(ids, open).stream().collect(Collectors.groupingBy(Scope::ownerId));
     }
 
-    private List<Card> cards(List<Balance> balances) {
+    List<Card> cards(List<Balance> balances) {
         var scopes = scopes(balances, false);
         var at = clock.now();
         return balances.stream().map(b -> {
@@ -161,32 +154,12 @@ class Commerce {
     Card issued(long orderId) { return cards(List.of(store.issued(orderId))).getFirst(); }
 
     record Wallet(List<Card> cards, List<Visit> visits, long cardCount, long visitCount) {}
-    record Customer(long id, String name, List<Card> cards, List<Visit> visits) {}
 
     public Wallet wallet(Window w) {
         long buyer = auth.require("USER").id();
         return new Wallet(cards(store.wallet(buyer, w.size(), w.offset())),
                 store.ownVisits(buyer, w.size(), w.offset()), reports.orderCount(buyer, null, null),
                 store.visitCount(buyer));
-    }
-
-    enum SearchBy { ANY, MEMBER, CARD, NAME }
-
-    public List<Customer> members(long shop, String q, SearchBy by, Window w) {
-        var actor = auth.shop(shop);
-        String text = q.strip();
-        Long id = by != SearchBy.NAME && text.matches("[0-9]{1,18}") ? Long.valueOf(text) : null;
-        if (by == SearchBy.CARD || by == SearchBy.MEMBER)
-            Fault.check(id != null && id > 0, "请输入 1 至 18 位正整数编号");
-        // 会员与卡券是两个编号空间，未指定类型时保留双方命中，交给前台核对。
-        var members = store.members(actor.orgId(), text, by == SearchBy.CARD ? null : id,
-                by == SearchBy.MEMBER ? null : id, w.size(), w.offset());
-        if (members.isEmpty()) return List.of();
-        var ids = members.stream().map(Member::id).toList();
-        var cards = cards(store.memberCards(ids)).stream().collect(Collectors.groupingBy(Card::memberId));
-        var visits = store.memberVisits(ids).stream().collect(Collectors.groupingBy(Visit::memberId));
-        return members.stream().map(m -> new Customer(m.id(), m.name(), cards.getOrDefault(m.id(), List.of()),
-                visits.getOrDefault(m.id(), List.of()))).toList();
     }
 
     record Pass(List<Long> shopIds, int remaining, LocalDateTime expiresAt) {}

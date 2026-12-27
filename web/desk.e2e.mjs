@@ -36,6 +36,7 @@ async function search(by='ANY',id=card){
   assert.equal(response.status(),200)
   await response.finished()
   await page.locator('.progress').waitFor({state:'hidden'})
+  if(by==='CARD')await row(id).waitFor()
 }
 let lostVisit,inFlight
 async function loseResponse(commit=true){
@@ -181,6 +182,13 @@ async function recover(){
   await checkpoint('最后一次已扣完，刷新后仍能核对',[0,5,6,6])
   await search('CARD')
   await waitText(row(card),'已用完')
+  await page.getByLabel('到店记录类型').selectOption('reversals')
+  await waitText(page,'补查前已撤销')
+  await button('查看全部票卡')
+  await row(extraCard).waitFor()
+  await button('只看匹配票卡')
+  await waitText(row(card),'已用完')
+  assert.equal(await row(extraCard).count(),0)
   assert.equal(await row(card).getByRole('button').count(),0)
   await checkpoint('已用完的卡片不能发起新核销',[0,5,6,6])
   await search('MEMBER')

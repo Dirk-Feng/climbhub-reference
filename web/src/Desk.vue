@@ -3,6 +3,7 @@ import {computed,ref} from 'vue'
 import {BadgeCheck,Banknote,CreditCard,History,Receipt,RefreshCw,Search,Undo2,Users,UserRoundCheck,Clock3,Store,X} from '@lucide/vue'
 import {api,busy,dialog,show,states,submit,time,useQuery} from './hub'
 import {useRedemption} from './workspace/redemption'
+import {useMemberFile} from './workspace/memberFile'
 import Pager from './Pager.vue'
 import Modal from './Modal.vue'
 import Overview from './Overview.vue'
@@ -31,24 +32,20 @@ function clearSearch() {
 const number=computed(()=>submitted.value.by!=='NAME'&&/^\d{1,18}$/.test(submitted.value.q)
   ? Number(submitted.value.q):null)
 const cardMatch=c=>submitted.value.by!=='MEMBER'&&c.id===number.value
-function source(m) {
-  if(!submitted.value.q)return ''
-  if(number.value===null)return '姓名匹配'
-  const mid=submitted.value.by!=='CARD'&&m.id===number.value
-  return m.cards.some(cardMatch)?(mid?'会员编号与卡号匹配':'卡号匹配'):'会员编号匹配'
+const source=m=>({NAME:'姓名匹配',MEMBER:'会员编号匹配',CARD:'卡号匹配',BOTH:'会员编号与卡号匹配'})[m.match]
+// Only an explicit selection or a single exact result opens a member's records.
+const member=computed(()=>desk&&!dirty.value?(data.value?.find(m=>m.id===picked.value)
+  ||(submitted.value.q&&data.value?.length===1?data.value[0]:undefined)):undefined)
+const {profile,tickets,log,historyMode,allCards,refresh}=useMemberFile(base,member)
+const cards=computed(()=>tickets.data?.items||[])
+const history=computed(()=>desk?log.data?.items:data.value?.visits)
+async function refreshRecords(){
+  await reload()
+  if(desk)await refresh()
 }
-// 多个搜索结果必须先选人。查询输入变动时隐藏上一次的卡券，避免误操作。
-const member=computed(()=>desk&&(data.value?.find(m=>m.id===picked.value)
-  ||(!submitted.value.q||data.value?.length===1?data.value?.[0]:null)))
-const cards=computed(()=>{
-  const rows=member.value?.cards||[]
-  if(submitted.value.by==='CARD')return rows.filter(cardMatch)
-  return [...rows].sort((a,b)=>Number(cardMatch(b))-Number(cardMatch(a)))
-})
-const history=computed(()=>desk?member.value?.visits:data.value?.visits)
 const visit=ref({}),reason=ref('')
 const {draft,pending,found,last,missing,rejected,cancelled,blocked,outstanding,find,open,confirm,resume,cancel,acknowledge}
-  =useRedemption(props.shop.id,reload)
+  =useRedemption(props.shop.id,refresh)
 const canUse=c=>['UNUSED','ACTIVE'].includes(c.status)&&c.shopIds.includes(props.shop.id)
 const balance=n=>n==null?'不限次':'余 '+n+' 次'
 function reverse(v) {
@@ -60,7 +57,7 @@ function undo() {
   submit(async()=>{
     await api(base+'/reverse',{visitId:visit.value.id,reason:reason.value})
     if(visit.value.id===last.value?.visit.id) last.value=undefined
-    await reload()
+    await (desk?refresh():reload())
   },'已撤销，到店与权益状态已更新')
 }
 </script>
@@ -68,7 +65,7 @@ function undo() {
 
 <template>
   <PageHeading :title="heading" :sub="desk?shop.name+' · 核对会员身份和票卡后登记到店。':'订单归销售店，到店和撤销归实际核销店。'">
-    <button class="outline" @click="last=null;reload()"><RefreshCw/>刷新记录</button>
+    <button class="outline" @click="last=null;refreshRecords()"><RefreshCw/>刷新记录</button>
   </PageHeading>
   <template v-if="desk">
     <form class="finder" @submit.prevent="search">
@@ -136,7 +133,7 @@ function undo() {
         <div class="people">
           <button v-for="m in data" :key="m.id" :class="{chosen:m.id===member?.id}" :aria-pressed="m.id===member?.id" @click="picked=m.id">
             <span class="avatar">{{m.name.slice(0,1)}}</span>
-            <div>{{m.name}}<small>会员 #{{m.id}} · {{m.cards.length}} 张票卡</small>
+            <div>{{m.name}}<small>会员 #{{m.id}} · 查看资料</small>
               <span v-if="source(m)" class="match">{{source(m)}}</span></div>
           </button>
         </div>
@@ -149,9 +146,18 @@ function undo() {
       <div v-else class="sheet flush">
         <div class="toolbar row spread wrapline">
           <h2><CreditCard/>{{member.name}} <small>· 会员 #{{member.id}}</small></h2>
-          <span class="badge OPEN">本店可用 {{cards.filter(canUse).length}} 张</span>
+          <span class="badge OPEN">本页本店可用 {{cards.filter(canUse).length}} 张</span>
         </div>
-        <div class="scroll">
+        <div class="toolbar row spread wrapline">
+          <small v-if="profile.data">{{time(profile.data.joinedAt)}} 加入</small>
+          <button v-if="member.matchedCardId" class="outline small" @click="allCards=!allCards">
+            {{allCards?'只看匹配票卡':'查看全部票卡'}}
+          </button>
+        </div>
+        <QueryState :error="profile.error" @retry="profile.reload"/>
+        <QueryState :loading="tickets.loading&&!tickets.data" :error="tickets.error"
+          :empty="tickets.data&&!cards.length?'暂无匹配票卡':''" @retry="tickets.reload"/>
+        <div class="scroll" v-if="cards.length">
           <table>
             <thead><tr><th>名称 / 卡号</th><th>余额 / 状态</th><th>适用门店 / 截止</th><th>操作</th></tr></thead>
             <tbody><tr v-for="c in cards" :key="c.id" :class="{target:cardMatch(c)}">
@@ -163,19 +169,25 @@ function undo() {
                   <button v-if="find(c.id).shopId===shop.id" class="small outline" :disabled="busy" @click="resume(find(c.id))">核对结果</button>
                   <small v-else>请切回门店 #{{find(c.id).shopId}} 核对</small>
                 </template>
-                <button v-else-if="canUse(c)" class="small" :disabled="busy||blocked||loading" @click="open(c,member.name)"><BadgeCheck/>核销</button>
+                <button v-else-if="canUse(c)" class="small" :disabled="busy||blocked||loading||tickets.loading" @click="open(c,member.name)"><BadgeCheck/>核销</button>
                 <small v-else>{{c.shopIds.includes(shop.id)?states[c.status]:'仅可查看'}}</small>
               </td>
             </tr></tbody>
           </table>
         </div>
+        <Pager :page="tickets.page" :size="10" :more="tickets.more" :busy="tickets.loading" @update:page="tickets.move"/>
       </div>
     </div>
-    <section v-if="history" class="sheet flush">
+    <section v-if="member||!desk" class="sheet flush">
       <div class="toolbar row spread"><h2><History/>{{desk?'会员到店记录':'核销与撤销'}}</h2>
-        <small>{{desk?'跨店记录':'本店流水'}} · 共 {{desk?history.length:data.visitCount}} 笔</small>
+        <select v-if="desk" aria-label="到店记录类型" v-model="historyMode">
+          <option value="visits">全部跨店流水</option>
+          <option value="reversals">仅看撤销记录</option>
+        </select>
+        <small v-else>本店流水 · 共 {{data.visitCount}} 笔</small>
       </div>
-      <div class="scroll" v-if="history.length">
+      <QueryState v-if="desk" :loading="log.loading&&!log.data" :error="log.error" @retry="log.reload"/>
+      <div class="scroll" v-if="history?.length">
         <table>
           <thead><tr><th>流水</th><th>核销时间</th><th>实际门店</th><th>会员 / 卡号</th><th>状态</th><th>操作与原因</th></tr></thead>
           <tbody><tr v-for="v in history" :key="v.id">
@@ -189,8 +201,9 @@ function undo() {
           </tr></tbody>
         </table>
       </div>
-      <QueryState v-else empty="暂无核销记录"/>
-      <Pager v-if="!desk" v-model:page="visitPage" :size="20" :total="data.visitCount" :busy="loading"/>
+      <QueryState v-else-if="history" :empty="desk&&historyMode==='reversals'?'暂无撤销记录':'暂无核销记录'"/>
+      <Pager v-if="desk" :page="log.page" :size="10" :more="log.more" :busy="log.loading" @update:page="log.move"/>
+      <Pager v-else v-model:page="visitPage" :size="20" :total="data.visitCount" :busy="loading"/>
     </section>
   </template>
   </template>

@@ -157,9 +157,23 @@ def scope_and_ledger():
     assert card['shopIds'] == [1, 2] and card['price'] == 167 and card['days'] == 60 and card['uses'] == 2
     cid = card['id']
     members_c = merchant(3, f'members?q={cid}')
-    assert any(card in m['cards'] for m in members_c)
+    mid = card['memberId']
+    assert all('cards' not in m and 'visits' not in m for m in members_c)
+    assert any(m['id'] == mid and m['matchedCardId'] == cid and m['match'] in ('BOTH','CARD') for m in members_c)
+    detail = f'members/{mid}'
+    assert merchant(3, detail)['id'] == mid
+    assert merchant(3, detail + f'/cards?cardId={cid}') == {'items':[card], 'next':None}
+    page = merchant(3, detail + '/cards?size=1')
+    assert page['items'] == [card] and page['next'] == card['orderId']
+    older = merchant(3, detail + f"/cards?size=1&before={page['next']}")
+    assert len(older['items']) == 1 and older['items'][0]['orderId'] < page['next']
     verify(3, cid, status=403)
-    assert not any(c['id'] == cid for m in merchant(4, f'members?q={cid}') for c in m['cards'])
+    assert not any(m['matchedCardId'] == cid for m in merchant(4, f'members?q={cid}'))
+    for suffix in ('','/cards','/visits','/reversals'):
+        merchant(4, detail + suffix, status=404)
+    for suffix in ('/cards','/visits','/reversals'):
+        merchant(3, detail + suffix + '?size=101', status=400)
+        merchant(3, detail + suffix + '?before=0', status=400)
     verify(4, cid, status=404)
     api('/merchant/3/members', token=shops[4], status=403)
     api('/wallet', token=platform, status=403)
@@ -176,6 +190,12 @@ def scope_and_ledger():
     reverse(2, b['id'])
     assert wallet_card(cid) == card
     assert db_balance(cid) == (2, 0, 2)
+    for kind in ('visits', 'reversals'):
+        first = merchant(3, detail + f'/{kind}?size=1')
+        assert first['next'] == first['items'][0]['id'] == b['id']
+        following = merchant(3, detail + f"/{kind}?size=1&before={first['next']}")
+        assert following['items'][0]['id'] == a['id']
+        assert first['items'][0]['reversed'] and following['items'][0]['reversed']
     after_a, after_b = merchant(1, 'ledger'), merchant(2, 'ledger')
     for before, after, visit, amount in [(before_a, after_a, a, 167), (before_b, after_b, b, 0)]:
         assert after['sales'] == before['sales'] + amount

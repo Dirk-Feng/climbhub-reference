@@ -149,6 +149,9 @@ def main():
         for mode, expected in [('CARD', target), ('MEMBER', other)]:
             found = api(members + f'&by={mode}', token=owner)
             assert [m['id'] for m in found] == [expected['memberId']]
+            assert found[0]['match'] == mode
+            assert found[0]['matchedCardId'] == (card if mode == 'CARD' else None)
+            assert 'cards' not in found[0] and 'visits' not in found[0]
         assert not api(members + '&by=NAME', token=owner)
         api('/merchant/1/verify', dict(cardId=card, memberId=other['memberId'], requestId=key()), owner, 409)
         api('/merchant/1/verify', dict(cardId=card, orderId=other['orderId'], requestId=key()), owner, 409)
