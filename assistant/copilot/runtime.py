@@ -8,6 +8,7 @@ from datetime import datetime
 from time import monotonic
 
 import httpx
+from pydantic import ValidationError
 
 from assistant.intent import Clarify
 from assistant.runtime.constraints import RESET, forbidden
@@ -447,6 +448,9 @@ class Copilot:
                 raise Fault("too_large")
             self.results[name] = output
             entry["status"] = "ok"
+        except ValidationError as exc:
+            entry["status"] = "bad_data"
+            raise Fault("bad_data") from exc
         except Fault as exc:
             entry["status"] = str(exc)
             raise

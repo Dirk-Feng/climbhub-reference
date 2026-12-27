@@ -199,7 +199,7 @@ def local_url():
     return url
 
 
-async def local(client, messages, tools, limits, stage):
+async def local(client, messages, tools, limits, stage, record):
     """Use a small constrained decoder even if the server lacks native tool calls."""
     url = local_url()
     # Keep the discovery treatment visible in the prompt, but never decode a
@@ -303,6 +303,8 @@ async def local(client, messages, tools, limits, stage):
     data, _ = await asyncio.wait_for(
         receive(client, "POST", url, 65536, json=payload), limits.timeout
     )
+    # Token charges and first-response latency exist even for invalid output.
+    record(stage, usage(data))
     result = json.loads(data["choices"][0]["message"]["content"])
     name = result["tool"]
     if name not in names:
@@ -311,12 +313,12 @@ async def local(client, messages, tools, limits, stage):
         query = result.get("query", "")
         if not isinstance(query, str) or len(query) > 30:
             raise Fault("bad_arguments")
-        return [(name, {"query": query})], usage(data)
+        return [(name, {"query": query})]
     if name.startswith("discover/"):
-        return [("discover", {"names": [name.split("/", 1)[1]]})], usage(data)
+        return [("discover", {"names": [name.split("/", 1)[1]]})]
     return [
         (name, {"shop": result.get("shop")} if name in EXTRAS | {"confirm_gym"} else {})
-    ], usage(data)
+    ]
 
 
 def usage(data):
@@ -476,16 +478,16 @@ class Decisions:
     async def _request(self, messages, tools, stage, names, catalog, missing):
         remote = []
         if self.active == "local":
-            remote, tokens = await local(
-                self.client, messages, tools, self.limits, stage
+            remote = await local(
+                self.client, messages, tools, self.limits, stage, self.record
             )
         elif self.active == "live":
             batch, _, tokens = await Live(self.client).request(messages, Done, tools)
+            self.record(stage, tokens)
             for action in batch:
                 fn = action["function"]
                 remote.append((fn["name"], json.loads(fn["arguments"])))
         if self.active != "offline":
-            self.record(stage, tokens)
             if not remote or len(remote) > 5 or size(remote) > 2048:
                 raise Fault("bad_output")
             return remote, names, catalog

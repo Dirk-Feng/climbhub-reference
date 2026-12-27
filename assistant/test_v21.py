@@ -187,3 +187,37 @@ class DialogueEdits(IsolatedAsyncioTestCase):
         got = await f.ask(SINGLE + "优先用次卡，实在不行单次票不超85")
         self.assertEqual(report(got)["visits"], [(2, "次卡", 0)])
         self.assertEqual(len(got["data"]["candidates"]), 1)
+
+    async def test_wrong_wallet_shape_does_not_blame_user(self):
+        f = Fixture(1, [card("COUNT", [1], "unknown")])
+        result = await f.ask(SINGLE + "只用我的次数卡")
+        self.assertEqual(result["data"]["trace"]["failure"], "bad_data")
+        self.assertEqual(report(result)["status"], "error")
+        self.assertFalse(report(result)["visits"])
+
+    @patch.dict(
+        "os.environ",
+        CLIMBHUB_MODEL_MODE="local",
+        CLIMBHUB_MODEL_URL="http://127.0.0.1:18748/v1/chat/completions",
+    )
+    async def test_invalid_model_action_still_charged(self):
+        import httpx
+
+        f = Fixture(1)
+        get = f.get
+
+        def respond(r):
+            if r.method == "POST":
+                return httpx.Response(
+                    200,
+                    json={
+                        "usage": {"total_tokens": 42},
+                        "choices": [{"message": {"content": "{"}}],
+                    },
+                )
+            return get(r)
+
+        f.get = respond
+        t = (await f.ask(SINGLE + "找馆"))["data"]["trace"]
+        self.assertEqual(t["usage"]["total_tokens"], 42)
+        self.assertEqual(t["decisionSource"], "fallback")
