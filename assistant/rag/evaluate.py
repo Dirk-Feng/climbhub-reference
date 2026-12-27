@@ -1,18 +1,18 @@
 """Experiment A. Report retrieval, not answer generation or clinical accuracy."""
 
-from datetime import datetime, timezone
-from hashlib import sha256
-from importlib.metadata import version
 import json
-from math import log2, ceil
-from pathlib import Path
 import platform
 import resource
+from datetime import UTC, datetime
+from hashlib import sha256
+from importlib.metadata import version
+from math import ceil, log2
+from pathlib import Path
 from statistics import fmean
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
-from .index import ROOT, CHUNKING, build
+from .index import CHUNKING, ROOT, build
 from .neural import RANKER
 from .retrieve import Retriever
 
@@ -33,12 +33,14 @@ def metrics(expected, docs):
         return sum((2**grade - 1) / log2(i + 2) for i, grade in enumerate(grades[:10]))
 
     ideal = dcg(sorted(expected.values(), reverse=True))
-    return dict(
-        recall5=len(targets.intersection(docs[:5])) / len(targets),
-        recall10=len(targets.intersection(docs[:10])) / len(targets),
-        mrr10=next((1 / i for i, key in enumerate(docs[:10], 1) if key in targets), 0),
-        ndcg10=dcg([expected.get(key, 0) for key in docs]) / ideal,
-    )
+    return {
+        "recall5": len(targets.intersection(docs[:5])) / len(targets),
+        "recall10": len(targets.intersection(docs[:10])) / len(targets),
+        "mrr10": next(
+            (1 / i for i, key in enumerate(docs[:10], 1) if key in targets), 0
+        ),
+        "ndcg10": dcg([expected.get(key, 0) for key in docs]) / ideal,
+    }
 
 
 def aggregate(samples):
@@ -54,7 +56,7 @@ def aggregate(samples):
 
 
 def stamp():
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 def save(path, value):
@@ -116,7 +118,7 @@ def run(*, split="dev", output=None, lexical=False):
             ids = {row["doc_id"] for row in engine.rows}
             for name, cases in all_cases.items():
                 for method in LEXICAL if lexical else METHODS:
-                    result = dict(split=name, chunking=chunking, method=method)
+                    result = {"split": name, "chunking": chunking, "method": method}
                     samples = []
                     for case in cases:
                         if not case["relevance"].keys() <= ids:

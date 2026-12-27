@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import hashlib
 import json
-from pathlib import Path
 import re
 import sqlite3
-from time import perf_counter
 import unicodedata
 from contextlib import closing
+from pathlib import Path
+from time import perf_counter
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = Path(__file__).with_name("docs")
@@ -67,16 +67,16 @@ def passages(path: Path, chunking: str):
             anchor = " / ".join(n for a, b, n in offsets if a < end and b > start)
             text = full[start:end].strip()
             key = digest(f"{meta['版本']}|{anchor}|{text}")[:16]
-            yield dict(
-                id=f"{path.stem}-{key}",
-                doc_id=path.stem,
-                title=heading[2:].strip(),
-                topic=meta["分类"],
-                section=anchor,
-                text=text,
-                source=meta["来源"],
-                version=meta["版本"],
-            )
+            yield {
+                "id": f"{path.stem}-{key}",
+                "doc_id": path.stem,
+                "title": heading[2:].strip(),
+                "topic": meta["分类"],
+                "section": anchor,
+                "text": text,
+                "source": meta["来源"],
+                "version": meta["版本"],
+            }
             if end >= len(full):
                 break
 
@@ -150,20 +150,20 @@ def build(*, docs=DOCS, cache=CACHE, chunking="heading", neural=False, rebuild=F
             db.execute("INSERT OR REPLACE INTO settings VALUES ('model', ?)", (MODEL,))
         model = dict(db.execute("SELECT * FROM settings")).get("model")
         count = db.execute("SELECT COUNT(vector) FROM chunks").fetchone()[0]
-    return dict(
-        chunking=chunking,
-        docs=len({json.loads(s)["doc_id"] for s in rows.values()}),
-        chunks=len(rows),
-        duplicates=skipped,
-        upserted=len(changed),
-        removed=len(deleted),
-        encoded=encoded,
-        vectors=count,
-        model=model,
-        bytes=path.stat().st_size,
-        build_ms=round((perf_counter() - start) * 1000, 2),
-        fingerprint=digest("\n".join(rows.values())),
-    )
+    return {
+        "chunking": chunking,
+        "docs": len({json.loads(s)["doc_id"] for s in rows.values()}),
+        "chunks": len(rows),
+        "duplicates": skipped,
+        "upserted": len(changed),
+        "removed": len(deleted),
+        "encoded": encoded,
+        "vectors": count,
+        "model": model,
+        "bytes": path.stat().st_size,
+        "build_ms": round((perf_counter() - start) * 1000, 2),
+        "fingerprint": digest("\n".join(rows.values())),
+    }
 
 
 def read_index(cache, chunking):

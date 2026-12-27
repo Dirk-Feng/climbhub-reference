@@ -1,7 +1,7 @@
 """Train a regularized pairwise ranker on *only* the dedicated technical prompts."""
 
-from hashlib import sha256
 import json
+from hashlib import sha256
 from pathlib import Path
 
 import numpy as np
@@ -27,7 +27,7 @@ def differences(retriever):
             positive = next(i for i in docs if retriever.rows[i]["doc_id"] == label)
             candidates = [i for i in docs if i != positive][:5]
 
-            def row(i):
+            def row(i, q=q, lexical=lexical, dense=dense):
                 return np.array(features(q, retriever.rows[i], lexical[i], dense[i]))
 
             pos = row(positive)

@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from functools import lru_cache
-from hashlib import sha256
 import json
 import os
-from pathlib import Path
 import tarfile
 import tempfile
+from functools import lru_cache
+from hashlib import sha256
+from pathlib import Path
 from urllib.request import urlopen
 
 from .index import CACHE
@@ -144,6 +144,7 @@ FEATURES = [
 
 def features(query, row, bm25, dense):
     from math import log1p
+
     from .index import document_text
     from .retrieve import terms
 
