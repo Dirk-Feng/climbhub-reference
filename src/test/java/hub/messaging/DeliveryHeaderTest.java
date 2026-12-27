@@ -10,7 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class DeliveryHeaderTest {
     @Test void idlePollsRemainBoundedAndLocalCommitWakesNextTick() {
         var store=mock(EventStore.class);
-        try (var meters = new SimpleMeterRegistry()) {
+        var meters = new SimpleMeterRegistry();
+        try {
             var relay=new KafkaDelivery(null,store,null,meters,"notice","report");
             for (int i=0;i<4;i++) relay.relay();
             verify(store).claim();
@@ -19,6 +20,8 @@ class DeliveryHeaderTest {
             when(store.consumeWakeup()).thenReturn(true);
             relay.relay();
             verify(store,times(3)).claim();
+        } finally {
+            meters.close();
         }
     }
 
