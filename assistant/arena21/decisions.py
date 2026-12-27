@@ -83,11 +83,17 @@ def analyze(baseline, local):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="检查配对样本、受约束动作菜单和候选范围")
-    parser.add_argument("offline", type=Path)
-    parser.add_argument("local", type=Path)
+    root = Path("evidence/v21")
+    parser.add_argument("offline", type=Path, nargs="?", default=root / "independent/regression")
+    parser.add_argument("local", type=Path, nargs="?", default=root / "local/regression")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     results = analyze(audit(args.offline), audit(args.local))
+    existing = args.local / "decisions.json"
+    if existing.exists():
+        expected = json.loads(existing.read_text(encoding="utf-8"))
+        if expected != results:
+            raise ValueError("决策归档与本次配对不符，请确认是否选用了同批次的离线组")
     if args.output:
         save(args.output, results)
     print(

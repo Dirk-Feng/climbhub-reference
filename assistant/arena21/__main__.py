@@ -202,7 +202,12 @@ def audit(directory):
 
 async def run(args):
     os.environ.update(
-        CLIMBHUB_MODEL_MODE=args.mode, CLIMBHUB_JAVA_URL=BASE, CLIMBHUB_MODEL_URL=LOCAL
+        CLIMBHUB_MODEL_MODE=args.mode,
+        CLIMBHUB_JAVA_URL=BASE,
+        CLIMBHUB_MODEL_URL=LOCAL,
+        CLIMBHUB_PUBLIC_TOOLS="direct",  # Never let an inherited MCP setting bypass the fixture.
+        CLIMBHUB_LOCAL_CONTEXT="compact",
+        CLIMBHUB_SKILLS="on",
     )
     if args.mode == "local":
         os.environ["CLIMBHUB_MODEL_NAME"] = args.model
