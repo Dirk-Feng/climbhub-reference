@@ -10,7 +10,9 @@ function report(path){
   catch(e){if(e.code!=='ENOENT')throw e;return null}
 }
 function results(){
-  const folders=['arena','arena/pilot','arena/dev-hybrid','arena/regression','arena/local','arena/remote']
+  const folders=['arena','arena/pilot','arena/dev-hybrid','arena/regression',
+    'arena/local','checks/local-retest','checks/local-k01','checks/local-range',
+    'checks/local-all-tools','checks/local-j-pass','arena/remote']
   const agent=[]
   for(const path of folders){
     const summary=report(path)

@@ -49,7 +49,9 @@ interface Reports {
 
 const experiments={A:'知识检索',B:'工具发现',C:'长期对话',D:'联合任务',E:'费用与排期'}
 const labels:Record<string,string>={
-  arena:'首次评测','arena/dev-hybrid':'混合检索开发试跑','arena/pilot':'开发试跑','arena/regression':'回归评测','arena/local':'工具决策实测','arena/remote':'工具决策实测'
+  arena:'首次评测','arena/dev-hybrid':'混合检索开发试跑','arena/pilot':'开发试跑','arena/regression':'回归评测','arena/local':'联合推荐首测',
+  'checks/local-retest':'联合推荐复测','checks/local-k01':'脚法咨询','checks/local-range':'共享次卡排程',
+  'checks/local-all-tools':'评价与营业活动','checks/local-j-pass':'用卡找馆','arena/remote':'工具决策实测'
 }
 const names:Record<string,string>={
   ...strategies,recent:'近期原话',summary:'结构化摘要',mixed:'摘要与原话',selective:'按任务选择',

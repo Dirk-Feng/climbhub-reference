@@ -279,6 +279,7 @@ async function dashboard(){
             }
             if(g.path==='arena'&&split==='holdout')await snap('arena',desktop,page.locator('.arena'))
             if(g.path==='arena/local')await snap('local',desktop,page.locator('.tabs'))
+            if(g.path==='checks/local-retest')await snap('local-retest',desktop,page.locator('.tabs'))
             await page.setViewportSize(mobile)
             await widthCheck()
             await page.setViewportSize(desktop)
