@@ -75,3 +75,11 @@ Spring Security 默认拒绝未列出的入口。每个请求返回 `X-Request-I
 | GET /platform/metrics | PLATFORM | 当前 instance 的缓存命中、失败旁路、计划查询、消息发送、消费、重复、连接和请求计数 |
 
 交易的分页字段、库存、活动与治理见 [MARKET.md](MARKET.md)。私有数据以服务端主体和身份为准。所有写入示例使用虚构身份。
+
+## V2.1 增量契约
+
+`GET /api/public/shops` 与 `GET /api/public/shops/{id}` 可传 `compact=true`。不传时仍返回原 Shop。轻量项保留 id、name、city、facilities、distanceKm、status、hours、minPrice、walls，最低价为空表示没有可确认的可购单次票。公开查询的时间、分页参数及权限不变。
+
+版本 2 的对话返回在 trace.constraints 中给出 payment（off、prefer 或 required）、kind（ANY、COUNT、TIME 或 SINGLE）、extraLimit（单次自付上限）与 total（多场总额）。scope 按日期给出 pages、scanned、eligibleBeforePayment，以及整轮的 truncated 和 shownToPolicy。有限搜索没有找到时 status 为 partial，不能当作全城无解。优先用卡可以改用其他已有权益或自付，必要类型不允许替代。会话取消用卡不等于撤销查询授权。
+
+trace.transport 是 direct 或 mcp，calls 条目细分实际链路。decisionSource 表示 offline、policy、model 或 fallback。grounding 可为 supported、partial 或 insufficient，描述教材可用情况，不能当作专业审阅结论。分场的 citationId 定位原文，缺少匹配时为 null，调用方同时检查 supported。接口不会向前端或模型下发授权凭据。
