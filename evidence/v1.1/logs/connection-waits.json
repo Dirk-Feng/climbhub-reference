@@ -1,0 +1,489 @@
+{
+  "backend2.log": [
+    {
+      "time": "2026-12-27T12:32:19.402527397+08:00",
+      "category": "org.springframework.jdbc.CannotGetJdbcConnectionException",
+      "frames": [
+        "at hub.security.SessionDirectory.find",
+        "at hub.security.SessionDirectory$$SpringCGLIB$$0.find",
+        "at hub.security.AccessPolicy$BearerFilter.doFilterInternal"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3009ms (total=16, active=16, idle=0, waiting=36)"
+    },
+    {
+      "time": "2026-12-27T12:32:19.457252889+08:00",
+      "category": "org.springframework.jdbc.CannotGetJdbcConnectionException",
+      "frames": [
+        "at hub.security.SessionDirectory.find",
+        "at hub.security.SessionDirectory$$SpringCGLIB$$0.find",
+        "at hub.security.AccessPolicy$BearerFilter.doFilterInternal"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3001ms (total=16, active=16, idle=0, waiting=35)"
+    },
+    {
+      "time": "2026-12-27T12:32:19.483127434+08:00",
+      "category": "java.sql.SQLTransientConnectionException",
+      "frames": [
+        "at hub.SqlTiming.intercept",
+        "at hub.$Proxy109.baseline",
+        "at hub.CommerceAdmission.buy",
+        "at hub.CommerceApi.buy"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3001ms (total=16, active=16, idle=0, waiting=34)"
+    },
+    {
+      "time": "2026-12-27T12:32:20.124697261+08:00",
+      "category": "org.springframework.jdbc.CannotGetJdbcConnectionException",
+      "frames": [
+        "at hub.security.SessionDirectory.find",
+        "at hub.security.SessionDirectory$$SpringCGLIB$$0.find",
+        "at hub.security.AccessPolicy$BearerFilter.doFilterInternal"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3001ms (total=16, active=16, idle=0, waiting=31)"
+    },
+    {
+      "time": "2026-12-27T12:32:20.179316752+08:00",
+      "category": "org.springframework.jdbc.CannotGetJdbcConnectionException",
+      "frames": [
+        "at hub.security.SessionDirectory.find",
+        "at hub.security.SessionDirectory$$SpringCGLIB$$0.find",
+        "at hub.security.AccessPolicy$BearerFilter.doFilterInternal"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3007ms (total=16, active=16, idle=0, waiting=30)"
+    },
+    {
+      "time": "2026-12-27T12:32:20.124697342+08:00",
+      "category": "org.springframework.transaction.CannotCreateTransactionException",
+      "frames": [
+        "at hub.messaging.EventStore$$SpringCGLIB$$0.claim",
+        "at hub.messaging.KafkaDelivery.relay"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3118ms (total=16, active=16, idle=0, waiting=32)"
+    },
+    {
+      "time": "2026-12-27T12:32:20.190266235+08:00",
+      "category": "org.springframework.jdbc.CannotGetJdbcConnectionException",
+      "frames": [
+        "at hub.security.SessionDirectory.find",
+        "at hub.security.SessionDirectory$$SpringCGLIB$$0.find",
+        "at hub.security.AccessPolicy$BearerFilter.doFilterInternal"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3000ms (total=16, active=16, idle=0, waiting=26)"
+    },
+    {
+      "time": "2026-12-27T12:32:20.18781023+08:00",
+      "category": "java.sql.SQLTransientConnectionException",
+      "frames": [
+        "at hub.SqlTiming.intercept",
+        "at hub.$Proxy109.baseline",
+        "at hub.CommerceAdmission.buy",
+        "at hub.CommerceApi.buy"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3043ms (total=16, active=16, idle=0, waiting=27)"
+    },
+    {
+      "time": "2026-12-27T12:32:20.210076112+08:00",
+      "category": "org.springframework.jdbc.CannotGetJdbcConnectionException",
+      "frames": [
+        "at hub.security.SessionDirectory.find",
+        "at hub.security.SessionDirectory$$SpringCGLIB$$0.find",
+        "at hub.security.AccessPolicy$BearerFilter.doFilterInternal"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3006ms (total=16, active=16, idle=0, waiting=28)"
+    },
+    {
+      "time": "2026-12-27T12:32:20.189291007+08:00",
+      "category": "java.sql.SQLTransientConnectionException",
+      "frames": [
+        "at hub.CommerceCheckout$$SpringCGLIB$$0.campaign",
+        "at hub.CommerceAdmission.buy",
+        "at hub.CommerceApi.buy",
+        "at hub.security.AccessPolicy$BearerFilter.doFilterInternal"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3015ms (total=16, active=16, idle=0, waiting=29)"
+    },
+    {
+      "time": "2026-12-27T12:32:20.274345659+08:00",
+      "category": "org.springframework.jdbc.CannotGetJdbcConnectionException",
+      "frames": [
+        "at hub.security.SessionDirectory.find",
+        "at hub.security.SessionDirectory$$SpringCGLIB$$0.find",
+        "at hub.security.AccessPolicy$BearerFilter.doFilterInternal"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3033ms (total=16, active=16, idle=0, waiting=24)"
+    },
+    {
+      "time": "2026-12-27T12:32:20.267293703+08:00",
+      "category": "org.springframework.jdbc.CannotGetJdbcConnectionException",
+      "frames": [
+        "at hub.security.SessionDirectory.find",
+        "at hub.security.SessionDirectory$$SpringCGLIB$$0.find",
+        "at hub.security.AccessPolicy$BearerFilter.doFilterInternal"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3005ms (total=16, active=16, idle=0, waiting=25)"
+    },
+    {
+      "time": "2026-12-27T12:32:20.345551979+08:00",
+      "category": "org.springframework.jdbc.CannotGetJdbcConnectionException",
+      "frames": [
+        "at hub.security.SessionDirectory.find",
+        "at hub.security.SessionDirectory$$SpringCGLIB$$0.find",
+        "at hub.security.AccessPolicy$BearerFilter.doFilterInternal"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3000ms (total=16, active=16, idle=0, waiting=24)"
+    },
+    {
+      "time": "2026-12-27T12:32:20.369907847+08:00",
+      "category": "org.springframework.jdbc.CannotGetJdbcConnectionException",
+      "frames": [
+        "at hub.security.SessionDirectory.find",
+        "at hub.security.SessionDirectory$$SpringCGLIB$$0.find",
+        "at hub.security.AccessPolicy$BearerFilter.doFilterInternal"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3000ms (total=16, active=16, idle=0, waiting=23)"
+    },
+    {
+      "time": "2026-12-27T12:32:20.37433845+08:00",
+      "category": "org.springframework.jdbc.CannotGetJdbcConnectionException",
+      "frames": [
+        "at hub.security.SessionDirectory.find",
+        "at hub.security.SessionDirectory$$SpringCGLIB$$0.find",
+        "at hub.security.AccessPolicy$BearerFilter.doFilterInternal"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3003ms (total=16, active=16, idle=0, waiting=22)"
+    },
+    {
+      "time": "2026-12-27T12:32:20.547555112+08:00",
+      "category": "org.springframework.jdbc.CannotGetJdbcConnectionException",
+      "frames": [
+        "at hub.security.SessionDirectory.find",
+        "at hub.security.SessionDirectory$$SpringCGLIB$$0.find",
+        "at hub.security.AccessPolicy$BearerFilter.doFilterInternal"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3003ms (total=16, active=16, idle=0, waiting=19)"
+    },
+    {
+      "time": "2026-12-27T12:32:20.549550983+08:00",
+      "category": "org.springframework.jdbc.CannotGetJdbcConnectionException",
+      "frames": [
+        "at hub.security.SessionDirectory.find",
+        "at hub.security.SessionDirectory$$SpringCGLIB$$0.find",
+        "at hub.security.AccessPolicy$BearerFilter.doFilterInternal"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3000ms (total=16, active=16, idle=0, waiting=21)"
+    },
+    {
+      "time": "2026-12-27T12:32:20.532756044+08:00",
+      "category": "org.springframework.jdbc.CannotGetJdbcConnectionException",
+      "frames": [
+        "at hub.security.SessionDirectory.find",
+        "at hub.security.SessionDirectory$$SpringCGLIB$$0.find",
+        "at hub.security.AccessPolicy$BearerFilter.doFilterInternal"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3002ms (total=16, active=16, idle=0, waiting=20)"
+    },
+    {
+      "time": "2026-12-27T12:32:20.791991324+08:00",
+      "category": "org.springframework.jdbc.CannotGetJdbcConnectionException",
+      "frames": [
+        "at hub.security.SessionDirectory.find",
+        "at hub.security.SessionDirectory$$SpringCGLIB$$0.find",
+        "at hub.security.AccessPolicy$BearerFilter.doFilterInternal"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3001ms (total=16, active=16, idle=0, waiting=13)"
+    },
+    {
+      "time": "2026-12-27T12:32:20.788118777+08:00",
+      "category": "org.springframework.jdbc.CannotGetJdbcConnectionException",
+      "frames": [
+        "at hub.security.SessionDirectory.find",
+        "at hub.security.SessionDirectory$$SpringCGLIB$$0.find",
+        "at hub.security.AccessPolicy$BearerFilter.doFilterInternal"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3005ms (total=16, active=16, idle=0, waiting=14)"
+    },
+    {
+      "time": "2026-12-27T12:32:20.771773531+08:00",
+      "category": "org.springframework.jdbc.CannotGetJdbcConnectionException",
+      "frames": [
+        "at hub.security.SessionDirectory.find",
+        "at hub.security.SessionDirectory$$SpringCGLIB$$0.find",
+        "at hub.security.AccessPolicy$BearerFilter.doFilterInternal"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3005ms (total=16, active=16, idle=0, waiting=17)"
+    },
+    {
+      "time": "2026-12-27T12:32:20.837927721+08:00",
+      "category": "org.springframework.jdbc.CannotGetJdbcConnectionException",
+      "frames": [
+        "at hub.security.SessionDirectory.find",
+        "at hub.security.SessionDirectory$$SpringCGLIB$$0.find",
+        "at hub.security.AccessPolicy$BearerFilter.doFilterInternal"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3048ms (total=16, active=16, idle=0, waiting=7)"
+    },
+    {
+      "time": "2026-12-27T12:32:20.839101591+08:00",
+      "category": "org.springframework.jdbc.CannotGetJdbcConnectionException",
+      "frames": [
+        "at hub.security.SessionDirectory.find",
+        "at hub.security.SessionDirectory$$SpringCGLIB$$0.find",
+        "at hub.security.AccessPolicy$BearerFilter.doFilterInternal"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3066ms (total=16, active=16, idle=0, waiting=6)"
+    },
+    {
+      "time": "2026-12-27T12:32:20.834128168+08:00",
+      "category": "org.springframework.jdbc.CannotGetJdbcConnectionException",
+      "frames": [
+        "at hub.security.SessionDirectory.find",
+        "at hub.security.SessionDirectory$$SpringCGLIB$$0.find",
+        "at hub.security.AccessPolicy$BearerFilter.doFilterInternal"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3028ms (total=16, active=16, idle=0, waiting=12)"
+    },
+    {
+      "time": "2026-12-27T12:32:20.765678627+08:00",
+      "category": "org.springframework.jdbc.CannotGetJdbcConnectionException",
+      "frames": [
+        "at hub.security.SessionDirectory.find",
+        "at hub.security.SessionDirectory$$SpringCGLIB$$0.find",
+        "at hub.security.AccessPolicy$BearerFilter.doFilterInternal"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3001ms (total=16, active=16, idle=0, waiting=18)"
+    },
+    {
+      "time": "2026-12-27T12:32:20.77391803+08:00",
+      "category": "org.springframework.jdbc.CannotGetJdbcConnectionException",
+      "frames": [
+        "at hub.security.SessionDirectory.find",
+        "at hub.security.SessionDirectory$$SpringCGLIB$$0.find",
+        "at hub.security.AccessPolicy$BearerFilter.doFilterInternal"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3003ms (total=16, active=16, idle=0, waiting=16)"
+    },
+    {
+      "time": "2026-12-27T12:32:20.894876588+08:00",
+      "category": "org.springframework.jdbc.CannotGetJdbcConnectionException",
+      "frames": [
+        "at hub.security.SessionDirectory.find",
+        "at hub.security.SessionDirectory$$SpringCGLIB$$0.find",
+        "at hub.security.AccessPolicy$BearerFilter.doFilterInternal"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3080ms (total=16, active=16, idle=0, waiting=5)"
+    },
+    {
+      "time": "2026-12-27T12:32:20.843331528+08:00",
+      "category": "org.springframework.jdbc.CannotGetJdbcConnectionException",
+      "frames": [
+        "at hub.security.SessionDirectory.find",
+        "at hub.security.SessionDirectory$$SpringCGLIB$$0.find",
+        "at hub.security.AccessPolicy$BearerFilter.doFilterInternal"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3049ms (total=16, active=16, idle=0, waiting=9)"
+    },
+    {
+      "time": "2026-12-27T12:32:20.814552198+08:00",
+      "category": "org.springframework.jdbc.CannotGetJdbcConnectionException",
+      "frames": [
+        "at hub.security.SessionDirectory.find",
+        "at hub.security.SessionDirectory$$SpringCGLIB$$0.find",
+        "at hub.security.AccessPolicy$BearerFilter.doFilterInternal"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3009ms (total=16, active=16, idle=0, waiting=15)"
+    },
+    {
+      "time": "2026-12-27T12:32:20.892247671+08:00",
+      "category": "org.springframework.jdbc.CannotGetJdbcConnectionException",
+      "frames": [
+        "at hub.security.SessionDirectory.find",
+        "at hub.security.SessionDirectory$$SpringCGLIB$$0.find",
+        "at hub.security.AccessPolicy$BearerFilter.doFilterInternal"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3036ms (total=16, active=16, idle=0, waiting=11)"
+    },
+    {
+      "time": "2026-12-27T12:32:20.908645023+08:00",
+      "category": "org.springframework.jdbc.CannotGetJdbcConnectionException",
+      "frames": [
+        "at hub.security.SessionDirectory.find",
+        "at hub.security.SessionDirectory$$SpringCGLIB$$0.find",
+        "at hub.security.AccessPolicy$BearerFilter.doFilterInternal"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3056ms (total=16, active=16, idle=0, waiting=8)"
+    },
+    {
+      "time": "2026-12-27T12:32:20.90136601+08:00",
+      "category": "java.sql.SQLTransientConnectionException",
+      "frames": [
+        "at hub.Health.health",
+        "at hub.security.AccessPolicy$BearerFilter.doFilterInternal"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3030ms (total=16, active=16, idle=0, waiting=10)"
+    }
+  ],
+  "backend.log": [
+    {
+      "time": "2026-12-27T12:32:20.027140365+08:00",
+      "category": "org.springframework.jdbc.CannotGetJdbcConnectionException",
+      "frames": [
+        "at hub.security.SessionDirectory.find",
+        "at hub.security.SessionDirectory$$SpringCGLIB$$0.find",
+        "at hub.security.AccessPolicy$BearerFilter.doFilterInternal"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3002ms (total=16, active=16, idle=0, waiting=30)"
+    },
+    {
+      "time": "2026-12-27T12:32:20.054054919+08:00",
+      "category": "org.springframework.jdbc.CannotGetJdbcConnectionException",
+      "frames": [
+        "at hub.security.SessionDirectory.find",
+        "at hub.security.SessionDirectory$$SpringCGLIB$$0.find",
+        "at hub.security.AccessPolicy$BearerFilter.doFilterInternal"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3008ms (total=16, active=16, idle=0, waiting=28)"
+    },
+    {
+      "time": "2026-12-27T12:32:20.529449775+08:00",
+      "category": "org.springframework.jdbc.CannotGetJdbcConnectionException",
+      "frames": [
+        "at hub.security.SessionDirectory.find",
+        "at hub.security.SessionDirectory$$SpringCGLIB$$0.find",
+        "at hub.security.AccessPolicy$BearerFilter.doFilterInternal"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3001ms (total=16, active=16, idle=0, waiting=27)"
+    },
+    {
+      "time": "2026-12-27T12:32:21.188474123+08:00",
+      "category": "java.sql.SQLTransientConnectionException",
+      "frames": [
+        "at hub.SqlTiming.intercept",
+        "at hub.$Proxy109.baseline",
+        "at hub.CommerceAdmission.buy",
+        "at hub.CommerceApi.buy"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3000ms (total=16, active=16, idle=0, waiting=21)"
+    },
+    {
+      "time": "2026-12-27T12:32:21.194174023+08:00",
+      "category": "java.sql.SQLTransientConnectionException",
+      "frames": [
+        "at hub.SqlTiming.intercept",
+        "at hub.$Proxy109.baseline",
+        "at hub.CommerceAdmission.buy",
+        "at hub.CommerceApi.buy"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3002ms (total=16, active=16, idle=0, waiting=20)"
+    },
+    {
+      "time": "2026-12-27T12:32:21.462496707+08:00",
+      "category": "java.sql.SQLTransientConnectionException",
+      "frames": [
+        "at hub.SqlTiming.intercept",
+        "at hub.$Proxy109.baseline",
+        "at hub.CommerceAdmission.buy",
+        "at hub.CommerceApi.buy"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3000ms (total=16, active=16, idle=0, waiting=19)"
+    },
+    {
+      "time": "2026-12-27T12:32:21.49773941+08:00",
+      "category": "java.sql.SQLTransientConnectionException",
+      "frames": [
+        "at hub.SqlTiming.intercept",
+        "at hub.$Proxy109.baseline",
+        "at hub.CommerceAdmission.buy",
+        "at hub.CommerceApi.buy"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3004ms (total=16, active=15, idle=1, waiting=18)"
+    },
+    {
+      "time": "2026-12-27T12:32:21.524527874+08:00",
+      "category": "java.sql.SQLTransientConnectionException",
+      "frames": [
+        "at hub.SqlTiming.intercept",
+        "at hub.$Proxy109.baseline",
+        "at hub.CommerceAdmission.buy",
+        "at hub.CommerceApi.buy"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3000ms (total=16, active=16, idle=0, waiting=15)"
+    },
+    {
+      "time": "2026-12-27T12:32:21.510926493+08:00",
+      "category": "java.sql.SQLTransientConnectionException",
+      "frames": [
+        "at hub.SqlTiming.intercept",
+        "at hub.$Proxy109.baseline",
+        "at hub.CommerceAdmission.buy",
+        "at hub.CommerceApi.buy"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3000ms (total=16, active=16, idle=0, waiting=16)"
+    },
+    {
+      "time": "2026-12-27T12:32:21.545339992+08:00",
+      "category": "java.sql.SQLTransientConnectionException",
+      "frames": [
+        "at hub.SqlTiming.intercept",
+        "at hub.$Proxy109.baseline",
+        "at hub.CommerceAdmission.buy",
+        "at hub.CommerceApi.buy"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3001ms (total=16, active=16, idle=0, waiting=13)"
+    },
+    {
+      "time": "2026-12-27T12:32:21.757770791+08:00",
+      "category": "java.sql.SQLTransientConnectionException",
+      "frames": [
+        "at hub.SqlTiming.intercept",
+        "at hub.$Proxy109.baseline",
+        "at hub.CommerceAdmission.buy",
+        "at hub.CommerceApi.buy"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3008ms (total=16, active=16, idle=0, waiting=12)"
+    },
+    {
+      "time": "2026-12-27T12:32:21.824129424+08:00",
+      "category": "java.sql.SQLTransientConnectionException",
+      "frames": [
+        "at hub.SqlTiming.intercept",
+        "at hub.$Proxy109.baseline",
+        "at hub.CommerceAdmission.buy",
+        "at hub.CommerceApi.buy"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3047ms (total=16, active=16, idle=0, waiting=10)"
+    },
+    {
+      "time": "2026-12-27T12:32:21.788790506+08:00",
+      "category": "java.sql.SQLTransientConnectionException",
+      "frames": [
+        "at hub.SqlTiming.intercept",
+        "at hub.$Proxy109.baseline",
+        "at hub.CommerceAdmission.buy",
+        "at hub.CommerceApi.buy"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3006ms (total=16, active=16, idle=0, waiting=11)"
+    },
+    {
+      "time": "2026-12-27T12:32:21.844560904+08:00",
+      "category": "java.sql.SQLTransientConnectionException",
+      "frames": [
+        "at hub.SqlTiming.intercept",
+        "at hub.$Proxy109.baseline",
+        "at hub.CommerceAdmission.buy",
+        "at hub.CommerceApi.buy"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3000ms (total=16, active=16, idle=0, waiting=9)"
+    },
+    {
+      "time": "2026-12-27T12:32:22.143891434+08:00",
+      "category": "java.sql.SQLTransientConnectionException",
+      "frames": [
+        "at hub.SqlTiming.intercept",
+        "at hub.$Proxy109.baseline",
+        "at hub.CommerceAdmission.buy",
+        "at hub.CommerceApi.buy"
+      ],
+      "pool": "HikariPool-1 - Connection is not available, request timed out after 3007ms (total=16, active=16, idle=0, waiting=5)"
+    }
+  ]
+}

@@ -6,6 +6,9 @@ import jakarta.servlet.*;
 import jakarta.servlet.http.*;
 import java.io.IOException;
 import java.util.*;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.TimeUnit;
+import org.springframework.jdbc.CannotGetJdbcConnectionException;
 import org.slf4j.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.*;
@@ -53,10 +56,56 @@ class AccessPolicy {
         private final SessionDirectory sessions;
         private final String instance;
         private final MeterRegistry meters;
+        private final Semaphore purchases;
+        private final long waitMillis;
+
         BearerFilter(SessionDirectory sessions,String instance,MeterRegistry meters) {
+            // Leave headroom in the 16-connection pool for other endpoints, replay and relay.
+            this(sessions,instance,meters,10,8000);
+        }
+
+        BearerFilter(SessionDirectory sessions,String instance,MeterRegistry meters,int capacity,long waitMillis) {
             this.sessions=sessions;
             this.instance=instance;
             this.meters=meters;
+            this.purchases=new Semaphore(capacity,true);
+            this.waitMillis=waitMillis;
+        }
+
+        private void route(HttpServletRequest req,HttpServletResponse res,FilterChain chain)
+                throws IOException,ServletException {
+            boolean purchase="POST".equals(req.getMethod()) && req.getRequestURI().matches("/api/campaigns/[0-9]+/buy");
+            if (purchase) {
+                long start=System.nanoTime();
+                try {
+                    if (!purchases.tryAcquire(waitMillis,TimeUnit.MILLISECONDS)) {
+                        meters.counter("climb.purchase.busy","stage","entry").increment();
+                        reject(res,429,"抢购繁忙，请保留编号稍后重试");
+                        return;
+                    }
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    reject(res,503,"请求被中断，请用原编号核对订单");
+                    return;
+                } finally {
+                    meters.timer("climb.purchase.entry.wait").record(System.nanoTime()-start,TimeUnit.NANOSECONDS);
+                }
+            }
+            try {
+                String header=req.getHeader("Authorization");
+                if (header!=null && header.startsWith("Bearer ") && !req.getRequestURI().equals("/api/guide/cards")) {
+                    try {
+                        sessions.find(header.substring(7),null).ifPresent(this::authenticate);
+                    } catch (CannotGetJdbcConnectionException busy) {
+                        meters.counter("climb.http.auth.busy").increment();
+                        reject(res,503,"身份核对暂不可用，请保留原编号稍后重试");
+                        return;
+                    }
+                }
+                chain.doFilter(req,res);
+            } finally {
+                if (purchase) purchases.release();
+            }
         }
 
         @Override protected void doFilterInternal(HttpServletRequest req,HttpServletResponse res,FilterChain chain)
@@ -66,12 +115,8 @@ class AccessPolicy {
             res.setHeader("X-Instance",instance);
             long start=System.nanoTime();
             try (var ignored=MDC.putCloseable("traceId",trace)) {
-                String header=req.getHeader("Authorization");
-                if (header!=null && header.startsWith("Bearer ") && !req.getRequestURI().equals("/api/guide/cards")) {
-                    sessions.find(header.substring(7),null).ifPresent(this::authenticate);
-                }
                 try {
-                    chain.doFilter(req,res);
+                    route(req,res,chain);
                 } catch (ServletException | RuntimeException | IOException e) {
                     meters.counter("climb.http","outcome","error").increment();
                     throw e;

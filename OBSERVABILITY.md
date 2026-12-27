@@ -45,3 +45,7 @@ max_over_time(hikaricp_connections_pending[5m])
 | Java 到 Python 再回查 Java | 主请求 78d342f5，19740 | Python 记录 3 次 HTTP。子请求 5ef33acd 由 19740 处理，612938cf 与 5ef56ab8 由 19744 处理，三个 parentTrace 一致且均为 200 |
 
 HTTP 200 只能确认请求处理结果。观察回执时要核对事件种类、提交状态与业务表。积压 gauge 在数据库已排空后可能还保留上次采样值，重启也会清空本地计数。单次观察不能计算窗口趋势。这里用了应用追踪号和手工关联，未实现 W3C span 树。
+
+### 入口拥堵排查
+
+先按双 JVM 分别查看 `climb.purchase.entry.wait` 的累计等待时间与次数、`climb.purchase.busy{stage=entry}` 和 `climb.http.auth.busy`。再对照 Hikari 的 active、pending、timeout 和交易计数。前置过滤器发生的 429 或会话库不可用的 503 不会进入 `CommerceAdmission.buy`。使用 `climb.actions` 汇总客户端结果，不能把两层计数相加。数据库繁忙或传输中断后先按原编号查结果，禁止换号自动重付。

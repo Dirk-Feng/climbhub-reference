@@ -28,7 +28,8 @@ class Errors {
     @ExceptionHandler({HttpMessageNotReadableException.class,MethodArgumentTypeMismatchException.class,
         org.springframework.web.bind.MissingServletRequestParameterException.class,DateTimeException.class,org.springframework.validation.BindException.class})
     ResponseEntity<?> bad() { return error(new Fault(400,"请检查请求字段与日期时间格式")); }
-    @ExceptionHandler(ConcurrencyFailureException.class)
+    @ExceptionHandler({ConcurrencyFailureException.class,org.springframework.jdbc.CannotGetJdbcConnectionException.class,
+        org.springframework.transaction.CannotCreateTransactionException.class,java.sql.SQLTransientConnectionException.class})
     ResponseEntity<?> busy() {
         return error(new Fault(503,"系统繁忙，操作尚未确认。请先查询结果，支付或核销请使用原编号重试"));
     }
