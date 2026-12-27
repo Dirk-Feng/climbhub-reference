@@ -70,7 +70,7 @@ class VenueCache {
         if (!enabled || System.nanoTime()<retryAt) return fallback(places);
         var result=new HashMap<Long,Snapshot>();
         List<Place> missing=new ArrayList<>();
-        try {
+        try (var timing=Diagnostics.stage("cache")) {
             var values=redis.opsForValue().multiGet(places.stream().map(this::key).toList());
             for (int i=0;i<places.size();i++) {
                 Place p=places.get(i);

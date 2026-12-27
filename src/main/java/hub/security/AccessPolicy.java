@@ -1,6 +1,7 @@
 package hub.security;
 
 import hub.Actor;
+import hub.Diagnostics;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.servlet.*;
 import jakarta.servlet.http.*;
@@ -25,11 +26,12 @@ import org.springframework.web.filter.OncePerRequestFilter;
 class AccessPolicy {
     private static final Logger LOG=LoggerFactory.getLogger(AccessPolicy.class);
     @Bean
-    SecurityFilterChain policy(HttpSecurity http,SessionDirectory sessions,MeterRegistry meters,@Value("${server.port}") String instance) {
+    SecurityFilterChain policy(HttpSecurity http,SessionDirectory sessions,MeterRegistry meters,@Value("${server.port}") String instance,
+                               @Value("${climb.lab:false}") boolean lab) {
         // Bearer only. No browser credential cookies, form login, saved requests or generated user.
         return http.csrf(c->c.disable()).requestCache(c->c.disable()).logout(c->c.disable())
             .sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .addFilterBefore(new BearerFilter(sessions,instance,meters),AnonymousAuthenticationFilter.class)
+            .addFilterBefore(new BearerFilter(sessions,instance,meters,10,8000,lab),AnonymousAuthenticationFilter.class)
             .authorizeHttpRequests(a->a
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers("/api/public/**","/api/health","/api/login","/api/chat","/api/chat/**",
@@ -58,6 +60,7 @@ class AccessPolicy {
         private final MeterRegistry meters;
         private final Semaphore purchases;
         private final long waitMillis;
+        private final boolean lab;
 
         BearerFilter(SessionDirectory sessions,String instance,MeterRegistry meters) {
             // Leave headroom in the 16-connection pool for other endpoints, replay and relay.
@@ -65,6 +68,11 @@ class AccessPolicy {
         }
 
         BearerFilter(SessionDirectory sessions,String instance,MeterRegistry meters,int capacity,long waitMillis) {
+            this(sessions,instance,meters,capacity,waitMillis,false);
+        }
+
+        BearerFilter(SessionDirectory sessions,String instance,MeterRegistry meters,int capacity,long waitMillis,boolean lab) {
+            this.lab=lab;
             this.sessions=sessions;
             this.instance=instance;
             this.meters=meters;
@@ -77,7 +85,7 @@ class AccessPolicy {
             boolean purchase="POST".equals(req.getMethod()) && req.getRequestURI().matches("/api/campaigns/[0-9]+/buy");
             if (purchase) {
                 long start=System.nanoTime();
-                try {
+                try (var timing=Diagnostics.stage("entry")) {
                     if (!purchases.tryAcquire(waitMillis,TimeUnit.MILLISECONDS)) {
                         meters.counter("climb.purchase.busy","stage","entry").increment();
                         reject(res,429,"抢购繁忙，请保留编号稍后重试");
@@ -94,7 +102,7 @@ class AccessPolicy {
             try {
                 String header=req.getHeader("Authorization");
                 if (header!=null && header.startsWith("Bearer ") && !req.getRequestURI().equals("/api/guide/cards")) {
-                    try {
+                    try (var timing=Diagnostics.stage("auth")) {
                         sessions.find(header.substring(7),null).ifPresent(this::authenticate);
                     } catch (CannotGetJdbcConnectionException busy) {
                         meters.counter("climb.http.auth.busy").increment();
@@ -114,7 +122,8 @@ class AccessPolicy {
             res.setHeader("X-Request-Id",trace);
             res.setHeader("X-Instance",instance);
             long start=System.nanoTime();
-            try (var ignored=MDC.putCloseable("traceId",trace)) {
+            try (var ignored=MDC.putCloseable("traceId",trace);
+                 var sample=lab ? Diagnostics.open(req.getHeader("X-Lab-Id"),instance) : Diagnostics.Scope.NONE) {
                 try {
                     route(req,res,chain);
                 } catch (ServletException | RuntimeException | IOException e) {

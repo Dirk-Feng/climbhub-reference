@@ -23,7 +23,7 @@ final class SqlTiming implements Interceptor {
 
     @Override public Object intercept(Invocation invocation) throws Throwable {
         long start=System.nanoTime();
-        try {
+        try (var timing=Diagnostics.stage("sql")) {
             return invocation.proceed();
         } finally {
             var statement=(MappedStatement)invocation.getArgs()[0];
