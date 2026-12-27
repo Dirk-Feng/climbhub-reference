@@ -148,8 +148,22 @@ class BridgeStability(unittest.IsolatedAsyncioTestCase):
     async def test_total_budget_cancels_inflight_read_and_returns_degraded(self):
         backend = Synthetic()
         cancelled = asyncio.Event()
+        # Use the same clock for the event loop deadline and the two budget readers.
+        # Advance past 400 ms only after the transport starts. An overloaded host
+        # can otherwise spend the entire test budget before entering the mock.
+        loop = asyncio.get_running_loop()
+        real_time = loop.time
+        initial = real_time()
+        resumed = None
+
+        def clock():
+            if resumed is None:
+                return initial
+            return initial + 0.401 + (real_time() - resumed)
 
         async def wait_clock():
+            nonlocal resumed
+            resumed = real_time()
             try:
                 await asyncio.Event().wait()
             finally:
@@ -159,14 +173,34 @@ class BridgeStability(unittest.IsolatedAsyncioTestCase):
         async with httpx.AsyncClient(transport=httpx.MockTransport(backend)) as client:
             turn = Turn(message=QUESTION, grant=SECRET)
             state = SimpleNamespace(client=client)
-            async with aclosing(api.outcomes(turn, state, 400)) as results:
-                result = [item async for item in results][-1]
+            with (
+                patch.object(loop, "time", clock),
+                patch("assistant.runtime.harness.monotonic", clock),
+                patch("assistant.runtime.io.monotonic", clock),
+            ):
+                async with aclosing(api.outcomes(turn, state, 400)) as results:
+                    result = [item async for item in results][-1]
+        self.assertEqual(400, result["data"]["trace"]["budgetMs"])
         self.assertTrue(cancelled.is_set())
         self.assertEqual("timeout", result["data"]["trace"]["status"])
         self.assertIsNone(result["data"]["shopId"])
         self.assertEqual(0, result["memory"]["turns"])
         self.assertNotIn(SECRET, str(result))
         self.assertEqual(["public/clock"], backend.hits)
+
+    async def test_budget_exhausted_before_graph_never_sends_a_read(self):
+        backend = Synthetic()
+        async with httpx.AsyncClient(transport=httpx.MockTransport(backend)) as client:
+            # An already exhausted upstream deadline must not start a background call.
+            result = await execute(Turn(message=QUESTION, grant=SECRET), client, budget=0)
+        trace = result["data"]["trace"]
+        self.assertEqual("timeout", trace["status"])
+        self.assertEqual([], backend.hits)
+        self.assertEqual([], trace["reads"])
+        self.assertEqual(0, trace["httpCalls"])
+        self.assertEqual(0, result["memory"]["turns"])
+        self.assertIsNone(result["data"]["shopId"])
+        self.assertNotIn(SECRET, str(result))
 
     async def test_full_admission_rejects_non_stream_too(self):
         state = SimpleNamespace(slots=asyncio.Semaphore(1))
