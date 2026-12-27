@@ -11,7 +11,7 @@
 Linux 或 macOS 需要 JDK 21、Maven 3.9、Node.js 22.12+ 与 npm、Python 3.11/3.12（含 venv 和 pip）、curl、Docker 与支持 `--wait` 的 Compose v2。先运行 Docker Desktop 或 Docker Engine。首次下载依赖与 Caddy 2.10.2，需要访问 Maven Central、PyPI、npm、Docker Hub 和 GitHub Releases。Apple Silicon 选原生 arm64 工具链，建议为 Docker 分配 4 核、6 GB 以上。实测环境为 Linux x86_64，未实测 Mac。
 
 ```bash
-git clone --branch codex/independent-climbhub https://github.com/Dirk-Feng/climbhub-reference.git
+git clone --branch codex/agent-v2 https://github.com/Dirk-Feng/climbhub-reference.git
 cd climbhub-reference
 ./demo doctor
 ./demo up
