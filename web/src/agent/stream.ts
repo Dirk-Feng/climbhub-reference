@@ -25,6 +25,9 @@ export interface Session {
   wallId:number
   topic:string
   exercise:string
+  goal?:string
+  practice?:string
+  supported?:boolean
   price:number|null
   cost:number
   payment:string
@@ -81,6 +84,8 @@ interface ToolCall {
   status:string
   batch:number
   summary?:string
+  params?:string
+  transport?:'direct'|'mcp'
 }
 interface ModelStep {
   mode?:keyof typeof modes
@@ -92,6 +97,18 @@ interface ModelStep {
   tokens?:Record<string,number>
 }
 export interface Trace {
+  scope?:{
+    days:{date:string,pages:number,scanned:number,eligibleBeforePayment:number}[]
+    pageSize:number
+    pageLimit:number
+    modelLimit:number
+    transitionLimit:number
+    truncated:boolean
+    eligibleAfterPayment?:number
+    shownToPolicy?:number
+  }
+  grounding?:'supported'|'insufficient'
+  transport?:'direct'|'mcp'
   task?:keyof typeof tasks
   skills?:string[]
   retrieval?:Citation[]

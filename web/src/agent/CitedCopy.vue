@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import {computed} from 'vue'
+import {citedClaim} from './outcome'
 import type {Citation} from './stream'
 const props=defineProps<{text:string,sources?:Citation[]}>()
 defineEmits<{cite:[source:Citation,claim:string]}>()
 // Treat model output as text. Only link references present in this same response.
 const parts=computed(()=>props.text.split(/(\[\d+\])/g).map((text,i,all)=>{
   const source=i%2?props.sources?.[Number(text.slice(1,-1))-1]:undefined
-  // ClimbHub marks verified teaching headings as “section [N]”. A shop name
-  // or unrelated business sentence containing the same numeral is plain text.
-  const claim=all[i-1]?.trim().split('\n').at(-1)
-  return {text,source:claim===source?.section?source:undefined,claim}
+  const claim=citedClaim(all[i-1]||'',source)
+  return {text,source:claim?source:undefined,claim}
 }))
 </script>
 <template>

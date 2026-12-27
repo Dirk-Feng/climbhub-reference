@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {computed} from 'vue'
 import {ArrowUpRight,CalendarDays,CalendarSync,ChevronRight,Clock3,NotebookTabs,Ticket} from '@lucide/vue'
 import {time,shift} from '../hub'
 import type {Citation,Plan,Session} from './stream'
@@ -10,13 +11,19 @@ defineEmits<{
   change:[index:number,session:Session]
   cite:[source:Citation,claim:string]
   budget:[]
+  payment:[]
 }>()
 const weekday=(date:string)=>'周'+'日一二三四五六'[new Date(date+'T12:00:00Z').getUTCDay()]
 function timing(s:Session){
   const endDay=s.end<=s.start?shift(s.date,1):s.date
   return {at:s.date+'T'+s.start,until:endDay+'T'+s.end}
 }
-const sourceOf=(session:Session)=>props.sources?.find(c=>c.id===session.citationId)
+const sourceOf=(session:Session)=>session.supported===false?undefined:props.sources?.find(c=>c.id===session.citationId)
+const distribution=computed(()=>{
+  const counts=new Map<string,number>()
+  for(const item of props.plan.sessions)counts.set(item.payment,(counts.get(item.payment)??0)+1)
+  return [...counts].map(([kind,count])=>kind+' '+count+' 场').join(' · ')
+})
 </script>
 
 <template>
@@ -32,10 +39,14 @@ const sourceOf=(session:Session)=>props.sources?.find(c=>c.id===session.citation
         <small v-else-if="plan.budget!=null">预算 ¥{{plan.budget}}</small>
       </div>
     </header>
-    <div v-if="plan.changes.length" class="changes">
-      <b>本次调整</b>
-      <p v-for="change in plan.changes" :key="change">{{change}}</p>
+    <div class="allocation row spread">
+      <span>{{distribution}}</span>
+      <button v-if="editable" class="plain" @click="$emit('payment')"><Ticket/>调整用卡</button>
     </div>
+    <details v-if="plan.changes.length" class="changes">
+      <summary>查看本轮复核说明</summary>
+      <p v-for="change in plan.changes" :key="change">{{change}}</p>
+    </details>
     <article v-for="(s,i) in plan.sessions" :key="i">
       <div class="date"><small>{{s.date.slice(5).replace('-','/')}}</small><b>{{weekday(s.date)}}</b></div>
       <div class="session">
@@ -45,14 +56,15 @@ const sourceOf=(session:Session)=>props.sources?.find(c=>c.id===session.citation
             <CalendarSync/>改期
           </button>
         </div>
-        <h3>{{s.topic}}</h3>
+        <h3><span v-if="s.goal&&s.goal!==s.topic">{{s.goal}} · </span>{{s.topic}}</h3>
         <button class="plain destination" @click="$emit('visit',s.shopId,timing(s))">
           {{s.shop}} · {{s.wall}} <ArrowUpRight/>
         </button>
-        <p>
+        <p v-if="s.practice" class="practice">{{s.practice}}</p>
+        <p :class="{notice:s.supported===false}">
           <CitedCopy :text="s.exercise" :sources="sources" @cite="(c,t)=>$emit('cite',c,t)"/>
           <button v-if="sourceOf(s)" class="plain drill" :aria-label="'第'+(i+1)+'次练习依据'"
-            @click="$emit('cite',sourceOf(s)!,s.date+' '+s.start+' · '+s.topic)"><NotebookTabs/>依据</button>
+            @click="$emit('cite',sourceOf(s)!,s.date+' '+s.start+' · '+s.topic)"><NotebookTabs/>教材原文</button>
         </p>
         <div class="row spread fees">
           <div>
@@ -60,7 +72,7 @@ const sourceOf=(session:Session)=>props.sources?.find(c=>c.id===session.citation
             <small>
               {{s.price==null?'单次票价待确认':'单次票 ¥'+s.price}}
               <template v-if="s.remaining!=null"> · 预计用后余 {{s.remaining}} 次</template>
-              <template v-if="s.expiresAt"> · 预计有效至 {{time(s.expiresAt)}}</template>
+              <span class="validity" v-if="s.expiresAt">预计有效至 {{time(s.expiresAt)}}</span>
             </small>
           </div>
           <b>新增 ¥{{s.cost}}</b>
@@ -86,7 +98,12 @@ header small {font-size:12px;color:#b7d5c3}
 .cost button {justify-self:end;font-size:13px;color:white;min-height:24px;padding:0 5px;background:#ffffff19;border-radius:6px;gap:2px;margin-top:4px}
 .cost button:hover {background:#ffffff38}
 .cost button svg {width:14px;height:14px}
-.changes {background:#ecf7e4;color:#215644;padding:12px 20px;font-size:14px}
+.allocation {background:#eaf5e8;color:#18573f;font-size:13px;padding:9px 20px;font-weight:600}
+.allocation button {gap:5px;flex-shrink:0}
+.allocation button svg {width:16px;height:16px}
+.changes {background:#f7faf6;color:#215644;padding:9px 20px;font-size:14px}
+.changes summary {font-weight:500;color:var(--teal)}
+.changes p {font-size:13px;margin-top:4px}
 article {display:flex;align-items:flex-start;padding:17px 20px 18px;gap:16px}
 article+article {border-top:1px dashed #cddad2}
 .session {flex:1;min-width:0}
@@ -101,10 +118,14 @@ article+article {border-top:1px dashed #cddad2}
 .session .destination {white-space:normal;font-size:14px}
 .session .reschedule {color:var(--muted);min-height:26px}
 .session p {font-size:14px;margin:4px 0 9px}
-.session .drill {margin-inline:5px}
+.session .practice {color:#27483f;font-weight:500;margin:4px 0}
+.session .drill {margin-inline:5px;min-height:26px}
+.session .notice {color:#82450b}
 .fees {background:#f4f7f3;border-radius:10px;padding:9px 12px;font-size:13px;line-height:1.7}
 .fees b {color:var(--teal);flex-shrink:0}
 .fees span {font-weight:600}
+.fees .validity {font-weight:400;display:inline-block}
+.validity::before {content:' · ';white-space:pre}
 .fees svg {margin-right:6px}
 .fees small {display:block;font-size:12px}
 .alternatives p {font-size:14px;padding-top:5px}
@@ -118,8 +139,10 @@ article+article {border-top:1px dashed #cddad2}
   .session>div:first-child {margin-left:84px;margin-top:-31px;gap:3px}
   .session h3 {font-size:16px;margin:7px 0 3px}
   .session .when {font-size:12px}
-  .changes {padding:10px 14px}
+  .changes,.allocation {padding:9px 13px}
   .fees {padding:7px 9px}
+  .fees .validity {display:block}
+  .validity::before {display:none}
 }
 @media(max-width:395px){
   .when svg,.reschedule svg {display:none}

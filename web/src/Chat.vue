@@ -13,7 +13,7 @@ import Preferences from './agent/Preferences.vue'
 import Source from './agent/Source.vue'
 import Threads from './agent/History.vue'
 import {useThreads} from './agent/threads'
-import {strategies,type Citation,type Preferences as Profile} from './agent/stream'
+import {strategies,type Citation,type Reply,type Preferences as Profile} from './agent/stream'
 
 const emit=defineEmits<{visit:[id:number,when:{at?:string,until?:string}]}>()
 const {sessions,selected,active,draft,waiting,strategy,start,switchTo,remove,send,setConsent,cancel}=useThreads()
@@ -22,22 +22,30 @@ const lastTurn=ref<HTMLElement>()
 const latest=computed(()=>active.value.turns.at(-1))
 const reply=computed(()=>latest.value?.reply)
 const follow=computed(()=>{
-  const task=reply.value?.trace.task
-  const fallback=task==='plan'?['取消预算限制。','必须有停车场。','清空条件']:
-    !task||task==='joint'||task==='search'?
-      ['如果只去我现有次卡能用的馆呢？','那改到后天同一时间呢？','必须有停车场。','取消预算限制。','清空条件']:[]
+  const result=reply.value
+  if(!result)return []
+  const {task,constraints,status}=result.trace
+  const inPlan=task==='plan'
+  const venue=task==='joint'||task==='search'
   const questions=new Map<string,string>()
-  for(const text of [...fallback,...reply.value?.followUps||[]]){
+  const add=(text:string)=>{
     const intent=text.replace(/[。？！]$/,'')
     if(!['再查一次','重新核对计划','重新规划','调整条件'].includes(intent))questions.set(intent,text)
   }
+  if(venue||inPlan){
+    if(constraints?.payment&&constraints.payment!=='off')add('取消用卡条件')
+    if(status==='denied')return [...questions.values()]
+    if(result.plan?.budget!=null||constraints?.budget!=null)add('取消预算限制')
+    if(venue)add('必须有停车场')
+  }
+  for(const text of result.followUps||[])add(text)
   return [...questions.values()]
 })
 const edit=ref<Edit>()
 const proposal=ref<Partial<Profile>|null>()
-const reference=ref<{source:Citation,claim:string}>()
-function cite(source:Citation,claim:string){
-  reference.value={source,claim}
+const reference=ref<{source:Citation,claim:string,reply:Reply}>()
+function cite(reply:Reply,source:Citation,claim:string){
+  reference.value={source,claim,reply}
   show('source')
 }
 function adjust(change:Edit){
@@ -61,6 +69,11 @@ async function ask(message:string){
   await next
   jumpToTurn()
 }
+function compose(){
+  input.value?.focus({preventScroll:true})
+  input.value?.scrollIntoView({block:'center'})
+}
+watch(dialog,name=>{if(name!=='source')reference.value=undefined})
 function activate(id:string){
   switchTo(id)
   show('')
@@ -127,7 +140,8 @@ onDeactivated(()=>{if(!location.hash.startsWith('#shop/'))savedScroll=0})
         :ref="el=>{if(turn===latest)lastTurn=el as HTMLElement}">
         <div class="question">{{turn.question}}</div>
         <Answer v-if="turn.reply" :reply="turn.reply" :stages="turn.stages" :latest="turn===latest"
-          @visit="visit" @adjust="adjust" @cite="cite" @review="preferences(turn.reply.suggestedProfile)"/>
+          :prior="active.turns[i-1]?.reply" @compose="compose"
+          @visit="visit" @adjust="adjust" @cite="(c,t)=>cite(turn.reply!,c,t)" @review="preferences(turn.reply.suggestedProfile)"/>
         <div v-else-if="turn.error" class="error row spread wrapline" role="alert">
           {{turn.error}}
           <button v-if="turn.expired" class="small" @click="newThread">清空条件，开启新对话</button>
@@ -148,6 +162,7 @@ onDeactivated(()=>{if(!location.hash.startsWith('#shop/'))savedScroll=0})
         <button v-if="reply&&['search','joint','plan'].includes(reply.trace.task||'search')" class="small outline"
           @click="adjust({field:reply.trace.task==='plan'?'budget':'when'})"><SquarePen/>调整条件</button>
         <button class="small outline" v-for="q in follow" :key="q" @click="ask(q)">{{q}}</button>
+        <button v-if="reply?.conditions.length" class="small outline mobile-clear" @click="ask('清空条件')">清空条件</button>
       </div>
       <div class="prompt-area">
         <form class="editor" @submit.prevent="ask(draft)">
@@ -176,7 +191,7 @@ onDeactivated(()=>{if(!location.hash.startsWith('#shop/'))savedScroll=0})
       </div>
       <template v-if="!latest">
         <div class="caption-line row spread wrapline">
-          <small>默认离线模拟 · 只读查询，请勿输入敏感信息</small>
+          <small>默认离线规则 · 只读查询，请勿输入敏感信息</small>
           <small>{{clock.fixed?'固定':''}}北京时间 {{time(clock.now)}}</small>
         </div>
         <Ideas :consent="active.consent" @ask="ask"/>
@@ -190,7 +205,7 @@ onDeactivated(()=>{if(!location.hash.startsWith('#shop/'))savedScroll=0})
   </Modal>
   <Preferences v-if="dialog==='guide-preferences'" :proposal="proposal"/>
   <Source v-if="dialog==='source'&&reference" v-bind="reference"/>
-  <Adjust v-if="dialog==='adjust'&&edit&&reply" :edit="edit" :reply="reply" @ask="ask"/>
+  <Adjust v-if="dialog==='adjust'&&edit&&reply" :edit="edit" :reply="reply" :consent="active.consent" @ask="ask"/>
 </template>
 <style scoped>
 .copilot {display:grid;grid-template-columns:248px minmax(0,1fr);gap:32px;align-items:start}
@@ -217,7 +232,8 @@ onDeactivated(()=>{if(!location.hash.startsWith('#shop/'))savedScroll=0})
 .question {max-width:86%;width:fit-content;padding:13px 18px;background:#163c32;color:white;border-radius:17px 17px 4px 17px;margin:0 0 15px auto;line-height:1.7;white-space:pre-line}
 .live {padding:18px;color:var(--teal)}
 .quick {overflow:auto;scrollbar-width:thin;padding-block:13px 2px;gap:7px}
-.quick button {flex:none;font-weight:500;min-height:34px;border-radius:18px}
+.quick:not(.mobile-conditions) {flex-wrap:wrap}
+.quick button {max-width:100%;white-space:normal;flex:none;font-weight:500;min-height:34px;border-radius:18px}
 .quick button:hover {border-color:#acd4b4}
 .prompt-area {margin-top:17px}
 .editor {padding:15px 16px 12px 19px;border-radius:18px;border:1px solid #c9d8ce;background:white;box-shadow:0 4px 16px #1e54350a}
@@ -235,7 +251,7 @@ onDeactivated(()=>{if(!location.hash.startsWith('#shop/'))savedScroll=0})
 .caption-line {margin:10px 3px 25px}
 .caption-line small {font-size:12px}
 @media(min-width:881px){
-  .mobile-head,.mobile-conditions,.mobile-arena {display:none}
+  .mobile-head,.mobile-conditions,.mobile-clear,.mobile-arena {display:none}
 }
 @media(max-width:1100px) and (min-width:881px){
   .copilot {grid-template-columns:218px minmax(0,1fr);gap:23px}
