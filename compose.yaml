@@ -14,10 +14,12 @@ services:
     volumes:
       - reference-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD-SHELL", "mysql -u$$MYSQL_USER -p$$MYSQL_PASSWORD -D $$MYSQL_DATABASE -e 'SELECT 1'"]
-      interval: 3s
-      timeout: 5s
-      retries: 40
+      test: ["CMD-SHELL", "mysql -h127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD -D $$MYSQL_DATABASE -e 'SELECT 1'"]
+      interval: 30s
+      start_interval: 3s
+      start_period: 240s
+      timeout: 10s
+      retries: 5
   redis:
     labels: {hub.owner: "owner-placeholder"}
     image: redis:7.4-alpine
@@ -25,9 +27,11 @@ services:
     ports: ["127.0.0.1:18745:6379"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
-      interval: 3s
-      timeout: 3s
-      retries: 20
+      interval: 30s
+      start_interval: 2s
+      start_period: 30s
+      timeout: 5s
+      retries: 4
   kafka:
     labels: {hub.owner: "owner-placeholder"}
     image: apache/kafka:3.9.1
@@ -53,11 +57,12 @@ services:
     volumes:
       - reference-events:/var/lib/kafka/data
     healthcheck:
-      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --list >/dev/null"]
-      interval: 15s
-      timeout: 10s
-      retries: 12
-      start_period: 10s
+      test: ["CMD-SHELL", "KAFKA_OPTS='-XX:TieredStopAtLevel=1 -XX:ActiveProcessorCount=2' /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --list >/dev/null"]
+      interval: 60s
+      start_interval: 10s
+      timeout: 40s
+      retries: 5
+      start_period: 120s
 volumes:
   reference-events:
     labels: {hub.owner: "owner-placeholder"}

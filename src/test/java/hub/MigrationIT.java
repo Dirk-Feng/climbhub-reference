@@ -32,6 +32,14 @@ class MigrationIT {
         try (var db = DriverManager.getConnection(url, mysql.username(), mysql.password())) {
             String issued = snapshot(db);
             try (var update = db.createStatement()) {
+                update.executeUpdate("""
+                    INSERT INTO visits(card_id,shop_id,operator_id,request_id,used_at)
+                    VALUES(1,2,2,'legacy-visit','2026-06-10 10:00:00')
+                    """);
+                update.executeUpdate("""
+                    INSERT INTO reversals(visit_id,operator_id,reversed_at,reason)
+                    SELECT id,2,used_at,'旧库撤销' FROM visits WHERE request_id='legacy-visit'
+                    """);
                 assertEquals(1, update.executeUpdate("UPDATE shops SET city='杭州市' WHERE id=1"));
             }
             var upgrade = Flyway.configure().dataSource(url, mysql.username(), mysql.password()).load();
@@ -47,6 +55,15 @@ class MigrationIT {
                  var row = statement.executeQuery("SELECT city FROM shops WHERE id=1")) {
                 assertTrue(row.next());
                 assertEquals("杭州",row.getString(1));
+            }
+            try (var statement = db.createStatement();
+                 var row = statement.executeQuery("""
+                    SELECT v.member_id FROM redemption_attempts a
+                    JOIN visits v ON a.visit_id=v.id JOIN reversals r ON v.id=r.visit_id
+                    WHERE a.request_id='legacy-visit' AND a.card_id=1 AND NOT a.cancelled
+                    """)) {
+                assertTrue(row.next());
+                assertEquals(1,row.getLong(1));
             }
             System.out.println("V14 -> " + pending + ", preserved issued order and scopes");
         }

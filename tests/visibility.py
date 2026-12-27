@@ -14,7 +14,7 @@ assert api('/chat',ask)['shopId']==1 and api('/chat',private,user)['shopId']==2
 publish(1,False)
 try:
     assert api('/chat',ask)['shopId']==2
-    api('/pay',dict(productId=1,price=88,requestId=uuid4().hex),user,404)
+    api('/pay',dict(productId=1,price=88,revision=1,requestId=uuid4().hex),user,404)
 finally:
     publish(1,True)
 publish(2,False)

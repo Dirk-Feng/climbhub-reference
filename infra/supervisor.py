@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Local-only supervisor for this checkout. Requires Python 3.11+."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -149,7 +150,7 @@ def start(name):
         p=sp.Popen(cmd, cwd=WEB if name=='frontend' else ROOT, env=env, start_new_session=True,
                    stdin=sp.DEVNULL, stdout=f, stderr=sp.STDOUT)
     pidfile(name).write_text(str(p.pid))
-    for _ in range(240):
+    for _ in range(480):
         if p.poll() is not None:
             break
         if healthy(name):
@@ -176,7 +177,13 @@ def up():
         run(sys.executable,'-m','venv',str(RUN/'venv'))
     run(PYTHON,'-m','pip','install','--disable-pip-version-check','-q','-r','assistant/requirements.txt')
     run('mvn','-B','-ntp','clean','package')
-    run('npm','ci','--no-audit','--no-fund',cwd=WEB)
+    # Per-instance lockfile, platform and runtime fingerprint. Always rebuild the TypeScript bundle.
+    deps=hashlib.sha256((WEB/'package-lock.json').read_bytes()+(WEB/'package.json').read_bytes()
+                        +output('node','-p','process.version+process.arch+process.platform').encode()).hexdigest()
+    installed=RUN/'npm-installed'
+    if not VITE.exists() or not installed.exists() or installed.read_text()!=deps:
+        run('npm','ci','--no-audit','--no-fund',cwd=WEB)
+        installed.write_text(deps)
     run('npm','run','build',cwd=WEB)
     for name in SERVICES:
         start(name)
@@ -244,6 +251,7 @@ def verify():
     run(sys.executable,'tests/desk.py')
     for script in ('tests/schedule.py','tests/governance.py','tests/commerce.py'):
         run(sys.executable,script)
+    run('node','revision.e2e.mjs',cwd=WEB)
     concurrency(capture=os.getenv('CAPTURE')=='1')
     run(sys.executable,'tests/reconcile.py')
     restart_stack()
@@ -302,6 +310,8 @@ def main():
             if cmd=='soak':
                 run(PYTHON,'experiments/soak.py')
             elif cmd=='perf':
+                with (RUN/'discovery-after.json').open('w') as out:
+                    sp.run([PYTHON,'tests/discovery_capacity.py','--variant','after'],stdout=out,check=True)
                 run(PYTHON,'tests/member_capacity.py','--variant','after','--output',str(RUN/'member-after.json'))
                 run(PYTHON,'experiments/hotspot.py')
                 run(PYTHON,'experiments/database.py','--generate')
