@@ -44,7 +44,7 @@ export interface Plan {
 }
 export interface Preferences {
   enabled:boolean
-  city:string|null
+  city?:string|null
   grade:string|null
   sport:'抱石'|'难度'|null
   goal:string|null

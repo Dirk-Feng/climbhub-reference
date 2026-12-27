@@ -20,6 +20,10 @@ def new_run(root, command):
 
 def plan(command, capture):
     steps = ['prepare']
+    if command == 'recovery':
+        return steps + ['timeout','resume']
+    if command == 'linkage':
+        return steps + ['outage','resume','exercise']
     if command == 'v2-test':
         return steps + ['e2e:v2','e2e:v21','arena','before','restart','after']
     if command == 'check':

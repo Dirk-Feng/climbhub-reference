@@ -447,7 +447,7 @@ def main():
         return v2(sys.argv[1],sys.argv[2:])
     parser=argparse.ArgumentParser(description=__doc__)
     rebuild={'reset','v2-test','test','concurrency','perf','faults','eval','soak','gateway','levels','contention'}
-    parser.add_argument('command',choices=sorted(extensions|rebuild|{'check','dev','single','up','down','doctor','status','logs','live'}))
+    parser.add_argument('command',choices=sorted(extensions|rebuild|{'linkage','recovery','check','dev','single','up','down','doctor','status','logs','live'}))
     parser.add_argument('--yes',action='store_true',help='确认执行写入测试，重建类命令将清空本参考项目专用卷')
     parser.add_argument('--assistant', action='store_true',help='轻量模式额外启动离线助手')
     args=parser.parse_args()
@@ -480,6 +480,25 @@ def main():
     elif cmd=='down':
         stop()
         run(*COMPOSE,'stop')
+    elif cmd in ('linkage','recovery'):
+        if not args.yes or not __debug__ or os.getenv('PYTHONOPTIMIZE'):
+            parser.error('会临时停止助手，linkage 另写入订单和核销记录，请启用断言并加 --yes')
+        require_offline_ready()
+        if not owned('assistant') or not json.loads(get(18740,'/api/public/clock'))['fixed']:
+            sys.exit('请先启动本实例固定演示栈')
+        checks=new_checks(cmd)
+        checks.step('prepare',lambda: stop(['assistant']))
+        try:
+            if cmd=='recovery':
+                checks.check(PYTHON,'-m','tests.guide_recovery',name='timeout',needs=('prepare',))
+            else:
+                checks.check(PYTHON,'tests/linkage.py','outage',name='outage',needs=('prepare',))
+        finally:
+            if not owned('assistant'):
+                checks.step('resume',lambda: start('assistant'))
+        if cmd=='linkage':
+            checks.check(PYTHON,'tests/linkage.py','exercise',name='exercise',needs=('resume',))
+        checks.finish()
     elif cmd=='check':
         if not args.yes or not __debug__ or os.getenv('PYTHONOPTIMIZE'):
             parser.error('定点回归会写入虚构订单并核销，请启用断言并加 --yes')
