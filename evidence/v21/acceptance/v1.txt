@@ -1,0 +1,124 @@
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 infra/caddy.py
++ mvn -B -ntp clean package
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.570 s -- in hub.VenueCacheTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.748 s -- in hub.CommerceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.108 s -- in hub.ScheduleTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
++ npm ci --no-audit --no-fund
++ npm run build
+✓ 2370 modules transformed.
+✓ built in 23.83s
+backend 公开查询就绪 3.459s
+backend2 公开查询就绪 1.043s
++ mvn -B -ntp -Dtest=SecurityIT,CheckoutIT test
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 91.35 s -- in hub.SecurityIT
+shop-list bytes full=338197 compact=4112
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 83.75 s -- in hub.CheckoutIT
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
++ ./.run/venv/bin/python -m unittest discover -s assistant -v
+test_semantic_index_and_cold_rebuild_are_equivalent (rag.test_retrieval.LocalIndex.test_semantic_index_and_cold_rebuild_are_equivalent) ... skipped 'run python -m assistant.rag models after installing neural extras'
+Ran 107 tests in 19.962s
+OK (skipped=1)
++ ./.run/venv/bin/python -m assistant smoke
++ ./.run/venv/bin/python evidence/agent/regression.py
+PASS · seeded Java + MySQL / Python offline model. No remote model call.
++ ./.run/venv/bin/python evidence/agent/evaluate.py --output ./.run/original.json
++ ./.run/venv/bin/python -m evidence.agent.round3
+PASS consent
+PASS context
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/visibility.py
+PASS unpublished locations absent from public/authorized recommendations, shared catalog and new sales
++ npm run e2e
+✓ 移动端按价格找馆、位置图、墙区与月历
+✓ 新对话切换全量工具，追加停车场改选乙，再追加一公里要求时先澄清出发点，切回原对话
+✓ 真实商家页面变更换线，离线模型 + Java 查询依次返回甲、乙、甲，授权和改期后为乙，可直达详情
+✓ 岩友 02 模拟购卡、甲核销、评价治理、销售与到店、原店撤销恢复余额并失去评价资格
+✓ 乙店共用余额、丙店只读、丁店不可见
+✓ 平台开户建馆、负责人改密、员工建档、店长任命授权、店长改密、门店维护墙区、时段、票卡与平台审计
+✓ 新业务双店独立排期、店长创建跨店次卡、分配普通和活动库存，平台逐店上架并核对账号和品牌
+✓ 按新城市查找已营业门店、从详情购卡，核对订单、权益到账和异步消息已读
+✓ 新业务由第二家门店核销、评价、平台隐藏与恢复、原店撤销，验证该店零销售及评价失效
+✓ 新活动抢购成功并达到限购，已售活动锁定定价、增补库存，销售店累计两单 248 元、零核销，异步日报一致
+✓ 普通票最后一张成功后主动阻断浏览器回包，重载并查回原订单，核对售罄及三笔销售合计 397 元
+✓ 平台核对交易和双事件消费，查看统计和异常，隐藏与恢复新商品及活动，消费者刷新可见性一致，逐店下架
++ node product.e2e.mjs
+✓ explore-mobile
+✓ explore-desktop
+✓ location
+✓ detail
+✓ calendar
+✓ market
+✓ consent
+✓ recommendation
+✓ assistant
+✓ passes
+✓ merchant
+✓ platform
+✓ order-impact
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/desk.py
+PASS 服务器已提交，浏览器未收到回包 [4, 1, 1, 1]
+PASS 换会员、切店、刷新与重开只查原结果 [4, 1, 1, 1]
+PASS 合法下一次到店独立计账 [3, 2, 2, 2]
+PASS 请求未送达，无额外流水 [3, 2, 2, 2]
+PASS 原编号重试仅扣一次 [2, 3, 3, 3]
+PASS 撤销后恢复显示已撤销，不再扣减 [2, 3, 4, 4]
+PASS 两笔同编号请求均等待同一卡行锁，查询暂未可见 [2, 3, 4, 4]
+PASS 释放锁后共享一张回执与一次扣减 [1, 4, 5, 5]
+PASS 最后一次已扣完，刷新后仍能核对 [0, 5, 6, 6]
+PASS 已用完的卡片不能发起新核销 [0, 5, 6, 6]
+PASS 浏览器存储不可写，未发送核销 [0, 5, 6, 6]
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/schedule.py
+PASS shop/owner/platform/user isolation, targeted reset, [start,end), overlapping closure, restoration
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/governance.py
+PASS separate staff / appointment / grant, same shop account, revocation, forced change, historical audit name
+PASS unknown schedule, partial closure, split shift, overnight spill, special date replaces carry, announcement ignored
+PASS suspension removes visibility and logins, hierarchical recovery does not publish, secrets absent from audit
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/commerce.py
+PASS FK failure during final scope write → unchanged member/order/card/scope counts: ['0', '0', '0', '0']
+PASS concurrent payment confirmation → one order/card, second purchase → same member, different card
+PASS last credit card=9 shop1/2 HTTP=[200, 409] winner=1 visit=10 replay=true DB(remaining, effective, total)=(0, 1, 1)
+PASS original shop reverses once, original request stays reversed, other shop concurrent retry replays
+PASS frozen order/scope, shop3 read-only, shop4 isolated, reversal recomputes activation, sales Δ(167,0) net visits Δ(0,0)
+PASS time card, own visit only, sample/tag counts, hide/restore, reversal invalidates review and eligibility
+PASS activation deadline is exclusive, expired request leaves no visit
+PASS concurrent reversal restores once, review/reversal race retains no visible feedback
+PASS business hours do not gate sale or verification
+PASS same-price change of scope and uses rejects stale web checkout and update
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/market.py
+PASS ordinary stock of one, quote revision, sold-out search freshness, role and order isolation
+PASS independent campaign pool, eligibility, spoof rejection, SQL pagination, ledger & reporting
+PASS platform hides product or campaign independently, blocks new claims, preserves replay
+PASS 10:00 boundary accepts start=10:00, rejects end=10:00 or start=10:00:01
+PASS injected FK error during scope copy rolled back stock, payment and card before Outbox; other JVM retried, then replayed
+PASS limit=2 allows exactly 2 of 12 requests; MySQL refuses excess slot and retroactive limit update
+PASS different-users 2 JVMs 100 requests 1961 ms {'sold_out': 90, 'issued': 10} MySQL {'stock': 10, 'sold': 10, 'remaining': 0, 'orders': 10, 'buyers': 10, 'cards': 10, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 20, 'missingScope': 0, 'duplicateBuyers': 0}
+PASS per-user 2 JVMs 50 requests 1209 ms {'quota': 49, 'issued': 1} MySQL {'stock': 20, 'sold': 1, 'remaining': 19, 'orders': 1, 'buyers': 1, 'cards': 1, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 2, 'missingScope': 0, 'duplicateBuyers': 0}
+PASS replay 2 JVMs 50 requests 1277 ms {'replay': 49, 'issued': 1} MySQL {'stock': 20, 'sold': 1, 'remaining': 19, 'orders': 1, 'buyers': 1, 'cards': 1, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 2, 'missingScope': 0, 'duplicateBuyers': 0}
+PASS shared Redis Lua gate 299+2 → 1 issued, 1 throttled, committed replay allowed, TTL retry succeeded
+PASS cross-store last credit 18740/18744 HTTP [409, 200] winner replay on opposite JVM, original shop reversal, losing shop retries → DB (remaining,valid,total) (0, 1, 2)
+PASS last-unit 2 JVMs 2 requests 120 ms {'issued': 1, 'sold_out': 1} MySQL {'stock': 1, 'sold': 1, 'remaining': 0, 'orders': 1, 'buyers': 1, 'cards': 1, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 2, 'missingScope': 0, 'duplicateBuyers': 0}
+backend2 公开查询就绪 2.206s
+backend 公开查询就绪 1.710s
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/market.py --restart-check
+PASS durable checkpoint across both JVMs {'campaign': 14, 'order': 38} {'stock': 1, 'sold': 1, 'remaining': 0, 'orders': 1, 'buyers': 1, 'cards': 1, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 2, 'missingScope': 0, 'duplicateBuyers': 0}
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/reconcile.py
+PASS order/card/member
+PASS debit/reversal
+PASS ordinary stock
+PASS campaign stock
+PASS buyer quota
+PASS outbox/receipt
+PASS outbox clock and routing
+PASS notifications
+PASS projection
+reconciled {'orders': 36, 'cards': 36, 'visits': 22, 'reversals': 12, 'sale_events': 70, 'event_receipts': 70, 'notices': 35}
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/persistence.py before
+backend 公开查询就绪 2.771s
+backend2 公开查询就绪 2.091s
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/persistence.py after
+PASS full stop/start, ordered MySQL rows identical {'members': 16, 'orders': 36, 'cards': 36, 'card_scope': 49, 'visits': 22, 'reversals': 12, 'reviews': 3, 'campaigns': 14, 'sale_events': 70, 'event_receipts': 70, 'notices': 35, 'daily_sales': 4}
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/market.py --restart-check
+PASS durable checkpoint across both JVMs {'campaign': 14, 'order': 38} {'stock': 1, 'sold': 1, 'remaining': 0, 'orders': 1, 'buyers': 1, 'cards': 1, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 2, 'missingScope': 0, 'duplicateBuyers': 0}
+PASS · 端到端验收已完成。测试会留下业务记录，使用 ./demo reset --yes 恢复初始演示。
