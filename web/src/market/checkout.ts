@@ -17,6 +17,7 @@ type Choice = {item:PublicItem, campaign?:PublicCampaign, quick:boolean}
 const storageKey = ()=>'ch-reference-open-payment-'+actor.value?.id
 const selection=ref<Choice|null>(null)
 const pending=ref<Quote|null>(null)
+let storageBlocked=false
 export const pendingOrder=computed(()=>pending.value!==null)
 export const choice=computed(()=>selection.value)
 export const checking=ref(false)
@@ -27,13 +28,15 @@ watch(actor,()=>{
   selection.value=null
   received.value=null
   pending.value=null
+  storageBlocked=false
   ready.value=false
   if(!actor.value)return
   try {
     const q=JSON.parse(sessionStorage.getItem(storageKey())||'null')
     if(q&&/^[a-f0-9-]{36}$/.test(q.requestId)&&Number.isSafeInteger(q.productId)
       &&(!q.campaignId||Number.isSafeInteger(q.campaignId)))pending.value=q
-  }catch { sessionStorage.removeItem(storageKey()) }
+    else if(q!==null)storageBlocked=true
+  }catch { storageBlocked=true }
 },{immediate:true})
 
 export function checkout(item:PublicItem,campaign?:PublicCampaign,quick=false) {
@@ -61,7 +64,8 @@ function quote({item,campaign}:Choice):Quote {
 }
 function forget() {
   pending.value=null
-  sessionStorage.removeItem(storageKey())
+  try{sessionStorage.removeItem(storageKey())}
+  catch{storageBlocked=true}
 }
 function done(result:Result) {
   forget()
@@ -78,8 +82,19 @@ export async function pay() {
   const q=pending.value|| (selection.value&&quote(selection.value))
   if(!q)return
   const buyer=actor.value
-  pending.value=q
-  sessionStorage.setItem(storageKey(),JSON.stringify(q))
+  if(storageBlocked){
+    issue.value='无法核对本地支付记录，请检查浏览器存储，刷新并查看订单后再购买。'
+    return
+  }
+  // Persist before the first POST. A failed write must not invent an in-flight payment.
+  if(!pending.value){
+    try{sessionStorage.setItem(storageKey(),JSON.stringify(q))}
+    catch{
+      issue.value='无法保存支付编号，本次未提交。请检查浏览器存储后重试。'
+      return
+    }
+    pending.value=q
+  }
   busy.value=true
   issue.value=''
   ready.value=false

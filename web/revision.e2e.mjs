@@ -79,6 +79,27 @@ try{
   await visible(shopper,'共 5 次')
   await visible(shopper,'江湾馆')
 
+  let payments=0
+  shopper.on('request',r=>{
+    if(r.method()==='POST'&&new URL(r.url()).pathname==='/api/pay')payments++
+  })
+  await shopper.evaluate(()=>{
+    const original=Storage.prototype.setItem
+    Storage.prototype.setItem=function(k,v){
+      if(k.startsWith('ch-reference-open-payment-')){
+        Storage.prototype.setItem=original
+        throw new DOMException('storage full','QuotaExceededError')
+      }
+      return original.call(this,k,v)
+    }
+  })
+  await button(shopper,'确认模拟支付 ¥179')
+  await shopper.getByText(/无法保存支付编号，本次未提交/).first().waitFor()
+  assert.equal(payments,0)
+  assert.equal(await shopper.getByRole('button',{name:'确认模拟支付 ¥179'}).isEnabled(),true)
+  steps.push({storage:'QuotaExceededError',payments})
+  console.log('PASS unavailable payment storage sends no POST and leaves the original quote visible')
+
   await button(row(owner),'编辑')
   await field(owner,'可用次数').fill('3')
   await field(owner,'激活后有效天数').fill('20')
@@ -98,6 +119,7 @@ try{
   assert.equal(await field(manager,'可用次数').inputValue(),'3')
 
   await post(shopper,'/api/pay','确认模拟支付 ¥179',409)
+  assert.equal(payments,1)
   await visible(shopper,'权益已变化')
   await screenshot(shopper,'shopper')
   await button(shopper,'重新查看最新权益')
