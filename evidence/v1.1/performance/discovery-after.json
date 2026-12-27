@@ -1,0 +1,29 @@
+{
+  "variant": "after",
+  "instance": "19740",
+  "trace": "3fe16236-2d21-4b7c-930e-fe639756debd",
+  "shops": 25,
+  "products": 275,
+  "scopes": 6875,
+  "listBytes": 6612,
+  "guideLimitBytes": 262144,
+  "exceedsLimit": false,
+  "droppedFields": [
+    "intro",
+    "notice",
+    "products"
+  ],
+  "hasMoreHeader": "false",
+  "minPrice": 51,
+  "detailProducts": 11,
+  "scopePerProduct": 25,
+  "schedule": {
+    "readVersion": 1,
+    "ownerStatus": 200,
+    "managerStatus": 409,
+    "storedHours": "09:00-12:00,13:00-22:00",
+    "finalVersion": 2,
+    "audits": 1
+  },
+  "fixtureActive": false
+}

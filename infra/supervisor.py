@@ -316,6 +316,7 @@ def main():
                 run(PYTHON,'tests/member_capacity.py','--variant','after','--output',str(RUN/'member-after.json'))
                 run(PYTHON,'experiments/hotspot.py')
                 run(PYTHON,'experiments/database.py','--generate')
+                run(PYTHON,'experiments/database.py','--events-only')
                 run(PYTHON,'tests/flash_benchmark.py','--extended')
                 run(PYTHON,'experiments/delivery.py')
                 run(PYTHON,'experiments/reads.py')

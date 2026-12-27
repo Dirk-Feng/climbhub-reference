@@ -58,6 +58,20 @@ def cases(cur):
         ['SELECT id,price FROM orders IGNORE INDEX(consumer_history) WHERE consumer_id=77 ORDER BY id DESC'],lambda rows:rows[:5]),(
         ['SELECT id,price FROM orders WHERE consumer_id=77 ORDER BY id DESC LIMIT 5'],lambda rows:rows)
 
+def event_filters(cur):
+    # Keep V1 dispatch and priority indexes available. Change only V14.3's search keys.
+    page = """SELECT e.id,e.order_id,e.trace_id,e.kind,e.status,e.attempts,e.failure AS error,
+                  e.created_at,r.instance AS receiver,
+                  TIMESTAMPDIFF(MICROSECOND,e.enqueued_at,r.received_at) DIV 1000 AS lag_ms
+              FROM sale_events e {} LEFT JOIN event_receipts r ON r.event_id=e.id
+              WHERE {} ORDER BY {} LIMIT 21"""
+    for name,predicate,sort in (
+            ('dead-page',"e.status='DEAD'","e.id DESC"),
+            ('notice-page',"e.kind='NOTICE'","e.needs_replay DESC,e.id DESC")):
+        old = page.format('IGNORE INDEX(ix_event_state,ix_event_kind,ix_event_created)',predicate,sort)
+        yield name, ([old],list), ([page.format('',predicate,sort)],list)
+
+
 def measure(cur,queries,finish):
     def select(sql):
         cur.execute(sql)
@@ -82,8 +96,18 @@ def measure(cur,queries,finish):
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--generate',action='store_true',help='recreate isolated perf schema')
-    if p.parse_args().generate:
+    p.add_argument('--events-only',action='store_true',help='compare V14.3 event filters on existing fixture')
+    args=p.parse_args()
+    if args.generate:
         db((ROOT/'experiments/scale.sql').read_text())
+    if args.events_only:
+        assert db('SELECT DATABASE()')=='climbhub_reference'
+        db(f'''USE {schema};
+            CREATE TABLE IF NOT EXISTS event_receipts LIKE climbhub_reference.event_receipts;
+            INSERT INTO event_receipts(event_id,instance,received_at)
+            SELECT e.id,'fixture',e.created_at+INTERVAL 1 SECOND FROM sale_events e
+            LEFT JOIN event_receipts r ON r.event_id=e.id WHERE e.status='DONE' AND r.event_id IS NULL;
+            ANALYZE TABLE event_receipts;''')
     data=dict(meta=metadata(),warmup='EXPLAIN ANALYZE first statement + 1 full call',comparisons={})
     with connect(schema) as conn, conn.cursor() as cur:
         data['scale']={}
@@ -91,13 +115,17 @@ def main():
             cur.execute('SELECT COUNT(*) FROM '+table)
             data['scale'][table]=cur.fetchone()[0]
         assert data['scale']['orders']==100000
-        for title,old,new in cases(cur):
+        if args.events_only:
+            cur.execute('SELECT COUNT(*) FROM event_receipts')
+            data['scale']['event_receipts']=cur.fetchone()[0]
+            assert data['scale']['event_receipts']>0
+        for title,old,new in (event_filters(cur) if args.events_only else cases(cur)):
             before=measure(cur,*old)
             after=measure(cur,*new)
             assert before['fingerprint']==after['fingerprint'],title
             data['comparisons'][title]=dict(before=before,after=after,equal=True)
             print(title,[t['p50'] for group in (before,after) for t in group['trials']],flush=True)
-    save('a.json',data)
+    save('event-search.json' if args.events_only else 'a.json',data)
 
 if __name__=='__main__':
     main()

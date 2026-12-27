@@ -36,7 +36,7 @@ CAPTURE=1 ./demo test --yes
 [13 个检查点](evidence/v1.1/browser/desk.json) 每行是在 Playwright 继续前由独立 MySQL 连接核对的 **剩余、有效到店、历史到店、去重请求**。主卡和另一张重号卡分开检查。登录使用本地演示身份，登录口令和令牌没有归档。
 
 - [重号确认](evidence/v1.1/screens/collision.png) 与 [回包丢失](evidence/v1.1/screens/recovery.png)。同号两次都等卡锁，GET 暂时为 404，释放后余额从 2 到 1，历史流水从 4 到 5。
-- [明确拒绝](evidence/v1.1/screens/rejected.png) 后可原号合法重试，也可[主动取消](evidence/v1.1/screens/cancelled.png)。另一店撤销并恢复余额后原取消号仍不可扣，重复取消不产生第二条取消审计。
+- [明确拒绝](evidence/v1.1/screens/rejected.png) 后可原号合法重试，也可[主动取消](evidence/v1.1/screens/cancelled.png)。另一店撤销并恢复余额后原取消号仍不可扣，重复取消不产生第二条取消审计。最后两步的 balance 仍记录主卡 #6。拒绝丢包发生在另购卡 #8，tests/desk.py 另查该卡从 [0,1,1,1] 到 [1,0,1,1] 并断言激活时间清空。
 - tests/desk.py 另开两组独立请求，持有 InnoDB 行锁并查 data_locks，分别排队核销和取消。取消先得到 CANCELLED，最终 [5,0,0,0]。核销先得到 SUCCEEDED，取消返回原流水，另行撤销后 [5,0,1,1]。同号不同参数、错店、错人和重复撤销分别拒绝。
 
 ## 测试调整与未掩盖的失败

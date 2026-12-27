@@ -28,6 +28,8 @@ def fingerprint():
     paths = [*sorted(ROOT.glob('src/main/java/**/*.java')), *sorted(ROOT.glob('src/main/resources/**/*')),
              ROOT / 'pom.xml', ROOT / 'tests/market_lab.py', Path(__file__).resolve()]
     version = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+    # The runtime under .run is ignored by Git. Check tracked paths from the source checkout.
+    checkout = Path(subprocess.check_output(['git','rev-parse','--show-toplevel'],cwd=ROOT,text=True).strip())
     digest = hashlib.sha256()
     for path in paths:
         if path.is_file():
@@ -35,7 +37,7 @@ def fingerprint():
             digest.update(path.read_bytes())
     return {'checkout': version, 'sourcesSha256': digest.hexdigest(),
             'gitTrackedSourcesDirty': bool(subprocess.call(['git', 'diff', '--quiet', 'HEAD', '--',
-                                        'src/main', 'pom.xml', 'tests/market_lab.py', 'tests/flash_benchmark.py'], cwd=ROOT))}
+                                        'src/main', 'pom.xml', 'tests/market_lab.py', 'tests/flash_benchmark.py'], cwd=checkout))}
 
 
 def machine():
