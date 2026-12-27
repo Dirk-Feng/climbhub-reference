@@ -9,6 +9,7 @@ from typing import Literal
 from urllib.parse import urlparse
 
 import httpx
+from pydantic import Field
 
 from assistant.runtime.io import receive, size
 from assistant.runtime.policy import Limits, Live, redact
@@ -130,13 +131,18 @@ def definitions(names, catalog):
     return items
 
 
+class ReadSlot(Slot):
+    # Strict structured output providers require all object fields.
+    minutes: int = Field(ge=1, le=1440)
+
+
 class Reading(Strict):
     task: Literal["knowledge", "search", "joint", "plan"]
     city: City | None
     sport: Sport | None
     facilities: list[Facility]
     interests: list[Interest]
-    windows: list[Slot]
+    windows: list[ReadSlot]
 
     def augment(self, turn, plan, slots):
         if not plan.city and self.city and self.city in turn.message:

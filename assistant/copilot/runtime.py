@@ -113,7 +113,7 @@ class Copilot:
     async def prepare(self):
         t = self.turn
         text = t.message
-        if RESET.search(text):
+        if RESET.search(text) or re.search("换个问题|换个话题|另一个问题", text):
             t.memory = Summary(revoked=t.memory.revoked, opted_in=t.memory.opted_in)
             self.plan = t.memory.plan
             t.history = []
@@ -175,7 +175,10 @@ class Copilot:
                 m.topics = (substantive or topics)[:8]
         if self.task == "knowledge":
             m.task = self.task
-            if grade := GRADE.search(text):
+            if (grade := GRADE.search(text)) and (
+                re.search("我|稳定|目前|现在", text)
+                or not re.search("换算|对应|相当|区别|比较|级别|难度表", text)
+            ):
                 m.plan.grade = grade[0].upper()
         else:
             self.plan, slots = bind(t, self.task, self.now)

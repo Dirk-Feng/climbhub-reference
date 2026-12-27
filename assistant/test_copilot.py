@@ -168,6 +168,14 @@ class CopilotTest(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(opposite["memory"].get("plan", {}).get("avoid_overhang"))
         self.assertEqual(opposite["memory"]["wall_type"], "大仰角")
 
+    async def test_teaching_topic_reset(self):
+        r = await self.ask("5.10 与 V3 怎么换算？")
+        self.assertNotIn("grade", r["memory"].get("plan", {}))
+        r = await self.ask("我目前稳定爬 V3，侧身送髋怎么练？", r)
+        self.assertEqual(r["memory"]["plan"]["grade"], "V3")
+        r = await self.ask("换个问题，镁粉该如何使用？", r)
+        self.assertEqual(r["memory"]["topics"], ["镁粉"])
+
     async def test_no_authority_from_summary(self):
         old = await self.ask(QUESTION, grant=GRANT)
         revoked = await self.ask("不要再查询我的次卡", old, grant=GRANT)
