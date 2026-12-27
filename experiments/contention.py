@@ -167,7 +167,11 @@ def trial(cur, lab, item):
     case, n, mode = item['case'], item['flashWorkers'], item['mode']
     same = case in ('one-buyer', 'same-key')
     stock = n if case == 'available' else min(10, n // 5)
-    if case == 'warmup':
+    if same:
+        # After the first commit, both the stock and the per-user quota are exhausted.
+        # A matching key must still replay. Another key must still identify the quota.
+        stock = 1
+    elif case == 'warmup':
         stock = min(10, n // 2)
     campaigns = [lab.campaign(stock) for _ in range(2 if case == 'parallel' else 1)]
     item['campaignIds'] = [c['id'] for c in campaigns]
@@ -231,6 +235,13 @@ def trial(cur, lab, item):
             and p['receipts'] == 2*p['orders'] and p['amount'] == p['dayAmount']):
         failures.append('projection')
     if case == 'mixed':
+        cur.execute('''SELECT p.stock,p.sold,(SELECT COUNT(*) FROM orders o
+            WHERE o.product_id=p.id AND o.campaign_id IS NULL)
+            FROM products p WHERE p.id=%s''', (lab.product['id'],))
+        limit, sold, regular = cur.fetchone()
+        item['ordinary'] = dict(limit=limit, sold=sold, orders=regular)
+        if limit is not None or sold != regular:
+            failures.append('ordinary inventory')
         expected = Counter({('pay', 'issued'): 2, ('list', 'ok'): 2, ('verify', 'ok'): 2})
         if Counter((r['kind'], r['result']) for r in rows if r['kind'] != 'flash') != expected:
             failures.append('ordinary responses')
