@@ -15,6 +15,11 @@
       "name": "local",
       "width": 1440,
       "height": 1000
+    },
+    {
+      "name": "local-retest",
+      "width": 1440,
+      "height": 1000
     }
   ],
   "checks": [
@@ -38,8 +43,38 @@
       "mode": "offline"
     },
     {
+      "path": "arena/regression",
+      "rows": 24,
+      "mode": "offline"
+    },
+    {
       "path": "arena/local",
       "rows": 3,
+      "mode": "local"
+    },
+    {
+      "path": "checks/local-retest",
+      "rows": 3,
+      "mode": "local"
+    },
+    {
+      "path": "checks/local-k01",
+      "rows": 1,
+      "mode": "local"
+    },
+    {
+      "path": "checks/local-range",
+      "rows": 1,
+      "mode": "local"
+    },
+    {
+      "path": "checks/local-all-tools",
+      "rows": 1,
+      "mode": "local"
+    },
+    {
+      "path": "checks/local-j-pass",
+      "rows": 1,
       "mode": "local"
     }
   ]

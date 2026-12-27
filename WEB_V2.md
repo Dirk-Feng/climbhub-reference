@@ -49,7 +49,7 @@ npm run dev -- --host 127.0.0.1
 
 [检索结果](evidence/v2/web/retrieval.png) · [工具发现](evidence/v2/web/arena.png) · [本地模型降级提示](evidence/v2/web/local.png)
 
-[看板验收](evidence/v2/web/dashboard.json) 逐组核对了 24 行检索汇总和 51 行 Agent 汇总的首要指标，并检查手机宽度和模型降级提示。行数表示不同实验配置，不能相加当作试题数。本地模型试跑的三个配置都发生了降级，没有足够的全程模型样本判断模型表现。
+[看板验收](evidence/v2/web/dashboard.json) 逐组核对了 24 行检索汇总和 82 行 Agent 汇总的首要指标，并检查手机宽度和模型降级提示。行数表示不同实验配置，不能相加当作试题数。与本地模型相关的十行记录包括首测三种策略（都发生降级）、[同题复测三种策略](evidence/v2/web/local-retest.png)（均未降级）及另外四题（两次降级）。样本过少，不能由此推断模型泛化表现。
 
 ## 真实浏览器复测
 
