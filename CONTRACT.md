@@ -9,9 +9,35 @@
 - /public/shops/{id}?at=...&until=...&lat=...&lng=... → Shop
 - Shop = {id, name, brand, city, address, lat, lng, facilities:string[], intro, notice, distanceKm:number, status:"OPEN"|"CLOSED"|"UNKNOWN", reason, hours:string[], minPrice:number|null, products:Product[], walls:Wall[]}，hours 当天有效模板时段 ["09:00–22:00"]，minPrice 单次票最低价。Wall={id,name,sport:"抱石"|"难度",style:string,status:"OPEN"|"CLOSED"|"UNKNOWN"|"RESET",reason,lastReset:"2026-06-08T18:00:00"|null}。lastReset 仅计至当前时刻已结束。甲乙各有一面抱石墙，甲刚换，乙较早，均计划开放。甲 id=1 抱石墙 id=1，乙 id=2 抱石墙 id=3，丙丁 id 3,4。甲乙丁品牌「山序」，丙「野径」。甲名 山序 · 云栖馆，乙 山序 · 江湾馆，丙 野径 · 北岸馆，丁 山序 · 远峰馆。
 - /public/shops/{id}/calendar?month=2026-06 → [{date:"2026-06-01",hours:string[],status:"OPEN"|"CLOSED"|"UNKNOWN",special:boolean,events:Event[]}]，Event={id,wallId:number|null,start,end,reason}，null 代表全馆闭馆。
-- POST `/chat` 请求包含 message（最多 500 字）、conversationId（新建时省略）、consent、renewConsent（用户明确重新同意时传 true）和 strategy（dynamic 或 full）。首次兼容之前的 history。返回 answer、shopId、conversationId、mode、trace 与 access（allowed、revoked）。同一对话中，清空条件不会解除撤权。传入登录头须为消费者，读取本人次数卡需逐轮授权。
+- V1 的 POST `/chat` 请求包含 message（最多 500 字）、conversationId（新建时省略）、consent、renewConsent（用户明确重新同意时传 true）和 strategy（dynamic 或 full）。首次兼容之前的 history。返回 answer、shopId、conversationId、mode、trace 与 access（allowed、revoked）。同一对话中，清空条件不会解除撤权。传入登录头须为消费者，读取本人次数卡需逐轮授权。
 - POST `/chat/stream` 同样入参，按行返回 NDJSON，按 type 处理进度、result（最终 data）或 error。响应发出后出错仍可能是 HTTP 200，须检查终结帧。POST `/chat/forget` 传 conversationId 清空。并发同一线程后完成的旧轮返回 409。
 - Java → Python 内部请求只带问题、受限摘要、策略、可选临时读授权等。Python 用临时 Bearer 访问 `/guide/cards?at=...`，返回本人有效次数卡的 shopIds、remaining、expiresAt。拒绝身份替换、额外参数和常规登录 token。详见 [Agent](AGENT_DESIGN.md)。
+
+## Copilot V2
+
+下面的例子以启动后的初始演示库为准。`/chat` 和 `/chat/stream` 需要 JSON 数值 `version: 2`。V1 请求继续省略版本。版本不同或切换登录会话时必须另开对话，不能沿用旧的 conversationId。支持 `dynamic`、`full` 和 `discover`，策略不会增加个人数据权限。无令牌也能使用公开场地与技术咨询。
+
+```bash
+curl -sS -N http://127.0.0.1:18749/api/chat/stream \
+  -H 'Content-Type: application/json' \
+  --data '{"version":2,"strategy":"discover","message":"杭州，周三、周五晚上安排两次脚法训练，总预算176元。"}'
+```
+
+| 对象 | 字段及限制 |
+|---|---|
+| `data` | 保留旧答复字段。`conditions` 为展示条件，`followUps` 为追问，`citations` 为本轮取回的教材，`suggestedProfile` 为待确认草稿。候选和计划可能为空，请检查 `trace.status`。 |
+| `data.plan` | `budget` 为空表示没设总上限，`total` 为预计新增费用，`sessions` 按训练日排序，`changes` 解释变化，`alternatives` 需重新查询。 |
+| `sessions[]` | 包含 date、start、end、shopId、shop、wallId、wall、price、cost、payment、remaining、expiresAt、topic、exercise 和 citationId。price 为当时可见的单次起价，cost 为计划中本次新增费用。余次与有效期是模拟使用后的估计。 |
+| `citations[]` | 可按 id 对应课程。doc_id、title、section、text、topic、source、version 说明出处。method、score、ranks 属于该次检索，来自不同查询的分值不能直接比较。 |
+| `trace` | task、strategy、mode、modelName、model、skills、constraints、required、calls、evidence、excluded 等。`fallback` 说明接管原因，只有实际模型报告了用量才有 usage。 |
+
+**长期偏好**由用户登录态调用 `GET /guide/preferences`、`PUT /guide/preferences` 和 `DELETE /guide/preferences`。写入为完整替换，暂停请保留其他字段并将 enabled 设为 false。删除返回默认空配置。账号由 Java 会话确定，商家和平台不能代写。草稿只用于表单预填。
+
+```json
+{"enabled":true,"grade":"V3","sport":"抱石","goal":"脚法","wall":null,"avoidOverhang":true,"availability":"周末下午","parking":true,"budget":100}
+```
+
+**内部能力**由 Java 把受限摘要、可用偏好及临时 grant 送到 Python `/v2/chat/stream`。权益查询 `GET /guide/benefits?at=2026-06-12T19:00` 只能使用当轮 V2 grant，不接受普通登录令牌。Java 端独立校验关联用户会话、角色、时效及版本。返回的局部标识只供同轮账本关联，不能作为卡号或跨轮凭据。没有 MCP 权益接口。详细行为见[执行与证据](AGENT_V2_ARCHITECTURE.md)。
 
 ## 会话与治理
 
