@@ -6,6 +6,7 @@ import java.io.*;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 import java.util.concurrent.*;
@@ -20,7 +21,7 @@ class GuideBridgeTest {
     private final GuideAccess access=mock(GuideAccess.class);
     private final SimpleMeterRegistry meters=new SimpleMeterRegistry();
     private final JsonMapper json=JsonMapper.builder().build();
-    private final GuideBridge bridge=new GuideBridge(access,json,meters,"test");
+    private final GuideBridge bridge=new GuideBridge(access,json,meters,new Timebox("2026-06-10T10:00"),"test");
     private final GuideBridge.Question q=new GuideBridge.Question("找馆",List.of(),false,false,null,null);
 
     @AfterEach void closeClient() {
@@ -73,6 +74,8 @@ class GuideBridgeTest {
         when(access.begin(null,null,false,false)).thenReturn(turn);
         when(access.revokedAfterFailure(turn)).thenReturn(true);
         var budget=new AtomicLong();
+        var deadline=new AtomicLong();
+        var businessNow=new AtomicReference<String>();
         var bodies=new LinkedBlockingQueue<String>();
         String terminal="""
             {"type":"result","data":{"trace":{"status":"timeout"},"answer":"查询超时","access":{"allowed":true}},"memory":{}}
@@ -89,6 +92,8 @@ class GuideBridgeTest {
                 exchange.getRequestBody().readAllBytes();
                 var header=exchange.getRequestHeaders().getFirst("X-Guide-Budget-Ms");
                 budget.set(header==null ? -1 : Long.parseLong(header));
+                deadline.set(Long.parseLong(exchange.getRequestHeaders().getFirst("X-Guide-Deadline-Ms")));
+                businessNow.set(exchange.getRequestHeaders().getFirst("X-Guide-Now"));
                 exchange.sendResponseHeaders(200,0);
                 exchange.getResponseBody().write(bodies.remove().getBytes(StandardCharsets.UTF_8));
             }
@@ -97,8 +102,13 @@ class GuideBridgeTest {
         try {
             ReflectionTestUtils.setField(bridge,"guidePort",server.getAddress().getPort());
             ReflectionTestUtils.setField(bridge,"timeoutMs",9000);
+            long before=System.currentTimeMillis();
             var degraded=bridge.chat(q,null);
             assertTrue(budget.get()>0 && budget.get()<=8750);
+            assertEquals("2026-06-10T10:00",businessNow.get());
+            assertTrue(deadline.get()-budget.get()>=before);
+            assertTrue(deadline.get()-budget.get()<=System.currentTimeMillis());
+            assertEquals(1,meters.get("climb.guide.outcome").tag("result","timeout").counter().count());
             assertFalse(degraded.path("access").path("allowed").asBoolean(true));
             assertTrue(degraded.path("access").path("revoked").asBoolean(false));
             assertEquals("timeout",degraded.path("trace").path("status").asString());
@@ -117,6 +127,8 @@ class GuideBridgeTest {
             assertEquals("ok",bridge.chat(q,null).path("trace").path("status").asString());
             verify(access).complete(eq(turn),any());
             verify(access,times(4)).release(turn);
+            assertEquals(1,meters.get("climb.guide.outcome").tag("result","ok").counter().count());
+            assertEquals(2,meters.get("climb.guide.outcome").tag("result","unavailable").counter().count());
             assertEquals(4,meters.get("climb.guide.phase").tag("step","body").timer().count());
         } finally {
             server.stop(0);

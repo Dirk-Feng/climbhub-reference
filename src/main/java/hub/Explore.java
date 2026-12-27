@@ -1,6 +1,7 @@
 package hub;
 
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
+import jakarta.servlet.http.HttpServletRequest;
 import java.time.*;
 import java.util.*;
 import org.springframework.http.ResponseEntity;
@@ -29,8 +30,10 @@ class Explore {
     }
 
     @GetMapping
-    ResponseEntity<List<Summary>> list(@ModelAttribute Filter filters) {
-        Page page=discovery.search(filters);
+    ResponseEntity<List<Summary>> list(@ModelAttribute Filter filters,HttpServletRequest request) {
+        var deadline=GuideReadDeadline.from(request);
+        deadline.check();
+        Page page=discovery.search(filters,deadline);
         return ResponseEntity.ok().header("X-Has-More",Boolean.toString(page.hasMore())).body(page.items());
     }
     @GetMapping("/{id}")
@@ -38,8 +41,10 @@ class Explore {
         return discovery.detail(id,visit);
     }
     @GetMapping(value="/{id}",params="summary=true")
-    Summary confirm(@PathVariable long id,@ModelAttribute Visit visit) {
-        return discovery.confirm(id,visit);
+    Summary confirm(@PathVariable long id,@ModelAttribute Visit visit,HttpServletRequest request) {
+        var deadline=GuideReadDeadline.from(request);
+        deadline.check();
+        return discovery.confirm(id,visit,deadline);
     }
     @GetMapping("/{id}/calendar")
     List<Day> month(@PathVariable long id,@RequestParam String month) {
@@ -60,25 +65,25 @@ class Discovery {
     }
 
     private record Match(Venues.Place place,Summary summary) {}
-    Page search(Filter f) {
+    Page search(Filter f,GuideReadDeadline deadline) {
         int size=f.size()==null?50:f.size();
         check(size>0 && size<=100,"每页 1–100 条");
-        var matches=find(null,f,size,false);
+        var matches=find(null,f,size,false,deadline);
         return new Page(matches.stream().limit(size).map(Match::summary).toList(),matches.size()>size);
     }
-    Summary confirm(long id,Visit visit) {
-        return match(id,visit,false).summary();
+    Summary confirm(long id,Visit visit,GuideReadDeadline deadline) {
+        return match(id,visit,false,deadline).summary();
     }
     Shop detail(long id,Visit visit) {
-        var match=match(id,visit,true);
+        var match=match(id,visit,true,GuideReadDeadline.NONE);
         var products=commerce.productsBatch(List.of(id)).getOrDefault(id,List.of());
         return new Shop(match.summary(),match.place().intro(),match.place().notice(),products);
     }
-    private Match match(long id,Visit visit,boolean detail) {
-        return find(id,visit.filter(),1,detail).stream().findFirst().orElseThrow(()->new Fault(404,"未找到公开岩馆"));
+    private Match match(long id,Visit visit,boolean detail,GuideReadDeadline deadline) {
+        return find(id,visit.filter(),1,detail,deadline).stream().findFirst().orElseThrow(()->new Fault(404,"未找到公开岩馆"));
     }
 
-    private List<Match> find(Long id,Filter f,int size,boolean detail) {
+    private List<Match> find(Long id,Filter f,int size,boolean detail,GuideReadDeadline deadline) {
         var now=clock.now();
         var at=f.at()==null?now:f.at();
         var end=f.until()==null?at.plusNanos(1):f.until();
@@ -100,10 +105,14 @@ class Discovery {
         int batch=temporal?100:target;
         List<Match> out=new ArrayList<>();
         while (out.size()<target) {
+            // 等待数据库连接或上一批查询期间可能已超时。避免继续取下一批、读缓存和计算排班。
+            deadline.check();
             var rows=venues.places(id,city,lat,lng,tags,f.maxPrice(),f.km(),batch,offset,detail);
+            deadline.check();
             if(rows.isEmpty()) break;
             var inputs=cache.read(rows);
             for(var p:rows) {
+                deadline.check();
                 var snapshot=inputs.get(p.id());
                 var schedule=snapshot.plan();
                 var plan=schedule.plan(at,end);
@@ -120,6 +129,7 @@ class Discovery {
             if(rows.size()<batch) break;
             offset+=batch;
         }
+        deadline.check();
         return out;
     }
     List<Day> month(long id,LocalDate start) {

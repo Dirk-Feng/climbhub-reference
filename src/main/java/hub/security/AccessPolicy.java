@@ -21,6 +21,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.servlet.HandlerMapping;
 
 @Configuration
 class AccessPolicy {
@@ -139,15 +140,21 @@ class AccessPolicy {
                 }
                 // Keep an independent request id, accepting only a bounded correlation hint for read-only calls.
                 String parent = req.getHeader("X-Request-Id");
+                Object pattern=req.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE);
+                String route=pattern==null ? "denied" : pattern.toString();
+                double elapsed=(System.nanoTime()-start)/1e6;
                 if (!write && parent!=null && parent.matches("[a-fA-F0-9-]{36}")) {
+                    // 子请求未读到首部时无法知道服务端 traceId。仅用受限的关联号匹配这一次读取。
+                    String readId=req.getHeader("X-Guide-Read-Id");
                     LOG.atInfo().addKeyValue("parentTrace",parent).addKeyValue("instance",instance)
+                        .addKeyValue("readId",readId!=null && readId.matches("[a-f0-9]{32}") ? readId : "")
+                        .addKeyValue("route",route).addKeyValue("ms",elapsed)
                         .addKeyValue("status",status).log("linked-read");
                 }
                 if (write || status>=400) {
-                    Object route=req.getAttribute("org.springframework.web.servlet.HandlerMapping.bestMatchingPattern");
                     LOG.atInfo().addKeyValue("instance",instance).addKeyValue("status",res.getStatus())
-                       .addKeyValue("route",route==null?"denied":route.toString())
-                       .addKeyValue("ms",(System.nanoTime()-start)/1e6).log("http");
+                       .addKeyValue("route",route)
+                       .addKeyValue("ms",elapsed).log("http");
                 }
             }
         }

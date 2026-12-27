@@ -82,6 +82,33 @@ class SecurityIT {
         mvc.perform(get("/api/public/shops").param("size","101")).andExpect(status().isBadRequest());
     }
 
+    @Test void guideSummaryMatchesCandidateAndAnExpiredReadCannotBecomeARecommendation() throws Exception {
+        String path="/api/public/shops";
+        String start="2026-06-11T15:00", end="2026-06-11T16:00";
+        var list=mvc.perform(get(path).param("city","杭州").param("size","1")
+                .param("at",start).param("until",end))
+            .andExpect(status().isOk()).andExpect(header().string("X-Has-More","true"))
+            .andExpect(jsonPath("$[0].walls").isArray()).andExpect(jsonPath("$[0].products").doesNotExist())
+            .andReturn().getResponse();
+        var mapper=tools.jackson.databind.json.JsonMapper.builder().build();
+        var candidate=mapper.readTree(list.getContentAsByteArray()).get(0);
+        String detail=path+"/"+candidate.get("id").asLong();
+        var summary=mvc.perform(get(detail).param("summary","true").param("at",start).param("until",end))
+            .andExpect(status().isOk()).andReturn().getResponse();
+        assertEquals(candidate,mapper.readTree(summary.getContentAsByteArray()));
+        mvc.perform(get(detail)).andExpect(status().isOk()).andExpect(jsonPath("$.products").isArray());
+        for (var route:java.util.List.of(path,detail)) {
+            var request=get(route).header("X-Guide-Read-Until-Ms","1700000000000")
+                .header("X-Request-Id",java.util.UUID.randomUUID().toString())
+                .header("X-Guide-Read-Id","0123456789abcdef0123456789abcdef");
+            if (route.equals(detail)) request.param("summary","true");
+            mvc.perform(request).andExpect(status().isRequestTimeout()).andExpect(jsonPath("$.traceId").isString());
+        }
+        // 当前尚未提供 V2 扩展票夹入口。伪造子读头不能扩大授权。
+        mvc.perform(get("/api/guide/benefits").header("X-Guide-Read-Id","0123456789abcdef0123456789abcdef"))
+            .andExpect(status().isUnauthorized());
+    }
+
     @Test void guideCapabilityIsReadOnlyAndShortLived() throws Exception {
         String login=Auth.secret(32), thread=Auth.secret(32), grant=Auth.secret(32);
         String owner=Auth.digest(login), key=Auth.digest(thread), capability=Auth.digest(grant);

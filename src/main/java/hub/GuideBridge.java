@@ -30,6 +30,7 @@ class GuideBridge {
     @Value("${climb.guide.timeout-ms:30000}") private int timeoutMs;
     private final JsonMapper json;
     private final GuideAccess access;
+    private final Timebox clock;
     private final MeterRegistry meters;
     private final String instance;
     @Value("${climb.guide.port:18741}") private int guidePort;
@@ -40,9 +41,10 @@ class GuideBridge {
                            String strategy, String traceId) {}
     private record Event(String type, String stage, ObjectNode data, JsonNode memory) {}
 
-    GuideBridge(GuideAccess access, JsonMapper json, MeterRegistry meters,
+    GuideBridge(GuideAccess access, JsonMapper json, MeterRegistry meters, Timebox clock,
                 @Value("${server.port}") String instance) {
         this.access=access;
+        this.clock=clock;
         this.json=json;
         this.meters=meters;
         this.instance=instance;
@@ -85,17 +87,33 @@ class GuideBridge {
 
     private ObjectNode exchange(Question question, String auth, HttpServletResponse output) {
         if (!turns.tryAcquire()) {
+            outcome("busy");
             meters.counter("climb.guide.degraded","reason","busy").increment();
             throw new Fault(503,"找馆助手繁忙，可继续直接找馆");
         }
         try {
-            return invoke(question, auth, output);
+            var answer=invoke(question,auth,output);
+            String status=answer.path("trace").path("status").asString();
+            // 业务结果与 Servlet 状态独立。进度帧会提前提交 HTTP 200，未知失败不能当作成功。
+            outcome(switch (status) {
+                case "ok", "clarify", "denied", "timeout" -> status;
+                default -> "degraded";
+            });
+            return answer;
         } catch (Fault failure) {
+            outcome(failure.status>=500 ? "unavailable" : "rejected");
             if (failure.status==503) meters.counter("climb.guide.degraded","reason","upstream").increment();
+            throw failure;
+        } catch (RuntimeException failure) {
+            outcome("error");
             throw failure;
         } finally {
             turns.release();
         }
+    }
+
+    private void outcome(String status) {
+        meters.counter("climb.guide.outcome","result",status).increment();
     }
 
     // Bound each NDJSON event before allocating a String, even without a newline.
@@ -146,14 +164,19 @@ class GuideBridge {
 
     private HttpRequest prepare(Request payload,long deadline) {
         byte[] bytes=json.writeValueAsBytes(payload);
+        // 业务时间沿用入口的北京时间。真实截止点仅扣除本机传输与排队，不能使用演示时钟。
+        String businessNow=clock.now().toString();
+        long sentMs=System.currentTimeMillis();
         long remaining=deadline-System.nanoTime();
-        // Relative budget only. Keep room for transport, final validation and grant cleanup.
+        // Keep room for transport, final validation and grant cleanup.
         long pythonMs=TimeUnit.NANOSECONDS.toMillis(remaining)-250;
         if (pythonMs<=0) throw unavailable();
         return HttpRequest.newBuilder(URI.create("http://127.0.0.1:"+guidePort+"/chat/stream"))
             .version(HttpClient.Version.HTTP_1_1).timeout(Duration.ofNanos(remaining))
             .header("Content-Type","application/json")
             .header("X-Guide-Budget-Ms",Long.toString(pythonMs))
+            .header("X-Guide-Deadline-Ms",Long.toString(sentMs+pythonMs))
+            .header("X-Guide-Now",businessNow)
             .POST(HttpRequest.BodyPublishers.ofByteArray(bytes)).build();
     }
 
@@ -238,6 +261,6 @@ class GuideBridge {
         check(request.getParameterMap().size()==1 && request.getParameterValues("at").length==1,"只允许指定查询时间");
         response.setHeader("X-Guide-Instance",instance);
         response.setHeader("Cache-Control","no-store");
-        return access.cards(at);
+        return access.cards(at,GuideReadDeadline.from(request));
     }
 }

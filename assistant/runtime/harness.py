@@ -5,7 +5,7 @@ import json
 import os
 import re
 from datetime import datetime
-from time import monotonic
+from time import monotonic, time_ns
 from typing import TypedDict
 
 import httpx
@@ -17,7 +17,7 @@ from assistant.intent import Clarify
 
 from .answer import compose
 from .constraints import QUESTIONS, RESET, clarification, combine, extract, forbidden
-from .io import Java, size, together
+from .io import Java, size, together, tool_budget
 from .policy import SYSTEM, Live, Offline, briefing
 from .schema import Fault, Memory, Turn
 from .tools import TOOLS, Evidence, definitions
@@ -41,8 +41,9 @@ def mode():
 
 
 class Harness:
-    def __init__(self, turn, client, emit, provider=None):
+    def __init__(self, turn, client, emit, provider=None, server_now=None):
         self.turn = turn
+        self.server_now = server_now
         self.java = Java(client, turn)
         self.provider = provider or (Live(client) if mode() == "live" else Offline())
         self.emit = emit
@@ -96,7 +97,11 @@ class Harness:
             return self.stop("clarify", refusal)
         self.emit("整理你的条件与到访时间")
         start = monotonic()
-        now = datetime.fromisoformat((await self.java.get("public/clock"))["now"])
+        # 内部桥接传入 Java Timebox，命令行和旧桥接仍从只读接口获取同一业务时间。
+        now = self.server_now
+        self.trace["clockSource"] = "bridge" if now is not None else "http"
+        if now is None:
+            now = datetime.fromisoformat((await self.java.get("public/clock"))["now"])
         self.trace["clockMs"] = ms(start)
         self.messages = [
             {"role": "system", "content": SYSTEM},
@@ -241,7 +246,8 @@ class Harness:
         async def read(entry, name, shop):
             started = monotonic()
             try:
-                value = await asyncio.wait_for(self.facts.fetch(name, shop), timeout=3)
+                async with tool_budget(self.java.deadline):
+                    value = await self.facts.fetch(name, shop)
                 entry["status"] = "ok"
                 return value
             except (asyncio.TimeoutError, httpx.TimeoutException):
@@ -314,11 +320,12 @@ class Harness:
         ):
             # Provider latency can be material. Revalidate the selected shop just before returning it.
             shop = self.proposal.shopId
-            probes = [self.facts.fetch("confirm_gym", shop)]
-            if self.plan.card:
-                probes.append(self.facts.fetch("my_passes", None))
             started = monotonic()
-            verified = await asyncio.wait_for(together(*probes), 3)
+            async with tool_budget(self.java.deadline):
+                probes = [self.facts.fetch("confirm_gym", shop)]
+                if self.plan.card:
+                    probes.append(self.facts.fetch("my_passes", None))
+                verified = await together(*probes)
             self.trace["finalCheck"] = {"reads": len(probes), "ms": ms(started)}
             if self.plan.card and verified[-1].get(shop) != self.facts.passes.get(shop):
                 raise Fault("conflict")
@@ -389,14 +396,21 @@ def workflow():
 GRAPH = workflow()
 
 
-async def execute(turn: Turn, client, emit=lambda _: None, provider=None, budget=None):
+async def execute(turn: Turn, client, emit=lambda _: None, provider=None, budget=None, *,
+                  deadline_ms=None, server_now=None):
     started = monotonic()
-    run = Harness(turn, client, emit, provider)
+    # 同机进程在开始执行时扣除传输、排队时间。墙钟回拨也不能突破相对时限。
+    received_ms = time_ns() // 1_000_000
+    run = Harness(turn, client, emit, provider, server_now)
     maximum = 25 if run.provider.mode == "live" else 9
     budget = maximum if budget is None else min(maximum, budget)
+    if deadline_ms is not None:
+        budget = min(budget, max(0, deadline_ms - received_ms) / 1000)
     run.trace["budgetMs"] = round(budget * 1000)
     run.java.deadline = started + budget
     try:
+        if budget <= 0:
+            raise TimeoutError
         with tracing_context(enabled=False):
             await asyncio.wait_for(
                 GRAPH.ainvoke({"route": "prepare"}, context=run, config={"recursion_limit": 24}),
@@ -419,4 +433,7 @@ async def execute(turn: Turn, client, emit=lambda _: None, provider=None, budget
     ) as exc:
         reason = str(exc) if isinstance(exc, Fault) else "bad_data"
         run.stop(reason, FAILURES.get(reason, "未取得完整可靠的事实，暂时无法推荐，请稍后再试。"))
+    # 单调时钟可能先于被延迟调度的 asyncio 定时器过期。迟到的成功不能提交摘要。
+    if monotonic() >= run.java.deadline:
+        run.stop("timeout", FAILURES["timeout"])
     return run.result(started)
