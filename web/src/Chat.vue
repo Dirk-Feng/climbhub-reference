@@ -36,7 +36,10 @@ const follow=computed(()=>{
     if(constraints?.payment&&constraints.payment!=='off')add('取消用卡条件')
     if(status==='denied')return [...questions.values()]
     if(result.plan?.budget!=null||constraints?.budget!=null)add('取消预算限制')
-    if(venue)add('必须有停车场')
+    if(venue){
+      add('必须有停车场')
+      if(status==='ok'&&result.shopId)add('那改到后天同一时间呢？')
+    }
   }
   for(const text of result.followUps||[])add(text)
   return [...questions.values()]
