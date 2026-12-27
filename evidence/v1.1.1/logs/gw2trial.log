@@ -1,0 +1,13 @@
+Sun Dec 27 07:11:56 UTC 2026
+de2eacf28f7bc5a66de212df6fe34ea0ae2cbe34
+CLIMB_INSTANCE=stability CLIMB_PORT_BASE=26740 CAPTURE=1 bash ../inside experiments/gateway.py
+Caddyfile.v11 short {'requests': 45, 'results': Counter({'ok': 45}), 'http503': 0, 'maxLateMs': 44.557, 'p95Ms': 1267.233, 'maxMs': 1648.861, 'maxSuccessGapMs': 1817.848, 'bothBeforeAndAfter': True, 'firstAfterResumeMs': 776.657, 'stoppedMs': 1550.305}
+Caddyfile.v11 double {'requests': 45, 'results': Counter({'ok': 40, 'unavailable': 5}), 'http503': 5, 'maxLateMs': 69.399, 'p95Ms': 3709.949, 'maxMs': 4069.032, 'maxSuccessGapMs': 3738.388, 'bothBeforeAndAfter': True, 'firstAfterResumeMs': 1059.832, 'stoppedMs': 3550.523}
+backend2 公开查询就绪 10.603s
+Caddyfile.v11 rolling {'requests': 488, 'results': Counter({'ok': 488}), 'http503': 0, 'maxLateMs': 2828.798, 'p95Ms': 3866.631, 'maxMs': 9471.758, 'maxSuccessGapMs': 3018.74, 'bothBeforeAndAfter': True, 'firstPrimaryAfterStopMs': 234.666, 'firstPrimaryAfterExitMs': 185.171, 'whileExited': 35, 'allToPrimary': True, 'directFromRestartMs': 69769.148, 'routedFromRestartMs': 80236.466, 'firstSecondaryAfterWarmMs': 330.63}
+Caddyfile short {'requests': 45, 'results': Counter({'ok': 45}), 'http503': 0, 'maxLateMs': 102.652, 'p95Ms': 1409.671, 'maxMs': 1862.75, 'maxSuccessGapMs': 1910.828, 'bothBeforeAndAfter': True, 'firstAfterResumeMs': 679.894, 'stoppedMs': 1552.097}
+Caddyfile double {'requests': 45, 'results': Counter({'ok': 45}), 'http503': 0, 'maxLateMs': 360.336, 'p95Ms': 3356.01, 'maxMs': 3984.011, 'maxSuccessGapMs': 3674.686, 'bothBeforeAndAfter': True, 'firstAfterResumeMs': 1381.578, 'stoppedMs': 3552.319}
+backend2 公开查询就绪 10.066s
+Caddyfile rolling {'requests': 888, 'results': Counter({'ok': 887, 'unavailable': 1}), 'http503': 1, 'maxLateMs': 15441.787, 'p95Ms': 7338.658, 'maxMs': 22429.178, 'maxSuccessGapMs': 16698.983, 'bothBeforeAndAfter': True, 'firstPrimaryAfterStopMs': 359.365, 'firstPrimaryAfterExitMs': 227.567, 'whileExited': 35, 'allToPrimary': True, 'directFromRestartMs': 149732.163, 'routedFromRestartMs': 159986.234, 'firstSecondaryAfterWarmMs': 763.507}
+Sun Dec 27 07:17:47 UTC 2026
+exit=0
