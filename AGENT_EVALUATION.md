@@ -248,3 +248,18 @@ CLIMBHUB_RAG_METHOD=rewrite ./demo agent-eval --split all --output .run/first-re
 额外构造一张首次使用后 2 天有效、无次数上限的时间卡，分别在连续三天同一时刻入场。第三次恰好过期。原对话评判器用剩余次数判断是否首次使用，对于剩余次数一直为空的未激活时间卡，会把第二次使用又当成激活。现在用独立使用计数固定首次激活时刻，反例见 `JudgeTests.test_instruments`。这只涉及评判器。规划器与 500 组穷举对照各自已经单独跟踪首次使用时刻。
 
 冻结对话中的时间卡均已激活。使用修正后的检查器再次核对初版、开发复测、首次留出、回归的所有原判通过权益项，分别为 43、43、76、76 条，均维持原判。这里按所有策略及配置计数，含跨组共用的记录，不能当成新增的独立题目。未改动任何已发布的题目或成绩。
+
+## 交付前复跑与实际超时
+
+恢复初始演示数据后，先在 `2040660` 以 `CLIMBHUB_RAG_METHOD=rewrite` 重跑全部实验。与 `f2d922e` 配对对比，各配置通过和失败集合相同。详见[汇总](evidence/v2/checks/final-arena/summary.json)及[原始对话](evidence/v2/checks/final-arena/raw.jsonl)。这次的 `range` 在两场时用第二场连接目标线路验证，`j-news` 不再把直墙前提带入缓板推荐，`follow-shift` 已切换到镁粉。检查 `k17` 时仍然只答了如何落地，自动来源检查未能发现遗漏排队和避让。
+
+在 `0bedc73` 补充共用岩墙礼仪和“别人”指代处理后，先实测[五次网关对话](evidence/v2/checks/etiquette.json)。本轮回答覆盖轮流尝试、检查交叉线路、避开落地区，并继续拒绝代查他人票卡或代下单。没有重新给整组主观支持度打分。随后在[最后一组完整 B 至 E](evidence/v2/checks/review-arena/summary.json)中，动态与全量各 119/120，按需发现 118/120，三种策略在原留出题仍各 50/51。C 至 E 的通过数与上次相同。看板的「回归评测」仍指向此前封存的 `f2d922e`，这里两组补测独立保存在 checks。
+
+最后一次评测部分时段与浏览器、单元测试共用机器。`depleted` 按需发现首轮的查馆批次在约 2,231 毫秒后以 timeout 返回，未产出计划，下一轮便缺少变化说明。无法仅凭本次运行断定超时是由并发引起的。[原始失败](evidence/v2/checks/review-arena/raw.jsonl)按失败计。其余测试结束后，保持代码、题目、评分器和超时上限不变，单独重试这题，[三个策略均通过](evidence/v2/checks/depleted-retry/summary.json)。独立重试不回填完整结果。
+
+```bash
+.run/venv/bin/python -m evidence.v2.verify
+.run/venv/bin/python -m assistant.arena.audit evidence/v2/checks/final-arena --compare evidence/v2/checks/review-arena
+.run/venv/bin/python -m assistant.arena.audit evidence/v2/checks/review-arena --case depleted --strategy discover
+CLIMBHUB_RAG_METHOD=rewrite ./demo agent-eval --experiment B --strategy all --case depleted
+```

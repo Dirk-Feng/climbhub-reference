@@ -54,7 +54,7 @@ cd climbhub-reference
 ./demo mcp-test
 ```
 
-跨服务实验需要先启动默认时钟的演示库。评测会在 .run 下新建记录。只读归档可直接执行 `python3 -m evidence.v2.rag.verify` 和 `.run/venv/bin/python -m assistant.arena.audit`。真实本地模型的下载、服务启动、用量和失败分析见 [模型与权限](AGENT_V2_ARCHITECTURE.md)。仓库不附带权重或密钥。V2 模型与长期偏好分别开关。
+跨服务实验需要先启动默认时钟的演示库。评测会在 .run 下新建记录。核对全部归档用 `.run/venv/bin/python -m evidence.v2.verify`。其中检索部分可独立用 `python3 -m evidence.v2.rag.verify`，对话部分用 `.run/venv/bin/python -m assistant.arena.audit`。真实本地模型的下载、服务启动、用量和失败分析见 [模型与权限](AGENT_V2_ARCHITECTURE.md)。仓库不附带权重或密钥。V2 模型与长期偏好分别开关。
 
 ## 三端联动
 

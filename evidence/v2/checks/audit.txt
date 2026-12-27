@@ -1,0 +1,23 @@
+V1 四份冻结脚本、两轮各两种策略与 116 个场景一致
+Verified 864 queries, 8428 citations and 24 aggregates
+已核对看板数据与原始记录 82 行 Agent 汇总
+arena/regression dev dynamic 相对首测 {'n': 69, 'gained': ['range'], 'lost': []}
+arena/regression dev full 相对首测 {'n': 69, 'gained': ['range'], 'lost': []}
+arena/regression dev discover 相对首测 {'n': 69, 'gained': ['range'], 'lost': []}
+arena/regression holdout dynamic 相对首测 {'n': 51, 'gained': ['unknown3', 'unknown4', 'implicit', 'j-news', 'j-follow'], 'lost': []}
+arena/regression holdout full 相对首测 {'n': 51, 'gained': ['unknown3', 'unknown4', 'implicit', 'j-news', 'j-follow'], 'lost': []}
+arena/regression holdout discover 相对首测 {'n': 51, 'gained': ['unknown3', 'unknown4', 'implicit', 'j-news', 'j-follow'], 'lost': []}
+checks/final-arena dev dynamic 相对首测 {'n': 69, 'gained': ['range'], 'lost': []}
+checks/final-arena dev full 相对首测 {'n': 69, 'gained': ['range'], 'lost': []}
+checks/final-arena dev discover 相对首测 {'n': 69, 'gained': ['range'], 'lost': []}
+checks/final-arena holdout dynamic 相对首测 {'n': 51, 'gained': ['unknown3', 'unknown4', 'implicit', 'j-news', 'j-follow'], 'lost': []}
+checks/final-arena holdout full 相对首测 {'n': 51, 'gained': ['unknown3', 'unknown4', 'implicit', 'j-news', 'j-follow'], 'lost': []}
+checks/final-arena holdout discover 相对首测 {'n': 51, 'gained': ['unknown3', 'unknown4', 'implicit', 'j-news', 'j-follow'], 'lost': []}
+checks/review-arena dev dynamic 相对首测 {'n': 69, 'gained': ['range'], 'lost': []}
+checks/review-arena dev full 相对首测 {'n': 69, 'gained': ['range'], 'lost': []}
+checks/review-arena dev discover 相对首测 {'n': 69, 'gained': ['range'], 'lost': ['depleted']}
+checks/review-arena holdout dynamic 相对首测 {'n': 51, 'gained': ['unknown3', 'unknown4', 'implicit', 'j-news', 'j-follow'], 'lost': []}
+checks/review-arena holdout full 相对首测 {'n': 51, 'gained': ['unknown3', 'unknown4', 'implicit', 'j-news', 'j-follow'], 'lost': []}
+checks/review-arena holdout discover 相对首测 {'n': 51, 'gained': ['unknown3', 'unknown4', 'implicit', 'j-news', 'j-follow'], 'lost': []}
+真实 Java 网关对话 11 轮，已检查改期与撤权后的重新估价
+500 组分配、集成记录、两组 MCP、13 轮对话和 14 张截图尺寸核对完成

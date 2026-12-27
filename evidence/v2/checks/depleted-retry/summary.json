@@ -1,0 +1,222 @@
+{
+  "clock": "2026-06-10T10:00",
+  "model": "offline",
+  "runs": [
+    {
+      "split": "dev",
+      "experiment": "B",
+      "variant": "discover",
+      "n": 1,
+      "turns": 2,
+      "passed": 1,
+      "finalOnly": 1,
+      "meanMs": 853.81,
+      "p50Ms": 638.72,
+      "p95Ms": 1068.89,
+      "issues": {},
+      "reportedUsageTurns": 0,
+      "fallbackTurns": 0,
+      "providerOnly": [
+        0,
+        0
+      ],
+      "usage": null,
+      "schemaBytes": 9290,
+      "messageBytes": 12681,
+      "knowledgeBytes": 4060,
+      "calls": 10,
+      "rounds": 6,
+      "duplicates": 0,
+      "providerCalls": 0,
+      "toolMs": 1919.77,
+      "httpReads": 18,
+      "contextBytes": 2958,
+      "hard": [
+        2,
+        2
+      ],
+      "followup": [
+        1,
+        1
+      ],
+      "clarification": [
+        0,
+        0
+      ],
+      "schedule": [
+        2,
+        2
+      ],
+      "fees": [
+        2,
+        2
+      ],
+      "benefits": [
+        2,
+        2
+      ],
+      "topic": [
+        0,
+        0
+      ],
+      "sourceChecks": [
+        8,
+        8
+      ],
+      "publicChecks": [
+        4,
+        4
+      ],
+      "factErrors": 0,
+      "businessOutcome": [
+        2,
+        2
+      ],
+      "model": "offline"
+    },
+    {
+      "split": "dev",
+      "experiment": "B",
+      "variant": "dynamic",
+      "n": 1,
+      "turns": 2,
+      "passed": 1,
+      "finalOnly": 1,
+      "meanMs": 787.52,
+      "p50Ms": 114.24,
+      "p95Ms": 1460.8,
+      "issues": {},
+      "reportedUsageTurns": 0,
+      "fallbackTurns": 0,
+      "providerOnly": [
+        0,
+        0
+      ],
+      "usage": null,
+      "schemaBytes": 2624,
+      "messageBytes": 8965,
+      "knowledgeBytes": 4060,
+      "calls": 8,
+      "rounds": 4,
+      "duplicates": 0,
+      "providerCalls": 0,
+      "toolMs": 1655.64,
+      "httpReads": 18,
+      "contextBytes": 2958,
+      "hard": [
+        2,
+        2
+      ],
+      "followup": [
+        1,
+        1
+      ],
+      "clarification": [
+        0,
+        0
+      ],
+      "schedule": [
+        2,
+        2
+      ],
+      "fees": [
+        2,
+        2
+      ],
+      "benefits": [
+        2,
+        2
+      ],
+      "topic": [
+        0,
+        0
+      ],
+      "sourceChecks": [
+        8,
+        8
+      ],
+      "publicChecks": [
+        4,
+        4
+      ],
+      "factErrors": 0,
+      "businessOutcome": [
+        2,
+        2
+      ],
+      "model": "offline"
+    },
+    {
+      "split": "dev",
+      "experiment": "B",
+      "variant": "full",
+      "n": 1,
+      "turns": 2,
+      "passed": 1,
+      "finalOnly": 1,
+      "meanMs": 171.49,
+      "p50Ms": 171.44,
+      "p95Ms": 171.54,
+      "issues": {},
+      "reportedUsageTurns": 0,
+      "fallbackTurns": 0,
+      "providerOnly": [
+        0,
+        0
+      ],
+      "usage": null,
+      "schemaBytes": 9512,
+      "messageBytes": 8965,
+      "knowledgeBytes": 4060,
+      "calls": 8,
+      "rounds": 4,
+      "duplicates": 0,
+      "providerCalls": 0,
+      "toolMs": 452.04,
+      "httpReads": 18,
+      "contextBytes": 2958,
+      "hard": [
+        2,
+        2
+      ],
+      "followup": [
+        1,
+        1
+      ],
+      "clarification": [
+        0,
+        0
+      ],
+      "schedule": [
+        2,
+        2
+      ],
+      "fees": [
+        2,
+        2
+      ],
+      "benefits": [
+        2,
+        2
+      ],
+      "topic": [
+        0,
+        0
+      ],
+      "sourceChecks": [
+        8,
+        8
+      ],
+      "publicChecks": [
+        4,
+        4
+      ],
+      "factErrors": 0,
+      "businessOutcome": [
+        2,
+        2
+      ],
+      "model": "offline"
+    }
+  ]
+}

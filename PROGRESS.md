@@ -1,5 +1,10 @@
 # V2 进度
 
+**交付阶段**　[PR #2](https://github.com/Dirk-Feng/climbhub-reference/pull/2) 等待审查，保持未合并。[交付报告](AGENT_V2_DELIVERY.md) · [复跑命令](README.md) · [首测与修复后对照](AGENT_EVALUATION.md)。当前代码从 `codex/agent-v2` 克隆后执行 `./demo doctor`、`./demo up`、`./demo status`。归档核对用 `.run/venv/bin/python -m evidence.v2.verify`。
+
+- 6be7505 是 V2 专项整栈验收点。0bedc73 为最后的 Python 代码补丁，修复共用场地礼仪和指代。带模型依赖的 76 项 Python 通过，无权重环境 75 项通过、1 项跳过。已复跑浏览器、5 个直接网关请求和全部 392 条场景配置。
+- 初始留出三种离线策略各 45/51，后续各 50/51。最后一次全题复跑中动态、全量各 119/120，按需发现 118/120。保留顶绳证据不足和一次查馆超时，单独复跑超时题三个策略均通过。后续建议新增独立样本、请教练复核并在 Mac 真机测延迟。外部模型未调用。
+
 - 5306792 已隔离长期偏好和按时段权益。c4022be 完成第一条 V2 对话闭环。真实 user1 经网关追问城市、排三场、改第三场、撤预算、增加停车及撤权恢复通过；da2c48b 完成 Web 主视图，57f3ac5 接入神经检索；MCP SDK 实测三工具与直接调用相同。后续复核留出集、模型、持久化及干净环境。
 - ea3bf78 后在 V1 原 jar 重跑 [116 例](evidence/v2/baseline/v1.json)，两策略各 116/116。V15 偏好迁移和只读权益扩展编译后，SecurityIT 和 CheckoutIT 合计 8/8，V1 单元 11/11。命令见 README。
 - 基线：远端 main 为合并 PR #1 的 757559f，已推 v1.0.0。新分支 codex/agent-v2，无 main 写入。V1 Python 原测试 43 通过，三个 Compose 服务健康。启动用 ./demo doctor 和 ./demo up。
@@ -8,7 +13,7 @@
 - 190be99 从 GitHub 新克隆启动，默认无密钥浏览器旅程通过。集成脚本修复重复进入 httpx 上下文后通过跨 JVM 隔离、商家换线、只剩一次需补 88 元、时间卡到期边界、重启与删除。f2d922e 已修复否定范围与决策约束。Qwen 单题首测降级，复测三种策略均未降级。MCP 三工具在启用本地向量时同样等价。
 - 独立克隆 bcfe244 的 ./demo test --yes 已通过 11 项 Java 单元、8 项独立 MySQL、未装可选权重时 74 项 Python 中跳过 1 项。V1 两组各 116/116，已比对四个冻结文件摘要。两套浏览器脚本通过。随后完成前台 11 个检查点、竞争、滚动重启、36 单及 70 条回执对账。整栈重启后 12 张表摘要一致，命令退出 0。
 - db6ec90 补充筛选后的候选属性与两场冲级安排，6bb15a8 补时间卡判分器，并复核既有正例。带检索依赖的 75 项 Python 通过。10 份对话归档与 864 次检索记录独立审计通过。1060758 保存另外四个真实 Qwen 样本，两次回退。
-- 分支已推，已建 [PR #2](https://github.com/Dirk-Feng/climbhub-reference/pull/2) 保持未合并。6be7505 已用 Chromium 重核 24 条检索和 82 条 Agent 汇总，在 GitHub 独立副本执行 CAPTURE=1 ./demo v2-test --yes 已退出 0。13 轮浏览器对话，跨 JVM 集成前后共重启一次整栈。a788412 已交付面试练习。目前在主工作副本恢复初始演示数据并复跑完整 Arena，之后核对远端和交付报告。外部生成服务和 Mac 真机未测。
+- 分支已推，已建 [PR #2](https://github.com/Dirk-Feng/climbhub-reference/pull/2) 保持未合并。6be7505 已用 Chromium 重核 24 条检索和 82 条 Agent 汇总，在 GitHub 独立副本执行 CAPTURE=1 ./demo v2-test --yes 已退出 0。13 轮浏览器对话，跨 JVM 集成前后共重启一次整栈。a788412 已交付面试练习。2040660 归档专项验收。主副本已恢复初始演示数据。外部生成服务和 Mac 真机未测。
 
 # 第三轮进度与恢复入口
 
