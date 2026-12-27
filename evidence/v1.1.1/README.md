@@ -26,3 +26,5 @@ core4 和 core5 来自全新 bb3dabe 副本的两次完整命令。core4 在集�
 load1、load2 均由 c77a1b8 单分支 GitHub 副本运行，使用相同 verify111 与 30740–30749，重建所选实例数据。未设 CLIMB_SOAK_SECONDS。Docker 只保留最近五条健康检查的时间与退出码。events 保存项目投影日志中事件、订单、种类、节点、重复标志与脱敏编号。warnings 仅保留时间、来源、等级与异常类名，去掉异常正文和调用参数。用 `python3 -B evidence/v1.1.1/receipts.py load1` 按客户端编号查慢请求，取 Java traceId，再匹配两种 projection-committed 和数据库汇总。服务端提交不能改写客户端观测。没有找到日志也不足以推断交易未提交。
 
 本轮构建环境统一采用 `MAVEN_OPTS="-XX:ActiveProcessorCount=2 -XX:TieredStopAtLevel=1"`、`MAVEN_ARGS="-DargLine=-XX:TieredStopAtLevel=1"`，npm 优先使用本地缓存，pip 关闭版本探测。运行时 Java 参数另见 infra/supervisor.py。quota 和 period 必须成对相除，本环境不同采集时点出现过 400000/100000 和 800000/200000，均为 4 核。节流周期数不能直接当成节流秒数。
+
+core6 开始为 c77a1b8 的完整流程。browser 仅保留浏览器版本、时钟、离线标志、步骤和截图尺寸。observed 保留订单到响应、审计和投影的关联，traces 为跨服务追踪，after 为前台核销脚本的数据库观测。core6 的 116 题在聊天 503 时中断，原评分程序没有生成整份 JSON。core6 的日志和独立套件可用于复核当轮已完成步骤，无法给出该次 116 题完整得分。

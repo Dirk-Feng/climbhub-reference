@@ -1,0 +1,16 @@
+Sun Dec 27 10:14:19 UTC 2026
+c77a1b8adab0497465c664ebb7658e2fa11479a9
+CLIMB_INSTANCE=verify111 CLIMB_PORT_BASE=30740 CAPTURE=1 ./demo doctor
+V1.1 {'project': 'ch11-verify111-3aabf234b659a969', 'port': 30740, 'schema': 'ch11_verify111'} /workspace/lab111/review/.run/verify111
+Python 3.12.14 · /workspace/lab111/review/.run/verify111
+curl curl 8.14.1 (x86_64-pc-linux-gnu) libcurl/8.14.1 OpenSSL/3.5.7 zlib/1.3.1 brotli/1.1.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.64.0 nghttp3/1.8.0 librtmp/2.3 OpenLDAP/2.6.10
+java openjdk version "21.0.13" 2026-10-20
+javac javac 21.0.13
+mvn Apache Maven 3.9.11 (3e54c93a704957b63ee3494413a2b544fd3d825b)
+node v24.22.3
+npm 11.19.1
+docker Docker Compose version v2.40.3
+docker 29.9.2
+Chromium /usr/bin/chromium
+Sun Dec 27 10:14:42 UTC 2026
+exit=0
