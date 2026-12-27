@@ -22,6 +22,22 @@ class AcceptanceTest(unittest.TestCase):
             finally:
                 os.chdir(original)
 
+    def test_recheck_precondition_only_and_never_allow_live(self):
+        ready = self.env["require_offline_ready"]
+        status = Mock(side_effect=[False, TimeoutError(), True])
+        with patch.dict(self.env, status=status, get=Mock(return_value=b'{"mode":"offline"}'),
+                        time=Mock(), print=Mock()):
+            ready()
+        self.assertEqual(3, status.call_count)
+        with patch.dict(self.env, status=Mock(return_value=False), time=Mock(), print=Mock()):
+            with self.assertRaises(SystemExit):
+                ready()
+        status = Mock(return_value=True)
+        with patch.dict(self.env, status=status, get=Mock(return_value=b'{"mode":"live"}')):
+            with self.assertRaises(SystemExit):
+                ready()
+        self.assertEqual(1, status.call_count)
+
     def test_failure_survives_subsequent_success(self):
         checks = self.env["Checks"]()
         with patch.dict(self.env, print=Mock(), run=Mock(side_effect=[subprocess.CalledProcessError(1, ["mock"]), None])):

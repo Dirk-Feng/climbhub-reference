@@ -264,11 +264,24 @@ class Checks:
             raise SystemExit('未通过的验收步骤 ' + ' | '.join(self.failed))
 
 
+def require_offline_ready():
+    # This precondition runs after a separate MySQL test server exits. Never retry a test case.
+    for attempt in range(1,4):
+        try:
+            if status():
+                if json.loads(get(18741,'/health'))['mode']!='offline':
+                    raise SystemExit('回归禁止调用真实模型')
+                return
+        except OSError as exc:
+            print('只读就绪检查',type(exc).__name__,flush=True)
+        print('未达到离线验收前提，检查轮次',attempt,flush=True)
+        if attempt<3:
+            time.sleep(2)
+    raise SystemExit('离线验收前服务仍未就绪')
+
+
 def verify_offline(checks):
-    if not status():
-        raise SystemExit(1)
-    if json.loads(get(18741,'/health'))['mode']!='offline':
-        raise SystemExit('回归禁止调用真实模型')
+    require_offline_ready()
     if not __debug__ or os.getenv('PYTHONOPTIMIZE'):
         raise SystemExit('请启用 Python 断言')
     checks.check(PYTHON,'-m','unittest','discover','-s','assistant','-v')
