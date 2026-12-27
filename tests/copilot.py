@@ -114,9 +114,13 @@ def start(user):
         assert user.get("wallet").json() == before
         # A merchant changes one wall. No previous plan is reused as live evidence.
         events = "manage/shops/2/events"
+        def version():
+            current = shop.get("manage/shops/2/schedule").raise_for_status().json()
+            return {"expectedVersion": current["version"]}
+
         key = (
             shop.post(
-                events,
+                events, params=version(),
                 json={
                     "wallId": 3,
                     "start": "2026-06-12T18:00",
@@ -135,7 +139,7 @@ def start(user):
             )
             assert updated["plan"]["changes"]
         finally:
-            shop.post(f"{events}/{key}/remove", json={}).raise_for_status()
+            shop.post(f"{events}/{key}/remove", params=version(), json={}).raise_for_status()
         card = before["cards"][0]
         for _ in range(4):
             shop.post(

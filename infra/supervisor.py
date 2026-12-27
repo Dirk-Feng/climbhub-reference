@@ -438,6 +438,12 @@ def v2(command, args):
         os.execv(PYTHON,[PYTHON,'-m','assistant.'+module,*args])
 
 
+def copilot_checks(checks):
+    checks.check(PYTHON,'tests/copilot.py','before',name='before',needs=('prepare',))
+    checks.step('restart',lambda: restart_stack(checks),needs=('before',))
+    checks.check(PYTHON,'tests/copilot.py','after',name='after',needs=('restart',))
+
+
 def main():
     extensions={'agent-eval','agent-eval21','rag-models','rag-build','rag-eval','rag-query',
                 'local-model','mcp-install','mcp-test','mcp'}
@@ -447,7 +453,7 @@ def main():
         return v2(sys.argv[1],sys.argv[2:])
     parser=argparse.ArgumentParser(description=__doc__)
     rebuild={'reset','v2-test','test','concurrency','perf','faults','eval','soak','gateway','levels','contention'}
-    parser.add_argument('command',choices=sorted(extensions|rebuild|{'linkage','recovery','check','dev','single','up','down','doctor','status','logs','live'}))
+    parser.add_argument('command',choices=sorted(extensions|rebuild|{'v2-check','linkage','recovery','check','dev','single','up','down','doctor','status','logs','live'}))
     parser.add_argument('--yes',action='store_true',help='确认执行写入测试，重建类命令将清空本参考项目专用卷')
     parser.add_argument('--assistant', action='store_true',help='轻量模式额外启动离线助手')
     args=parser.parse_args()
@@ -480,6 +486,13 @@ def main():
     elif cmd=='down':
         stop()
         run(*COMPOSE,'stop')
+    elif cmd=='v2-check':
+        if not args.yes or not __debug__ or os.getenv('PYTHONOPTIMIZE'):
+            parser.error('会写入订单、核销并重启当前实例，请启用断言并加 --yes')
+        checks=new_checks(cmd)
+        checks.step('prepare',require_offline_ready)
+        copilot_checks(checks)
+        checks.finish()
     elif cmd in ('linkage','recovery'):
         if not args.yes or not __debug__ or os.getenv('PYTHONOPTIMIZE'):
             parser.error('会临时停止助手，linkage 另写入订单和核销记录，请启用断言并加 --yes')
@@ -531,9 +544,7 @@ def main():
             for script in ('e2e:v2','e2e:v21'):
                 checks.check('npm','run',script,cwd=WEB,name=script,needs=('prepare',))
             checks.check('node','copilot-v21.e2e.mjs','--arena',cwd=WEB,name='arena',needs=('prepare',))
-            checks.check(PYTHON,'tests/copilot.py','before',name='before',needs=('prepare',))
-            checks.step('restart',lambda: restart_stack(checks),needs=('before',))
-            checks.check(PYTHON,'tests/copilot.py','after',name='after',needs=('restart',))
+            copilot_checks(checks)
             checks.finish()
         if cmd in ('perf','faults','soak','levels','gateway','contention'):
             run(PYTHON,'-m','pip','install','-q','-r','experiments/requirements.txt')

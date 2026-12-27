@@ -1,0 +1,28 @@
+{
+  "runId": "20261227T161832Z-8ff3bddd901a",
+  "command": "v2-check",
+  "capture": false,
+  "steps": {
+    "prepare": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 0.91
+    },
+    "before": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 4.831
+    },
+    "restart": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 57.119
+    },
+    "after": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 0.606
+    }
+  },
+  "state": "passed"
+}

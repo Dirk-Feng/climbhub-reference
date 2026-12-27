@@ -1,0 +1,46 @@
+{
+  "runId": "20261227T161635Z-b9f9686307e1",
+  "command": "v2-test",
+  "capture": true,
+  "steps": {
+    "prepare": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 0.552
+    },
+    "e2e:v2": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 15.523
+    },
+    "e2e:v21": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 16.862
+    },
+    "arena": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 6.453
+    },
+    "before": {
+      "state": "failed",
+      "exit": 1,
+      "error": "CalledProcessError",
+      "seconds": 1.838
+    },
+    "restart": {
+      "state": "blocked",
+      "missing": [
+        "before"
+      ]
+    },
+    "after": {
+      "state": "blocked",
+      "missing": [
+        "restart"
+      ]
+    }
+  },
+  "state": "failed"
+}

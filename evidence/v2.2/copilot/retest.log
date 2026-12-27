@@ -1,0 +1,54 @@
+V2.2 {'project': 'ch11-v22-fb394699798e18bf', 'port': 19740, 'schema': 'ch11_v22'} /workspace/climbhub-reference/.run/v22
+验收编号 20261227T161832Z-8ff3bddd901a v2-check /workspace/climbhub-reference/.run/v22/acceptance/20261227T161832Z-8ff3bddd901a
+backend OK
+backend2 OK
+gateway OK
+assistant OK
+frontend OK
+db healthy
+redis healthy
+kafka healthy
+网关 http://127.0.0.1:19749 · Java 19740/19744 · Agent 19741 · MySQL 19743 · Redis 19745 · Kafka 19746
+北京时间 2026-06-10T10:00:00 · 模型 offline
+岩友 http://127.0.0.1:19742/   商家 http://127.0.0.1:19742/merchant/   平台 http://127.0.0.1:19742/platform/
+虚构数据 · 模拟支付 · 各入口登录页及 README.md 可查演示身份
++ /workspace/climbhub-reference/.run/v22/.run/venv/bin/python tests/copilot.py before
+PASS V2 preferences, grant scope, wall reset, shared balance, total cap and time-card boundary
++ docker compose -f /workspace/climbhub-reference/.run/v22/compose.yaml -p ch11-v22-fb394699798e18bf stop
+ Container ch11-v22-fb394699798e18bf-redis-1  Stopping
+ Container ch11-v22-fb394699798e18bf-db-1  Stopping
+ Container ch11-v22-fb394699798e18bf-kafka-1  Stopping
+ Container ch11-v22-fb394699798e18bf-redis-1  Stopped
+ Container ch11-v22-fb394699798e18bf-kafka-1  Stopped
+ Container ch11-v22-fb394699798e18bf-db-1  Stopped
++ docker compose -f /workspace/climbhub-reference/.run/v22/compose.yaml -p ch11-v22-fb394699798e18bf up -d --wait
+ Container ch11-v22-fb394699798e18bf-redis-1  Starting
+ Container ch11-v22-fb394699798e18bf-db-1  Starting
+ Container ch11-v22-fb394699798e18bf-kafka-1  Starting
+ Container ch11-v22-fb394699798e18bf-db-1  Started
+ Container ch11-v22-fb394699798e18bf-kafka-1  Started
+ Container ch11-v22-fb394699798e18bf-redis-1  Started
+ Container ch11-v22-fb394699798e18bf-redis-1  Waiting
+ Container ch11-v22-fb394699798e18bf-kafka-1  Waiting
+ Container ch11-v22-fb394699798e18bf-db-1  Waiting
+ Container ch11-v22-fb394699798e18bf-redis-1  Healthy
+ Container ch11-v22-fb394699798e18bf-db-1  Healthy
+ Container ch11-v22-fb394699798e18bf-kafka-1  Healthy
+backend 公开查询就绪 1.667s
+backend2 公开查询就绪 1.065s
+backend 日历和摘要读取就绪 0.36 s
+backend2 日历和摘要读取就绪 0.113 s
+backend OK
+backend2 OK
+gateway OK
+assistant OK
+frontend OK
+db healthy
+redis healthy
+kafka healthy
+网关 http://127.0.0.1:19749 · Java 19740/19744 · Agent 19741 · MySQL 19743 · Redis 19745 · Kafka 19746
+北京时间 2026-06-10T10:00:00 · 模型 offline
+岩友 http://127.0.0.1:19742/   商家 http://127.0.0.1:19742/merchant/   平台 http://127.0.0.1:19742/platform/
+虚构数据 · 模拟支付 · 各入口登录页及 README.md 可查演示身份
++ /workspace/climbhub-reference/.run/v22/.run/venv/bin/python tests/copilot.py after
+PASS V2 profile and balance survived restart, deletion verified
