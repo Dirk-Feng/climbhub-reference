@@ -146,6 +146,9 @@ def scale(vectors):
                     multiple * len(vectors),
                     512,
                 )
+                maxrss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+                if sys.platform == "darwin":
+                    maxrss //= 1024
                 yield {
                     "rows": len(blobs),
                     "rep": rep,
@@ -155,7 +158,7 @@ def scale(vectors):
                     "stack": packing,
                     "search": searching,
                     "top_cos": hits,
-                    "maxrss_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+                    "maxrss_kib": maxrss,
                 }
                 del blobs, matrix
 
@@ -194,6 +197,7 @@ def main(out):
     assert lib.engine.ready
     first = read(DEV)[0]
     _, cold = measure(rank, lib.engine, first["query"], 0)
+    quota = Path("/sys/fs/cgroup/cpu.max")
     env = {
         "python": platform.python_version(),
         "platform": platform.system() + " " + platform.machine(),
@@ -203,7 +207,7 @@ def main(out):
         },
         "sqlite": sqlite3.sqlite_version,
         "model": MODEL,
-        "quota": Path("/sys/fs/cgroup/cpu.max").read_text().strip(),
+        "quota": quota.read_text().strip() if quota.is_file() else None,
         "nice": os.nice(0),
         "cpu_count": os.cpu_count(),
         "rows": len(lib.engine.rows),
