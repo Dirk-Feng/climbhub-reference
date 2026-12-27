@@ -107,8 +107,22 @@ class CheckoutIT {
         }
         assertTrue(reached.get());
         assertEquals(before, snapshot());
-        mvc.perform(request).andExpect(status().isOk()).andExpect(jsonPath("$.replay").value(false))
-                .andExpect(jsonPath("$.card.remaining").value(1));
+        var lookup = get("/api/orders/request/commit-probe").header("Authorization", "Bearer " + token);
+        mvc.perform(lookup).andExpect(status().isNotFound()).andExpect(jsonPath("$.code").doesNotExist());
+        var confirmed = mvc.perform(request).andExpect(status().isOk()).andExpect(jsonPath("$.replay").value(false))
+                .andExpect(jsonPath("$.card.remaining").value(1)).andReturn().getResponse();
+        var recovered = mvc.perform(lookup).andExpect(status().isOk())
+                .andExpect(jsonPath("$.order.status").value("PAID")).andReturn().getResponse();
+        var mapper = tools.jackson.databind.json.JsonMapper.builder().build();
+        assertEquals(mapper.readTree(confirmed.getContentAsByteArray()).get("card"),
+                     mapper.readTree(recovered.getContentAsByteArray()).get("card"));
+        mvc.perform(get("/api/orders/request/commit-probe").header("Authorization", session(101)))
+                .andExpect(status().isNotFound());
+        mvc.perform(post("/api/pay").header("Authorization", "Bearer " + token)
+                .contentType("application/json").content("""
+                    {"productId":1,"revision":1,"price":88,"requestId":"different-probe"}
+                    """)).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("PURCHASE_REJECTED"))
+                .andExpect(jsonPath("$.message").value("已售罄"));
         assertEquals(written, snapshot());
         long card = db.sql("SELECT c.id FROM cards c JOIN orders o ON o.id=c.order_id WHERE o.consumer_id=102")
                 .query(Long.class).single();

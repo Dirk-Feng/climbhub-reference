@@ -54,6 +54,14 @@ class CommerceApi {
     @GetMapping("/campaigns/{id}/eligibility")
     Eligibility eligibility(@PathVariable long id) { return catalog.eligibility(id); }
 
+    record PaymentRejection(String code, String message, String traceId) {}
+
+    @ExceptionHandler(CommerceCheckout.Rejected.class)
+    ResponseEntity<PaymentRejection> rejected(CommerceCheckout.Rejected e) {
+        return ResponseEntity.status(e.status).body(new PaymentRejection(
+                "PURCHASE_REJECTED", e.getMessage(), org.slf4j.MDC.get("traceId")));
+    }
+
     @PostMapping("/pay")
     CommerceCheckout.Result pay(@RequestBody CommerceCheckout.Payment in) { return checkout.ordinary(in); }
 

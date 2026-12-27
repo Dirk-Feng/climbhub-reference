@@ -1,6 +1,8 @@
 package hub;
 
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Supplier;
 import org.springframework.stereotype.Service;
@@ -32,6 +34,11 @@ class CommerceCheckout {
     record Claim(long productId, int price, String requestId, long revision, long productRevision) {}
     record Result(boolean replay, Commerce.Card card) {}
 
+    // 只有进入买家锁、先查过原单后作出的业务裁决，才通知普通购票端结束本次确认。
+    static final class Rejected extends Fault {
+        Rejected(int status, String message) { super(status, message); }
+    }
+
     static void checkRequest(String id) {
         if (id == null || !id.matches("[a-zA-Z0-9_-]{1,80}")) throw new Fault(400, "需要有效请求编号");
     }
@@ -51,7 +58,7 @@ class CommerceCheckout {
         var paid = timed("receipt", () -> store.purchase(buyer, request));
         if (paid == null) return null;
         if (paid.productId() != product || paid.price() != price || !Objects.equals(paid.campaignId(), campaign))
-            throw new Fault(409, "支付编号已用于其他订单");
+            throw new Rejected(409, "支付编号已用于其他订单");
         return new Result(true, timed("replay", () -> commerce.issued(paid.id())));
     }
 
@@ -63,12 +70,12 @@ class CommerceCheckout {
         Result prior = replay(buyer, in.requestId(), in.productId(), in.price(), null);
         if (prior != null) return prior;
         var product = timed("product", () -> catalog.ordinary(in.productId()));
-        if (product == null) throw new Fault(404, "该票卡暂不可购买");
+        if (product == null) throw new Rejected(404, "该票卡暂不可购买");
         Diagnostics.mark("productlocked");
-        if (product.price() != in.price()) throw new Fault(409, "票价已变化，请刷新后重新确认");
-        Fault.check(in.revision() != null, "缺少商品版本，请刷新后重新确认权益");
-        if (product.revision() != in.revision()) throw new Fault(409, "权益已变化，请刷新后重新确认");
-        if (timed("stock", () -> catalog.sell(product.id())) != 1) throw soldOut();
+        if (product.price() != in.price()) throw new Rejected(409, "票价已变化，请刷新后重新确认");
+        if (in.revision() == null) throw new Rejected(400, "缺少商品版本，请刷新后重新确认权益");
+        if (product.revision() != in.revision()) throw new Rejected(409, "权益已变化，请刷新后重新确认");
+        if (timed("stock", () -> catalog.sell(product.id())) != 1) throw new Rejected(409, "已售罄");
         return issue(buyer, product, in.requestId(), product.price(), clock.now(), null, null);
     }
 
@@ -113,8 +120,11 @@ class CommerceCheckout {
         return issue(buyer, p, in.requestId(), c.price(), now, c, slot);
     }
 
-    private Result issue(long buyer, Product p, String request, int price, LocalDateTime now,
+    private Result issue(long buyer, Product p, String request, int price, LocalDateTime chargedAt,
                          Promotion campaign, Integer slot) {
+        // MySQL DATETIME(6) 与首个 HTTP 回执共用微秒精度，避免实时模式重放时出现纳秒差异。
+        var now = chargedAt.truncatedTo(ChronoUnit.MICROS);
+        var activateBy = now.plusDays(30);
         long member, order, card;
         try (var ignored = Diagnostics.stage("member")) {
             // The member upsert can reuse an existing id. Keep LAST_INSERT_ID(id) for that case.
@@ -129,7 +139,7 @@ class CommerceCheckout {
         }
         try (var ignored = Diagnostics.stage("card")) {
             var id = new CommerceStore.GeneratedId();
-            store.issueCard(id, order, p.uses(), now.plusDays(30));
+            store.issueCard(id, order, p.uses(), activateBy);
             card = id.require();
             if (store.copyScope(card, p.id()) == 0) throw new Fault(409, "票卡缺少适用门店");
         }
@@ -139,6 +149,10 @@ class CommerceCheckout {
         try (var ignored = Diagnostics.stage("audit")) {
             auth.audit("MOCK_PAY", "shop=" + p.shopId() + " order=" + order + " card=" + card);
         }
-        return new Result(false, timed("issued", () -> commerce.issued(order)));
+        // 新卡在提交前无人能核销。直接使用已锁定商品和刚写入的订单快照，仅读取实际复制的门店范围。
+        // 原单重放仍从数据库读取当前卡余额、激活时间，不能复用首次发卡时的状态。
+        var initial = new CommerceStore.Balance(card, order, member, p.shopId(), p.shopName(), p.name(),
+                p.type(), price, p.uses(), p.uses(), p.days(), now, null, activateBy);
+        return new Result(false, timed("issued", () -> commerce.cards(List.of(initial)).getFirst()));
     }
 }

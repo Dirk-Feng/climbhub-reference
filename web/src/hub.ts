@@ -51,7 +51,7 @@ export function clearUser() {
 }
 
 export class ApiError extends Error {
-  constructor(message:string, public status:number, public trace:string|null=null) {
+  constructor(message:string, public status:number, public trace:string|null=null, public code?:string) {
     super(message + (trace ? ' · 请求 ' + trace : ''))
   }
 }
@@ -75,7 +75,7 @@ export async function request(path:string, body?:object|null, query:Params={}, s
     if(res.status === 401 && sent && sent === token && path !== '/login') clearUser()
     if(!res.ok) {
       const data = await res.json().catch(()=>null)
-      throw new ApiError(data?.message || '服务暂时不可用，请稍后重试',res.status,res.headers.get('X-Request-Id'))
+      throw new ApiError(data?.message || '服务暂时不可用，请稍后重试',res.status,res.headers.get('X-Request-Id'),data?.code)
     }
     return res
   } catch(e) {
