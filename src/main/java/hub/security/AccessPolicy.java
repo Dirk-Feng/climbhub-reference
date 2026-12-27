@@ -1,6 +1,7 @@
 package hub.security;
 
 import hub.Actor;
+import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.servlet.*;
 import jakarta.servlet.http.*;
 import java.io.IOException;
@@ -21,11 +22,11 @@ import org.springframework.web.filter.OncePerRequestFilter;
 class AccessPolicy {
     private static final Logger LOG=LoggerFactory.getLogger(AccessPolicy.class);
     @Bean
-    SecurityFilterChain policy(HttpSecurity http,SessionDirectory sessions,@Value("${server.port}") String instance) {
+    SecurityFilterChain policy(HttpSecurity http,SessionDirectory sessions,MeterRegistry meters,@Value("${server.port}") String instance) {
         // Bearer only. No browser credential cookies, form login, saved requests or generated user.
         return http.csrf(c->c.disable()).requestCache(c->c.disable()).logout(c->c.disable())
             .sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .addFilterBefore(new BearerFilter(sessions,instance),AnonymousAuthenticationFilter.class)
+            .addFilterBefore(new BearerFilter(sessions,instance,meters),AnonymousAuthenticationFilter.class)
             .authorizeHttpRequests(a->a
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers("/api/public/**","/api/health","/api/login","/api/chat","/api/chat/**",
@@ -51,7 +52,12 @@ class AccessPolicy {
     static final class BearerFilter extends OncePerRequestFilter {
         private final SessionDirectory sessions;
         private final String instance;
-        BearerFilter(SessionDirectory sessions,String instance) {this.sessions=sessions;this.instance=instance;}
+        private final MeterRegistry meters;
+        BearerFilter(SessionDirectory sessions,String instance,MeterRegistry meters) {
+            this.sessions=sessions;
+            this.instance=instance;
+            this.meters=meters;
+        }
 
         @Override protected void doFilterInternal(HttpServletRequest req,HttpServletResponse res,FilterChain chain)
                 throws IOException,ServletException {
@@ -64,8 +70,26 @@ class AccessPolicy {
                 if (header!=null && header.startsWith("Bearer ") && !req.getRequestURI().equals("/api/guide/cards")) {
                     sessions.find(header.substring(7),null).ifPresent(this::authenticate);
                 }
-                chain.doFilter(req,res);
-                if (!req.getMethod().equals("GET") || res.getStatus()>=400) {
+                try {
+                    chain.doFilter(req,res);
+                } catch (ServletException | RuntimeException | IOException e) {
+                    meters.counter("climb.http","outcome","error").increment();
+                    throw e;
+                }
+                int status = res.getStatus();
+                meters.counter("climb.http","outcome",status>=500 ? "error" : status>=400 ? "rejected" : "ok").increment();
+                boolean write = req.getMethod().equals("POST");
+                if (write && req.getRequestURI().matches("/api/(pay|campaigns/[0-9]+/buy|merchant/[0-9]+/(verify|verify/cancel|reverse))")) {
+                    String action = req.getRequestURI().substring(req.getRequestURI().lastIndexOf('/')+1);
+                    meters.counter("climb.actions","action",action,"outcome",status>=500 ? "error" : status>=400 ? "rejected" : "ok").increment();
+                }
+                // Keep an independent request id, accepting only a bounded correlation hint for read-only calls.
+                String parent = req.getHeader("X-Request-Id");
+                if (!write && parent!=null && parent.matches("[a-fA-F0-9-]{36}")) {
+                    LOG.atInfo().addKeyValue("parentTrace",parent).addKeyValue("instance",instance)
+                        .addKeyValue("status",status).log("linked-read");
+                }
+                if (write || status>=400) {
                     Object route=req.getAttribute("org.springframework.web.servlet.HandlerMapping.bestMatchingPattern");
                     LOG.atInfo().addKeyValue("instance",instance).addKeyValue("status",res.getStatus())
                        .addKeyValue("route",route==null?"denied":route.toString())

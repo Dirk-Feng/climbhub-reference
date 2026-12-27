@@ -23,6 +23,9 @@ class GuideBridge {
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
     private static final ScheduledExecutorService TIMEOUTS = Executors.newSingleThreadScheduledExecutor(
         Thread.ofPlatform().daemon(true).name("guide-response-timeout").factory());
+    // Two instances share one Python process with twelve seats. Reject overflow before issuing a grant.
+    private final Semaphore turns = new Semaphore(6);
+    @Value("${climb.guide.timeout-ms:30000}") private int timeoutMs;
     private final JsonMapper json;
     private final GuideAccess access;
     private final MeterRegistry meters;
@@ -71,6 +74,33 @@ class GuideBridge {
     }
 
     private ObjectNode exchange(Question question, String auth, HttpServletResponse output) {
+        if (!turns.tryAcquire()) {
+            meters.counter("climb.guide.degraded","reason","busy").increment();
+            throw new Fault(503,"找馆助手繁忙，可继续直接找馆");
+        }
+        try {
+            return invoke(question, auth, output);
+        } catch (Fault failure) {
+            if (failure.status==503) meters.counter("climb.guide.degraded","reason","upstream").increment();
+            throw failure;
+        } finally {
+            turns.release();
+        }
+    }
+
+    // Bound each NDJSON event before allocating a String, even without a newline.
+    static String nextEvent(Reader input) throws IOException {
+        var line = new StringBuilder();
+        int c;
+        while ((c=input.read())!=-1) {
+            if (c=='\n') return line.toString();
+            if (line.length()==65536) break;
+            line.append((char)c);
+        }
+        throw unavailable();
+    }
+
+    private ObjectNode invoke(Question question, String auth, HttpServletResponse output) {
         String message=required(question.message(),500);
         String strategy=Objects.requireNonNullElse(question.strategy(),"dynamic");
         check(List.of("full","dynamic").contains(strategy),"工具模式无效");
@@ -79,31 +109,34 @@ class GuideBridge {
         history=history.stream().map(s->required(s,500)).toList();
         boolean consent=Boolean.TRUE.equals(question.consent());
         boolean renew=Boolean.TRUE.equals(question.renewConsent()) || message.matches("(?:我)?(?:重新|再次)授权[。！!]?");
-        var turn=access.begin(question.conversationId(),auth,consent,renew);
         long started=System.nanoTime();
+        var turn=access.begin(question.conversationId(),auth,consent,renew);
         try {
             String trace=Objects.requireNonNullElseGet(MDC.get("traceId"),()->UUID.randomUUID().toString());
             var payload=new Request(message,history,turn.grant(),turn.memory(),strategy,trace);
+            long remaining=TimeUnit.MILLISECONDS.toNanos(timeoutMs)-(System.nanoTime()-started);
+            if (remaining<=0) throw unavailable();
             var request=HttpRequest.newBuilder(URI.create("http://127.0.0.1:"+guidePort+"/chat/stream"))
-                .version(HttpClient.Version.HTTP_1_1).timeout(Duration.ofSeconds(30))
+                .version(HttpClient.Version.HTTP_1_1).timeout(Duration.ofNanos(remaining))
                 .header("Content-Type","application/json")
                 .POST(HttpRequest.BodyPublishers.ofByteArray(json.writeValueAsBytes(payload))).build();
             var response=http.send(request,HttpResponse.BodyHandlers.ofInputStream());
             try (var stream=response.body(); var lines=new BufferedReader(new InputStreamReader(stream,java.nio.charset.StandardCharsets.UTF_8))) {
                 if (response.statusCode()!=200) throw unavailable();
                 // The JDK InputStream body handler returns on headers. Bound a stalled response body too.
-                long left=TimeUnit.SECONDS.toNanos(30)-(System.nanoTime()-started);
+                long left=TimeUnit.MILLISECONDS.toNanos(timeoutMs)-(System.nanoTime()-started);
                 ScheduledFuture<?> limit=TIMEOUTS.schedule(()->{
                     try { stream.close(); } catch (IOException ignored) { }
                 }, Math.max(0,left),TimeUnit.NANOSECONDS);
                 try {
                     for (int i=0;i<48;i++) {
-                        String line=lines.readLine();
-                        if (line==null || line.length()>65536) throw unavailable();
+                        String line=nextEvent(lines);
                         var event=json.readValue(line,Event.class);
-                        if ("progress".equals(event.type())) {
+                        if ("progress".equals(event.type()) && event.stage()!=null) {
                             if (output!=null) send(output,Map.of("type","progress","stage",event.stage()));
-                        } else if ("result".equals(event.type()) && event.data()!=null) {
+                        } else if ("result".equals(event.type()) && event.data()!=null
+                                && event.memory()!=null && event.memory().isObject()
+                                && event.data().path("trace").isObject() && event.data().path("answer").isString()) {
                             access.complete(turn,event.memory());
                             ObjectNode data=event.data();
                             data.put("conversationId",turn.conversationId());
