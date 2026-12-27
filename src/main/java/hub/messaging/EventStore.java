@@ -60,15 +60,17 @@ public class EventStore {
         return meters.timer("climb.events.claim").record(this::reserveBatch);
     }
 
+    // A claim owns v and its single producer settlement v+1. A new claim or a manual
+    // replay always advances by two, so those windows can never overlap.
     private List<Dispatch> reserveBatch() {
         var batch = db.sql("""
-            SELECT id,kind,routing_key,trace_id,lease_version+1 AS lease_version FROM sale_events
+            SELECT id,kind,routing_key,trace_id,lease_version+2 AS lease_version FROM sale_events
             WHERE status IN ('PENDING','SENT') AND retry_at<=UTC_TIMESTAMP(6)
             ORDER BY retry_at,id LIMIT 32 FOR UPDATE SKIP LOCKED
             """).query(Dispatch.class).list();
         if (batch.isEmpty()) return batch;
         int changed = db.sql("""
-            UPDATE sale_events SET attempts=attempts+1,lease_version=lease_version+1,
+            UPDATE sale_events SET attempts=attempts+1,lease_version=lease_version+2,
                 retry_at=UTC_TIMESTAMP(6)+INTERVAL 12 SECOND
             WHERE id IN (:ids)
             """).param("ids",batch.stream().map(Dispatch::id).toList()).update();
@@ -147,14 +149,15 @@ public class EventStore {
     }
 
     @Transactional
-    public void dead(String channel,int shard,long offset,String payload) {
+    public void dead(String channel,int shard,long offset,String payload,long lease) {
         String kind=channel.endsWith(".notice.v1")?"NOTICE":"REPORT";
         long id;
         try { id=Long.parseLong(payload); } catch(NumberFormatException e) { id=-1; }
         int n=db.sql("""
             UPDATE sale_events SET status='DEAD',failure='CONSUMER_RETRIES_EXHAUSTED'
             WHERE id=? AND kind=? AND status IN ('PENDING','SENT')
-            """).params(id,kind).update();
+                AND lease_version IN (?,?)
+            """).params(id,kind,lease,lease+1).update();
         if(n==1) {
             meters.counter("climb.events.dead").increment();
         } else if(db.sql("SELECT COUNT(*) FROM sale_events WHERE id=? AND kind=?").params(id,kind)
@@ -164,6 +167,8 @@ public class EventStore {
                 ON DUPLICATE KEY UPDATE reason='INVALID_ENVELOPE'
                 """).params(channel,shard,offset).update();
             meters.counter("climb.events.invalid").increment();
+        } else {
+            meters.counter("climb.events.ignored","reason","consumer").increment();
         }
     }
 }

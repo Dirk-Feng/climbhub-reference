@@ -117,7 +117,7 @@ class MessagingIT {
 
     @Test void replayFencesTheDeadSendEvenBeforeTheNextClaim() throws Exception {
         var a=store.claim().getFirst();
-        store.dead("climbhub-reference.v11.report.v1",1,3,"2");
+        store.dead("climbhub-reference.v11.report.v1",1,3,"2",a.leaseVersion());
         assertEquals("DEAD",state());
         assertFalse(store.published(a,true));
         assertEquals("DEAD",state());
@@ -125,9 +125,31 @@ class MessagingIT {
             .andExpect(status().isOk());
         assertFalse(store.published(a,true));
         assertEquals("PENDING", state());
+        String channel="climbhub-reference.v11.report.v1";
+        store.dead(channel,1,3,"2",a.leaseVersion());
+        assertEquals("PENDING",state());
         var b=store.claim().getFirst();
+        store.dead(channel,1,3,"2",a.leaseVersion());
+        assertEquals("PENDING",state());
         assertTrue(store.published(b,true));
+        store.dead(channel,1,3,"2",a.leaseVersion());
+        store.dead(channel,1,4,"2",0);
         assertEquals("SENT",state());
+        store.dead(channel,1,5,"2",b.leaseVersion());
+        assertEquals("DEAD",state());
+    }
+
+    @Test void expiredConsumerCannotFailANewClaimBeforeProducerSettlement() {
+        var a=store.claim().getFirst();
+        db.sql("UPDATE sale_events SET retry_at=UTC_TIMESTAMP(6) WHERE id=2").update();
+        var b=store.claim().getFirst();
+        String channel="climbhub-reference.v11.report.v1";
+        store.dead(channel,1,3,"2",a.leaseVersion());
+        assertEquals("PENDING",state());
+        assertTrue(store.published(b,true));
+        store.apply(2,"REPORT");
+        store.dead(channel,1,4,"2",b.leaseVersion());
+        assertEquals("DONE",state());
     }
 
     @Test void constraintFailureRollsBackReceiptAndAllowsRetry() {

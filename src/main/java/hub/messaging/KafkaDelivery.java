@@ -2,7 +2,10 @@ package hub.messaging;
 
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
+import java.nio.ByteBuffer;
 import java.util.LinkedHashMap;
+import org.apache.kafka.clients.producer.ProducerRecord;
+import org.apache.kafka.common.header.Headers;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import org.apache.kafka.clients.admin.NewTopic;
@@ -40,8 +43,21 @@ class KafkaDelivery {
     @Bean NewTopic notices() { return TopicBuilder.name(noticeTopic).partitions(4).replicas(1).build(); }
     @Bean NewTopic reports() { return TopicBuilder.name(reportTopic).partitions(4).replicas(1).build(); }
 
+    private static final String LEASE_HEADER = "climb-lease";
+
+    // Payloads remain decimal ids. Legacy records have no header and may only fail
+    // an untouched legacy row. Malformed headers have no authority over a dispatch.
+    static long failureLease(Headers headers) {
+        var value=headers.lastHeader(LEASE_HEADER);
+        if (value==null) return 0;
+        if (value.value()==null || value.value().length!=Long.BYTES) return -2;
+        long lease=ByteBuffer.wrap(value.value()).getLong();
+        return lease>=2 && lease<Long.MAX_VALUE ? lease : -2;
+    }
+
     @Bean static CommonErrorHandler retries(EventStore store) {
-        return new DefaultErrorHandler((r,ex)->store.dead(r.topic(),r.partition(),r.offset(),String.valueOf(r.value())),
+        return new DefaultErrorHandler((r,ex)->store.dead(r.topic(),r.partition(),r.offset(),
+                String.valueOf(r.value()),failureLease(r.headers())),
             new FixedBackOff(350,2));
     }
 
@@ -55,8 +71,10 @@ class KafkaDelivery {
         for (var event:batch) {
             Timer.Sample latency = Timer.start();
             try {
-                var sent=kafka.send(event.kind().equals("NOTICE") ? noticeTopic : reportTopic,
+                var message=new ProducerRecord<>(event.kind().equals("NOTICE") ? noticeTopic : reportTopic,
                     Long.toString(event.routingKey()),Long.toString(event.id()));
+                message.headers().add(LEASE_HEADER,ByteBuffer.allocate(Long.BYTES).putLong(event.leaseVersion()).array());
+                var sent=kafka.send(message);
                 pending.put(event,sent.handle((r,error)->{
                     latency.stop(sendTimer);
                     return error == null;
