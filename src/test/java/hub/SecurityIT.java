@@ -153,4 +153,29 @@ class SecurityIT {
             .andExpect(status().isOk()).andExpect(jsonPath("$.minPrice").value(55))
             .andExpect(jsonPath("$.products.length()").value(9)).andExpect(jsonPath("$.products[0].shopIds.length()").value(25));
     }
+
+    @Test void staleScheduleCannotOverwriteOrAudit() throws Exception {
+        String manager=Auth.secret(32), owner=Auth.secret(32);
+        db.sql("INSERT INTO sessions VALUES(?,11,UTC_TIMESTAMP()+INTERVAL 1 HOUR),(?,2,UTC_TIMESTAMP()+INTERVAL 1 HOUR)")
+            .params(Auth.digest(manager),Auth.digest(owner)).update();
+        String path="/api/manage/shops/1/";
+        String rule="{\"day\":3,\"hours\":[\"10:00-12:00\",\"13:00-20:00\"]}";
+        long before=db.sql("SELECT schedule_version FROM shops WHERE id=1").query(Long.class).single();
+        try {
+            mvc.perform(post(path+"rules").param("expectedVersion",""+before).header("Authorization","Bearer "+owner)
+                .contentType("application/json").content(rule)).andExpect(status().isOk());
+            int audits=db.sql("SELECT COUNT(*) FROM audit").query(Integer.class).single();
+            mvc.perform(post(path+"rules").param("expectedVersion",""+before).header("Authorization","Bearer "+manager)
+                .contentType("application/json").content("{\"day\":3,\"hours\":[\"10:00-22:00\"]}"))
+                .andExpect(status().isConflict());
+            assertEquals(audits,db.sql("SELECT COUNT(*) FROM audit").query(Integer.class).single());
+            assertEquals("10:00-12:00,13:00-20:00",db.sql("SELECT hours FROM schedule_rules WHERE shop_id=1 AND rule_key='3'").query(String.class).single());
+            mvc.perform(get(path+"schedule").header("Authorization","Bearer "+manager))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.version").value(before+1));
+            mvc.perform(post(path+"rules").header("Authorization","Bearer "+owner)
+                .contentType("application/json").content(rule)).andExpect(status().isBadRequest());
+        } finally {
+            db.sql("DELETE FROM sessions WHERE digest IN (?,?)").params(Auth.digest(manager),Auth.digest(owner)).update();
+        }
+    }
 }

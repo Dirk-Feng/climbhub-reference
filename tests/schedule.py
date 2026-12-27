@@ -6,14 +6,17 @@ path='/manage/shops/1'
 event=dict(wallId=1,start="2026-06-12T12:00",end="2026-06-12T14:00",reason="换线")
 def get(time,until=''):
     return api('/public/shops/1?at=2026-06-12T'+time+('&until=2026-06-12T'+until if until else ''))
+def write(route,body,token=shop,status=200):
+    version=api(path+'/schedule',token=shop)['version']
+    return api(path+route+f'?expectedVersion={version}',body,token,status)
 def add(**changes):
-    return api(path+'/events',event|changes,shop)['id']
+    return write('/events',event|changes)['id']
 def remove(key):
-    api(path+f'/events/{key}/remove',{},shop)
+    write(f'/events/{key}/remove',{})
 
 for actor in ['shop2','owner2','platform','user1']:
-    api(path+'/events',event,login(actor),403)
-api(path+'/events',event|{'wallId':3},shop,403)
+    write('/events',event,login(actor),403)
+write('/events',event|{'wallId':3},shop,403)
 api('/manage/shops/4/schedule',token=shop,status=403)
 assert api('/public/shops?km=2&maxPrice=88&open=true')[0]['id']==1
 assert get('12:00')['walls'][0]['status']=='OPEN'

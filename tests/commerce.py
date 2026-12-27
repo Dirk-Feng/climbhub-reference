@@ -282,7 +282,9 @@ def concurrent_reversal():
 
 def closed_site():
     path = '/manage/shops/1/events'
-    event = api(path,dict(start='2026-06-10T09:00',end='2026-06-10T11:00',reason='演示临时闭馆'),shops[1])
+    def expected():
+        return '?expectedVersion='+str(api('/manage/shops/1/schedule',token=shops[1])['version'])
+    event = api(path+expected(),dict(start='2026-06-10T09:00',end='2026-06-10T11:00',reason='演示临时闭馆'),shops[1])
     try:
         assert api('/public/shops/1')['status'] == 'CLOSED'
         card = pay()['card']
@@ -290,7 +292,7 @@ def closed_site():
         reverse(1,visit['id'])
         assert wallet_card(card['id']) == card
     finally:
-        api(path+f"/{event['id']}/remove",{},shops[1])
+        api(path+f"/{event['id']}/remove"+expected(),{},shops[1])
     print('PASS business hours do not gate sale or verification')
 
 

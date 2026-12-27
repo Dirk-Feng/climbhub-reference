@@ -1,8 +1,8 @@
 <script setup>
 import {computed,ref} from 'vue'
 import {CalendarClock,Mountain,Plus,PenLine,RefreshCw,Settings2,Trash2} from '@lucide/vue'
-import {api,busy,clock,dialog,show,shift,splitTags,submit,time,today,useQuery} from './hub'
-import Modal from './Modal.vue'
+import {api,clock,dialog,show,shift,splitTags,time,today,useQuery} from './hub'
+import ScheduleEditor from './ScheduleEditor.vue'
 import QueryState from './QueryState.vue'
 
 const props=defineProps({shop:Object})
@@ -24,12 +24,6 @@ function plan(wallId=null) {
   event.value={wallId,start:date+'T14:00',end:date+'T18:00',reason:''}
   show('event')
 }
-function update(path,body) {
-  submit(async()=>{
-    await api(base+path,body)
-    await reload()
-  },'营业计划已更新')
-}
 function remove(path,body,text) {
   removal.value={path,body,text}
   show('remove')
@@ -41,7 +35,7 @@ function remove(path,body,text) {
   <template v-if="data">
     <section class="sheet flush">
       <div class="toolbar row spread wrapline">
-        <h2><Mountain/>墙区</h2>
+        <h2><Mountain/>墙区 <small>排班版本 {{data.version}}</small></h2>
         <div class="row wrapline">
           <button class="icon" @click="reload" aria-label="刷新计划"><RefreshCw/></button>
           <button class="outline small" @click="editWall()"><Plus/>新增墙区</button>
@@ -90,34 +84,29 @@ function remove(path,body,text) {
       </section>
     </div>
   </template>
-  <Modal v-if="dialog==='event'" :heading="event.wallId?'安排换线':'安排临时闭馆'">
-    <form class="stack" @submit.prevent="update('/events',event)">
+  <ScheduleEditor v-model="data" :base="base" :reload="reload" v-if="dialog==='event'"
+    path="/events" :body="event" action="保存安排" :heading="event.wallId?'安排换线':'安排临时闭馆'">
       <label>影响范围<select v-model="event.wallId">
         <option :value="null">全馆闭馆</option><option v-for="w in data.walls" :key="w.id" :value="w.id">{{w.name}} · 换线</option>
       </select></label>
       <label>开始时间<input required type="datetime-local" v-model="event.start"></label>
       <label>结束时间<input required type="datetime-local" v-model="event.end" :min="event.start"></label>
       <label>原因<input required v-model.trim="event.reason" maxlength="160"></label>
-      <button :disabled="busy">保存安排</button>
-    </form>
-  </Modal>
-  <Modal v-if="dialog==='wall'" :heading="wall.id?'编辑墙区':'新增墙区'">
-    <form class="stack" @submit.prevent="update('/walls',wall)">
+  </ScheduleEditor>
+  <ScheduleEditor v-model="data" :base="base" :reload="reload" v-if="dialog==='wall'"
+    path="/walls" :body="wall" action="保存墙区" :heading="wall.id?'编辑墙区':'新增墙区'">
       <label>名称<input required v-model.trim="wall.name"></label>
       <label>项目<select v-model="wall.sport"><option>抱石</option><option>难度</option></select></label>
       <label>风格<input required v-model.trim="wall.style" placeholder="例如 缓板、平衡"></label>
-      <button :disabled="busy">保存墙区</button>
-    </form>
-  </Modal>
-  <Modal v-if="dialog==='hours'" :heading="rules.day?'编辑'+week[rules.day-1].name:'特殊日期'">
-    <form class="stack" @submit.prevent="update('/rules',{...rules,hours:splitTags(rules.hours)})">
+  </ScheduleEditor>
+  <ScheduleEditor v-model="data" :base="base" :reload="reload" v-if="dialog==='hours'"
+    path="/rules" :body="{...rules,hours:splitTags(rules.hours)}" action="保存时段" :heading="rules.day?'编辑'+week[rules.day-1].name:'特殊日期'">
       <label v-if="!rules.day">日期<input type="date" required v-model="rules.date"></label>
       <label>营业时段 · 空格分隔多段<input v-model="rules.hours" placeholder="09:00-12:00 14:00-22:00"></label>
       <small>留空代表休息。{{rules.day?'可跨日，例如 15:00-02:00。':'仅支持当日时段，最晚至 24:00。'}}</small>
-      <button :disabled="busy">保存时段</button>
-    </form>
-  </Modal>
-  <Modal v-if="dialog==='remove'" heading="解除安排">
-    <div class="stack"><p>将移除「{{removal.text}}」，按其他有效计划重算。</p><button class="danger" :disabled="busy" @click="update(removal.path,removal.body)">确认解除</button></div>
-  </Modal>
+  </ScheduleEditor>
+  <ScheduleEditor v-model="data" :base="base" :reload="reload" v-if="dialog==='remove'"
+    heading="解除安排" :path="removal.path" :body="removal.body" action="确认解除">
+    <p>将移除「{{removal.text}}」，按其他有效计划重算。</p>
+  </ScheduleEditor>
 </template>

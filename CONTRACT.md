@@ -27,7 +27,8 @@
 ## 商家
 
 - GET /manage/shops → Store[]，限本账号管理范围。负责人 GET /manage/staff → [{id,name}]，POST /manage/staff {name} → {id}，POST /manage/shops/{id}/appoint {staffId} 更换店长，需再授权。
-- 以下前缀 /manage/shops/{id}。POST /info {facilities:string[],intro,notice}。GET /schedule → {walls:Wall[],rules:Rule[],events:Event[]}。POST /walls {id?,name,sport,style}，不传 id 新增，返回 {id}。
+- 以下前缀 /manage/shops/{id}。POST /info {facilities:string[],intro,notice}。GET /schedule → {version:number,walls:Wall[],rules:Rule[],events:Event[]}。POST /walls {id?,name,sport,style}，不传 id 新增，返回 {id}。
+- V1.1 的 /walls、/rules、/rules/remove、/events、/events/{id}/remove 写入均须加查询参数 `?expectedVersion=表单打开时的version`。缺少版本返回 400，旧版返回 409。重新加载后请核对当前内容和本地输入，再决定是否提交。每次提交都推进整店排班版本。
 - POST /rules 传 Rule={day:number|null,date:string|null,hours:string[]}，day 周一至日=1~7，date 为特殊日期如 2026-06-11，二选一，hours 如 ["09:00-12:00","14:00-02:00"]，跨日仅限周模板，结束可用 24:00。[] 休息。POST /rules/remove {date:"2026-06-11"} 解除特殊日期。
 - POST /events {wallId:number|null,start,end,reason} → {id}，POST /events/{id}/remove {}。时间如 2026-06-11T14:00。
 

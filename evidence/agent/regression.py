@@ -102,8 +102,11 @@ def main():
     try:
         current = next(s for s in request("manage/shops", token=shop) if s["id"] == 1)
         old = {field: current[field] for field in ("facilities", "intro", "notice")}
-        event = request(SHOP + "events", {"wallId": 1, "start": "2026-06-11T14:00",
-                                         "end": "2026-06-11T18:00", "reason": "局部换线回归"}, shop)
+        def edit(route, body):
+            version = request(SHOP + "schedule", token=shop)["version"]
+            return request(SHOP + route + f"?expectedVersion={version}", body, shop)
+        event = edit("events", {"wallId": 1, "start": "2026-06-11T14:00",
+                                         "end": "2026-06-11T18:00", "reason": "局部换线回归"})
         try:
             request(SHOP + "info", {**old, "notice": NOTICE}, shop)
             try:
@@ -111,7 +114,7 @@ def main():
             finally:
                 request(SHOP + "info", old, shop)
         finally:
-            request(SHOP + f"events/{event['id']}/remove", {}, shop)
+            edit(f"events/{event['id']}/remove", {})
         stages.extend([roundtrip("restored", 1), roundtrip("pass", 2, user),
                        roundtrip("day-change", 2, user, day=12)])
         feedback = probe("feedback", "杭州明天下午，抱石 V3，想了解岩友评价", 1)
