@@ -1,0 +1,13 @@
+Sun Dec 27 05:02:56 UTC 2026
+8b05f7175a2065953b12b6007544f8801c406068
+CLIMB_INSTANCE=final11 CLIMB_PORT_BASE=21740 CAPTURE=1 .run/venv/bin/python -m evidence.agent.round3
+full partial-window ['outcome'] ['杭州', '2026-06-11 21:30–22:30']
+original dynamic [63, 63] {'calls': 91, 'batches': 79, 'decisions': 125, 'httpCalls': 151, 'schemaBytes': 49733, 'messageBytes': 329700, 'toolBytes': 11324, 'turns': 63, 'averageMs': 136.34, 'p95Ms': 399.01}
+original full [62, 63] {'calls': 91, 'batches': 79, 'decisions': 124, 'httpCalls': 151, 'schemaBytes': 221859, 'messageBytes': 327225, 'toolBytes': 11236, 'turns': 63, 'averageMs': 202.74, 'p95Ms': 432.55}
+challenge dynamic [53, 53] {'calls': 69, 'batches': 62, 'decisions': 101, 'httpCalls': 119, 'schemaBytes': 39192, 'messageBytes': 258409, 'toolBytes': 7454, 'turns': 53, 'averageMs': 127.04, 'p95Ms': 436.02}
+challenge full [53, 53] {'calls': 69, 'batches': 62, 'decisions': 101, 'httpCalls': 119, 'schemaBytes': 179606, 'messageBytes': 258409, 'toolBytes': 7454, 'turns': 53, 'averageMs': 119.33, 'p95Ms': 377.44}
+combined dynamic [116, 116] {'calls': 160, 'batches': 141, 'decisions': 226, 'httpCalls': 270, 'schemaBytes': 88925, 'messageBytes': 588109, 'toolBytes': 18778, 'turns': 116, 'averageMs': 132.09, 'p95Ms': 405.74}
+combined full [115, 116] {'calls': 160, 'batches': 141, 'decisions': 225, 'httpCalls': 270, 'schemaBytes': 401465, 'messageBytes': 585634, 'toolBytes': 18690, 'turns': 116, 'averageMs': 164.63, 'p95Ms': 389.54}
+Offline regression failed. Inspect /workspace/scratch/final11/.run/final11/.run/round3.json.
+Sun Dec 27 05:05:19 UTC 2026
+exit=1

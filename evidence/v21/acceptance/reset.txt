@@ -1,0 +1,13 @@
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 infra/caddy.py
++ mvn -B -ntp clean package
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.614 s -- in hub.VenueCacheTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.579 s -- in hub.CommerceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.062 s -- in hub.ScheduleTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
++ npm ci --no-audit --no-fund
++ npm run build
+✓ 2370 modules transformed.
+✓ built in 11.54s
+backend 公开查询就绪 4.020s
+backend2 公开查询就绪 1.447s

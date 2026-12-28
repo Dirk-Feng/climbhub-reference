@@ -1,0 +1,54 @@
+[
+  {
+    "split": "dev",
+    "chunking": "heading",
+    "method": "bm25",
+    "n": 48,
+    "recall5": 0.833333,
+    "recall10": 0.895833,
+    "mrr10": 0.655903,
+    "ndcg10": 0.627688,
+    "mean_ms": 3.289,
+    "p50_ms": 0.765,
+    "p95_ms": 15.564
+  },
+  {
+    "split": "dev",
+    "chunking": "heading",
+    "method": "lexical",
+    "n": 48,
+    "recall5": 0.895833,
+    "recall10": 0.916667,
+    "mrr10": 0.758218,
+    "ndcg10": 0.703983,
+    "mean_ms": 3.396,
+    "p50_ms": 0.813,
+    "p95_ms": 15.081
+  },
+  {
+    "split": "dev",
+    "chunking": "fixed",
+    "method": "bm25",
+    "n": 48,
+    "recall5": 0.833333,
+    "recall10": 0.895833,
+    "mrr10": 0.660847,
+    "ndcg10": 0.628294,
+    "mean_ms": 0.533,
+    "p50_ms": 0.493,
+    "p95_ms": 0.862
+  },
+  {
+    "split": "dev",
+    "chunking": "fixed",
+    "method": "lexical",
+    "n": 48,
+    "recall5": 0.916667,
+    "recall10": 0.916667,
+    "mrr10": 0.752431,
+    "ndcg10": 0.701474,
+    "mean_ms": 1.029,
+    "p50_ms": 0.598,
+    "p95_ms": 1.06
+  }
+]

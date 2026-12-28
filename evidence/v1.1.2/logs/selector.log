@@ -1,0 +1,44 @@
+Sun Dec 27 15:39:32 UTC 2026
+f9168dd06b661637caa9efa8240201f1478813f4
+ M PERFORMANCE_ENGINEERING.md
+ M STABILITY_REPORT.md
+ M evidence/v1.1.2/inspect_runs.py
+ M web/browser-lab.mjs
+ M web/desk.e2e.mjs
+?? evidence/v1.1.2/README.md
+?? evidence/v1.1.2/core/
+?? evidence/v1.1.2/host-full.jsonl
+?? evidence/v1.1.2/logs/core.log
+?? web/desk-visit.test.mjs
+CLIMB_INSTANCE=finish112 CLIMB_PORT_BASE=32740 CAPTURE=0 bash .run/work112/selector
+V1.1 {'project': 'ch11-finish112-b59bc876ce1ca9e4', 'port': 32740, 'schema': 'ch11_finish112'} /workspace/climbhub-reference/.run/finish112
+Python 3.12.14 · /workspace/climbhub-reference/.run/finish112
+curl curl 8.14.1 (x86_64-pc-linux-gnu) libcurl/8.14.1 OpenSSL/3.5.7 zlib/1.3.1 brotli/1.1.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.64.0 nghttp3/1.8.0 librtmp/2.3 OpenLDAP/2.6.10
+java openjdk version "21.0.13" 2026-10-20
+javac javac 21.0.13
+mvn Apache Maven 3.9.11 (3e54c93a704957b63ee3494413a2b544fd3d825b)
+node v24.22.3
+npm 11.19.1
+docker Docker Compose version v2.40.3
+docker 29.9.2
+Chromium /usr/bin/chromium
+✔ guide failure still runs both later cases and still fails the suite (72.744615ms)
+✔ two independent fixtures wait only for their own events and submit payment once each (525.082088ms)
+✔ a payment refusal cannot be replaced with a historical order (10.753075ms)
+✔ order-specific drill-down rejects data from another order (3.326933ms)
+✔ browser output is namespaced by the current acceptance directory (1.065227ms)
+✔ 旧行的卡号与新流水同号时不允许撤销旧行 (8469.487675ms)
+✔ closing a tab retains the quote for this buyer only and preserves independent requests (6.437988ms)
+✔ older session quote can be recovered and corrupt storage cannot supply a new request (0.924011ms)
+✔ only explicit ordinary business decisions can retire an uncertain payment (0.627846ms)
+✔ malformed success and a different order never confirm the pending quote (1.535936ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10494.251959
+Sun Dec 27 15:39:49 UTC 2026
+exit=0

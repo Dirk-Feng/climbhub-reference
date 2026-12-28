@@ -323,32 +323,53 @@ class Protocol(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(data["shopId"])
         self.assertEqual(2, backend.hits.count("public/shops/90"))
 
-    async def test_bounded_retry_and_result_limit(self):
+    async def fixed_time_catalog(self, backend):
+        # Exercise the entire offline graph. CPU scheduling cannot consume simulated
+        # transport time. Backoff and real socket deadlines have independent tests.
+        loop = asyncio.get_running_loop()
+        now = loop.time()
+        with (
+            patch.object(loop, "time", return_value=now),
+            patch("assistant.runtime.harness.monotonic", return_value=now),
+            patch("assistant.runtime.io.monotonic", return_value=now),
+            patch("assistant.runtime.io.BACKOFF", 0),
+        ):
+            return (await self.simulate(backend, provider=Offline()))["data"]["trace"]
+
+    async def test_bounded_retry(self):
         backend = Synthetic()
         backend.special["public/shops"] = httpx.Response(503)
-        t = (await self.simulate(backend, provider=Offline()))["data"]["trace"]
+        t = await self.fixed_time_catalog(backend)
         self.assertEqual(
             ("unavailable", 1, 2), (t["status"], t["retries"], backend.hits.count("public/shops"))
         )
-        backend.special["public/shops"] = response([{"large": "z" * 270000}])
-        t = (await self.simulate(backend, provider=Offline()))["data"]["trace"]
-        self.assertEqual("too_large", t["status"])
 
-    async def test_early_cancel_tool_and_whole_turn_deadline(self):
+    async def test_result_limit(self):
+        backend = Synthetic()
+        backend.special["public/shops"] = response([{"large": "z" * 270000}])
+        t = await self.fixed_time_catalog(backend)
+        self.assertEqual("too_large", t["status"])
+        self.assertEqual(0, t["retries"])
+        self.assertEqual("too_large", t["reads"][-1]["status"])
+
+    async def test_early_cancel_whole_turn(self):
         async def stalled():
             await asyncio.sleep(3)
-
-        async def timeout():
-            raise httpx.ReadTimeout(SECRET)
 
         backend = Synthetic()
         backend.special["public/shops"] = stalled
         result = await self.simulate(backend, provider=Offline(), budget=0.03)
         self.assertEqual("timeout", result["data"]["trace"]["status"])
+
+    async def test_read_timeout_is_reported_by_tool(self):
+        async def timeout():
+            raise httpx.ReadTimeout(SECRET)
+
+        backend = Synthetic()
         backend.special["public/shops"] = timeout
-        result = await self.simulate(backend, provider=Offline())
-        self.assertEqual("timeout", result["data"]["trace"]["calls"][0]["status"])
-        self.assertNotIn(SECRET, str(result))
+        trace = await self.fixed_time_catalog(backend)
+        self.assertEqual("timeout", trace["calls"][0]["status"])
+        self.assertNotIn(SECRET, str(trace))
 
     async def test_tool_and_turn_budgets(self):
         backend = Synthetic(intent(), native(calls=[tool("find_gyms")] * 9))

@@ -1,0 +1,88 @@
+{
+  "meta": {
+    "version": "8b05f7175a2065953b12b6007544f8801c406068",
+    "sha256": "58512090e51dd84adae02bafa378772e42c7e9110de79737e91d5f1ede889515",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.14",
+    "at": "2026-12-27T05:34:03.912318+00:00",
+    "host_cpus": 5,
+    "cgroup_cpu": "400000 100000",
+    "cgroup_memory": "17179869184",
+    "java": "2 x JDK21 -Xmx512m -XX:ActiveProcessorCount=3",
+    "mysql": "8.4.13"
+  },
+  "auth": "8 wrong across nodes, 429 case variant, logout B revokes A",
+  "window": {
+    "racing": [
+      "OPEN",
+      "OPEN",
+      "OPEN",
+      "OPEN",
+      "OPEN",
+      "OPEN",
+      "OPEN",
+      "OPEN",
+      "OPEN",
+      "OPEN",
+      "OPEN",
+      "OPEN",
+      "OPEN",
+      "OPEN",
+      "OPEN",
+      "OPEN",
+      "RESET",
+      "OPEN"
+    ],
+    "afterCommit": [
+      "RESET",
+      "RESET",
+      "RESET",
+      "RESET",
+      "RESET",
+      "RESET",
+      "RESET",
+      "RESET",
+      "RESET",
+      "RESET",
+      "RESET",
+      "RESET",
+      "RESET",
+      "RESET",
+      "RESET",
+      "RESET",
+      "RESET",
+      "RESET",
+      "RESET",
+      "RESET",
+      "RESET",
+      "RESET",
+      "RESET",
+      "RESET"
+    ]
+  },
+  "price": [
+    60,
+    72
+  ],
+  "ttl": 214,
+  "outage": {
+    "order": 3,
+    "sold": 1,
+    "counters": {
+      "cacheHits": 0.0,
+      "cacheMisses": 0.0,
+      "cacheBypass": 2.0,
+      "venueQueries": 6.0,
+      "eventsSent": 2.0,
+      "eventsApplied": 2.0,
+      "eventsDuplicate": 0.0,
+      "sqlActive": -1.0,
+      "sqlIdle": 1.0,
+      "requests": 19,
+      "eventsIgnored": 0.0,
+      "eventsErrors": 0.0,
+      "sqlWaiting": 0.0
+    }
+  },
+  "revoked": "Redis restored, cache hit, unpublish 404, org inactive 404, session 401 on B"
+}

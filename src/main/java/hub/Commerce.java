@@ -38,14 +38,7 @@ class Commerce {
     record Item(long id, long revision, long shopId, String shopName, String name, String type,
                 int price, Integer uses, int days, List<Long> shopIds, List<String> shopNames,
                 boolean enabled, boolean hidden, Integer stock,
-                @JsonInclude(JsonInclude.Include.NON_NULL) Integer sold, Integer remaining) {
-        boolean available() { return enabled && !hidden && (remaining == null || remaining > 0); }
-    }
-
-    static Integer minPrice(List<Item> products) {
-        return products.stream().filter(p -> "SINGLE".equals(p.type()) && p.available())
-                .map(Item::price).min(Integer::compareTo).orElse(null);
-    }
+                @JsonInclude(JsonInclude.Include.NON_NULL) Integer sold, Integer remaining) {}
 
     private List<Item> items(List<Product> products, boolean open) {
         if (products.isEmpty()) return List.of();
@@ -146,7 +139,7 @@ class Commerce {
         return catalog.cardScope(ids, open).stream().collect(Collectors.groupingBy(Scope::ownerId));
     }
 
-    private List<Card> cards(List<Balance> balances) {
+    List<Card> cards(List<Balance> balances) {
         var scopes = scopes(balances, false);
         var at = clock.now();
         return balances.stream().map(b -> {
@@ -161,7 +154,6 @@ class Commerce {
     Card issued(long orderId) { return cards(List.of(store.issued(orderId))).getFirst(); }
 
     record Wallet(List<Card> cards, List<Visit> visits, long cardCount, long visitCount) {}
-    record Customer(long id, String name, List<Card> cards, List<Visit> visits) {}
 
     public Wallet wallet(Window w) {
         long buyer = auth.require("USER").id();
@@ -170,23 +162,24 @@ class Commerce {
                 store.visitCount(buyer));
     }
 
-    enum SearchBy { ANY, MEMBER, CARD, NAME }
+    record Benefit(String key, String type, List<Long> shopIds, Integer remaining,
+                   LocalDateTime startsAt, LocalDateTime expiresAt, Integer activationDays, boolean eligible) {}
 
-    public List<Customer> members(long shop, String q, SearchBy by, Window w) {
-        var actor = auth.shop(shop);
-        String text = q.strip();
-        Long id = by != SearchBy.NAME && text.matches("[0-9]{1,18}") ? Long.valueOf(text) : null;
-        if (by == SearchBy.CARD || by == SearchBy.MEMBER)
-            Fault.check(id != null && id > 0, "请输入 1 至 18 位正整数编号");
-        // 会员与卡券是两个编号空间，未指定类型时保留双方命中，交给前台核对。
-        var members = store.members(actor.orgId(), text, by == SearchBy.CARD ? null : id,
-                by == SearchBy.MEMBER ? null : id, w.size(), w.offset());
-        if (members.isEmpty()) return List.of();
-        var ids = members.stream().map(Member::id).toList();
-        var cards = cards(store.memberCards(ids)).stream().collect(Collectors.groupingBy(Card::memberId));
-        var visits = store.memberVisits(ids).stream().collect(Collectors.groupingBy(Visit::memberId));
-        return members.stream().map(m -> new Customer(m.id(), m.name(), cards.getOrDefault(m.id(), List.of()),
-                visits.getOrDefault(m.id(), List.of()))).toList();
+    // Preserve the same alias only inside this turn, including reads on a second JVM.
+    // Include an unused card after its activation deadline if a prior simulated visit
+    // could activate it. It cannot be used at that later date without that visit.
+    public List<Benefit> benefits(long user, LocalDateTime at, String grant) {
+        var rows = store.benefits(user,clock.now());
+        if (rows.size()>256) throw new Fault(409,"票卡过多，请在票夹中核对");
+        var scopes = scopes(rows,true);
+        var usable = Set.of("UNUSED","ACTIVE");
+        return rows.stream().filter(b -> usable.contains(b.status(at)) ||
+                    b.activatedAt()==null && b.status(at).equals("EXPIRED"))
+                .map(b -> new Benefit(Auth.digest(grant + ":" + b.id()), b.type(),
+                    scopes.getOrDefault(b.id(),List.of()).stream().map(Scope::shopId).toList(),
+                    b.remaining(), b.activatedAt()==null ? b.purchasedAt() : b.activatedAt(),
+                    b.expiresAt(), b.activatedAt()==null ? b.days() : null, usable.contains(b.status(at))))
+                .filter(b -> !b.shopIds().isEmpty()).toList();
     }
 
     record Pass(List<Long> shopIds, int remaining, LocalDateTime expiresAt) {}

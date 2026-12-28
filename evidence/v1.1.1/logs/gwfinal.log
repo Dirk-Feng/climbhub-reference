@@ -1,0 +1,20 @@
+Sun Dec 27 12:04:30 UTC 2026
+c77a1b8adab0497465c664ebb7658e2fa11479a9
+CLIMB_INSTANCE=verify111 CLIMB_PORT_BASE=30740 CAPTURE=1 bash ../inside experiments/gateway.py
+Caddyfile.v11 short {'requests': 45, 'results': Counter({'ok': 45}), 'http503': 0, 'maxLateMs': 725.526, 'p95Ms': 3578.965, 'maxMs': 4158.661, 'maxSuccessGapMs': 1708.003, 'bothBeforeAndAfter': False, 'firstAfterResumeMs': 1193.432, 'stoppedMs': 1554.43}
+Caddyfile.v11 double {'requests': 45, 'results': Counter({'ok': 38, 'unavailable': 7}), 'http503': 7, 'maxLateMs': 538.896, 'p95Ms': 3723.098, 'maxMs': 4529.192, 'maxSuccessGapMs': 4106.04, 'bothBeforeAndAfter': True, 'firstAfterResumeMs': 2099.798, 'stoppedMs': 3550.971}
+backend2 公开查询就绪 9.681s
+Caddyfile.v11 rolling {'requests': 501, 'results': Counter({'ok': 501}), 'http503': 0, 'maxLateMs': 1274.348, 'p95Ms': 1374.177, 'maxMs': 8732.769, 'maxSuccessGapMs': 2202.314, 'bothBeforeAndAfter': True, 'firstPrimaryAfterStopMs': 295.429, 'firstPrimaryAfterExitMs': 227.141, 'whileExited': 35, 'allToPrimary': True, 'directFromRestartMs': 73113.932, 'routedFromRestartMs': 81410.994, 'firstSecondaryAfterWarmMs': 3025.155}
+Caddyfile short {'requests': 45, 'results': Counter({'ok': 45}), 'http503': 0, 'maxLateMs': 756.184, 'p95Ms': 2833.403, 'maxMs': 4794.862, 'maxSuccessGapMs': 2688.291, 'bothBeforeAndAfter': True, 'firstAfterResumeMs': 829.804, 'stoppedMs': 1550.29}
+Caddyfile double {'requests': 45, 'results': Counter({'ok': 45}), 'http503': 0, 'maxLateMs': 1020.006, 'p95Ms': 4583.053, 'maxMs': 5378.777, 'maxSuccessGapMs': 4276.35, 'bothBeforeAndAfter': True, 'firstAfterResumeMs': 1785.892, 'stoppedMs': 3687.206}
+backend2 公开查询就绪 9.568s
+Caddyfile rolling {'requests': 588, 'results': Counter({'ok': 588}), 'http503': 0, 'maxLateMs': 2573.447, 'p95Ms': 3638.778, 'maxMs': 9647.97, 'maxSuccessGapMs': 1984.488, 'bothBeforeAndAfter': True, 'firstPrimaryAfterStopMs': 549.827, 'firstPrimaryAfterExitMs': 125.395, 'whileExited': 35, 'allToPrimary': True, 'directFromRestartMs': 85137.545, 'routedFromRestartMs': 95136.674, 'firstSecondaryAfterWarmMs': 563.29}
+Traceback (most recent call last):
+  File "/workspace/lab111/review/.run/verify111/experiments/gateway.py", line 279, in <module>
+    main(demo, request)
+  File "/workspace/lab111/review/.run/verify111/experiments/gateway.py", line 263, in main
+    assert summary['bothBeforeAndAfter'], summary
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'requests': 45, 'results': Counter({'ok': 45}), 'http503': 0, 'maxLateMs': 725.526, 'p95Ms': 3578.965, 'maxMs': 4158.661, 'maxSuccessGapMs': 1708.003, 'bothBeforeAndAfter': False, 'firstAfterResumeMs': 1193.432, 'stoppedMs': 1554.43}
+Sun Dec 27 12:09:31 UTC 2026
+exit=1

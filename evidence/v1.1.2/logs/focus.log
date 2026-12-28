@@ -1,0 +1,106 @@
+Sun Dec 27 14:54:37 UTC 2026
+3eccd1051e1baac03653207ea1edb327c62936ad
+?? MAC_M5_REPRODUCTION.md
+?? V1_1_2_ENGINEERING_REVIEW.md
+?? V2.1_INTEGRATION_PLAN.md
+CLIMB_INSTANCE=finish112 CLIMB_PORT_BASE=32740 CAPTURE=1 ./demo check --yes
+V1.1 {'project': 'ch11-finish112-b59bc876ce1ca9e4', 'port': 32740, 'schema': 'ch11_finish112'} /workspace/climbhub-reference/.run/finish112
+验收编号 20261227T145439Z-9896346efad8 check /workspace/climbhub-reference/.run/finish112/acceptance/20261227T145439Z-9896346efad8
+backend OK
+backend2 OK
+gateway OK
+assistant OK
+frontend OK
+db healthy
+redis healthy
+kafka healthy
+网关 http://127.0.0.1:32749 · Java 32740/32744 · Agent 32741 · MySQL 32743 · Redis 32745 · Kafka 32746
+北京时间 2026-06-10T10:00:00 · 模型 offline
+岩友 http://127.0.0.1:32742/   商家 http://127.0.0.1:32742/merchant/   平台 http://127.0.0.1:32742/platform/
+虚构数据 · 模拟支付 · 各入口登录页及 README.md 可查演示身份
++ /workspace/climbhub-reference/.run/finish112/.run/venv/bin/python -m pip install -q -r experiments/requirements.txt
++ /workspace/climbhub-reference/.run/finish112/.run/venv/bin/python tests/purchase_recovery.py
+PASS purchase recovery, two client outcomes remained unknown until lookup, 5 orders, 5 cards, 10 receipts, daily (5, 300)
++ node payment.e2e.mjs
+PASS payment after tab close and account switch {
+  runId: '20261227T145439Z-9896346efad8',
+  payments: 1,
+  order: 8,
+  card: 8,
+  recoveredByOriginalRequest: true
+}
++ node events.e2e.mjs
+PASS server-side event filters, order drill-down, report check and audited rebuild {
+  runId: '20261227T145439Z-9896346efad8',
+  fixture: { orderId: 9, cardId: 9 },
+  browser: '156.0.8078.79',
+  pending: 0,
+  delivered: 7,
+  orderId: '9',
+  check: {
+    shopId: 1,
+    day: '2026-06-10',
+    sales: { orders: 2, amount: 456 },
+    deferred: { orders: 0, amount: 0 },
+    expected: { orders: 2, amount: 456 },
+    before: { orders: 2, amount: 456 },
+    after: { orders: 2, amount: 456 },
+    consistent: true
+  },
+  rebuilt: {
+    shopId: 1,
+    day: '2026-06-10',
+    sales: { orders: 2, amount: 456 },
+    deferred: { orders: 0, amount: 0 },
+    expected: { orders: 2, amount: 456 },
+    before: { orders: 2, amount: 456 },
+    after: { orders: 2, amount: 456 },
+    consistent: true
+  }
+}
++ node product.e2e.mjs
+✓ explore-mobile
+✓ explore-desktop
+✓ location
+✓ detail
+✓ calendar
+✓ market
+✓ consent
+✓ recommendation
+✓ assistant
+✓ passes
+✓ merchant
+✓ platform
+✓ order-impact
++ /workspace/climbhub-reference/.run/finish112/.run/venv/bin/python tests/desk.py
+desk observer ready {'provisionMs': 563, 'connectAndCheckMs': 180}
+PASS 服务器已提交，浏览器未收到回包 [4, 1, 1, 1]
+PASS 换会员、切店、刷新与重开只查原结果 [4, 1, 1, 1]
+PASS 合法下一次到店独立计账 [3, 2, 2, 2]
+PASS 请求未送达，无额外流水 [3, 2, 2, 2]
+PASS 原编号重试仅扣一次 [2, 3, 3, 3]
+PASS 撤销后恢复显示已撤销，不再扣减 [2, 3, 4, 4]
+PASS 两笔同编号请求均等待同一卡行锁，查询暂未可见 [2, 3, 4, 4]
+PASS 释放锁后共享一张回执与一次扣减 [1, 4, 5, 5]
+PASS 最后一次已扣完，刷新后仍能核对 [0, 5, 6, 6]
+PASS 已用完的卡片不能发起新核销 [0, 5, 6, 6]
+PASS 浏览器存储不可写，未发送核销 [0, 5, 6, 6]
+PASS 跨店余次被用尽，拒绝响应丢失后查回并原号重试 [0, 5, 6, 6]
+PASS 主动取消后同号不能再核销，即使另一家店撤销恢复余额 [0, 5, 6, 6]
+desk observer ready {'provisionMs': 523, 'connectAndCheckMs': 1017}
+PASS locked verify/cancel /merchant/1/verify/cancel first, CANCELLED [5, 0, 0, 0]
+PASS locked verify/cancel /merchant/1/verify first, SUCCEEDED [5, 0, 1, 1]
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/reconcile.py
+PASS redemption decisions
+PASS order/card/member
+PASS debit/reversal
+PASS ordinary stock
+PASS campaign stock
+PASS buyer quota
+PASS outbox/receipt
+PASS outbox clock and routing
+PASS notifications
+PASS projection
+reconciled {'orders': 14, 'cards': 14, 'visits': 8, 'reversals': 3, 'sale_events': 26, 'event_receipts': 26, 'notices': 13}
+Sun Dec 27 14:58:23 UTC 2026
+exit=0

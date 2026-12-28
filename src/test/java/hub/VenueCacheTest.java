@@ -19,7 +19,7 @@ class VenueCacheTest {
     private final StringRedisTemplate redis = mock(StringRedisTemplate.class);
     @SuppressWarnings("unchecked")
     private final ValueOperations<String,String> values = mock(ValueOperations.class);
-    private final Venues.Place place = new Venues.Place(1,"甲","A","杭州","街",0,0,"","","",3,0);
+    private final Venues.Place place = new Venues.Place(1,"甲","A","杭州","街",0,0,"","","",3,0,null);
     private final String key = "chref:test:plan:v1:1:3";
     private final VenueCache cache;
 

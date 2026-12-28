@@ -1,0 +1,82 @@
+{
+  "crossStore": {
+    "visit": "21",
+    "shop": "2",
+    "card": "17",
+    "other": "1",
+    "logs": [
+      {
+        "traceId": "4ddb8f85-4cfc-4d7a-be27-316fd95ae495",
+        "route": "/api/merchant/{shop}/verify",
+        "status": 200,
+        "instance": "19740",
+        "ms": 90.234336
+      },
+      {
+        "traceId": "853dfc76-f8e3-4ef4-bd1f-fdbaaea3a87c",
+        "route": "/api/merchant/{shop}/reverse",
+        "status": 200,
+        "instance": "19740",
+        "ms": 136.784572
+      }
+    ]
+  },
+  "guide": {
+    "trace": "78d342f5-61c0-4466-9312-1c3735cd2395",
+    "httpCalls": 3,
+    "reads": [
+      {
+        "traceId": "5ef33acd-d20d-4517-a809-2c538ecdf994",
+        "parentTrace": "78d342f5-61c0-4466-9312-1c3735cd2395",
+        "status": 200,
+        "instance": "19740"
+      },
+      {
+        "traceId": "612938cf-c998-4bb2-9580-475754fe0276",
+        "parentTrace": "78d342f5-61c0-4466-9312-1c3735cd2395",
+        "status": 200,
+        "instance": "19744"
+      },
+      {
+        "traceId": "5ef56ab8-3500-45ba-9efa-b3d5b7e867b8",
+        "parentTrace": "78d342f5-61c0-4466-9312-1c3735cd2395",
+        "status": 200,
+        "instance": "19744"
+      }
+    ],
+    "entry": "19740",
+    "route": "/api/chat"
+  },
+  "purchase": {
+    "order": 3,
+    "trace": "19840f68-9663-4826-9591-0ee47fd8a2eb",
+    "http": [
+      {
+        "page": "/",
+        "method": "POST",
+        "pathname": "/api/pay",
+        "status": 200,
+        "trace": "19840f68-9663-4826-9591-0ee47fd8a2eb",
+        "instance": "19740"
+      }
+    ],
+    "events": [
+      {
+        "trace": "19840f68-9663-4826-9591-0ee47fd8a2eb",
+        "event": "4",
+        "kind": "NOTICE",
+        "status": "DONE",
+        "instance": "19740",
+        "audit": "71"
+      },
+      {
+        "trace": "19840f68-9663-4826-9591-0ee47fd8a2eb",
+        "event": "5",
+        "kind": "REPORT",
+        "status": "DONE",
+        "instance": "19740",
+        "audit": "71"
+      }
+    ]
+  }
+}

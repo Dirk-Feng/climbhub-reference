@@ -1,0 +1,25 @@
+test_city_alias_and_calendar_recheck (assistant.test_venue_contract.Contract.test_city_alias_and_calendar_recheck) ... ERROR
+test_exactly_full_page_vs_extra_candidate (assistant.test_venue_contract.Contract.test_exactly_full_page_vs_extra_candidate) ... ok
+test_overnight_plus_sixteen_ranges (assistant.test_venue_contract.Contract.test_overnight_plus_sixteen_ranges) ... ok
+
+======================================================================
+ERROR: test_city_alias_and_calendar_recheck (assistant.test_venue_contract.Contract.test_city_alias_and_calendar_recheck)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/workspace/climbhub-reference/assistant/test_venue_contract.py", line 62, in test_city_alias_and_calendar_recheck
+    facts.apply("find_gyms", None, await facts.fetch("find_gyms", None))
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/climbhub-reference/assistant/runtime/tools.py", line 176, in fetch
+    raise Fault("conflict")
+assistant.runtime.schema.Fault: conflict
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.149s
+
+FAILED (errors=1)

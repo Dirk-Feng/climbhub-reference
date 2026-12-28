@@ -1,0 +1,218 @@
+{
+  "simulation": "synthetic provider; Java public reads; no provider network call",
+  "input": "杭州明天下午找抱石馆。",
+  "requestedEvidence": "peer_samples",
+  "rows": [
+    {
+      "strategy": "dynamic",
+      "status": "ok",
+      "shop": 1,
+      "selections": [
+        "find_gyms",
+        "confirm_gym"
+      ],
+      "offered": [
+        [],
+        [
+          "find_gyms"
+        ],
+        [
+          "confirm_gym"
+        ]
+      ],
+      "phases": [
+        "understand",
+        "choose",
+        "choose"
+      ],
+      "fallback": null,
+      "schemaBytes": 677,
+      "messageBytes": 2925,
+      "reviewInAnswer": false,
+      "tools": [
+        {
+          "name": "find_gyms",
+          "batch": 2,
+          "status": "ok",
+          "summary": "逐日核对营业、票价和墙区",
+          "bytes": 33,
+          "ms": 22.12
+        },
+        {
+          "name": "confirm_gym",
+          "batch": 3,
+          "status": "ok",
+          "summary": "复核方案和最新价格",
+          "shopId": 1,
+          "bytes": 14,
+          "ms": 32.29
+        }
+      ],
+      "ms": 83.98
+    },
+    {
+      "strategy": "full",
+      "status": "ok",
+      "shop": 1,
+      "selections": [
+        "find_gyms",
+        "peer_samples",
+        "confirm_gym"
+      ],
+      "offered": [
+        [],
+        [
+          "calendar",
+          "confirm_gym",
+          "find_gyms",
+          "knowledge",
+          "market",
+          "peer_samples"
+        ],
+        [
+          "calendar",
+          "confirm_gym",
+          "find_gyms",
+          "knowledge",
+          "market",
+          "peer_samples"
+        ],
+        [
+          "calendar",
+          "confirm_gym",
+          "find_gyms",
+          "knowledge",
+          "market",
+          "peer_samples"
+        ]
+      ],
+      "phases": [
+        "understand",
+        "choose",
+        "choose",
+        "choose"
+      ],
+      "fallback": null,
+      "schemaBytes": 6291,
+      "messageBytes": 4228,
+      "reviewInAnswer": true,
+      "tools": [
+        {
+          "name": "find_gyms",
+          "batch": 2,
+          "status": "ok",
+          "summary": "逐日核对营业、票价和墙区",
+          "bytes": 33,
+          "ms": 26.25
+        },
+        {
+          "name": "peer_samples",
+          "batch": 3,
+          "status": "ok",
+          "summary": "按项目汇总岩友反馈",
+          "shopId": 1,
+          "bytes": 25,
+          "ms": 18.04
+        },
+        {
+          "name": "confirm_gym",
+          "batch": 4,
+          "status": "ok",
+          "summary": "复核方案和最新价格",
+          "shopId": 1,
+          "bytes": 14,
+          "ms": 15.93
+        }
+      ],
+      "ms": 67.67
+    },
+    {
+      "strategy": "discover",
+      "status": "ok",
+      "shop": 1,
+      "selections": [
+        "find_gyms",
+        "discover",
+        "peer_samples",
+        "confirm_gym"
+      ],
+      "offered": [
+        [],
+        [
+          "confirm_gym",
+          "discover",
+          "find_gyms",
+          "knowledge"
+        ],
+        [
+          "confirm_gym",
+          "discover",
+          "find_gyms",
+          "knowledge"
+        ],
+        [
+          "confirm_gym",
+          "discover",
+          "find_gyms",
+          "knowledge",
+          "peer_samples"
+        ],
+        [
+          "confirm_gym",
+          "discover",
+          "find_gyms",
+          "knowledge",
+          "peer_samples"
+        ]
+      ],
+      "phases": [
+        "understand",
+        "choose",
+        "choose",
+        "choose",
+        "choose"
+      ],
+      "fallback": null,
+      "schemaBytes": 6122,
+      "messageBytes": 5768,
+      "reviewInAnswer": true,
+      "tools": [
+        {
+          "name": "find_gyms",
+          "batch": 2,
+          "status": "ok",
+          "summary": "逐日核对营业、票价和墙区",
+          "bytes": 33,
+          "ms": 21.09
+        },
+        {
+          "name": "discover",
+          "batch": 3,
+          "status": "ok",
+          "summary": "按需加载工具定义",
+          "bytes": 27,
+          "ms": 0.05
+        },
+        {
+          "name": "peer_samples",
+          "batch": 4,
+          "status": "ok",
+          "summary": "按项目汇总岩友反馈",
+          "shopId": 1,
+          "bytes": 25,
+          "ms": 12.87
+        },
+        {
+          "name": "confirm_gym",
+          "batch": 5,
+          "status": "ok",
+          "summary": "复核方案和最新价格",
+          "shopId": 1,
+          "bytes": 14,
+          "ms": 14.85
+        }
+      ],
+      "ms": 56.44
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+Sun Dec 27 14:18:30 UTC 2026
+bd78203ead5d649251aafdd750028ee95f9a09f6
+CLIMB_INSTANCE=proof111 CLIMB_PORT_BASE=31740 CAPTURE=1 ./demo down
+V1.1 {'project': 'ch11-proof111-6770681c190525b0', 'port': 31740, 'schema': 'ch11_proof111'} /workspace/lab111/proof/.run/proof111
++ docker compose -f /workspace/lab111/proof/.run/proof111/compose.yaml -p ch11-proof111-6770681c190525b0 stop
+ Container ch11-proof111-6770681c190525b0-kafka-1  Stopping
+ Container ch11-proof111-6770681c190525b0-redis-1  Stopping
+ Container ch11-proof111-6770681c190525b0-db-1  Stopping
+ Container ch11-proof111-6770681c190525b0-redis-1  Stopped
+ Container ch11-proof111-6770681c190525b0-db-1  Stopped
+ Container ch11-proof111-6770681c190525b0-kafka-1  Stopped
+Sun Dec 27 14:18:36 UTC 2026
+exit=0

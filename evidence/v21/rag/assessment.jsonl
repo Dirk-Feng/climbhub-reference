@@ -1,0 +1,96 @@
+{"id": "r-h01", "method": "v2_course", "focus": "跨馆等级缺少统一对照", "sections": ["左右方向对比", "踩错颜色怎么办"], "labels": ["insufficient", "insufficient"], "first": "insufficient", "ms": 16.559}
+{"id": "r-h01", "method": "standard", "focus": "跨馆等级缺少统一对照", "sections": ["左右方向对比", "踩错颜色怎么办"], "labels": ["insufficient", "insufficient"], "first": "insufficient", "ms": 16.859}
+{"id": "r-h02", "method": "v2_course", "focus": "自由腿抵消摆动", "sections": ["理解动量", "为什么会侧翻"], "labels": ["insufficient", "partial"], "first": "insufficient", "ms": 35.616}
+{"id": "r-h02", "method": "standard", "focus": "自由腿抵消摆动", "sections": ["理解动量", "为什么会侧翻"], "labels": ["insufficient", "partial"], "first": "insufficient", "ms": 20.426}
+{"id": "r-h03", "method": "v2_course", "focus": "落脚精度和补踩", "sections": ["悬停再落脚", "为目标动作做准备"], "labels": ["direct", "insufficient"], "first": "direct", "ms": 27.181}
+{"id": "r-h03", "method": "standard", "focus": "落脚精度和补踩", "sections": ["悬停再落脚", "为目标动作做准备"], "labels": ["direct", "insufficient"], "first": "direct", "ms": 19.052}
+{"id": "r-h04", "method": "v2_course", "focus": "斜面前掌贴合", "sections": ["踩棱还是踩面", "小脚点与平面"], "labels": ["direct", "direct"], "first": "direct", "ms": 20.431}
+{"id": "r-h04", "method": "standard", "focus": "斜面前掌贴合", "sections": ["踩棱还是踩面", "小脚点与平面"], "labels": ["direct", "direct"], "first": "direct", "ms": 15.937}
+{"id": "r-h05", "method": "v2_course", "focus": "仰角脚底压力配合躯干", "sections": ["先找站得住的地方", "脚尖主动发力"], "labels": ["insufficient", "direct"], "first": "insufficient", "ms": 15.024}
+{"id": "r-h05", "method": "standard", "focus": "仰角脚底压力配合躯干", "sections": ["先找站得住的地方", "脚尖主动发力"], "labels": ["insufficient", "direct"], "first": "insufficient", "ms": 14.683}
+{"id": "r-h06", "method": "v2_course", "focus": "地面预演手脚顺序", "sections": ["从脚开始预演", "迁移到实战"], "labels": ["direct", "insufficient"], "first": "direct", "ms": 14.351}
+{"id": "r-h06", "method": "standard", "focus": "地面预演手脚顺序", "sections": ["从脚开始预演", "迁移到实战"], "labels": ["direct", "insufficient"], "first": "direct", "ms": 14.343}
+{"id": "r-h07", "method": "v2_course", "focus": "负荷和休息日", "sections": ["尝试简单动作", "为目标动作做准备"], "labels": ["insufficient", "insufficient"], "first": "insufficient", "ms": 13.391}
+{"id": "r-h07", "method": "standard", "focus": "负荷和休息日", "sections": ["尝试简单动作", "为目标动作做准备"], "labels": ["insufficient", "insufficient"], "first": "insufficient", "ms": 15.331}
+{"id": "r-h08", "method": "v2_course", "focus": "拆解衔接失败", "sections": ["尝试太密", "先想好解除顺序"], "labels": ["partial", "insufficient"], "first": "partial", "ms": 17.011}
+{"id": "r-h08", "method": "standard", "focus": "拆解衔接失败", "sections": ["尝试太密", "先想好解除顺序"], "labels": ["partial", "insufficient"], "first": "partial", "ms": 15.969}
+{"id": "r-h09", "method": "v2_course", "focus": "髋和手臂负荷", "sections": ["交叉旗式", "用第二次验证"], "labels": ["insufficient", "insufficient"], "first": "insufficient", "ms": 15.925}
+{"id": "r-h09", "method": "standard", "focus": "髋和手臂负荷", "sections": ["交叉旗式", "用第二次验证"], "labels": ["insufficient", "insufficient"], "first": "insufficient", "ms": 14.086}
+{"id": "r-h10", "method": "v2_course", "focus": "呼吸和停顿", "sections": ["标记快慢段落", "把休息纳入节奏"], "labels": ["partial", "partial"], "first": "partial", "ms": 15.406}
+{"id": "r-h10", "method": "standard", "focus": "呼吸和停顿", "sections": ["标记快慢段落", "把休息纳入节奏"], "labels": ["partial", "partial"], "first": "partial", "ms": 15.232}
+{"id": "r-h11", "method": "v2_course", "focus": "手掌接触与身体位置", "sections": ["识别摩擦面", "管理汗液与浮粉"], "labels": ["insufficient", "partial"], "first": "insufficient", "ms": 15.052}
+{"id": "r-h11", "method": "standard", "focus": "手掌接触与身体位置", "sections": ["识别摩擦面", "管理汗液与浮粉"], "labels": ["insufficient", "partial"], "first": "insufficient", "ms": 14.822}
+{"id": "r-h12", "method": "v2_course", "focus": "初次抱石鞋具与用粉", "sections": ["室内抱石", "抱石与保护"], "labels": ["direct", "insufficient"], "first": "direct", "ms": 15.078}
+{"id": "r-h12", "method": "standard", "focus": "初次抱石鞋具与用粉", "sections": ["室内抱石", "抱石与保护"], "labels": ["direct", "insufficient"], "first": "direct", "ms": 15.387}
+{"id": "r-h13", "method": "v2_course", "focus": "拍摄者应离开落区", "sections": ["旁观者的距离", "拍摄前先征求同意"], "labels": ["direct", "direct"], "first": "direct", "ms": 14.571}
+{"id": "r-h13", "method": "standard", "focus": "拍摄者应离开落区", "sections": ["旁观者的距离", "拍摄前先征求同意"], "labels": ["direct", "direct"], "first": "direct", "ms": 14.864}
+{"id": "r-h14", "method": "v2_course", "focus": "大把手开始再逐步加量", "sections": ["状态检查", "只有半小时也可以练"], "labels": ["insufficient", "insufficient"], "first": "insufficient", "ms": 15.681}
+{"id": "r-h14", "method": "standard", "focus": "大把手开始再逐步加量", "sections": ["状态检查", "第一阶段练精准"], "labels": ["insufficient", "insufficient"], "first": "insufficient", "ms": 11.965}
+{"id": "r-h15", "method": "v2_course", "focus": "能安全返回的低位", "sections": ["寻求帮助", "先学落地"], "labels": ["partial", "direct"], "first": "partial", "ms": 12.185}
+{"id": "r-h15", "method": "standard", "focus": "能安全返回的低位", "sections": ["寻求帮助", "先学落地"], "labels": ["partial", "direct"], "first": "partial", "ms": 18.743}
+{"id": "r-h16", "method": "v2_course", "focus": "跨店共享同卡余次", "sections": ["次卡怎样计次", "连续可用日期"], "labels": ["direct", "insufficient"], "first": "direct", "ms": 31.002}
+{"id": "r-h16", "method": "standard", "focus": "跨店共享同卡余次", "sections": ["次卡怎样计次", "连续可用日期"], "labels": ["direct", "insufficient"], "first": "direct", "ms": 14.832}
+{"id": "r-h17", "method": "v2_course", "focus": "换线和目标等级", "sections": ["近期换过线的含义", "选线前确认"], "labels": ["direct", "partial"], "first": "direct", "ms": 16.77}
+{"id": "r-h17", "method": "standard", "focus": "换线和目标等级", "sections": ["近期换过线的含义", "选线前确认"], "labels": ["direct", "partial"], "first": "direct", "ms": 21.653}
+{"id": "r-h18", "method": "v2_course", "focus": "移重后再出手", "sections": ["静态平衡的三点支撑练习", "把练习带回线路"], "labels": ["direct", "insufficient"], "first": "direct", "ms": 19.441}
+{"id": "r-h18", "method": "standard", "focus": "移重后再出手", "sections": ["静态平衡的三点支撑练习", "把练习带回线路"], "labels": ["direct", "insufficient"], "first": "direct", "ms": 18.629}
+{"id": "r-h19", "method": "v2_course", "focus": "比较脚尖与脚跟钩需至少两条依据", "sections": ["比较踩与勾", "同点对比"], "labels": ["partial", "insufficient"], "first": "partial", "ms": 21.4}
+{"id": "r-h19", "method": "standard", "focus": "比较脚尖与脚跟钩需至少两条依据", "sections": ["比较踩与勾", "同点对比"], "labels": ["partial", "insufficient"], "first": "partial", "ms": 16.146}
+{"id": "r-h20", "method": "v2_course", "focus": "动态最高点的术语", "sections": ["判断是否站稳", "从脚开始预演"], "labels": ["insufficient", "insufficient"], "first": "insufficient", "ms": 15.806}
+{"id": "r-h20", "method": "standard", "focus": "动态最高点的术语", "sections": ["判断是否站稳", "从脚开始预演"], "labels": ["insufficient", "insufficient"], "first": "insufficient", "ms": 14.985}
+{"id": "r-h21", "method": "v2_course", "focus": "量化脚步并记录", "sections": ["把练习带回线路", "练习静态平衡"], "labels": ["partial", "insufficient"], "first": "partial", "ms": 15.406}
+{"id": "r-h21", "method": "standard", "focus": "量化脚步并记录", "sections": ["把练习带回线路", "练习静态平衡"], "labels": ["partial", "insufficient"], "first": "partial", "ms": 13.497}
+{"id": "r-h22", "method": "v2_course", "focus": "模块斜面接触", "sections": ["认识正倾斜", "识别摩擦面"], "labels": ["partial", "partial"], "first": "partial", "ms": 13.67}
+{"id": "r-h22", "method": "standard", "focus": "模块斜面接触", "sections": ["认识正倾斜", "识别摩擦面"], "labels": ["partial", "partial"], "first": "partial", "ms": 14.659}
+{"id": "r-h23", "method": "v2_course", "focus": "减少持续屈臂", "sections": ["从腿开始", "直墙的反馈"], "labels": ["direct", "insufficient"], "first": "direct", "ms": 12.854}
+{"id": "r-h23", "method": "standard", "focus": "减少持续屈臂", "sections": ["从腿开始", "直墙的反馈"], "labels": ["direct", "insufficient"], "first": "direct", "ms": 16.973}
+{"id": "r-h24", "method": "v2_course", "focus": "高脚承重次序", "sections": ["找中间点", "用内刃站起"], "labels": ["partial", "insufficient"], "first": "partial", "ms": 29.355}
+{"id": "r-h24", "method": "standard", "focus": "高脚承重次序", "sections": ["找中间点", "用内刃站起"], "labels": ["partial", "insufficient"], "first": "partial", "ms": 17.094}
+{"id": "r-h01", "method": "local", "focus": "跨馆等级缺少统一对照", "sections": ["左右方向对比"], "labels": ["insufficient"], "first": "insufficient", "ms": 14500.064}
+{"id": "r-h02", "method": "local", "focus": "自由腿抵消摆动", "sections": ["理解动量"], "labels": ["insufficient"], "first": "insufficient", "ms": 9555.747}
+{"id": "r-h03", "method": "local", "focus": "落脚精度和补踩", "sections": ["悬停再落脚"], "labels": ["direct"], "first": "direct", "ms": 8734.667}
+{"id": "r-h04", "method": "local", "focus": "斜面前掌贴合", "sections": [], "labels": [], "first": "insufficient", "ms": 6882.545}
+{"id": "r-h05", "method": "local", "focus": "仰角脚底压力配合躯干", "sections": ["先找站得住的地方"], "labels": ["insufficient"], "first": "insufficient", "ms": 9654.942}
+{"id": "r-h06", "method": "local", "focus": "地面预演手脚顺序", "sections": ["从脚开始预演"], "labels": ["direct"], "first": "direct", "ms": 10248.527}
+{"id": "r-h07", "method": "local", "focus": "负荷和休息日", "sections": [], "labels": [], "first": "insufficient", "ms": 23631.654}
+{"id": "r-h08", "method": "local", "focus": "拆解衔接失败", "sections": [], "labels": [], "first": "insufficient", "ms": 13965.803}
+{"id": "r-h09", "method": "local", "focus": "髋和手臂负荷", "sections": ["交叉旗式"], "labels": ["insufficient"], "first": "insufficient", "ms": 35332.794}
+{"id": "r-h10", "method": "local", "focus": "呼吸和停顿", "sections": ["标记快慢段落"], "labels": ["partial"], "first": "partial", "ms": 25212.474}
+{"id": "r-h11", "method": "local", "focus": "手掌接触与身体位置", "sections": ["识别摩擦面"], "labels": ["insufficient"], "first": "insufficient", "ms": 18696.922}
+{"id": "r-h12", "method": "local", "focus": "初次抱石鞋具与用粉", "sections": ["室内抱石"], "labels": ["direct"], "first": "direct", "ms": 30029.805}
+{"id": "r-h13", "method": "local", "focus": "拍摄者应离开落区", "sections": ["旁观者的距离"], "labels": ["direct"], "first": "direct", "ms": 46524.261}
+{"id": "r-h14", "method": "local", "focus": "大把手开始再逐步加量", "sections": ["状态检查"], "labels": ["insufficient"], "first": "insufficient", "ms": 25785.918}
+{"id": "r-h15", "method": "local", "focus": "能安全返回的低位", "sections": ["先学落地"], "labels": ["direct"], "first": "direct", "ms": 43122.387}
+{"id": "r-h16", "method": "local", "focus": "跨店共享同卡余次", "sections": ["次卡怎样计次"], "labels": ["direct"], "first": "direct", "ms": 16063.503}
+{"id": "r-h17", "method": "local", "focus": "换线和目标等级", "sections": ["近期换过线的含义"], "labels": ["direct"], "first": "direct", "ms": 14619.634}
+{"id": "r-h18", "method": "local", "focus": "移重后再出手", "sections": ["静态平衡的三点支撑练习"], "labels": ["direct"], "first": "direct", "ms": 19993.302}
+{"id": "r-h19", "method": "local", "focus": "比较脚尖与脚跟钩需至少两条依据", "sections": ["比较踩与勾"], "labels": ["partial"], "first": "partial", "ms": 6365.027}
+{"id": "r-h20", "method": "local", "focus": "动态最高点的术语", "sections": [], "labels": [], "first": "insufficient", "ms": 6629.517}
+{"id": "r-h21", "method": "local", "focus": "量化脚步并记录", "sections": ["把练习带回线路"], "labels": ["partial"], "first": "partial", "ms": 16114.714}
+{"id": "r-h22", "method": "local", "focus": "模块斜面接触", "sections": ["认识正倾斜"], "labels": ["partial"], "first": "partial", "ms": 7031.59}
+{"id": "r-h23", "method": "local", "focus": "减少持续屈臂", "sections": ["从腿开始"], "labels": ["direct"], "first": "direct", "ms": 9191.958}
+{"id": "r-h24", "method": "local", "focus": "高脚承重次序", "sections": ["找中间点"], "labels": ["partial"], "first": "partial", "ms": 12375.073}
+{"id": "r-h01", "method": "adaptive", "focus": "跨馆等级缺少统一对照", "sections": ["跨馆比较"], "labels": ["direct"], "first": "direct", "ms": 1946.627}
+{"id": "r-h02", "method": "adaptive", "focus": "自由腿抵消摆动", "sections": ["侧向伸腿", "为什么会侧翻"], "labels": ["direct", "partial"], "first": "direct", "ms": 36.119}
+{"id": "r-h03", "method": "adaptive", "focus": "落脚精度和补踩", "sections": ["悬停再落脚"], "labels": ["direct"], "first": "direct", "ms": 47.592}
+{"id": "r-h04", "method": "adaptive", "focus": "斜面前掌贴合", "sections": ["前掌贴合", "髋的位置"], "labels": ["direct", "partial"], "first": "direct", "ms": 25.598}
+{"id": "r-h05", "method": "adaptive", "focus": "仰角脚底压力配合躯干", "sections": ["脚尖主动发力", "侧身减少摆动"], "labels": ["direct", "partial"], "first": "direct", "ms": 23.542}
+{"id": "r-h06", "method": "adaptive", "focus": "地面预演手脚顺序", "sections": ["从脚开始预演"], "labels": ["direct"], "first": "direct", "ms": 42.029}
+{"id": "r-h07", "method": "adaptive", "focus": "负荷和休息日", "sections": ["按负荷分开安排"], "labels": ["direct"], "first": "direct", "ms": 21.273}
+{"id": "r-h08", "method": "adaptive", "focus": "拆解衔接失败", "sections": ["拆解难点", "分配多次训练"], "labels": ["direct", "partial"], "first": "direct", "ms": 21.372}
+{"id": "r-h09", "method": "adaptive", "focus": "髋和手臂负荷", "sections": ["侧身的作用"], "labels": ["direct"], "first": "direct", "ms": 62.207}
+{"id": "r-h10", "method": "adaptive", "focus": "呼吸和停顿", "sections": ["在休息点重置", "标记快慢段落"], "labels": ["direct", "partial"], "first": "direct", "ms": 23.67}
+{"id": "r-h11", "method": "adaptive", "focus": "手掌接触与身体位置", "sections": ["寻找受力方向", "用脚维持接触"], "labels": ["direct", "partial"], "first": "direct", "ms": 18.779}
+{"id": "r-h12", "method": "adaptive", "focus": "初次抱石鞋具与用粉", "sections": ["室内抱石", "吸汗与摩擦"], "labels": ["direct", "insufficient"], "first": "direct", "ms": 18.545}
+{"id": "r-h13", "method": "adaptive", "focus": "拍摄者应离开落区", "sections": ["旁观者的距离", "拍摄前先征求同意"], "labels": ["direct", "direct"], "first": "direct", "ms": 35.665}
+{"id": "r-h14", "method": "adaptive", "focus": "大把手开始再逐步加量", "sections": ["为目标动作做准备", "减少突然加载"], "labels": ["direct", "partial"], "first": "direct", "ms": 15.86}
+{"id": "r-h15", "method": "adaptive", "focus": "能安全返回的低位", "sections": ["建立退出选项", "优先可控下攀"], "labels": ["direct", "partial"], "first": "direct", "ms": 16.953}
+{"id": "r-h16", "method": "adaptive", "focus": "跨店共享同卡余次", "sections": ["次卡怎样计次"], "labels": ["direct"], "first": "direct", "ms": 15.07}
+{"id": "r-h17", "method": "adaptive", "focus": "换线和目标等级", "sections": ["近期换过线的含义"], "labels": ["direct"], "first": "direct", "ms": 48.078}
+{"id": "r-h18", "method": "adaptive", "focus": "移重后再出手", "sections": ["静态平衡的三点支撑练习", "悬停检查"], "labels": ["direct", "direct"], "first": "direct", "ms": 19.257}
+{"id": "r-h19", "method": "adaptive", "focus": "比较脚尖与脚跟钩需至少两条依据", "sections": ["认识脚尖钩", "认识脚跟钩"], "labels": ["partial", "partial"], "first": "partial", "ms": 18.171}
+{"id": "r-h20", "method": "adaptive", "focus": "动态最高点的术语", "sections": ["死点的时机"], "labels": ["direct"], "first": "direct", "ms": 20.094}
+{"id": "r-h21", "method": "adaptive", "focus": "量化脚步并记录", "sections": ["减少二次调整", "写下可观察的问题"], "labels": ["direct", "partial"], "first": "direct", "ms": 18.728}
+{"id": "r-h22", "method": "adaptive", "focus": "模块斜面接触", "sections": ["踩棱还是踩面", "前掌贴合"], "labels": ["direct", "direct"], "first": "direct", "ms": 39.783}
+{"id": "r-h23", "method": "adaptive", "focus": "减少持续屈臂", "sections": ["从腿开始"], "labels": ["direct"], "first": "direct", "ms": 18.203}
+{"id": "r-h24", "method": "adaptive", "focus": "高脚承重次序", "sections": ["分两步移重", "找中间点"], "labels": ["direct", "partial"], "first": "direct", "ms": 16.322}

@@ -42,7 +42,7 @@ def counters(trace):
 def run(case, strategy, token):
     credential = token if case.private else None
     key = None
-    turns = []
+    turns, trace_ids = [], []
     try:
         for question in case.turns:
             result = e.endpoint("chat", dict(
@@ -51,10 +51,12 @@ def run(case, strategy, token):
             assert result["mode"] == "offline"
             key = result["conversationId"]
             turns.append(counters(result["trace"]))
+            trace_ids.append(result["trace"].get("id"))
         row = e.record(case, strategy, result)
         row["issues"] += check(case, result)
         row["conditions"] = result.get("conditions")
         row["turnCounters"] = turns
+        row["traceIds"] = trace_ids
         return row
     finally:
         if key:

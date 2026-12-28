@@ -167,6 +167,7 @@ def record(case, strategy, result):
         "case": case.name,
         "issues": issues,
         "shop": result.get("shopId"),
+        "traceId": trace.get("id"),
         "status": trace["status"],
         "facts": facts,
         "hard": case.hard,

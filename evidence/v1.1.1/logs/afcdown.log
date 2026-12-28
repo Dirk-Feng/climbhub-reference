@@ -1,0 +1,13 @@
+Sun Dec 27 07:58:40 UTC 2026
+afc93dce1f56c505b9625960950a96fc70a59a59
+CLIMB_INSTANCE=release111 CLIMB_PORT_BASE=28740 CAPTURE=1 ./demo down
+V1.1 {'project': 'ch11-release111-d4f267fa54df68b3', 'port': 28740, 'schema': 'ch11_release111'} /workspace/lab111/rc/.run/release111
++ docker compose -f /workspace/lab111/rc/.run/release111/compose.yaml -p ch11-release111-d4f267fa54df68b3 stop
+ Container ch11-release111-d4f267fa54df68b3-kafka-1  Stopping
+ Container ch11-release111-d4f267fa54df68b3-db-1  Stopping
+ Container ch11-release111-d4f267fa54df68b3-redis-1  Stopping
+ Container ch11-release111-d4f267fa54df68b3-redis-1  Stopped
+ Container ch11-release111-d4f267fa54df68b3-db-1  Stopped
+ Container ch11-release111-d4f267fa54df68b3-kafka-1  Stopped
+Sun Dec 27 07:58:53 UTC 2026
+exit=0

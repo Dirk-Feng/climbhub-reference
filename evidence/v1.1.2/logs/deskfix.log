@@ -1,0 +1,43 @@
+Sun Dec 27 15:40:11 UTC 2026
+5ac2598bd0afa366cfca3344875cd3bc0b7b05de
+ M PERFORMANCE_ENGINEERING.md
+ M STABILITY_REPORT.md
+ M evidence/v1.1.2/inspect_runs.py
+?? evidence/v1.1.2/README.md
+?? evidence/v1.1.2/core/
+?? evidence/v1.1.2/host-full.jsonl
+?? evidence/v1.1.2/logs/core.log
+CLIMB_INSTANCE=finish112 CLIMB_PORT_BASE=32740 CAPTURE=1 bash .run/work112/deskfix
+验收编号 20261227T154011Z-41da82d51e8c desk-regression /workspace/climbhub-reference/.run/finish112/acceptance/20261227T154011Z-41da82d51e8c
++ .run/venv/bin/python tests/desk.py
+desk observer ready {'provisionMs': 801, 'connectAndCheckMs': 216}
+PASS 服务器已提交，浏览器未收到回包 [4, 1, 1, 1]
+PASS 换会员、切店、刷新与重开只查原结果 [4, 1, 1, 1]
+PASS 合法下一次到店独立计账 [3, 2, 2, 2]
+PASS 请求未送达，无额外流水 [3, 2, 2, 2]
+PASS 原编号重试仅扣一次 [2, 3, 3, 3]
+PASS 撤销后恢复显示已撤销，不再扣减 [2, 3, 4, 4]
+PASS 两笔同编号请求均等待同一卡行锁，查询暂未可见 [2, 3, 4, 4]
+PASS 释放锁后共享一张回执与一次扣减 [1, 4, 5, 5]
+PASS 最后一次已扣完，刷新后仍能核对 [0, 5, 6, 6]
+PASS 已用完的卡片不能发起新核销 [0, 5, 6, 6]
+PASS 浏览器存储不可写，未发送核销 [0, 5, 6, 6]
+PASS 跨店余次被用尽，拒绝响应丢失后查回并原号重试 [0, 5, 6, 6]
+PASS 主动取消后同号不能再核销，即使另一家店撤销恢复余额 [0, 5, 6, 6]
+desk observer ready {'provisionMs': 973, 'connectAndCheckMs': 79}
+PASS locked verify/cancel /merchant/1/verify/cancel first, CANCELLED [5, 0, 0, 0]
+PASS locked verify/cancel /merchant/1/verify first, SUCCEEDED [5, 0, 1, 1]
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/reconcile.py
+PASS redemption decisions
+PASS order/card/member
+PASS debit/reversal
+PASS ordinary stock
+PASS campaign stock
+PASS buyer quota
+PASS outbox/receipt
+PASS outbox clock and routing
+PASS notifications
+PASS projection
+reconciled {'orders': 49, 'cards': 49, 'visits': 33, 'reversals': 16, 'sale_events': 96, 'event_receipts': 96, 'notices': 48}
+Sun Dec 27 15:42:05 UTC 2026
+exit=0

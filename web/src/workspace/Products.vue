@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed,ref} from 'vue'
 import {Boxes,PenLine,Plus,RefreshCw,Ticket} from '@lucide/vue'
-import {api,busy,dialog,show,submit,typeName,useQuery} from '../hub'
+import {api,ApiError,busy,dialog,show,submit,typeName,useQuery} from '../hub'
 import type {Item,TicketType} from '../market/types'
 import Modal from '../Modal.vue'
 import PageHeading from '../PageHeading.vue'
@@ -30,7 +30,9 @@ interface Form {
   revision?:number
 }
 const form=ref<Form>()
+const conflict=ref<Item>()
 function edit(item?:Item) {
+  conflict.value=undefined
   if(item){
     const {id,name,type,price,uses,days,shopIds,enabled,revision}=item
     form.value={id,name,type,price,uses,days,shopIds:[...shopIds],enabled,revision}
@@ -42,7 +44,16 @@ function edit(item?:Item) {
 function save() {
   const p=form.value!
   submit(async()=>{
-    await api(path,{...p,uses:p.type==='TIME'?null:p.type==='SINGLE'?1:p.uses})
+    try{
+      await api(path,{...p,uses:p.type==='TIME'?null:p.type==='SINGLE'?1:p.uses})
+    }catch(e){
+      if(p.id&&e instanceof ApiError&&e.status===409){
+        const offers=await api<Item[]>(path)
+        conflict.value=offers.find(row=>row.id===p.id&&row.revision!==p.revision)
+        if(data.value)data.value={...data.value,offers}
+      }
+      throw e
+    }
     await reload()
   },'票卡方案已保存')
 }
@@ -115,7 +126,12 @@ function adjust(){
       </fieldset>
       <label class="check"><input type="checkbox" v-model="form.enabled">在售</label>
       <small v-if="!form.id">新票卡默认不限量。限量销售时请先取消在售，设置库存后再启售。</small>
-      <button :disabled="busy">保存票卡</button>
+      <section v-if="conflict" class="notice stack">
+        <b>正在编辑第 {{form.revision}} 版，输入已保留。请核对第 {{conflict.revision}} 版</b>
+        <span>{{conflict.name}} · ¥{{conflict.price}} · {{conflict.uses==null?'不限次':conflict.uses+' 次'}} · {{conflict.days}} 天 · {{conflict.shopNames.join('、')}}</span>
+        <button type="button" class="outline" :disabled="busy" @click="edit(conflict)">放弃本次修改并载入最新版本</button>
+      </section>
+      <button :disabled="busy||!!conflict">保存票卡</button>
     </form>
   </Modal>
   <Modal v-if="dialog==='stock'&&focus" heading="调整普通库存">

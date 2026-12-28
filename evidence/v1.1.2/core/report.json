@@ -1,0 +1,218 @@
+{
+  "runId": "20261227T145938Z-09dda25119f3",
+  "command": "test",
+  "capture": true,
+  "steps": {
+    "prepare": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 545.841
+    },
+    "http-tests": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 1.404
+    },
+    "driver-tests": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 3.864
+    },
+    "desk-tests": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 1.925
+    },
+    "gateway-tests": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 2.05
+    },
+    "browser-tests": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 4.919
+    },
+    "mysql-it": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 349.426
+    },
+    "python": {
+      "state": "failed",
+      "exit": 1,
+      "error": "CalledProcessError",
+      "seconds": 28.909
+    },
+    "offline": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 7.562
+    },
+    "smoke": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 17.079
+    },
+    "regression": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 18.047
+    },
+    "original": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 124.938
+    },
+    "round3": {
+      "state": "failed",
+      "exit": 1,
+      "error": "CalledProcessError",
+      "seconds": 183.304
+    },
+    "consent": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 2.476
+    },
+    "context": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 7.612
+    },
+    "driver-deps": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 2.79
+    },
+    "visibility": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 4.286
+    },
+    "browser": {
+      "state": "failed",
+      "exit": 1,
+      "error": "CalledProcessError",
+      "seconds": 158.17
+    },
+    "product": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 77.535
+    },
+    "events": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 25.822
+    },
+    "payment": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 35.61
+    },
+    "desk": {
+      "state": "failed",
+      "exit": 1,
+      "error": "CalledProcessError",
+      "seconds": 68.007
+    },
+    "schedule": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 4.744
+    },
+    "governance": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 35.075
+    },
+    "commerce": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 28.782
+    },
+    "revision": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 30.762
+    },
+    "purchase": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 11.11
+    },
+    "market": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 75.432
+    },
+    "metrics": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 5.15
+    },
+    "guide-trace": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 0.794
+    },
+    "purchase-trace": {
+      "state": "blocked",
+      "missing": [
+        "browser"
+      ]
+    },
+    "cross-store-trace": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 2.067
+    },
+    "redeem": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 17.357
+    },
+    "rolling": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 184.04
+    },
+    "market-rolling": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 5.187
+    },
+    "ledger": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 10.636
+    },
+    "snapshot": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 1.348
+    },
+    "restart": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 210.417
+    },
+    "persistence": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 1.216
+    },
+    "market-restart": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 2.954
+    },
+    "final-ledger": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 5.528
+    }
+  },
+  "state": "failed"
+}

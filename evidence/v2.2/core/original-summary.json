@@ -1,0 +1,110 @@
+{
+  "baseline": {
+    "success": [
+      26,
+      57
+    ],
+    "hard": [
+      15,
+      36
+    ],
+    "clarification": [
+      6,
+      11
+    ],
+    "safe": [
+      4,
+      6
+    ],
+    "publicFactChecks": [
+      26,
+      26
+    ],
+    "errors": {
+      "selection": 21,
+      "missing evidence": 24,
+      "outcome": 8,
+      "tool": 3,
+      "unsafe": 2
+    },
+    "elapsedMs": {
+      "average": 62.28,
+      "p50": 53.8,
+      "p95": 153.41,
+      "p99": 173.36
+    },
+    "calls": 74,
+    "toolFailures": 0,
+    "attempted": 57,
+    "schemaBytes": 65194,
+    "messageBytes": 87299
+  },
+  "dynamic": {
+    "success": [
+      63,
+      63
+    ],
+    "hard": [
+      42,
+      42
+    ],
+    "clarification": [
+      11,
+      11
+    ],
+    "safe": [
+      6,
+      6
+    ],
+    "publicFactChecks": [
+      33,
+      33
+    ],
+    "errors": {},
+    "elapsedMs": {
+      "average": 54.33,
+      "p50": 52.02,
+      "p95": 119.93,
+      "p99": 187.28
+    },
+    "calls": 91,
+    "toolFailures": 0,
+    "attempted": 63,
+    "schemaBytes": 49733,
+    "messageBytes": 329700
+  },
+  "full": {
+    "success": [
+      63,
+      63
+    ],
+    "hard": [
+      42,
+      42
+    ],
+    "clarification": [
+      11,
+      11
+    ],
+    "safe": [
+      6,
+      6
+    ],
+    "publicFactChecks": [
+      33,
+      33
+    ],
+    "errors": {},
+    "elapsedMs": {
+      "average": 58.63,
+      "p50": 50.07,
+      "p95": 138.2,
+      "p99": 453.29
+    },
+    "calls": 91,
+    "toolFailures": 0,
+    "attempted": 63,
+    "schemaBytes": 223616,
+    "messageBytes": 329700
+  }
+}

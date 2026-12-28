@@ -58,7 +58,8 @@ class CommerceManagement {
         if (in.id()!=null) {
             Long previous=store.lockOfferForEdit(in.id(),shop);
             if (previous==null) throw new Fault(404,"本店无此票卡");
-            if (in.revision()!=null && !previous.equals(in.revision())) throw new Fault(409,"票卡已更新，请刷新后编辑");
+            check(in.revision()!=null, "缺少票卡版本，请刷新后编辑");
+            if (!previous.equals(in.revision())) throw new Fault(409,"票卡已更新，请刷新后编辑");
             revision=previous+1;
         }
         var p = new Offer(in.id()==null ? 0L : in.id(),shop,in.name().strip(),in.type(),in.price(),

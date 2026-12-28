@@ -1,0 +1,6 @@
+Sun Dec 27 07:11:49 UTC 2026
+de2eacf28f7bc5a66de212df6fe34ea0ae2cbe34
+CLIMB_INSTANCE=stability CLIMB_PORT_BASE=26740 CAPTURE=1 bash ../inside tests/redeem_recovery.py
+PASS lost reply after commit, repeated JVM recovery and concurrent reversal REJECTED {'inFlight': [1, 0, 0, 0], 'committedNoReply': [0, 1, 1, 1], 'replayed': [0, 1, 1, 1], 'reversedBeforeRetry': [1, 0, 1, 1], 'afterConcurrentReverse': [0, 1, 2, 2], 'restored': [1, 0, 2, 2]}
+Sun Dec 27 07:11:56 UTC 2026
+exit=0

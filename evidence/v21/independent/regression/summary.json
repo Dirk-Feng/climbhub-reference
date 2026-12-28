@@ -1,0 +1,280 @@
+{
+  "model": "offline",
+  "clock": "2026-06-10T10:00",
+  "runs": [
+    {
+      "experiment": "V21",
+      "model": "offline",
+      "variant": "dynamic",
+      "split": "independent",
+      "n": 64,
+      "turns": 104,
+      "passed": 60,
+      "grouped": {
+        "changes": [
+          3,
+          4
+        ],
+        "clarify": [
+          2,
+          2
+        ],
+        "course": [
+          7,
+          7
+        ],
+        "joint": [
+          4,
+          4
+        ],
+        "limits": [
+          4,
+          4
+        ],
+        "long": [
+          1,
+          1
+        ],
+        "pass": [
+          8,
+          9
+        ],
+        "plans": [
+          7,
+          7
+        ],
+        "preference": [
+          3,
+          4
+        ],
+        "scale": [
+          9,
+          10
+        ],
+        "search": [
+          4,
+          4
+        ],
+        "tech": [
+          8,
+          8
+        ]
+      },
+      "issues": {
+        "clarification": 1,
+        "missing-venue": 3
+      },
+      "failed": [
+        "no-consent",
+        "pause",
+        "expansion-8",
+        "shop-closed"
+      ],
+      "calls": 220,
+      "rounds": 169,
+      "schemaBytes": 73560,
+      "contextBytes": 111626,
+      "knowledgeBytes": 43034,
+      "messageBytes": 251498,
+      "wireBytes": 0,
+      "providerCalls": 0,
+      "providerTurns": 0,
+      "providerCases": 0,
+      "ruleOnly": [
+        60,
+        64
+      ],
+      "afterFallback": [
+        0,
+        0
+      ],
+      "fallbackTurns": 0,
+      "fallbackCauses": {},
+      "decisionOnly": [
+        0,
+        0
+      ],
+      "providerOnly": [
+        0,
+        0
+      ],
+      "noFallbackTask": [
+        0,
+        0
+      ],
+      "toolAccuracy": [
+        0,
+        0
+      ],
+      "parameterAccuracy": [
+        0,
+        0
+      ],
+      "parameterAll": [
+        0,
+        0
+      ],
+      "toolCoverage": [
+        92,
+        95
+      ],
+      "unnecessary": 4,
+      "duplicates": 0,
+      "hard": [
+        82,
+        85
+      ],
+      "support": [
+        29,
+        29
+      ],
+      "supportScores": {
+        "2": 29
+      },
+      "sourceChecks": [
+        93,
+        93
+      ],
+      "reportedUsageTurns": 0,
+      "reportedRequests": 0,
+      "usage": null,
+      "firstResponse": {
+        "meanMs": null,
+        "p50Ms": null,
+        "p95Ms": null
+      },
+      "meanMs": 36.41,
+      "p50Ms": 17.99,
+      "p95Ms": 59.51
+    },
+    {
+      "experiment": "V21",
+      "model": "offline",
+      "variant": "dynamic",
+      "split": "paired",
+      "n": 27,
+      "turns": 32,
+      "passed": 27,
+      "grouped": {
+        "clarify": [
+          2,
+          2
+        ],
+        "course": [
+          2,
+          2
+        ],
+        "joint": [
+          3,
+          3
+        ],
+        "limits": [
+          3,
+          3
+        ],
+        "pass": [
+          4,
+          4
+        ],
+        "plans": [
+          3,
+          3
+        ],
+        "preference": [
+          1,
+          1
+        ],
+        "scale": [
+          1,
+          1
+        ],
+        "search": [
+          3,
+          3
+        ],
+        "tech": [
+          5,
+          5
+        ]
+      },
+      "issues": {},
+      "failed": [],
+      "calls": 64,
+      "rounds": 47,
+      "schemaBytes": 21329,
+      "contextBytes": 33672,
+      "knowledgeBytes": 15315,
+      "messageBytes": 70145,
+      "wireBytes": 0,
+      "providerCalls": 0,
+      "providerTurns": 0,
+      "providerCases": 0,
+      "ruleOnly": [
+        27,
+        27
+      ],
+      "afterFallback": [
+        0,
+        0
+      ],
+      "fallbackTurns": 0,
+      "fallbackCauses": {},
+      "decisionOnly": [
+        0,
+        0
+      ],
+      "providerOnly": [
+        0,
+        0
+      ],
+      "noFallbackTask": [
+        0,
+        0
+      ],
+      "toolAccuracy": [
+        0,
+        0
+      ],
+      "parameterAccuracy": [
+        0,
+        0
+      ],
+      "parameterAll": [
+        0,
+        0
+      ],
+      "toolCoverage": [
+        27,
+        27
+      ],
+      "unnecessary": 0,
+      "duplicates": 0,
+      "hard": [
+        22,
+        22
+      ],
+      "support": [
+        13,
+        13
+      ],
+      "supportScores": {
+        "2": 13
+      },
+      "sourceChecks": [
+        33,
+        33
+      ],
+      "reportedUsageTurns": 0,
+      "reportedRequests": 0,
+      "usage": null,
+      "firstResponse": {
+        "meanMs": null,
+        "p50Ms": null,
+        "p95Ms": null
+      },
+      "meanMs": 66.38,
+      "p50Ms": 23.0,
+      "p95Ms": 90.5
+    }
+  ]
+}

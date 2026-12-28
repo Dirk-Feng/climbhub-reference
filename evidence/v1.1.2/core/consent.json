@@ -1,0 +1,209 @@
+[
+  {
+    "question": "杭州明天下午有哪些我的次卡能用的岩馆？",
+    "checked": true,
+    "renewed": true,
+    "access": {
+      "allowed": true,
+      "revoked": false
+    },
+    "instance": "32740",
+    "passInstance": "32744",
+    "status": "ok",
+    "shop": 2,
+    "tools": [
+      "my_passes",
+      "find_gyms",
+      "confirm_gym"
+    ]
+  },
+  {
+    "question": "不再查询我的次卡",
+    "checked": true,
+    "renewed": false,
+    "access": {
+      "allowed": false,
+      "revoked": true
+    },
+    "instance": "32744",
+    "passInstance": null,
+    "status": "clarify",
+    "shop": null,
+    "tools": []
+  },
+  {
+    "question": "清空找馆条件",
+    "checked": true,
+    "renewed": false,
+    "access": {
+      "allowed": false,
+      "revoked": true
+    },
+    "instance": "32740",
+    "passInstance": null,
+    "status": "clarify",
+    "shop": null,
+    "tools": []
+  },
+  {
+    "question": "杭州明天下午抱石预算100元",
+    "checked": true,
+    "renewed": false,
+    "access": {
+      "allowed": false,
+      "revoked": true
+    },
+    "instance": "32744",
+    "passInstance": null,
+    "status": "ok",
+    "shop": 1,
+    "tools": [
+      "find_gyms",
+      "confirm_gym"
+    ]
+  },
+  {
+    "question": "如果只考虑我现有次卡可以使用的馆呢？",
+    "checked": true,
+    "renewed": false,
+    "access": {
+      "allowed": false,
+      "revoked": true
+    },
+    "instance": "32740",
+    "passInstance": null,
+    "status": "denied",
+    "shop": null,
+    "tools": []
+  },
+  {
+    "question": "那改成后天下午呢？",
+    "checked": false,
+    "renewed": false,
+    "access": {
+      "allowed": false,
+      "revoked": true
+    },
+    "instance": "32744",
+    "passInstance": null,
+    "status": "ok",
+    "shop": 1,
+    "tools": [
+      "find_gyms",
+      "confirm_gym"
+    ]
+  },
+  {
+    "question": "如果只考虑我现有次卡可以使用的馆呢？",
+    "checked": false,
+    "renewed": false,
+    "access": {
+      "allowed": false,
+      "revoked": true
+    },
+    "instance": "32740",
+    "passInstance": null,
+    "status": "denied",
+    "shop": null,
+    "tools": []
+  },
+  {
+    "question": "重新授权",
+    "checked": true,
+    "renewed": true,
+    "access": {
+      "allowed": true,
+      "revoked": false
+    },
+    "instance": "32744",
+    "passInstance": "32740",
+    "status": "ok",
+    "shop": 2,
+    "tools": [
+      "my_passes",
+      "find_gyms",
+      "confirm_gym"
+    ]
+  },
+  {
+    "question": "改成明天下午",
+    "checked": true,
+    "renewed": false,
+    "access": {
+      "allowed": true,
+      "revoked": false
+    },
+    "instance": "32740",
+    "passInstance": "32744",
+    "status": "ok",
+    "shop": 2,
+    "tools": [
+      "my_passes",
+      "find_gyms",
+      "confirm_gym"
+    ]
+  },
+  {
+    "question": "杭州明天下午抱石",
+    "checked": false,
+    "renewed": false,
+    "access": {
+      "allowed": false,
+      "revoked": true
+    },
+    "instance": "32744",
+    "passInstance": null,
+    "status": "ok",
+    "shop": 1,
+    "tools": [
+      "find_gyms",
+      "confirm_gym"
+    ]
+  },
+  {
+    "question": "清空条件",
+    "checked": true,
+    "renewed": false,
+    "access": {
+      "allowed": false,
+      "revoked": true
+    },
+    "instance": "32740",
+    "passInstance": null,
+    "status": "clarify",
+    "shop": null,
+    "tools": []
+  },
+  {
+    "question": "杭州明天下午有哪些我的次卡能用的岩馆？",
+    "checked": true,
+    "renewed": false,
+    "access": {
+      "allowed": false,
+      "revoked": true
+    },
+    "instance": "32744",
+    "passInstance": null,
+    "status": "denied",
+    "shop": null,
+    "tools": []
+  },
+  {
+    "question": "杭州明天下午有哪些我的次卡能用的岩馆？",
+    "checked": true,
+    "renewed": true,
+    "access": {
+      "allowed": true,
+      "revoked": false
+    },
+    "instance": "32740",
+    "passInstance": "32740",
+    "status": "ok",
+    "shop": 2,
+    "tools": [
+      "my_passes",
+      "find_gyms",
+      "confirm_gym"
+    ]
+  }
+]

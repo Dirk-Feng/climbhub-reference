@@ -1,0 +1,19 @@
+cd web && npm run build && node --test session-switch.test.mjs desk-visit.test.mjs
+> build
+> npm run check && vite build
+> check
+> vue-tsc --noEmit
+✓ 2379 modules transformed.
+✓ built in 5.88s
+✔ 旧行的卡号与新流水同号时不允许撤销旧行 (2464.798675ms)
+✔ 店长退出后迟到的门店列表和注销响应不得覆盖新负责人 (3257.012847ms)
+✔ 切换助手版本不重用旧会话、原话、工具发现策略或读卡授权 (3874.261197ms)
+✔ 旧版轨迹的请求纠正与离线回退分开显示 (1574.180614ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10478.908937

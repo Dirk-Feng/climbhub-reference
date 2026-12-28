@@ -1,13 +1,14 @@
 """The only model-visible tools. All business checks and effective values come from Java."""
 
-import asyncio
 import re
 from collections import Counter
+from copy import deepcopy
 from datetime import datetime, timedelta
 from typing import Literal
 
 from pydantic import BaseModel, Field, StrictInt, TypeAdapter, ValidationError
 
+from .io import together
 from .schema import Candidate, Fault, Identifier, Memory, NoArgs, Plan, Sport
 
 
@@ -21,6 +22,7 @@ class Wall(BaseModel):
     lastReset: datetime | None
 
 
+CANDIDATE_LIMIT = 25
 HOURS = r"(?:[01]\d|2[0-3]):[0-5]\d[–-](?:(?:[01]\d|2[0-3]):[0-5]\d|24:00)"
 
 
@@ -33,7 +35,7 @@ class Venue(BaseModel):
     minPrice: StrictInt | None = Field(ge=0, le=1000000)
     facilities: list[str]
     walls: list[Wall]
-    hours: list[str] = Field(default_factory=list, max_length=16)
+    hours: list[str] = Field(default_factory=list, max_length=17)  # 16 daily rules plus one merged spill from yesterday
 
 
 class Pass(BaseModel):
@@ -80,20 +82,28 @@ TOOLS = {
 SUPPLEMENTS = {"reviews": "peer_samples", "calendar": "calendar", "offers": "market"}
 
 
+# Compile only static schemas at process start. Tool visibility, evidence and grants stay per turn.
+_DEFINITIONS = {
+    name: {
+        "type": "function",
+        "function": {
+            "name": name,
+            "description": description,
+            "strict": True,
+            "parameters": {"required": [], **arguments.model_json_schema()},
+        },
+    }
+    for name, (arguments, description) in TOOLS.items()
+}
+_VENUES = TypeAdapter(list[Venue])
+_PASSES = TypeAdapter(list[Pass])
+_PRODUCTS = TypeAdapter(list[Product])
+_CAMPAIGNS = TypeAdapter(list[Campaign])
+
+
 def definitions(names):
-    return [
-        {
-            "type": "function",
-            "function": {
-                "name": name,
-                "description": TOOLS[name][1],
-                "strict": True,
-                "parameters": {"required": [], **TOOLS[name][0].model_json_schema()},
-            },
-        }
-        for name in TOOLS
-        if name in names
-    ]
+    # Isolate a mutable provider request, and keep the original registry order.
+    return deepcopy([schema for name, schema in _DEFINITIONS.items() if name in names])
 
 
 def matches_balance(wall):
@@ -154,30 +164,51 @@ class Evidence:
         self.seen.add((name, shop))
         return shop
 
+    rank_limit = 8
+    candidate_limit = CANDIDATE_LIMIT
+    projection = "summary"
+
+    async def read_page(self, page, page_size=25):
+        params = dict(city=self.plan.city, page=page, size=page_size, compact=True, **self.plan.window())
+        if self.plan.km is not None:
+            params["km"] = self.plan.km
+        # Per-page metadata belongs to this day. A turn can query several dates concurrently.
+        meta = {}
+        raw = await self.java.get("public/shops", _page_info=meta, **params)
+        rows = self.validate_page(raw, page_size)
+        self.more = meta.get("more")
+        if self.more and len(rows) < page_size:
+            raise Fault("conflict")
+        return rows
+
+    def validate_page(self, raw, page_size):
+        rows = _VENUES.validate_python(raw)
+        if len(rows) > page_size or len({s.id for s in rows}) != len(rows):
+            raise Fault("conflict")
+        city = self.plan.city
+        if city and len(city) > 2:
+            city = city.removesuffix("市")
+        for row in rows:
+            if (
+                not city or row.city not in (city, city + "市")
+                or not all(re.fullmatch(HOURS, h) for h in row.hours)
+                or len({w.id for w in row.walls}) != len(row.walls)
+                or any(w.lastReset and w.lastReset > self.now for w in row.walls)
+            ):
+                raise Fault("conflict")
+        return rows
+
     async def fetch(self, name, shop):
         window = self.plan.window()
         if name == "find_gyms":
-            params = dict(city=self.plan.city, page=1, size=25, **window)
+            params = dict(city=self.plan.city, page=1, size=CANDIDATE_LIMIT + 1, **window)
             if self.plan.km is not None:
                 params["km"] = self.plan.km
-            rows = TypeAdapter(list[Venue]).validate_python(
-                await self.java.get("public/shops", **params)
-            )
-            if len({s.id for s in rows}) != len(rows):
-                raise Fault("conflict")
-            for row in rows:
-                if (
-                    row.city.removesuffix("市") != self.plan.city
-                    or not all(re.fullmatch(HOURS, h) for h in row.hours)
-                    or len({w.id for w in row.walls}) != len(row.walls)
-                    or any(w.lastReset and w.lastReset > self.now for w in row.walls)
-                ):
-                    raise Fault("conflict")
-            return rows
+            return self.validate_page(await self.java.get("public/shops", **params), params["size"])
         if name == "my_passes":
             rows = await self.java.get("guide/cards", at=window["at"])
             valid = {}
-            for card in TypeAdapter(list[Pass]).validate_python(rows):
+            for card in _PASSES.validate_python(rows):
                 if card.expiresAt <= datetime.fromisoformat(window["at"]):
                     raise Fault("conflict")
                 for supported in card.shopIds:
@@ -185,7 +216,9 @@ class Evidence:
             return valid
         candidate, wall = self.pair(shop)
         if name == "confirm_gym":
-            current = Venue.model_validate(await self.java.get(f"public/shops/{shop}", **window))
+            current = Venue.model_validate(
+                await self.java.get(f"public/shops/{shop}", **{self.projection: True}, **window)
+            )
             if current != candidate:
                 raise Fault("conflict")
             return {"confirmed": shop}
@@ -215,6 +248,7 @@ class Evidence:
             if (
                 type(day["special"]) is not bool
                 or not isinstance(day["hours"], list)
+                or len(day["hours"]) > 17
                 or not all(
                     re.fullmatch(HOURS, h)
                     for h in day["hours"]
@@ -239,14 +273,14 @@ class Evidence:
                         "end": end.strftime("%m-%d %H:%M"),
                     }
                 )
-            return {"special": bool(day["special"]), "hours": day["hours"][:6], "events": pending[:4]}
+            return {"special": bool(day["special"]), "hours": day["hours"], "events": pending[:4]}
         if name == "market":
-            products, campaigns = await asyncio.gather(
+            products, campaigns = await together(
                 self.java.get("public/products", shopId=shop, size=20),
                 self.java.get("public/campaigns", shopId=shop, size=20),
             )
-            products_page = TypeAdapter(list[Product]).validate_python(products["items"])
-            campaigns_page = TypeAdapter(list[Campaign]).validate_python(campaigns["items"])
+            products_page = _PRODUCTS.validate_python(products["items"])
+            campaigns_page = _CAMPAIGNS.validate_python(campaigns["items"])
             if any(item.shopId != shop for item in products_page + campaigns_page):
                 raise Fault("conflict")
             offers = [p for p in products_page if p.remaining is None or p.remaining > 0]
@@ -264,8 +298,8 @@ class Evidence:
 
     def apply(self, name, shop, value):
         if name == "find_gyms":
-            self.venues = value
-            self.truncated = len(value) >= 25
+            self.venues = value[:self.candidate_limit]
+            self.truncated = len(value) > self.candidate_limit
         elif name == "my_passes":
             self.passes = value
         elif name == "confirm_gym":
@@ -295,11 +329,10 @@ class Evidence:
         return (
             len(set(p.prefer_facilities) & set(shop.facilities)),
             p.prefer_budget is not None and shop.minPrice is not None and shop.minPrice <= p.prefer_budget,
-            -shop.distanceKm if "near" in p.preferences else 0,
+            -self.distance_order[shop.id] if "near" in p.preferences else 0,
             -(shop.minPrice if shop.minPrice is not None else 1000001) if "cheap" in p.preferences else 0,
             *self.wall_score(wall),
-            -shop.distanceKm,
-            -shop.id,
+            -self.distance_order[shop.id],
         )
 
     def check(self, shop):
@@ -318,7 +351,8 @@ class Evidence:
             ]
             if not usable:
                 return "墙型不符", None
-        if p.km is not None and shop.distanceKm > p.km:
+        # Java already filters at full precision. Its displayed 0.01 km can round up by 5 m.
+        if p.km is not None and shop.distanceKm > p.km + 0.005:
             return "距离超限", None
         if not set(p.facilities).issubset(shop.facilities):
             return "缺少要求的设施", None
@@ -338,13 +372,16 @@ class Evidence:
     def rank(self):
         self.excluded.clear()
         self.ranked.clear()
+        # The API orders by unrounded distance, then ID. Re-sorting on the displayed number
+        # reverses valid near-ties when the closer shop happens to have a larger ID.
+        self.distance_order = {row.id: i for i, row in enumerate(self.venues)}
         for row in self.venues:
             reason, wall = self.check(row)
             if reason:
                 self.excluded[reason] += 1
             else:
                 self.ranked.append((row, wall))
-        self.ranked = sorted(self.ranked, key=self.score, reverse=True)[:8]
+        self.ranked = sorted(self.ranked, key=self.score, reverse=True)[:self.rank_limit]
 
     def public_summary(self):
         return {

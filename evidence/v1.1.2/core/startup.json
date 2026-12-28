@@ -1,0 +1,42 @@
+[
+  {
+    "node": "backend",
+    "@timestamp": "2026-12-27T23:05:34.618341631+08:00",
+    "message": "Successfully validated 18 migrations (execution time 00:00.247s)"
+  },
+  {
+    "node": "backend",
+    "@timestamp": "2026-12-27T23:05:35.406632094+08:00",
+    "message": "Current version of schema `ch11_finish112`: << Empty Schema >>"
+  },
+  {
+    "node": "backend",
+    "@timestamp": "2026-12-27T23:06:19.429463268+08:00",
+    "message": "Successfully applied 18 migrations to schema `ch11_finish112`, now at version v14.4 (execution time 00:35.979s)"
+  },
+  {
+    "node": "backend",
+    "@timestamp": "2026-12-27T23:07:13.279092512+08:00",
+    "message": "Started Reference in 126.861 seconds (process running for 131.271)"
+  },
+  {
+    "node": "backend2",
+    "@timestamp": "2026-12-27T23:08:05.239600299+08:00",
+    "message": "Successfully validated 18 migrations (execution time 00:00.356s)"
+  },
+  {
+    "node": "backend2",
+    "@timestamp": "2026-12-27T23:08:05.349300927+08:00",
+    "message": "Current version of schema `ch11_finish112`: 14.4"
+  },
+  {
+    "node": "backend2",
+    "@timestamp": "2026-12-27T23:08:05.370867503+08:00",
+    "message": "Schema `ch11_finish112` is up to date. No migration necessary."
+  },
+  {
+    "node": "backend2",
+    "@timestamp": "2026-12-27T23:08:26.081174821+08:00",
+    "message": "Started Reference in 59.049 seconds (process running for 63.74)"
+  }
+]

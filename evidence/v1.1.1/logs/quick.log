@@ -1,0 +1,34 @@
+Sun Dec 27 07:03:47 UTC 2026
+8f52ee39e1c4af0ecb3bc0ea33b4accf648c2a2b
+CLIMB_INSTANCE=stability CLIMB_PORT_BASE=26740 CAPTURE=1 bash ../inside experiments/contention.py --quick
+warmup-10-0-DIRECT qps 0.333 flashTPS 0.166 Counter({'issued': 5, 'sold_out': 3, 'client_error': 2}) ['flash outcomes', 'both nodes', 'transport', 'projection']
+warmup-10-0-GUARDED qps 1.566 flashTPS 0.783 Counter({'issued': 5, 'sold_out': 5}) PASS
+warmup-10-0-PAIRED qps 0.327 flashTPS 0.098 Counter({'throttled': 5, 'issued': 3, 'unavailable': 1, 'client_error': 1}) ['flash outcomes', 'both nodes', 'transport', 'campaign ledger', 'order ids', 'committed orders']
+scarce-10-1-DIRECT qps 1.151 flashTPS 0.23 Counter({'sold_out': 8, 'issued': 2}) PASS
+scarce-10-1-GUARDED qps 3.042 flashTPS 0.608 Counter({'sold_out': 8, 'issued': 2}) PASS
+scarce-10-1-PAIRED qps 0.773 flashTPS 0.155 Counter({'sold_out': 8, 'issued': 2}) PASS
+available-10-1-GUARDED qps 0.372 flashTPS 0.074 Counter({'unavailable': 7, 'issued': 2, 'throttled': 1}) ['flash outcomes', 'transport', 'campaign ledger', 'order ids', 'committed orders']
+available-10-1-PAIRED qps 2.153 flashTPS 2.153 Counter({'issued': 10}) PASS
+available-10-1-DIRECT qps 2.921 flashTPS 2.921 Counter({'issued': 10}) PASS
+one-buyer-10-1-PAIRED qps 5.329 flashTPS 0.533 Counter({'quota': 9, 'issued': 1}) PASS
+one-buyer-10-1-DIRECT qps 3.159 flashTPS 0.316 Counter({'quota': 9, 'issued': 1}) PASS
+one-buyer-10-1-GUARDED qps 7.872 flashTPS 0.787 Counter({'quota': 9, 'issued': 1}) PASS
+same-key-10-1-DIRECT qps 12.326 flashTPS 1.233 Counter({'replay': 9, 'issued': 1}) PASS
+same-key-10-1-GUARDED qps 9.371 flashTPS 0.937 Counter({'replay': 9, 'issued': 1}) PASS
+same-key-10-1-PAIRED qps 14.905 flashTPS 1.491 Counter({'replay': 9, 'issued': 1}) PASS
+parallel-10-1-GUARDED qps 12.069 flashTPS 4.828 Counter({'sold_out': 6, 'issued': 4}) PASS
+parallel-10-1-PAIRED qps 8.266 flashTPS 3.306 Counter({'sold_out': 6, 'issued': 4}) PASS
+parallel-10-1-DIRECT qps 15.29 flashTPS 6.116 Counter({'sold_out': 6, 'issued': 4}) PASS
+mixed-10-1-PAIRED qps 6.463 flashTPS 0.808 Counter({'sold_out': 8, 'issued': 4, 'ok': 4}) PASS
+mixed-10-1-DIRECT qps 4.711 flashTPS 0.589 Counter({'sold_out': 8, 'issued': 4, 'ok': 4}) PASS
+mixed-10-1-GUARDED qps 5.413 flashTPS 0.677 Counter({'sold_out': 8, 'issued': 4, 'ok': 4}) PASS
+Evidence: contention-quick-20261227T070349370203Z groups: 21 failed: 3
+Traceback (most recent call last):
+  File "/workspace/lab111/base/.run/stability/experiments/contention.py", line 314, in <module>
+    experiment(parser.parse_args().quick)
+  File "/workspace/lab111/base/.run/stability/experiments/contention.py", line 308, in experiment
+    assert not failed, failed
+           ^^^^^^^^^^
+AssertionError: ['warmup-10-0-DIRECT', 'warmup-10-0-PAIRED', 'available-10-1-GUARDED']
+Sun Dec 27 07:07:56 UTC 2026
+exit=1

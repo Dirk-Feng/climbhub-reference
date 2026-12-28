@@ -1,0 +1,27 @@
+F
+======================================================================
+FAIL: test_followup_schema_uses_the_actual_selected_shop (assistant.test_v21.DialogueEdits.test_followup_schema_uses_the_actual_selected_shop)
+A prior model selection locks later evidence to that same shop.
+AssertionError: Lists differ: [[None], [None, 1, 2], [None, 1]] != [[None], [None, 1, 2], [None, 2]]
+
+First differing element 2:
+[None, 1]
+[None, 2]
+
+- [[None], [None, 1, 2], [None, 1]]
+?                               ^
+
++ [[None], [None, 1, 2], [None, 2]]
+?                               ^
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.110s
+
+FAILED (failures=1)
+After
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.068s
+
+OK

@@ -1,0 +1,60 @@
+{
+  "meta": {
+    "version": "8b05f7175a2065953b12b6007544f8801c406068",
+    "sha256": "58512090e51dd84adae02bafa378772e42c7e9110de79737e91d5f1ede889515",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.14",
+    "at": "2026-12-27T05:32:44.618176+00:00",
+    "host_cpus": 5,
+    "cgroup_cpu": "400000 100000",
+    "cgroup_memory": "17179869184",
+    "java": "2 x JDK21 -Xmx512m -XX:ActiveProcessorCount=3",
+    "mysql": "8.4.13"
+  },
+  "offline": {
+    "message": "找馆助手暂时不可用，请稍后再试",
+    "ms": 1170.01
+  },
+  "core": {
+    "order": 2,
+    "card": 2,
+    "visit": 1,
+    "unpublish": 404
+  },
+  "incomplete": {
+    "message": "找馆助手暂时不可用，请稍后再试",
+    "ms": 582.77
+  },
+  "overflow": {
+    "message": "找馆助手繁忙，可继续直接找馆",
+    "ms": 36.33
+  },
+  "stalled": [
+    {
+      "message": "找馆助手暂时不可用，请稍后再试",
+      "ms": 30254.48
+    },
+    {
+      "message": "找馆助手暂时不可用，请稍后再试",
+      "ms": 30233.0
+    },
+    {
+      "message": "找馆助手暂时不可用，请稍后再试",
+      "ms": 30222.37
+    },
+    {
+      "message": "找馆助手暂时不可用，请稍后再试",
+      "ms": 30222.3
+    },
+    {
+      "message": "找馆助手暂时不可用，请稍后再试",
+      "ms": 30212.52
+    },
+    {
+      "message": "找馆助手暂时不可用，请稍后再试",
+      "ms": 30208.27
+    }
+  ],
+  "activeGrants": 0,
+  "restored": "ok"
+}

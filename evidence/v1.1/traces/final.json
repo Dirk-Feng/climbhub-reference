@@ -1,0 +1,82 @@
+{
+  "crossStore": {
+    "visit": "21",
+    "shop": "2",
+    "card": "17",
+    "other": "1",
+    "logs": [
+      {
+        "traceId": "269e17fb-984d-4be6-97c2-3a162e74bacf",
+        "route": "/api/merchant/{shop}/verify",
+        "status": 200,
+        "instance": "21740",
+        "ms": 40.619255
+      },
+      {
+        "traceId": "511921cd-45d2-4ef8-a143-f57874ca4b22",
+        "route": "/api/merchant/{shop}/reverse",
+        "status": 200,
+        "instance": "21740",
+        "ms": 68.319696
+      }
+    ]
+  },
+  "guide": {
+    "trace": "a1f0434b-ef78-406c-bdbd-aecf663c8c18",
+    "httpCalls": 3,
+    "reads": [
+      {
+        "traceId": "66acf4f5-6744-4adc-bf63-94372c158b41",
+        "parentTrace": "a1f0434b-ef78-406c-bdbd-aecf663c8c18",
+        "status": 200,
+        "instance": "21740"
+      },
+      {
+        "traceId": "8d55224d-e0ca-4d79-b0a4-74935a869489",
+        "parentTrace": "a1f0434b-ef78-406c-bdbd-aecf663c8c18",
+        "status": 200,
+        "instance": "21740"
+      },
+      {
+        "traceId": "8c1907b4-d820-4f00-834c-ec6be786aac4",
+        "parentTrace": "a1f0434b-ef78-406c-bdbd-aecf663c8c18",
+        "status": 200,
+        "instance": "21744"
+      }
+    ],
+    "entry": "21740",
+    "route": "/api/chat"
+  },
+  "purchase": {
+    "order": 3,
+    "trace": "2c925632-ef74-40bc-9939-584be34797a3",
+    "http": [
+      {
+        "page": "/",
+        "method": "POST",
+        "pathname": "/api/pay",
+        "status": 200,
+        "trace": "2c925632-ef74-40bc-9939-584be34797a3",
+        "instance": "21740"
+      }
+    ],
+    "events": [
+      {
+        "trace": "2c925632-ef74-40bc-9939-584be34797a3",
+        "event": "4",
+        "kind": "NOTICE",
+        "status": "DONE",
+        "instance": "21740",
+        "audit": "73"
+      },
+      {
+        "trace": "2c925632-ef74-40bc-9939-584be34797a3",
+        "event": "5",
+        "kind": "REPORT",
+        "status": "DONE",
+        "instance": "21740",
+        "audit": "73"
+      }
+    ]
+  }
+}

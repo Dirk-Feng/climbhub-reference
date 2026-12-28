@@ -3,7 +3,7 @@ import {computed} from 'vue'
 import {BadgeCheck,LoaderCircle,ShieldCheck,Wallet} from '@lucide/vue'
 import Modal from '../Modal.vue'
 import {actor,busy,dialog,show,typeName} from '../hub'
-import {checking,choice,pay,openQuote,queryResult,ready,received} from './checkout'
+import {checking,choice,pay,openQuote,queryResult,ready,received,refreshTerms} from './checkout'
 import {priceText} from './types'
 
 const price=computed(()=>priceText(openQuote.value?.price??choice.value?.campaign?.price??choice.value?.item.price??0))
@@ -25,6 +25,7 @@ const heading=computed(()=>received.value?'权益已到账':ready.value?'未完�
       </template>
       <template v-else-if="ready">
         <p>本次请求已被拒绝。请刷新商品后重新核对价格、库存与购买资格。</p>
+        <button v-if="choice&&!choice.campaign" :disabled="busy" @click="refreshTerms">重新查看最新权益</button>
         <button class="outline" @click="show('')">知道了</button>
       </template>
       <template v-else-if="openQuote">
@@ -32,8 +33,10 @@ const heading=computed(()=>received.value?'权益已到账':ready.value?'未完�
         <template v-else>
           <p class="notice">上次请求尚未确认，请先查询最终结果，避免重复购买。</p>
           <p>商品 #{{openQuote.productId}} · 模拟支付 {{price}}</p>
+          <small>支付编号 {{openQuote.requestId}}</small>
           <button @click="queryResult">查询结果</button>
           <button class="outline" @click="pay">原请求重试 {{price}}</button>
+          <a href="#orders" @click="show('')">核对我的订单</a>
         </template>
       </template>
       <template v-else-if="choice">

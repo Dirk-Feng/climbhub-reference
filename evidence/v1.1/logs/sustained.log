@@ -1,0 +1,230 @@
+Sun Dec 27 05:43:00 UTC 2026
+8b05f7175a2065953b12b6007544f8801c406068
+CLIMB_INSTANCE=final11 CLIMB_PORT_BASE=21740 CAPTURE=1 ./demo soak --yes
+V1.1 {'project': 'ch11-final11-20c9fbe8ef41a6ce', 'port': 21740, 'schema': 'ch11_final11'} /workspace/scratch/final11/.run/final11
+Python 3.12.14 · /workspace/scratch/final11/.run/final11
+curl curl 8.14.1 (x86_64-pc-linux-gnu) libcurl/8.14.1 OpenSSL/3.5.7 zlib/1.3.1 brotli/1.1.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.64.0 nghttp3/1.8.0 librtmp/2.3 OpenLDAP/2.6.10
+java openjdk version "21.0.13" 2026-10-20
+javac javac 21.0.13
+mvn Apache Maven 3.9.11 (3e54c93a704957b63ee3494413a2b544fd3d825b)
+node v24.22.3
+npm 11.19.1
+docker Docker Compose version v2.40.3
+docker 29.9.2
+Chromium /usr/bin/chromium
++ docker compose -f /workspace/scratch/final11/.run/final11/compose.yaml -p ch11-final11-20c9fbe8ef41a6ce down --volumes
+ Container ch11-final11-20c9fbe8ef41a6ce-redis-1  Stopping
+ Container ch11-final11-20c9fbe8ef41a6ce-kafka-1  Stopping
+ Container ch11-final11-20c9fbe8ef41a6ce-db-1  Stopping
+ Container ch11-final11-20c9fbe8ef41a6ce-redis-1  Stopped
+ Container ch11-final11-20c9fbe8ef41a6ce-redis-1  Removing
+ Container ch11-final11-20c9fbe8ef41a6ce-redis-1  Removed
+ Container ch11-final11-20c9fbe8ef41a6ce-kafka-1  Stopped
+ Container ch11-final11-20c9fbe8ef41a6ce-kafka-1  Removing
+ Container ch11-final11-20c9fbe8ef41a6ce-db-1  Stopped
+ Container ch11-final11-20c9fbe8ef41a6ce-db-1  Removing
+ Container ch11-final11-20c9fbe8ef41a6ce-kafka-1  Removed
+ Container ch11-final11-20c9fbe8ef41a6ce-db-1  Removed
+ Volume ch11-final11-20c9fbe8ef41a6ce_reference-data  Removing
+ Volume ch11-final11-20c9fbe8ef41a6ce_reference-events  Removing
+ Network ch11-final11-20c9fbe8ef41a6ce_default  Removing
+ Volume ch11-final11-20c9fbe8ef41a6ce_reference-data  Removed
+ Volume ch11-final11-20c9fbe8ef41a6ce_reference-events  Removed
+ Network ch11-final11-20c9fbe8ef41a6ce_default  Removed
+Python 3.12.14 · /workspace/scratch/final11/.run/final11
+curl curl 8.14.1 (x86_64-pc-linux-gnu) libcurl/8.14.1 OpenSSL/3.5.7 zlib/1.3.1 brotli/1.1.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.64.0 nghttp3/1.8.0 librtmp/2.3 OpenLDAP/2.6.10
+java openjdk version "21.0.13" 2026-10-20
+javac javac 21.0.13
+mvn Apache Maven 3.9.11 (3e54c93a704957b63ee3494413a2b544fd3d825b)
+node v24.22.3
+npm 11.19.1
+docker Docker Compose version v2.40.3
+docker 29.9.2
+Chromium /usr/bin/chromium
++ docker compose -f /workspace/scratch/final11/.run/final11/compose.yaml -p ch11-final11-20c9fbe8ef41a6ce up -d --wait
+ Network ch11-final11-20c9fbe8ef41a6ce_default  Creating
+ Network ch11-final11-20c9fbe8ef41a6ce_default  Created
+ Volume ch11-final11-20c9fbe8ef41a6ce_reference-events  Creating
+ Volume ch11-final11-20c9fbe8ef41a6ce_reference-events  Created
+ Volume ch11-final11-20c9fbe8ef41a6ce_reference-data  Creating
+ Volume ch11-final11-20c9fbe8ef41a6ce_reference-data  Created
+ Container ch11-final11-20c9fbe8ef41a6ce-db-1  Creating
+ Container ch11-final11-20c9fbe8ef41a6ce-kafka-1  Creating
+ Container ch11-final11-20c9fbe8ef41a6ce-redis-1  Creating
+ Container ch11-final11-20c9fbe8ef41a6ce-redis-1  Created
+ Container ch11-final11-20c9fbe8ef41a6ce-kafka-1  Created
+ Container ch11-final11-20c9fbe8ef41a6ce-db-1  Created
+ Container ch11-final11-20c9fbe8ef41a6ce-redis-1  Starting
+ Container ch11-final11-20c9fbe8ef41a6ce-kafka-1  Starting
+ Container ch11-final11-20c9fbe8ef41a6ce-db-1  Starting
+ Container ch11-final11-20c9fbe8ef41a6ce-kafka-1  Started
+ Container ch11-final11-20c9fbe8ef41a6ce-db-1  Started
+ Container ch11-final11-20c9fbe8ef41a6ce-redis-1  Started
+ Container ch11-final11-20c9fbe8ef41a6ce-db-1  Waiting
+ Container ch11-final11-20c9fbe8ef41a6ce-redis-1  Waiting
+ Container ch11-final11-20c9fbe8ef41a6ce-kafka-1  Waiting
+ Container ch11-final11-20c9fbe8ef41a6ce-redis-1  Healthy
+ Container ch11-final11-20c9fbe8ef41a6ce-kafka-1  Healthy
+ Container ch11-final11-20c9fbe8ef41a6ce-db-1  Healthy
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 infra/caddy.py
++ /workspace/scratch/final11/.run/final11/.run/venv/bin/python -m pip install --disable-pip-version-check -q -r assistant/requirements.txt
++ mvn -B -ntp clean package
+[INFO] Scanning for projects...
+[INFO]
+[INFO] ----------------------< local.climbhub:reference >----------------------
+[INFO] Building reference 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- clean:3.5.0:clean (default-clean) @ reference ---
+[INFO] Deleting /workspace/scratch/final11/.run/final11/target
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ reference ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 18 resources from src/main/resources to target/classes
+[INFO]
+[INFO] --- compiler:3.14.1:compile (default-compile) @ reference ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 43 source files with javac [debug parameters release 21] to target/classes
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ reference ---
+[INFO] skip non existing resourceDirectory /workspace/scratch/final11/.run/final11/src/test/resources
+[INFO]
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ reference ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 14 source files with javac [debug parameters release 21] to target/test-classes
+[INFO]
+[INFO] --- surefire:3.5.5:test (default-test) @ reference ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running hub.security.PurchaseAdmissionTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (/home/agent/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+13:47:16.648 [main] INFO hub.security.AccessPolicy -instance="test" status="429" route="denied" ms="99.514956"- http
+13:47:16.694 [virtual-28] INFO hub.security.AccessPolicy -instance="test" status="200" route="denied" ms="306.392122"- http
+13:47:16.754 [main] INFO hub.security.AccessPolicy -instance="test" status="200" route="denied" ms="54.664049"- http
+13:47:17.075 [main] INFO hub.security.AccessPolicy -instance="test" status="503" route="denied" ms="50.794945"- http
+13:47:17.088 [main] INFO hub.security.AccessPolicy -instance="test" status="200" route="denied" ms="1.082728"- http
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.677 s -- in hub.security.PurchaseAdmissionTest
+[INFO] Running hub.CommerceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.681 s -- in hub.CommerceTest
+[INFO] Running hub.ScheduleTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.290 s -- in hub.ScheduleTest
+[INFO] Running hub.OrderSubmissionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.703 s -- in hub.OrderSubmissionTest
+[INFO] Running hub.VenueCacheTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.078 s -- in hub.VenueCacheTest
+[INFO] Running hub.CommerceRevisionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.081 s -- in hub.CommerceRevisionTest
+[INFO] Running hub.messaging.DeliveryHeaderTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.127 s -- in hub.messaging.DeliveryHeaderTest
+[INFO] Running hub.messaging.BoardWorkersTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.124 s -- in hub.messaging.BoardWorkersTest
+[INFO] Running hub.GuideBridgeTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.147 s -- in hub.GuideBridgeTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jar:3.4.2:jar (default-jar) @ reference ---
+[INFO] Building jar: /workspace/scratch/final11/.run/final11/target/reference-1.0.0.jar
+[INFO]
+[INFO] --- spring-boot:4.0.5:repackage (repackage) @ reference ---
+[INFO] Replacing main artifact /workspace/scratch/final11/.run/final11/target/reference-1.0.0.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to /workspace/scratch/final11/.run/final11/target/reference-1.0.0.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  53.103 s
+[INFO] Finished at: 2026-12-27T13:47:36+08:00
+[INFO] ------------------------------------------------------------------------
++ npm run build
+
+> build
+> npm run check && vite build
+
+
+> check
+> vue-tsc --noEmit
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 2325 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                           0.51 kB │ gzip:  0.35 kB
+dist/assets/TicketArt-BqEJDQN9.css        0.08 kB │ gzip:  0.10 kB
+dist/assets/Campaigns-uVG-h8jv.css        0.10 kB │ gzip:  0.12 kB
+dist/assets/Messages-CN_V66NV.css         0.16 kB │ gzip:  0.15 kB
+dist/assets/Orders-COf6ZOOy.css           0.22 kB │ gzip:  0.14 kB
+dist/assets/CampaignClock-BoGjBlP8.css    0.26 kB │ gzip:  0.20 kB
+dist/assets/Account-C0FtfdwD.css          0.68 kB │ gzip:  0.32 kB
+dist/assets/Wallet-DN6aMumT.css           0.70 kB │ gzip:  0.33 kB
+dist/assets/Detail-CBER5BD5.css           0.72 kB │ gzip:  0.35 kB
+dist/assets/OfferDetail-BzMw5F1u.css      0.97 kB │ gzip:  0.43 kB
+dist/assets/Operations-CCgcbjJ8.css       1.06 kB │ gzip:  0.47 kB
+dist/assets/Analytics-z26QQyLT.css        1.42 kB │ gzip:  0.63 kB
+dist/assets/Market-aDAdHRG_.css           3.29 kB │ gzip:  1.10 kB
+dist/assets/Chat-iElhOtX3.css             3.81 kB │ gzip:  1.18 kB
+dist/assets/index-DUaQ_Zbi.css           27.56 kB │ gzip:  7.44 kB
+dist/assets/workflow-DPWRMwe6.js          0.29 kB │ gzip:  0.22 kB
+dist/assets/CampaignClock-BddkDXu_.js     1.27 kB │ gzip:  0.80 kB
+dist/assets/Account-D3VSyjhY.js           1.70 kB │ gzip:  0.97 kB
+dist/assets/Messages-DIJe8-KS.js          2.07 kB │ gzip:  1.27 kB
+dist/assets/Orders-VnasPewO.js            3.52 kB │ gzip:  1.68 kB
+dist/assets/OfferDetail-DFPGO-yY.js       4.16 kB │ gzip:  2.14 kB
+dist/assets/Identities--9zM9uOw.js        4.44 kB │ gzip:  2.31 kB
+dist/assets/TicketArt-UDE6nXVr.js         4.65 kB │ gzip:  1.62 kB
+dist/assets/Analytics-DwXOHtzi.js         4.65 kB │ gzip:  2.37 kB
+dist/assets/Market-DyxfONG-.js            4.80 kB │ gzip:  2.20 kB
+dist/assets/Campaigns-DXkmj-tQ.js         5.88 kB │ gzip:  2.65 kB
+dist/assets/Wallet-CdRL7vTY.js            5.96 kB │ gzip:  2.89 kB
+dist/assets/Transactions-Bs27lunS.js      6.01 kB │ gzip:  2.71 kB
+dist/assets/Products-C1uirvNH.js          8.14 kB │ gzip:  3.52 kB
+dist/assets/Detail-D2TRGcP-.js            9.53 kB │ gzip:  3.90 kB
+dist/assets/Operations-nvuGiE2j.js       12.18 kB │ gzip:  5.31 kB
+dist/assets/Chat-DKjeTENZ.js             15.96 kB │ gzip:  6.75 kB
+dist/assets/index-C03j-DES.js           190.31 kB │ gzip: 70.29 kB
+✓ built in 17.96s
+backend 公开查询就绪 6.226s
+backend2 公开查询就绪 8.548s
+backend OK
+backend2 OK
+gateway OK
+assistant OK
+frontend OK
+db healthy
+redis healthy
+kafka healthy
+网关 http://127.0.0.1:21749 · Java 21740/21744 · Agent 21741 · MySQL 21743 · Redis 21745 · Kafka 21746
+北京时间 2026-06-10T10:00:00 · 模型 offline
+岩友 http://127.0.0.1:21742/   商家 http://127.0.0.1:21742/merchant/   平台 http://127.0.0.1:21742/platform/
+虚构数据 · 模拟支付 · 各入口登录页及 README.md 可查演示身份
++ /workspace/scratch/final11/.run/final11/.run/venv/bin/python -m pip install -q -r experiments/requirements.txt
+
+[notice] A new release of pip is available: 25.0.1 -> 26.3.1
+[notice] To update, run: python -m pip install --upgrade pip
++ /workspace/scratch/final11/.run/final11/.run/venv/bin/python experiments/soak.py
+{'phase': 'warm', 'workers': 1, 'seconds': 45.024, 'requests': 85, 'httpPerSecond': 1.89, 'okPerSecond': 1.89, 'orderTps': 0.111, 'outcomes': Counter({'detail-200': 32, 'list-200': 28, 'pay-200': 5, 'verify-200': 5, 'members-200': 5, 'board-200': 5, 'assistant-200': 5}), 'p50': 179.531, 'p95': 1017.807, 'p99': 2611.911}
+{'phase': 'ramp', 'workers': 4, 'seconds': 100.322, 'requests': 626, 'httpPerSecond': 6.24, 'okPerSecond': 6.22, 'orderTps': 0.309, 'outcomes': Counter({'detail-200': 250, 'list-200': 219, 'board-200': 32, 'pay-200': 31, 'verify-200': 31, 'members-200': 31, 'assistant-200': 30, 'assistant-assistant-timeout': 2}), 'p50': 151.982, 'p95': 1526.556, 'p99': 4575.407}
+{'phase': 'steady', 'workers': 8, 'seconds': 723.474, 'requests': 11045, 'httpPerSecond': 15.27, 'okPerSecond': 15.23, 'orderTps': 0.764, 'outcomes': Counter({'detail-200': 4411, 'list-200': 3853, 'board-200': 553, 'pay-200': 553, 'members-200': 552, 'verify-200': 551, 'assistant-200': 547, 'detail-JSONDecodeError': 11, 'list-JSONDecodeError': 9, 'assistant-assistant-timeout': 4, 'assistant-JSONDecodeError': 1}), 'p50': 125.575, 'p95': 1069.61, 'p99': 3309.912}
+{'phase': 'recovery', 'workers': 2, 'seconds': 49.183, 'requests': 163, 'httpPerSecond': 3.31, 'okPerSecond': 3.31, 'orderTps': 0.183, 'outcomes': Counter({'detail-200': 64, 'list-200': 56, 'board-200': 9, 'pay-200': 9, 'verify-200': 9, 'assistant-200': 8, 'members-200': 8}), 'p50': 117.185, 'p95': 1711.077, 'p99': 6067.415}
+Traceback (most recent call last):
+  File "/workspace/scratch/final11/.run/final11/experiments/soak.py", line 135, in <module>
+    main()
+  File "/workspace/scratch/final11/.run/final11/experiments/soak.py", line 131, in main
+    assert all(k.endswith('-200') for p in data['phases'] for k in p['outcomes'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+/workspace/scratch/final11/.run/final11/.run/venv/bin/python 失败，退出码 1。请检查上方输出和 ./demo doctor
+Sun Dec 27 06:06:37 UTC 2026
+exit=1

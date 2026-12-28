@@ -66,7 +66,12 @@ def roundtrip(label, expected, token=None, *, day=11):
     # Re-read both exact Java public resources in the same controlled state, independently of chat.
     shops = request("public/shops?" + urlencode({**window, "city": "杭州"}))
     detail = request(f"public/shops/{expected}?" + urlencode(window))
-    assert detail == next(s for s in shops if s["id"] == expected)
+    summary = next(s for s in shops if s["id"] == expected)
+    # V1.1 returns a projection. Check every shared field, the exact difference and the full read contract.
+    assert set(detail) - set(summary) == {"products", "intro", "notice"}
+    assert {key: detail[key] for key in summary} == summary
+    assert detail["products"] == request(f"shops/{expected}/products")
+    assert request(f"public/shops/{expected}?" + urlencode({**window, "summary": "true"})) == summary
     candidates = []
     for shop in shops:
         if shop["status"] == "OPEN" and shop["minPrice"] is not None and shop["minPrice"] <= 100:
@@ -75,13 +80,13 @@ def roundtrip(label, expected, token=None, *, day=11):
     assert set(candidates) == ({2} if label == "reset" else {1, 2}), candidates
     a = next(s for s in shops if s["id"] == 1)
     if label == "reset":
-        assert a["notice"] == NOTICE and a["status"] == "OPEN"
+        assert request("public/shops/1?" + urlencode(window))["notice"] == NOTICE and a["status"] == "OPEN"
         assert [w["status"] for w in a["walls"] if w["sport"] == "抱石"] == ["RESET"]
         assert any(w["status"] == "OPEN" for w in a["walls"])
         assert "在换线" in answer
     elif expected == 1:
         assert "近 7 天内" in answer
-    # The detail above is identical to the selected array entry; keep a single copy.
+    # Retain only the bounded projection, without merchant-supplied notices or product scopes.
     return {"stage": label, "publicJavaRecheck": shops, "chat": reply}
 
 
@@ -97,8 +102,11 @@ def main():
     try:
         current = next(s for s in request("manage/shops", token=shop) if s["id"] == 1)
         old = {field: current[field] for field in ("facilities", "intro", "notice")}
-        event = request(SHOP + "events", {"wallId": 1, "start": "2026-06-11T14:00",
-                                         "end": "2026-06-11T18:00", "reason": "局部换线回归"}, shop)
+        def edit(route, body):
+            version = request(SHOP + "schedule", token=shop)["version"]
+            return request(SHOP + route + f"?expectedVersion={version}", body, shop)
+        event = edit("events", {"wallId": 1, "start": "2026-06-11T14:00",
+                                         "end": "2026-06-11T18:00", "reason": "局部换线回归"})
         try:
             request(SHOP + "info", {**old, "notice": NOTICE}, shop)
             try:
@@ -106,7 +114,7 @@ def main():
             finally:
                 request(SHOP + "info", old, shop)
         finally:
-            request(SHOP + f"events/{event['id']}/remove", {}, shop)
+            edit(f"events/{event['id']}/remove", {})
         stages.extend([roundtrip("restored", 1), roundtrip("pass", 2, user),
                        roundtrip("day-change", 2, user, day=12)])
         feedback = probe("feedback", "杭州明天下午，抱石 V3，想了解岩友评价", 1)

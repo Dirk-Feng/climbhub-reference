@@ -1,15 +1,27 @@
 """HTTP tests exercise the packaged Java API and the isolated Compose MySQL."""
+import os
+from functools import cache
 import json
 import subprocess
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-def db(sql):
+if os.getenv('CH_RUNTIME_ROOT') != str(Path(__file__).resolve().parents[1]):
+    raise SystemExit("请使用 ./demo 的隔离入口执行")
+
+@cache
+def mysql_container():
     config = Path(__file__).resolve().parents[1] / 'compose.yaml'
-    return subprocess.run(['docker','compose','-p','climbhub-reference','-f',str(config),'exec','-T','db','sh','-c',
+    container = subprocess.check_output(['docker','compose','-p','climbhub-reference','-f',str(config),
+                                         'ps','-q','db'],text=True,timeout=20).strip()
+    assert container and container.isalnum()
+    return container
+
+def db(sql, *, timeout=None):
+    return subprocess.run(['docker','exec','-i',mysql_container(),'sh','-c',
         'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot --default-character-set=utf8mb4 -NB climbhub_reference'],
-        input=sql, capture_output=True, text=True, check=True).stdout.strip()
+        input=sql, capture_output=True, text=True, check=True, timeout=timeout).stdout.strip()
 
 def api(path, data=None, token=None, status=200):
     headers={'Content-Type':'application/json'}

@@ -1,0 +1,13 @@
+Sun Dec 27 13:35:25 UTC 2026
+c77a1b8adab0497465c664ebb7658e2fa11479a9
+CLIMB_INSTANCE=verify111 CLIMB_PORT_BASE=30740 CAPTURE=1 ./demo down
+V1.1 {'project': 'ch11-verify111-3aabf234b659a969', 'port': 30740, 'schema': 'ch11_verify111'} /workspace/lab111/review/.run/verify111
++ docker compose -f /workspace/lab111/review/.run/verify111/compose.yaml -p ch11-verify111-3aabf234b659a969 stop
+ Container ch11-verify111-3aabf234b659a969-db-1  Stopping
+ Container ch11-verify111-3aabf234b659a969-redis-1  Stopping
+ Container ch11-verify111-3aabf234b659a969-kafka-1  Stopping
+ Container ch11-verify111-3aabf234b659a969-redis-1  Stopped
+ Container ch11-verify111-3aabf234b659a969-db-1  Stopped
+ Container ch11-verify111-3aabf234b659a969-kafka-1  Stopped
+Sun Dec 27 13:35:36 UTC 2026
+exit=0

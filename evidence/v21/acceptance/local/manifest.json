@@ -1,0 +1,19 @@
+{
+  "git": "91cf78b8de02b25947b5e497ba46a04d82e0f7a0",
+  "frozen": "1090f00",
+  "frozenDigest": "4aa3b371ee31afadc298a1bb54c262b53e334dc9d9db5ce71cb916b10f9387b8",
+  "clock": "2026-06-10T10:00",
+  "startedUTC": "2026-12-27T04:41:48.534731+00:00",
+  "python": "3.12.14",
+  "machine": "x86_64",
+  "assistantDigest": "7475e745e744d487d184d362e03c4414563468f38c8e0765f441424693efa48d",
+  "model": "Qwen3-0.6B-Q4_K_M",
+  "mode": "local",
+  "transport": "synthetic Java, clock, business state, wallet and preferences",
+  "modelURL": "http://127.0.0.1:18748/v1/chat/completions",
+  "method": "rewrite",
+  "strategy": "dynamic",
+  "context": "selective",
+  "limits": {},
+  "concurrency": 1
+}

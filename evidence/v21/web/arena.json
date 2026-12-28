@@ -1,0 +1,89 @@
+{
+  "screens": [
+    {
+      "name": "arena-independent",
+      "width": 1440,
+      "height": 1000,
+      "touch": false
+    },
+    {
+      "name": "arena-local",
+      "width": 1440,
+      "height": 1000,
+      "touch": false
+    },
+    {
+      "name": "arena-evidence",
+      "width": 1440,
+      "height": 1000,
+      "touch": false
+    },
+    {
+      "name": "arena-boundary",
+      "width": 1440,
+      "height": 1000,
+      "touch": false
+    },
+    {
+      "name": "arena-failures",
+      "width": 1440,
+      "height": 1000,
+      "touch": false
+    },
+    {
+      "name": "arena-limits-touch",
+      "width": 390,
+      "height": 844,
+      "touch": true
+    }
+  ],
+  "checks": [
+    "核对独立、配对、真实模型与回退分母，确认失败编号和同题复测标签",
+    "对照复核原文与冻结映射，验证首条支持度三分类与比例",
+    "对照单次、多日的八种规模及查询上限，核对响应体积、历史失败与 V2 基线入口",
+    "独立看板无需业务接口，触屏切换五个分区并核对 320 与 390 像素宽度"
+  ],
+  "browser": "Chromium 156.0.8078.79",
+  "grades": [
+    {
+      "path": "independent/first/summary.json",
+      "split": "independent",
+      "n": 64,
+      "passed": 45
+    },
+    {
+      "path": "independent/first/summary.json",
+      "split": "paired",
+      "n": 27,
+      "passed": 23
+    },
+    {
+      "path": "independent/regression/summary.json",
+      "split": "independent",
+      "n": 64,
+      "passed": 60
+    },
+    {
+      "path": "independent/regression/summary.json",
+      "split": "paired",
+      "n": 27,
+      "passed": 27
+    },
+    {
+      "path": "local/first/summary.json",
+      "split": "paired",
+      "n": 27,
+      "passed": 23
+    },
+    {
+      "path": "local/regression/summary.json",
+      "split": "paired",
+      "n": 27,
+      "passed": 27
+    }
+  ],
+  "reviewed": 4,
+  "automatic": 4,
+  "later": 4,
+  "fixtures": 86
+}

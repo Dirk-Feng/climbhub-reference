@@ -1,0 +1,11 @@
+SELECT NOW(6),UTC_TIMESTAMP(6);
+SELECT ERROR_NUMBER,ERROR_NAME,SUM_ERROR_RAISED,LAST_SEEN FROM performance_schema.events_errors_summary_global_by_error WHERE ERROR_NUMBER IN (1205,1213,1317);
+SHOW GLOBAL STATUS WHERE Variable_name IN ('Uptime','Innodb_row_lock_waits','Innodb_row_lock_time','Innodb_row_lock_time_max');
+2026-12-27 13:41:25.683920	2026-12-27 05:41:25.683920
+1205	ER_LOCK_WAIT_TIMEOUT	6	2026-12-27 13:40:38
+1213	ER_LOCK_DEADLOCK	0	NULL
+1317	ER_QUERY_INTERRUPTED	0	NULL
+Innodb_row_lock_time	222854
+Innodb_row_lock_time_max	9475
+Innodb_row_lock_waits	244
+Uptime	815

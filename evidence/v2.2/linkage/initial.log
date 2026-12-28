@@ -1,0 +1,28 @@
+V2.2 {'project': 'ch11-v22-fb394699798e18bf', 'port': 19740, 'schema': 'ch11_v22'} /workspace/climbhub-reference/.run/v22
+backend OK
+backend2 OK
+gateway OK
+assistant OK
+frontend OK
+db healthy
+redis healthy
+kafka healthy
+网关 http://127.0.0.1:19749 · Java 19740/19744 · Agent 19741 · MySQL 19743 · Redis 19745 · Kafka 19746
+北京时间 2026-06-10T10:00:00 · 模型 offline
+岩友 http://127.0.0.1:19742/   商家 http://127.0.0.1:19742/merchant/   平台 http://127.0.0.1:19742/platform/
+虚构数据 · 模拟支付 · 各入口登录页及 README.md 可查演示身份
+验收编号 20261227T161351Z-aef9a74c6942 linkage /workspace/climbhub-reference/.run/v22/acceptance/20261227T161351Z-aef9a74c6942
++ /workspace/climbhub-reference/.run/v22/.run/venv/bin/python tests/linkage.py outage
+PASS Python stopped, Java checkout and cross-store receipt available
++ /workspace/climbhub-reference/.run/v22/.run/venv/bin/python tests/linkage.py exercise
+Traceback (most recent call last):
+  File "/workspace/climbhub-reference/.run/v22/tests/linkage.py", line 118, in <module>
+    (outage if sys.argv[1]=="outage" else exercise)()
+  File "/workspace/climbhub-reference/.run/v22/tests/linkage.py", line 55, in exercise
+    with client("user2",19744) as other:
+         ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/climbhub-reference/.run/v22/.run/venv/lib/python3.12/site-packages/httpx/_client.py", line 1283, in __enter__
+    raise RuntimeError(msg)
+RuntimeError: Cannot open a client instance more than once.
+FAIL exercise CalledProcessError exit 1
+未通过的验收步骤 exercise

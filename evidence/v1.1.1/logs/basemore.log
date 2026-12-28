@@ -1,0 +1,17 @@
+Sun Dec 27 06:43:37 UTC 2026
+8473a98b9d5296036357a6aa8fcb2f325428b1b5
+CLIMB_INSTANCE=stability CLIMB_PORT_BASE=26740 CAPTURE=1 bash ../inside /workspace/lab111/resume-start.py
+backend OK
+backend2 OK
+gateway OK
+assistant OK
+frontend OK
+db healthy
+redis healthy
+kafka healthy
+网关 http://127.0.0.1:26749 · Java 26740/26744 · Agent 26741 · MySQL 26743 · Redis 26745 · Kafka 26746
+北京时间 2026-06-10T10:00:00 · 模型 offline
+岩友 http://127.0.0.1:26742/   商家 http://127.0.0.1:26742/merchant/   平台 http://127.0.0.1:26742/platform/
+虚构数据 · 模拟支付 · 各入口登录页及 README.md 可查演示身份
+Sun Dec 27 06:43:49 UTC 2026
+exit=0

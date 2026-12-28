@@ -1,7 +1,61 @@
 import {request} from '../hub'
 
-export type Strategy = 'dynamic'|'full'
+import type {modes,tasks,Strategy} from './labels'
+export * from './labels'
+
+export interface Citation {
+  id:string
+  doc_id:string
+  title:string
+  section:string
+  text:string
+  source:string
+  version:string
+  score:number
+  method?:string
+  ranks?:Record<string,number>
+}
+export interface Session {
+  date:string
+  start:string
+  end:string
+  shopId:number
+  shop:string
+  wall:string
+  wallId:number
+  topic:string
+  exercise:string
+  goal?:string
+  practice?:string
+  supported?:boolean
+  price:number|null
+  cost:number
+  payment:string
+  remaining:number|null
+  expiresAt:string|null
+  citationId:string|null
+}
+export interface Plan {
+  sessions:Session[]
+  total:number
+  budget:number|null
+  changes:string[]
+  alternatives:string[]
+}
+export interface Preferences {
+  enabled:boolean
+  city?:string|null
+  grade:string|null
+  sport:'抱石'|'难度'|null
+  goal:string|null
+  wall:string|null
+  avoidOverhang:boolean
+  availability:string|null
+  parking:boolean
+  budget:number|null
+}
 export interface ChatInput {
+  version:1|2
   message:string
   history:string[]
   consent:boolean
@@ -13,6 +67,10 @@ export interface Candidate {
   id:number
   name:string
   price:number|null
+  cost?:number|null
+  payment?:string
+  remaining?:number|null
+  expiresAt?:string|null
   distanceKm:number
   wall:string
   hours:string[]
@@ -27,8 +85,11 @@ interface ToolCall {
   status:string
   batch:number
   summary?:string
+  params?:string
+  transport?:'direct'|'mcp'
 }
 interface ModelStep {
+  mode?:keyof typeof modes
   phase:string
   inputBytes:number
   schemaBytes:number
@@ -37,6 +98,33 @@ interface ModelStep {
   tokens?:Record<string,number>
 }
 export interface Trace {
+  scope?:{
+    days:{date:string,pages:number,scanned:number,eligibleBeforePayment:number}[]
+    pageSize:number
+    pageLimit:number
+    modelLimit:number
+    transitionLimit:number
+    truncated:boolean
+    eligibleAfterPayment?:number
+    shownToPolicy?:number
+  }
+  grounding?:'supported'|'insufficient'|'partial'
+  groundingDetail?:{initial:string[],additional:number,unresolved:number,transport:'direct'|'mcp',ms:number}
+  decisionSource?:'model'|'offline'|'policy'|'fallback'
+  transport?:'direct'|'mcp'
+  task?:keyof typeof tasks
+  skills?:string[]
+  retrieval?:Citation[]
+  constraints?:Record<string,unknown>
+  contextBytes?:number
+  knowledgeBytes?:number
+  modelName?:string
+  context?:string
+  failure?:string
+  allocations?:number
+  required?:string[]
+  usage?:Record<string,number>
+  firstResponseMs?:number
   id:string
   status:string
   strategy:Strategy
@@ -60,7 +148,11 @@ export interface Trace {
 export interface Reply {
   answer:string
   access:{allowed:boolean,revoked:boolean}
-  mode:'offline'|'live'
+  mode:keyof typeof modes
+  citations?:Citation[]
+  plan?:Plan|null
+  suggestedProfile?:Partial<Preferences>|null
+  followUps?:string[]
   shopId:number|null
   conversationId:string
   conditions:string[]
@@ -72,7 +164,7 @@ type ChatEvent={type:'progress',stage:string}|{type:'result',data:Reply}|{type:'
 // Transport chunks are arbitrary boundaries, including halfway through UTF-8 characters.
 // Only a complete final event may become the answer. Never log raw payloads or thread IDs.
 export async function streamTurn(input:ChatInput, progress:(stage:string)=>void,signal:AbortSignal) {
-  const res=await request('/chat/stream',input,{},signal)
+  const res=await request('/chat/stream',input,{},{signal})
   if(!res.body)throw new Error('服务未返回对话内容')
   const reader=res.body.pipeThrough(new TextDecoderStream()).getReader()
   let buffer='',count=0

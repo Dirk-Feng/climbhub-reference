@@ -1,0 +1,15 @@
+commerce-red.log:[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 37.86 s <<< FAILURE! -- in hub.CommerceRevisionTest
+commerce-red.log:[ERROR] hub.CommerceRevisionTest.omittedVersionCannotOverwriteAnExistingProduct -- Time elapsed: 2.780 s <<< FAILURE!
+commerce-red.log:org.opentest4j.AssertionFailedError: expected: <400> but was: <403>
+commerce-red.log:	at hub.CommerceRevisionTest.omittedVersionCannotOverwriteAnExistingProduct(CommerceRevisionTest.java:37)
+commerce-red.log:[ERROR] hub.CommerceRevisionTest.staleClientCannotAuthorizeANewPurchase -- Time elapsed: 0.920 s <<< FAILURE!
+commerce-red.log:org.opentest4j.AssertionFailedError: expected: <400> but was: <409>
+commerce-red.log:	at hub.CommerceRevisionTest.staleClientCannotAuthorizeANewPurchase(CommerceRevisionTest.java:22)
+commerce-red.log:[ERROR]   CommerceRevisionTest.omittedVersionCannotOverwriteAnExistingProduct:37 expected: <400> but was: <403>
+commerce-red.log:[ERROR]   CommerceRevisionTest.staleClientCannotAuthorizeANewPurchase:22 expected: <400> but was: <409>
+commerce-red.log:[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0
+commerce-red.log:[INFO] BUILD FAILURE
+commerce-green.log:[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 24.39 s -- in hub.CommerceTest
+commerce-green.log:[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.894 s -- in hub.CommerceRevisionTest
+commerce-green.log:[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+commerce-green.log:[INFO] BUILD SUCCESS

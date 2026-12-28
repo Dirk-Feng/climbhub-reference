@@ -1,0 +1,5 @@
+order card scope notices receipts
+3	3	5,6	1	2
+card issuingShop visit consumingShop reversed remaining
+17	1	20	1	1	1
+17	1	21	2	1	1

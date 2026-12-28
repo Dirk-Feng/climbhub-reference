@@ -1,0 +1,146 @@
+[
+  {
+    "version": 1,
+    "traceId": "c95d32fc-a514-4a5a-b9fe-918cf7016b21",
+    "status": "timeout",
+    "instance": "19740",
+    "reads": [
+      {
+        "route": "public/shops",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "87f5ff75a5d04f37b966265824178a60",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 33.48,
+        "trace": "374974ee-2d9f-4674-a2e3-8936c9a276cf",
+        "instance": "19744",
+        "status": "ok",
+        "ms": 35.86
+      },
+      {
+        "route": "public/shops/{id}",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "ff8d1d15539d4d708b085508b6c8f75f",
+        "phase": "body",
+        "http": 408,
+        "headersMs": 7.49,
+        "trace": "e7844202-0da6-4e1c-b8f3-4cbb4578f09e",
+        "instance": "19740",
+        "status": "timeout",
+        "ms": 7.82
+      }
+    ],
+    "shop": null,
+    "answer": "查询超时，无法核实最新情况，请稍后重试。"
+  },
+  {
+    "version": 1,
+    "traceId": "a611ac9c-98aa-4b5d-8cca-503fbf71c00c",
+    "status": "ok",
+    "instance": "19744",
+    "reads": [
+      {
+        "route": "public/shops",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "c5400fbc711d4f34a7d2d8680c0dd684",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 18.73,
+        "trace": "6ac25b19-c328-4042-add3-e96c7df0f119",
+        "instance": "19744",
+        "status": "ok",
+        "ms": 19.29
+      },
+      {
+        "route": "public/shops/{id}",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "1c5bb3af2d0841bc93e2de2981dff656",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 33.31,
+        "trace": "4f13ff87-c21f-4d18-ac22-f01a4e3733de",
+        "instance": "19740",
+        "status": "ok",
+        "ms": 34.47
+      }
+    ],
+    "shop": 2,
+    "answer": "杭州 · 北京时间 2026-06-11 15:00–16:00\n首选「山序 · 江湾馆」。整段时间计划营业，抱石区「潮汐垂壁」计划开放。\n单次票 98 元起，在 100 元预算内。距杭州中心参考点 2.8 公里。\n已标注设施有停车场。\n上次换线已超过 7 天，完成于 2026-05-15 12:00。\n商家标注的墙型适合尝试平衡练习。没有逐条线路数据，不能保证有适合 V3 的静态平衡线路。以上为排期，出发前请确认现场情况。"
+  },
+  {
+    "version": 2,
+    "traceId": "ef127ff7-0267-4775-970d-2342b269d510",
+    "status": "timeout",
+    "instance": "19740",
+    "reads": [
+      {
+        "route": "public/shops",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "757b4c30c1554ca588b88ee237bbd44d",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 32.55,
+        "trace": "b836c7f4-f95f-4b68-8807-f3e1e4635ca1",
+        "instance": "19744",
+        "status": "ok",
+        "ms": 32.99
+      },
+      {
+        "route": "public/shops/{id}",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "591d1c1b8acc4414ae48a89c0480fc60",
+        "phase": "body",
+        "http": 408,
+        "headersMs": 19.07,
+        "trace": "1ed3a4eb-d52a-4dab-9dbe-85d36fcd881d",
+        "instance": "19740",
+        "status": "timeout",
+        "ms": 19.35
+      }
+    ],
+    "shop": null,
+    "answer": "本轮查询超时，未完成最新核对，请稍后重查。"
+  },
+  {
+    "version": 2,
+    "traceId": "ff26c49c-26c8-4e90-ac21-bb8f4fe52c9b",
+    "status": "ok",
+    "instance": "19744",
+    "reads": [
+      {
+        "route": "public/shops",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "cb62c1fa6a0e46119679c4c64d365869",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 22.68,
+        "trace": "49ca0772-1306-4283-b241-66008077f2a8",
+        "instance": "19744",
+        "status": "ok",
+        "ms": 24.06
+      },
+      {
+        "route": "public/shops/{id}",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "ffbbf0057a8545269cae66deadac1aa8",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 28.09,
+        "trace": "19148290-44cb-4937-83eb-21d75c2cee6d",
+        "instance": "19740",
+        "status": "ok",
+        "ms": 28.45
+      }
+    ],
+    "shop": 2,
+    "answer": "杭州 · 北京时间 2026-06-11 15:00–16:00\n首选「山序 · 江湾馆」。整段时间计划营业，抱石区「潮汐垂壁」计划开放。\n单次票 98 元起，在 100 元预算内。距杭州中心参考点 2.8 公里。\n已标注设施有停车场。\n上次换线已超过 7 天，完成于 2026-05-15 12:00。\n商家标注的墙型适合尝试平衡练习。没有逐条线路数据，不能保证有适合 V3 的静态平衡线路。以上为排期，出发前请确认现场情况。\n本次预计新增 98 元。\n\n先看静态平衡的三点支撑练习，再参考练习静态平衡。教材仅供演示，未经专业审核。\n\n静态平衡的三点支撑练习 [1]\n选低难度大手点，在移动一只手或脚前，先让另外三个接触点形成稳定支撑。把重心缓慢移向下一只承重脚，停一拍，确认身体不会突然摆动后再出手。\n\n练习静态平衡 [2]\n在缓板低处选有好手点的简单线路，先看准脚点，再把髋慢慢送向支撑脚上方。试让另一脚变轻，保持一下再移手。若不得不用手猛拉，就把步幅缩小。\n\n静态与精准 [3]\n直墙上的短横移便于练习静态平衡和精准踩点。挑有多个备选脚点的简单段落，比较两套脚序对伸手距离和身体摆幅的影响。"
+  }
+]

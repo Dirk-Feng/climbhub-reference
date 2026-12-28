@@ -1,3 +1,4 @@
+import os
 """Real broker outage, application SIGKILL at durable barriers, invalid input and replay."""
 import json
 import time
@@ -43,7 +44,7 @@ def exercise(lab,cur):
         return sum(m['eventsDuplicate'] for m in metrics(operator).values())
     def produce(payload,kind='notice',copies=1):
         compose('exec','-T','kafka','/opt/kafka/bin/kafka-console-producer.sh',
-                '--bootstrap-server','kafka:29092','--topic',f'climbhub-reference.{kind}.v1',stdin=(str(payload)+'\n')*copies)
+                '--bootstrap-server','kafka:29092','--topic',f'climbhub-reference.{os.environ["CLIMB_INSTANCE"]}.{kind}.v1',stdin=(str(payload)+'\n')*copies)
     operator=login('platform')
     data=dict(meta=metadata(),shop=lab.shop,fields=['id','kind','status','attempts','failure','receipts','node','trace'])
     off()

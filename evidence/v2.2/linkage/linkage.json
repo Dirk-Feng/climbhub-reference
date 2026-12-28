@@ -1,0 +1,1041 @@
+{
+  "outage": {
+    "chatStatus": 503,
+    "order": 2,
+    "redeemed": 1
+  },
+  "facts": [
+    {
+      "id": 1,
+      "name": "山序 · 云栖馆",
+      "brand": "山序",
+      "city": "杭州",
+      "address": "云栖街 17 号 · 2F",
+      "lat": 30.256,
+      "lng": 120.151,
+      "facilities": [
+        "淋浴",
+        "储物柜",
+        "租鞋",
+        "咖啡"
+      ],
+      "distanceKm": 1.09,
+      "status": "OPEN",
+      "reason": "计划开放，未现场确认",
+      "hours": [
+        "09:00–22:00"
+      ],
+      "minPrice": 88,
+      "walls": [
+        {
+          "id": 1,
+          "name": "晨光缓板",
+          "sport": "抱石",
+          "style": "垂壁、缓板、平衡",
+          "status": "OPEN",
+          "reason": "计划开放，未现场确认",
+          "lastReset": "2026-06-08T18:00:00"
+        },
+        {
+          "id": 2,
+          "name": "天井高墙",
+          "sport": "难度",
+          "style": "直壁、先锋",
+          "status": "OPEN",
+          "reason": "计划开放，未现场确认",
+          "lastReset": null
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "山序 · 江湾馆",
+      "brand": "山序",
+      "city": "杭州",
+      "address": "江湾路 26 号 · 1F",
+      "lat": 30.237,
+      "lng": 120.185,
+      "facilities": [
+        "淋浴",
+        "储物柜",
+        "租鞋",
+        "停车场"
+      ],
+      "distanceKm": 2.8,
+      "status": "OPEN",
+      "reason": "计划开放，未现场确认",
+      "hours": [
+        "09:00–22:00"
+      ],
+      "minPrice": 98,
+      "walls": [
+        {
+          "id": 3,
+          "name": "潮汐垂壁",
+          "sport": "抱石",
+          "style": "垂壁、平衡",
+          "status": "OPEN",
+          "reason": "计划开放，未现场确认",
+          "lastReset": "2026-05-15T12:00:00"
+        },
+        {
+          "id": 4,
+          "name": "江面",
+          "sport": "难度",
+          "style": "顶绳、先锋",
+          "status": "OPEN",
+          "reason": "计划开放，未现场确认",
+          "lastReset": null
+        }
+      ]
+    }
+  ],
+  "recommend": {
+    "traceId": "94db527f-c4e2-44f7-82ec-3b520a353649",
+    "instance": "19744",
+    "status": "ok",
+    "reads": [
+      {
+        "route": "public/shops",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "639529c829c749de86faeb953c874085",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 49.38,
+        "trace": "a3af4dc1-4c75-4fab-835d-fd733cbfa8ca",
+        "instance": "19740",
+        "status": "ok",
+        "ms": 51.09
+      },
+      {
+        "route": "public/shops/{id}",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "311c34d97053481db193d750887946e9",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 45.81,
+        "trace": "e26e9668-84df-43c4-a1c8-40429b62d199",
+        "instance": "19744",
+        "status": "ok",
+        "ms": 46.2
+      }
+    ],
+    "calls": [
+      {
+        "name": "knowledge",
+        "batch": 1,
+        "status": "ok",
+        "summary": "查找相关教材与练习",
+        "params": "检索词长度 47 字",
+        "transport": "direct",
+        "bytes": 742,
+        "ms": 61.95
+      },
+      {
+        "name": "find_gyms",
+        "batch": 1,
+        "status": "ok",
+        "summary": "逐日核对营业、票价和墙区",
+        "params": "1 个时段 · 每页 25 家",
+        "transport": "direct",
+        "bytes": 33,
+        "ms": 56.46
+      },
+      {
+        "name": "confirm_gym",
+        "batch": 2,
+        "status": "ok",
+        "summary": "复核方案和最新价格",
+        "params": "按已选时段回读 Java",
+        "transport": "direct",
+        "shopId": 1,
+        "bytes": 14,
+        "ms": 46.5
+      }
+    ],
+    "shop": 1,
+    "access": {
+      "allowed": false,
+      "revoked": false
+    },
+    "plan": null,
+    "conditions": [
+      "杭州",
+      "抱石",
+      "V3",
+      "2026-06-11 15:00–16:00",
+      "单次票 ≤ 100 元",
+      "偏好 · 静态平衡",
+      "偏好 · 近期换线"
+    ]
+  },
+  "unauthorized": {
+    "traceId": "d4528c6f-1539-48aa-8da5-88f6e3451530",
+    "instance": "19744",
+    "status": "denied",
+    "reads": [],
+    "calls": [],
+    "shop": null,
+    "access": {
+      "allowed": false,
+      "revoked": false
+    },
+    "plan": null,
+    "conditions": [
+      "杭州",
+      "抱石",
+      "2026-06-11 15:00–16:00",
+      "必须使用次卡"
+    ]
+  },
+  "authorized": {
+    "traceId": "807f8732-e10f-4053-950d-28aed7d1e21d",
+    "instance": "19744",
+    "status": "ok",
+    "reads": [
+      {
+        "route": "public/shops",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "06b4777b6cb848fba8c4d1718508b118",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 26.89,
+        "trace": "af969ec2-8eab-4f0e-9f71-fd76289ac942",
+        "instance": "19740",
+        "status": "ok",
+        "ms": 28.07
+      },
+      {
+        "route": "guide/benefits",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "124675bee3a04b279a0b0509a955eab7",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 56.18,
+        "trace": "248cc556-48f8-4d11-bb66-e527a85452e8",
+        "instance": "19744",
+        "status": "ok",
+        "ms": 57.1
+      },
+      {
+        "route": "public/shops/{id}",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "ab05bfbd62f04a0097ec3f52d966d004",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 18.68,
+        "trace": "6d4fe2e3-3bc9-4e50-b53b-de0417e55bb6",
+        "instance": "19740",
+        "status": "ok",
+        "ms": 19.02
+      },
+      {
+        "route": "guide/benefits",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "5c32579a4ce3478f9bfe0699d61ae8cf",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 18.29,
+        "trace": "cd2c3aed-ffa5-4f8d-a741-d16a7d60f00a",
+        "instance": "19744",
+        "status": "ok",
+        "ms": 18.7
+      }
+    ],
+    "calls": [
+      {
+        "name": "discover",
+        "batch": 1,
+        "status": "ok",
+        "summary": "按需加载工具定义",
+        "params": "my_passes",
+        "transport": "direct",
+        "bytes": 24,
+        "ms": 0.03
+      },
+      {
+        "name": "find_gyms",
+        "batch": 2,
+        "status": "ok",
+        "summary": "逐日核对营业、票价和墙区",
+        "params": "1 个时段 · 每页 25 家",
+        "transport": "direct",
+        "bytes": 33,
+        "ms": 28.61
+      },
+      {
+        "name": "my_passes",
+        "batch": 2,
+        "status": "ok",
+        "summary": "按入场日期核对本人权益",
+        "params": "本人授权 · 1 个入场时段",
+        "transport": "direct",
+        "bytes": 13,
+        "ms": 59.16
+      },
+      {
+        "name": "confirm_gym",
+        "batch": 3,
+        "status": "ok",
+        "summary": "复核方案和最新价格",
+        "params": "按已选时段回读 Java",
+        "transport": "direct",
+        "shopId": 1,
+        "bytes": 14,
+        "ms": 38.38
+      }
+    ],
+    "shop": 1,
+    "access": {
+      "allowed": true,
+      "revoked": false
+    },
+    "plan": null,
+    "conditions": [
+      "杭州",
+      "抱石",
+      "2026-06-11 15:00–16:00",
+      "必须使用次卡"
+    ]
+  },
+  "twoCredits": {
+    "traceId": "89a683ae-be71-4ced-be58-464a728c8bb1",
+    "instance": "19744",
+    "status": "ok",
+    "reads": [
+      {
+        "route": "public/shops",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "0b83b37dc52a4d3fbb7976ca2576f319",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 154.96,
+        "trace": "fbbb6a34-8e38-434f-8df2-405b42095e76",
+        "instance": "19740",
+        "status": "ok",
+        "ms": 156.09
+      },
+      {
+        "route": "public/shops",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "b571c52fce9d488d94445ae1f12bd875",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 117.78,
+        "trace": "b441d9e7-e265-4149-b9d0-678ba4203f05",
+        "instance": "19744",
+        "status": "ok",
+        "ms": 118.26
+      },
+      {
+        "route": "public/shops",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "bb8113cee14f4e34ab6a844c6c98f60b",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 186.58,
+        "trace": "c944d0d5-41b6-4ae9-8480-cf5d71ede016",
+        "instance": "19744",
+        "status": "ok",
+        "ms": 191.52
+      },
+      {
+        "route": "public/shops",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "4643143a8f7f43d79ed051036ac86f93",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 146.05,
+        "trace": "4d4d3ba4-1fec-454c-9b9a-2e6decffa058",
+        "instance": "19740",
+        "status": "ok",
+        "ms": 147.32
+      },
+      {
+        "route": "guide/benefits",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "3b254bf227dd4d269c99553b33c6f912",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 181.05,
+        "trace": "c34d14b1-b95c-443a-82cb-d5e8db77fe89",
+        "instance": "19740",
+        "status": "ok",
+        "ms": 181.47
+      },
+      {
+        "route": "guide/benefits",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "eae9ecc8eff7429780fee073da38d8c1",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 120.31,
+        "trace": "e3e83f71-9ce7-403b-85f4-af5d080e3288",
+        "instance": "19744",
+        "status": "ok",
+        "ms": 124.91
+      },
+      {
+        "route": "guide/benefits",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "23555acb5c9f42fba7b42a87a3eb3964",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 143.02,
+        "trace": "ac31fc40-3632-46f2-a0b1-2252192e2b79",
+        "instance": "19744",
+        "status": "ok",
+        "ms": 144.1
+      },
+      {
+        "route": "guide/benefits",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "df462afcba4743ccbf9aa022070df4c9",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 172.84,
+        "trace": "d692b1fa-5237-4879-8d4e-64e4289d0d9b",
+        "instance": "19740",
+        "status": "ok",
+        "ms": 176.72
+      },
+      {
+        "route": "public/shops/{id}",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "4c4fed41ec584790be78182f8770cb1b",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 51.99,
+        "trace": "08cd45b5-5e1c-457c-8e06-1167e64011ea",
+        "instance": "19740",
+        "status": "ok",
+        "ms": 52.6
+      },
+      {
+        "route": "public/shops/{id}",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "eb7c5a47642e4dfdad347e530fa8232d",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 68.52,
+        "trace": "fc6897ce-7c3c-40f6-8d67-32f041d3919b",
+        "instance": "19744",
+        "status": "ok",
+        "ms": 70.48
+      },
+      {
+        "route": "public/shops/{id}",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "cbe774360e194f238ab3b27d1bdcf406",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 43.27,
+        "trace": "4a794bb5-9953-49cb-bab5-119e0d3c6b4d",
+        "instance": "19740",
+        "status": "ok",
+        "ms": 43.67
+      },
+      {
+        "route": "guide/benefits",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "9e8320c1d9d049ffbd5dfd47bcaa4c70",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 40.6,
+        "trace": "34ba76c6-111d-4bb8-83f4-88bea7f08018",
+        "instance": "19744",
+        "status": "ok",
+        "ms": 40.99
+      },
+      {
+        "route": "guide/benefits",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "6f55b2cd2bc84f2386a4a91eedfcbfcd",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 37.41,
+        "trace": "dc8df9bc-6e76-451f-91d2-3cbbc05f377d",
+        "instance": "19740",
+        "status": "ok",
+        "ms": 37.85
+      },
+      {
+        "route": "guide/benefits",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "462d0d9ddd19429a9d7598ac367083b9",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 41.9,
+        "trace": "2becfc17-e932-41ae-8fa2-c05ade1beeb4",
+        "instance": "19744",
+        "status": "ok",
+        "ms": 42.3
+      }
+    ],
+    "calls": [
+      {
+        "name": "discover",
+        "batch": 1,
+        "status": "ok",
+        "summary": "按需加载工具定义",
+        "params": "my_passes",
+        "transport": "direct",
+        "bytes": 24,
+        "ms": 0.04
+      },
+      {
+        "name": "knowledge",
+        "batch": 2,
+        "status": "ok",
+        "summary": "查找相关教材与练习",
+        "params": "检索词长度 41 字",
+        "transport": "direct",
+        "bytes": 1048,
+        "ms": 21.45
+      },
+      {
+        "name": "find_gyms",
+        "batch": 2,
+        "status": "ok",
+        "summary": "逐日核对营业、票价和墙区",
+        "params": "4 个时段 · 每页 25 家",
+        "transport": "direct",
+        "bytes": 129,
+        "ms": 196.17
+      },
+      {
+        "name": "my_passes",
+        "batch": 2,
+        "status": "ok",
+        "summary": "按入场日期核对本人权益",
+        "params": "本人授权 · 4 个入场时段",
+        "transport": "direct",
+        "bytes": 13,
+        "ms": 191.08
+      },
+      {
+        "name": "confirm_gym",
+        "batch": 3,
+        "status": "ok",
+        "summary": "复核方案和最新价格",
+        "params": "按已选时段回读 Java",
+        "transport": "direct",
+        "shopId": 1,
+        "bytes": 14,
+        "ms": 113.91
+      }
+    ],
+    "shop": null,
+    "access": {
+      "allowed": true,
+      "revoked": false
+    },
+    "plan": {
+      "sessions": [
+        {
+          "date": "2026-06-10",
+          "start": "19:00",
+          "end": "20:00",
+          "shopId": 1,
+          "shop": "山序 · 云栖馆",
+          "wallId": 1,
+          "wall": "晨光缓板",
+          "price": 88,
+          "cost": 88,
+          "payment": "单次票",
+          "remaining": null,
+          "expiresAt": null,
+          "goal": "脚法",
+          "topic": "第一阶段练精准",
+          "exercise": "热身后在低处选手点可靠的缓板或直墙，做一小段安静脚横移。眼睛看住脚点，脚尖轻放、踩实、再抬头。先从大脚点练起，动作稳定后再换小脚点。",
+          "citationId": "drill-c8fea2941405509e",
+          "supported": true,
+          "practice": "抱石 · 垂壁缓板平衡 · 60 分钟。选低于平时难度的线路。先热身，动作变形就结束本组。"
+        },
+        {
+          "date": "2026-06-12",
+          "start": "19:00",
+          "end": "20:00",
+          "shopId": 1,
+          "shop": "山序 · 云栖馆",
+          "wallId": 1,
+          "wall": "晨光缓板",
+          "price": 88,
+          "cost": 0,
+          "payment": "次卡",
+          "remaining": 1,
+          "expiresAt": "2026-09-08T10:00",
+          "goal": "脚法",
+          "topic": "减少二次调整",
+          "exercise": "选一段熟悉的直墙，数五步里有几步第一次就踩到了计划的位置。需要调整就安全调整，下一轮试着减少补踩次数。不要为了追求安静而全靠手吊住。",
+          "citationId": "silent-4c6b63e1301e2294",
+          "supported": true,
+          "practice": "抱石 · 垂壁缓板平衡 · 60 分钟。选低于平时难度的线路，对照上次的动作感受。先热身，动作变形就结束本组。"
+        },
+        {
+          "date": "2026-06-13",
+          "start": "15:00",
+          "end": "16:00",
+          "shopId": 1,
+          "shop": "山序 · 云栖馆",
+          "wallId": 1,
+          "wall": "晨光缓板",
+          "price": 88,
+          "cost": 0,
+          "payment": "次卡",
+          "remaining": 0,
+          "expiresAt": "2026-09-08T10:00",
+          "goal": "脚法",
+          "topic": "第三阶段检验迁移",
+          "exercise": "把刚练过的脚序带回原来的短线，按相同位置和步数重新记录补踩与摆动。若动作更稳，再试目标线路的一小段。最后选择轻松下攀和复盘，留意疲劳变化。",
+          "citationId": "drill-8946f2660dfff8e5",
+          "supported": true,
+          "practice": "抱石 · 垂壁缓板平衡 · 60 分钟。选低于平时难度的线路，对照上次的动作感受。先热身，动作变形就结束本组。"
+        }
+      ],
+      "total": 88,
+      "budget": 100,
+      "changes": [],
+      "alternatives": [
+        "可改到 2026-06-14 15:00–16:00，改期后需重算费用。"
+      ]
+    },
+    "conditions": [
+      "杭州",
+      "偏好 · 静态平衡",
+      "2026-06-10 19:00–20:00",
+      "2026-06-12 19:00–20:00",
+      "2026-06-13 15:00–16:00",
+      "2026-06-14 15:00–16:00",
+      "新增总预算 ≤ 100 元",
+      "优先使用次卡"
+    ]
+  },
+  "restored": {
+    "traceId": "c721966e-8c71-4326-be6d-9ca7906cbc1b",
+    "instance": "19744",
+    "status": "ok",
+    "reads": [
+      {
+        "route": "public/shops",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "b67f5176f35b45df9e31f971e0ce47e0",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 99.27,
+        "trace": "006c392f-e9e6-478e-acd7-f936c3dc99d5",
+        "instance": "19740",
+        "status": "ok",
+        "ms": 100.43
+      },
+      {
+        "route": "public/shops",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "32ea6c27597e4509bfff2c03c9a3afe4",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 74.04,
+        "trace": "0ce9d1cd-4be7-4ec9-aabd-8b4428ad49bb",
+        "instance": "19744",
+        "status": "ok",
+        "ms": 76.97
+      },
+      {
+        "route": "public/shops",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "bca1f3822ad04084a18ec073710ab72e",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 101.53,
+        "trace": "b5818f9e-0911-4cd2-aea0-d4cf34d5636c",
+        "instance": "19744",
+        "status": "ok",
+        "ms": 101.85
+      },
+      {
+        "route": "public/shops",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "742cc5f82b364eeb980bd8938c00e866",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 93.35,
+        "trace": "6b16bd7c-4022-4203-b6d2-5594775d37af",
+        "instance": "19740",
+        "status": "ok",
+        "ms": 97.55
+      },
+      {
+        "route": "guide/benefits",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "b4984b6f579f44c4bfe347e79c69d26a",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 99.61,
+        "trace": "65b7fe6d-c16a-402f-b7b3-754f77120e03",
+        "instance": "19744",
+        "status": "ok",
+        "ms": 99.96
+      },
+      {
+        "route": "guide/benefits",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "ff3cdc7d7f5e443da0d741c7b0d643dd",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 81.31,
+        "trace": "d7974dd6-19fc-49df-9d9a-435b651a0bee",
+        "instance": "19744",
+        "status": "ok",
+        "ms": 89.76
+      },
+      {
+        "route": "guide/benefits",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "8fa5ba68841b4ae3992f4a0cd7e14551",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 91.41,
+        "trace": "4e5301a1-39ed-4b3e-9148-d02eff8a9042",
+        "instance": "19740",
+        "status": "ok",
+        "ms": 92.09
+      },
+      {
+        "route": "guide/benefits",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "4b2af675be7b4bba9edc82627bda31ac",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 78.89,
+        "trace": "3860e93c-5349-4205-a50b-a2011f287a2c",
+        "instance": "19740",
+        "status": "ok",
+        "ms": 82.11
+      },
+      {
+        "route": "public/shops/{id}",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "89b4af821a644eeaa08bfe758d6f1ce9",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 29.74,
+        "trace": "3e48e414-fefc-41d5-a768-5f601ebeae0a",
+        "instance": "19740",
+        "status": "ok",
+        "ms": 30.63
+      },
+      {
+        "route": "public/shops/{id}",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "abebf82b33a343e588f7ab948a511013",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 71.09,
+        "trace": "c6dc6b37-a0d7-4a59-9128-278eaa487255",
+        "instance": "19744",
+        "status": "ok",
+        "ms": 71.6
+      },
+      {
+        "route": "public/shops/{id}",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "75a8e412eda543eba842d9f361b0dec2",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 60.81,
+        "trace": "167db53a-5056-4dce-969e-b980bcdbc0f6",
+        "instance": "19740",
+        "status": "ok",
+        "ms": 64.69
+      },
+      {
+        "route": "guide/benefits",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "6a8b728cb284410a871e9ee6a52fa100",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 85.06,
+        "trace": "3330c07c-65fd-4128-9219-4f1f9787604b",
+        "instance": "19744",
+        "status": "ok",
+        "ms": 87.45
+      },
+      {
+        "route": "guide/benefits",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "0202c120112f483f9321be849a9b9a48",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 76.94,
+        "trace": "cf3cbe21-222a-4108-a214-2ef1ac41c650",
+        "instance": "19740",
+        "status": "ok",
+        "ms": 77.93
+      },
+      {
+        "route": "guide/benefits",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "38443f009ffb4e82912ebad824d36f5c",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 78.19,
+        "trace": "248d55f7-4164-431e-b81c-9a56558f20bc",
+        "instance": "19744",
+        "status": "ok",
+        "ms": 78.55
+      }
+    ],
+    "calls": [
+      {
+        "name": "discover",
+        "batch": 1,
+        "status": "ok",
+        "summary": "按需加载工具定义",
+        "params": "my_passes",
+        "transport": "direct",
+        "bytes": 24,
+        "ms": 0.04
+      },
+      {
+        "name": "knowledge",
+        "batch": 2,
+        "status": "ok",
+        "summary": "查找相关教材与练习",
+        "params": "检索词长度 14 字",
+        "transport": "direct",
+        "bytes": 1048,
+        "ms": 8.53
+      },
+      {
+        "name": "find_gyms",
+        "batch": 2,
+        "status": "ok",
+        "summary": "逐日核对营业、票价和墙区",
+        "params": "4 个时段 · 每页 25 家",
+        "transport": "direct",
+        "bytes": 129,
+        "ms": 105.89
+      },
+      {
+        "name": "my_passes",
+        "batch": 2,
+        "status": "ok",
+        "summary": "按入场日期核对本人权益",
+        "params": "本人授权 · 4 个入场时段",
+        "transport": "direct",
+        "bytes": 13,
+        "ms": 105.5
+      },
+      {
+        "name": "confirm_gym",
+        "batch": 3,
+        "status": "ok",
+        "summary": "复核方案和最新价格",
+        "params": "按已选时段回读 Java",
+        "transport": "direct",
+        "shopId": 1,
+        "bytes": 14,
+        "ms": 151.42
+      }
+    ],
+    "shop": null,
+    "access": {
+      "allowed": true,
+      "revoked": false
+    },
+    "plan": {
+      "sessions": [
+        {
+          "date": "2026-06-10",
+          "start": "19:00",
+          "end": "20:00",
+          "shopId": 1,
+          "shop": "山序 · 云栖馆",
+          "wallId": 1,
+          "wall": "晨光缓板",
+          "price": 88,
+          "cost": 0,
+          "payment": "次卡",
+          "remaining": 2,
+          "expiresAt": "2026-09-08T10:00",
+          "goal": "脚法",
+          "topic": "第一阶段练精准",
+          "exercise": "热身后在低处选手点可靠的缓板或直墙，做一小段安静脚横移。眼睛看住脚点，脚尖轻放、踩实、再抬头。先从大脚点练起，动作稳定后再换小脚点。",
+          "citationId": "drill-c8fea2941405509e",
+          "supported": true,
+          "practice": "抱石 · 垂壁缓板平衡 · 60 分钟。选低于平时难度的线路。先热身，动作变形就结束本组。"
+        },
+        {
+          "date": "2026-06-12",
+          "start": "19:00",
+          "end": "20:00",
+          "shopId": 1,
+          "shop": "山序 · 云栖馆",
+          "wallId": 1,
+          "wall": "晨光缓板",
+          "price": 88,
+          "cost": 0,
+          "payment": "次卡",
+          "remaining": 1,
+          "expiresAt": "2026-09-08T10:00",
+          "goal": "脚法",
+          "topic": "减少二次调整",
+          "exercise": "选一段熟悉的直墙，数五步里有几步第一次就踩到了计划的位置。需要调整就安全调整，下一轮试着减少补踩次数。不要为了追求安静而全靠手吊住。",
+          "citationId": "silent-4c6b63e1301e2294",
+          "supported": true,
+          "practice": "抱石 · 垂壁缓板平衡 · 60 分钟。选低于平时难度的线路，对照上次的动作感受。先热身，动作变形就结束本组。"
+        },
+        {
+          "date": "2026-06-13",
+          "start": "15:00",
+          "end": "16:00",
+          "shopId": 1,
+          "shop": "山序 · 云栖馆",
+          "wallId": 1,
+          "wall": "晨光缓板",
+          "price": 88,
+          "cost": 0,
+          "payment": "次卡",
+          "remaining": 0,
+          "expiresAt": "2026-09-08T10:00",
+          "goal": "脚法",
+          "topic": "第三阶段检验迁移",
+          "exercise": "把刚练过的脚序带回原来的短线，按相同位置和步数重新记录补踩与摆动。若动作更稳，再试目标线路的一小段。最后选择轻松下攀和复盘，留意疲劳变化。",
+          "citationId": "drill-8946f2660dfff8e5",
+          "supported": true,
+          "practice": "抱石 · 垂壁缓板平衡 · 60 分钟。选低于平时难度的线路，对照上次的动作感受。先热身，动作变形就结束本组。"
+        }
+      ],
+      "total": 0,
+      "budget": 100,
+      "changes": [
+        "第 1 场按最新可用权益从单次票改用次卡",
+        "按本轮票价、场次和可用权益重算，新增费用由 88 元变为 0 元。"
+      ],
+      "alternatives": [
+        "可改到 2026-06-14 15:00–16:00，改期后需重算费用。"
+      ]
+    },
+    "conditions": [
+      "杭州",
+      "偏好 · 静态平衡",
+      "2026-06-10 19:00–20:00",
+      "2026-06-12 19:00–20:00",
+      "2026-06-13 15:00–16:00",
+      "2026-06-14 15:00–16:00",
+      "新增总预算 ≤ 100 元",
+      "优先使用次卡"
+    ]
+  },
+  "revoked": {
+    "traceId": "5a97cf8e-88db-4d6c-88d8-b548309ca03c",
+    "instance": "19744",
+    "status": "denied",
+    "reads": [],
+    "calls": [],
+    "shop": null,
+    "access": {
+      "allowed": false,
+      "revoked": true
+    },
+    "plan": null,
+    "conditions": [
+      "杭州",
+      "抱石",
+      "偏好 · 静态平衡",
+      "新增总预算 ≤ 100 元",
+      "必须使用次卡"
+    ]
+  },
+  "staleConsent": {
+    "traceId": "fd8b0156-1403-4fa8-a4d4-91ac48de4ec3",
+    "instance": "19744",
+    "status": "denied",
+    "reads": [],
+    "calls": [],
+    "shop": null,
+    "access": {
+      "allowed": false,
+      "revoked": true
+    },
+    "plan": null,
+    "conditions": [
+      "杭州",
+      "抱石",
+      "偏好 · 静态平衡",
+      "新增总预算 ≤ 100 元",
+      "必须使用次卡"
+    ]
+  },
+  "order": 3,
+  "receipts": 2,
+  "before": [
+    {
+      "sales": 88,
+      "orderCount": 1,
+      "visitCount": 0,
+      "validCount": 0,
+      "reversalCount": 0
+    },
+    {
+      "sales": 398,
+      "orderCount": 1,
+      "visitCount": 1,
+      "validCount": 1,
+      "reversalCount": 0
+    }
+  ],
+  "after": [
+    {
+      "sales": 456,
+      "orderCount": 2,
+      "visitCount": 0,
+      "validCount": 0,
+      "reversalCount": 0
+    },
+    {
+      "sales": 398,
+      "orderCount": 1,
+      "visitCount": 4,
+      "validCount": 3,
+      "reversalCount": 1
+    }
+  ],
+  "remaining": 3,
+  "hiddenAfterReversal": true,
+  "grantsAfterTurn": 0
+}

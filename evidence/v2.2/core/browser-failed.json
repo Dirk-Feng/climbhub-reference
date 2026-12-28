@@ -1,0 +1,993 @@
+{
+  "runId": "20261227T161949Z-e2948524a6c0",
+  "traces": [
+    {
+      "id": "9b3261ee-d9cc-4c74-b504-7a9af216429e",
+      "status": "ok",
+      "strategy": "dynamic",
+      "rounds": 3,
+      "tools": [
+        "find_gyms",
+        "confirm_gym"
+      ],
+      "shopId": 1,
+      "at": "2026-06-11T15:00",
+      "until": "2026-06-11T16:00",
+      "progress": 4
+    },
+    {
+      "id": "c3e265f2-9b9a-4d08-93d3-a6617210b883",
+      "status": "ok",
+      "strategy": "dynamic",
+      "rounds": 3,
+      "tools": [
+        "find_gyms",
+        "confirm_gym"
+      ],
+      "shopId": 1,
+      "at": "2026-06-11T15:00",
+      "until": "2026-06-11T16:00",
+      "progress": 4
+    },
+    {
+      "id": "e575ccc1-f1a7-458b-9682-049bba3f74fc",
+      "status": "ok",
+      "strategy": "dynamic",
+      "rounds": 3,
+      "tools": [
+        "find_gyms",
+        "confirm_gym"
+      ],
+      "shopId": 2,
+      "at": "2026-06-11T15:00",
+      "until": "2026-06-11T16:00",
+      "progress": 4
+    },
+    {
+      "id": "4cdadc0d-cc22-4eb2-a5e6-8475f6b258ed",
+      "status": "ok",
+      "strategy": "dynamic",
+      "rounds": 3,
+      "tools": [
+        "find_gyms",
+        "confirm_gym"
+      ],
+      "shopId": 1,
+      "at": "2026-06-11T15:00",
+      "until": "2026-06-11T16:00",
+      "progress": 4
+    },
+    {
+      "id": "38912422-87a6-4a73-8d59-5e7baaa54dfe",
+      "status": "ok",
+      "strategy": "full",
+      "rounds": 3,
+      "tools": [
+        "find_gyms",
+        "confirm_gym"
+      ],
+      "shopId": 1,
+      "at": "2026-06-11T15:00",
+      "until": "2026-06-11T16:00",
+      "progress": 4
+    },
+    {
+      "id": "14853fd6-6176-404d-b04e-46cd3c2721de",
+      "status": "ok",
+      "strategy": "full",
+      "rounds": 3,
+      "tools": [
+        "find_gyms",
+        "confirm_gym"
+      ],
+      "shopId": 2,
+      "at": "2026-06-11T15:00",
+      "until": "2026-06-11T16:00",
+      "progress": 4
+    },
+    {
+      "id": "d3ac047e-dce2-49dc-ae17-855677f76385",
+      "status": "clarify",
+      "strategy": "full",
+      "rounds": 0,
+      "tools": [],
+      "shopId": null,
+      "progress": 1
+    },
+    {
+      "id": "ef12f676-cf32-4434-9f39-173246ec1933",
+      "status": "ok",
+      "strategy": "dynamic",
+      "rounds": 3,
+      "tools": [
+        "my_passes",
+        "find_gyms",
+        "confirm_gym"
+      ],
+      "shopId": 2,
+      "at": "2026-06-11T15:00",
+      "until": "2026-06-11T16:00",
+      "progress": 4
+    },
+    {
+      "id": "30b08540-9610-440c-89cc-22a06d17b759",
+      "status": "ok",
+      "strategy": "dynamic",
+      "rounds": 3,
+      "tools": [
+        "my_passes",
+        "find_gyms",
+        "confirm_gym"
+      ],
+      "shopId": 2,
+      "at": "2026-06-12T15:00",
+      "until": "2026-06-12T16:00",
+      "progress": 4
+    }
+  ],
+  "requests": [
+    {
+      "page": "/",
+      "method": "GET",
+      "pathname": "/api/public/clock",
+      "status": 200,
+      "trace": "fcae2f67-0a1e-4d52-a9a9-d9e1bbe7b8da",
+      "instance": "19744"
+    },
+    {
+      "page": "/",
+      "method": "GET",
+      "pathname": "/api/public/shops",
+      "status": 200,
+      "trace": "0ff64f78-fcb8-4920-8436-ac032ffc91cf",
+      "instance": "19740"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/public/clock",
+      "status": 200,
+      "trace": "7cbd2a32-806c-449a-9f64-98387879cd2f",
+      "instance": "19744"
+    },
+    {
+      "page": "/platform/",
+      "method": "GET",
+      "pathname": "/api/public/clock",
+      "status": 200,
+      "trace": "95b9505b-2795-472d-8b68-51a0751dbe6d",
+      "instance": "19740"
+    },
+    {
+      "page": "/",
+      "method": "GET",
+      "pathname": "/api/public/clock",
+      "status": 200,
+      "trace": "875e7219-e93d-4470-841d-d655d64b7e9a",
+      "instance": "19744"
+    },
+    {
+      "page": "/",
+      "method": "GET",
+      "pathname": "/api/public/shops",
+      "status": 200,
+      "trace": "22f26cbf-0ddb-4164-b3b2-2c3e43f4edba",
+      "instance": "19740"
+    },
+    {
+      "page": "/",
+      "method": "GET",
+      "pathname": "/api/public/products",
+      "status": 200,
+      "trace": "f84d5776-229a-4a6f-a7f6-f728a1dc42fa",
+      "instance": "19744"
+    },
+    {
+      "page": "/",
+      "method": "GET",
+      "pathname": "/api/public/campaigns",
+      "status": 200,
+      "trace": "459152ae-29cb-4480-8be5-2be7e67e805f",
+      "instance": "19740"
+    },
+    {
+      "page": "/",
+      "method": "POST",
+      "pathname": "/api/chat/stream",
+      "status": 200,
+      "trace": "9b3261ee-d9cc-4c74-b504-7a9af216429e",
+      "instance": "19744"
+    },
+    {
+      "page": "/",
+      "method": "GET",
+      "pathname": "/api/public/shops",
+      "status": 200,
+      "trace": "3efc8a1d-364c-40a7-b587-b473cafd9f97",
+      "instance": "19740"
+    },
+    {
+      "page": "/",
+      "method": "GET",
+      "pathname": "/api/shops/1/reviews",
+      "status": 200,
+      "trace": "409f8ac9-cf0b-4fa2-900c-0398611ad050",
+      "instance": "19740"
+    },
+    {
+      "page": "/",
+      "method": "GET",
+      "pathname": "/api/public/shops/1/calendar",
+      "status": 200,
+      "trace": "623960d2-4172-4b4b-a762-fa89b4e75057",
+      "instance": "19744"
+    },
+    {
+      "page": "/",
+      "method": "GET",
+      "pathname": "/api/public/campaigns",
+      "status": 200,
+      "trace": "40ef8745-3cda-45f9-acb1-57a262086ba5",
+      "instance": "19744"
+    },
+    {
+      "page": "/",
+      "method": "GET",
+      "pathname": "/api/public/shops/1",
+      "status": 200,
+      "trace": "59f5ac13-68c2-4d40-95df-e15ad1709f84",
+      "instance": "19740"
+    },
+    {
+      "page": "/",
+      "method": "GET",
+      "pathname": "/api/public/shops/1",
+      "status": 200,
+      "trace": "88e5f6b4-8fa6-40a3-9bbf-83e6d6c5ac99",
+      "instance": "19744"
+    },
+    {
+      "page": "/merchant/",
+      "method": "POST",
+      "pathname": "/api/login",
+      "status": 200,
+      "trace": "3c45bb1f-3108-4988-9fa0-fa339fd84f57",
+      "instance": "19740"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/manage/shops",
+      "status": 200,
+      "trace": "ec8017e9-7e98-4fb6-98d3-7a7981c5b2bd",
+      "instance": "19744"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/merchant/1/members",
+      "status": 200,
+      "trace": "06330fc3-444c-49e5-b7a0-96fa7ce800e3",
+      "instance": "19740"
+    },
+    {
+      "page": "/platform/",
+      "method": "POST",
+      "pathname": "/api/login",
+      "status": 200,
+      "trace": "6393f5b7-fac6-4938-b013-7949f401fe26",
+      "instance": "19744"
+    },
+    {
+      "page": "/platform/",
+      "method": "GET",
+      "pathname": "/api/platform/orgs",
+      "status": 200,
+      "trace": "e3e5b276-b518-47a3-890d-8ff8f8f84e7d",
+      "instance": "19740"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/manage/shops/1/schedule",
+      "status": 200,
+      "trace": "c8149df5-ec10-4cf0-9138-e426057fffd7",
+      "instance": "19744"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/public/clock",
+      "status": 200,
+      "trace": "f93d4925-2d36-4d43-92ef-d1c4fe620ec9",
+      "instance": "19740"
+    },
+    {
+      "page": "/merchant/",
+      "method": "POST",
+      "pathname": "/api/login",
+      "status": 200,
+      "trace": "6fee646c-d0bc-459c-9cbc-034df29d52fe",
+      "instance": "19744"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/manage/shops",
+      "status": 200,
+      "trace": "e7402b84-596f-4d06-91b8-ca9f1b88b091",
+      "instance": "19740"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/merchant/1/members",
+      "status": 200,
+      "trace": "5d68a776-b887-4125-bb31-0f797c8b24ef",
+      "instance": "19744"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/manage/shops/1/schedule",
+      "status": 200,
+      "trace": "8ad58006-0727-49a5-9c40-0ffeb21d5a26",
+      "instance": "19740"
+    },
+    {
+      "page": "/merchant/",
+      "method": "POST",
+      "pathname": "/api/manage/shops/1/rules",
+      "status": 200,
+      "trace": "c09aee0a-feb0-4c52-8ec4-911f7df1db8a",
+      "instance": "19744"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/manage/shops/1/schedule",
+      "status": 200,
+      "trace": "896410b5-a6c3-4c69-8ad1-20a28edcb914",
+      "instance": "19740"
+    },
+    {
+      "page": "/merchant/",
+      "method": "POST",
+      "pathname": "/api/manage/shops/1/rules",
+      "status": 409,
+      "trace": "c4b16e75-cb45-41c9-9c7e-851d7da0d5ef",
+      "instance": "19744"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/manage/shops/1/schedule",
+      "status": 200,
+      "trace": "c10749cc-18aa-4f6e-8a40-1758a7b29597",
+      "instance": "19740"
+    },
+    {
+      "page": "/merchant/",
+      "method": "POST",
+      "pathname": "/api/manage/shops/1/rules",
+      "status": 200,
+      "trace": "c0b9a9ff-27de-4a80-9195-229f9f6fac3b",
+      "instance": "19744"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/manage/shops/1/schedule",
+      "status": 200,
+      "trace": "d71bf9e9-5415-45ba-bde8-5e44bffd25cd",
+      "instance": "19740"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/manage/shops/1/schedule",
+      "status": 200,
+      "trace": "fddb3002-417e-492d-ba97-b47b3154c30a",
+      "instance": "19744"
+    },
+    {
+      "page": "/",
+      "method": "POST",
+      "pathname": "/api/chat/stream",
+      "status": 200,
+      "trace": "c3e265f2-9b9a-4d08-93d3-a6617210b883",
+      "instance": "19740"
+    },
+    {
+      "page": "/merchant/",
+      "method": "POST",
+      "pathname": "/api/manage/shops/1/events",
+      "status": 200,
+      "trace": "93331e0e-0f71-458a-9f30-b130051f0cdb",
+      "instance": "19744"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/manage/shops/1/schedule",
+      "status": 200,
+      "trace": "5246bb5c-1083-4859-b450-2722404d59c3",
+      "instance": "19740"
+    },
+    {
+      "page": "/",
+      "method": "POST",
+      "pathname": "/api/chat/stream",
+      "status": 200,
+      "trace": "e575ccc1-f1a7-458b-9682-049bba3f74fc",
+      "instance": "19744"
+    },
+    {
+      "page": "/merchant/",
+      "method": "POST",
+      "pathname": "/api/manage/shops/1/events/5/remove",
+      "status": 200,
+      "trace": "65a0b958-21a2-42fa-acd7-bdb5660ed3d8",
+      "instance": "19740"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/manage/shops/1/schedule",
+      "status": 200,
+      "trace": "88b16590-470d-4642-a113-e89cd20d8b4a",
+      "instance": "19744"
+    },
+    {
+      "page": "/",
+      "method": "POST",
+      "pathname": "/api/chat/stream",
+      "status": 200,
+      "trace": "4cdadc0d-cc22-4eb2-a5e6-8475f6b258ed",
+      "instance": "19740"
+    },
+    {
+      "page": "/",
+      "method": "POST",
+      "pathname": "/api/chat/stream",
+      "status": 200,
+      "trace": "38912422-87a6-4a73-8d59-5e7baaa54dfe",
+      "instance": "19744"
+    },
+    {
+      "page": "/",
+      "method": "POST",
+      "pathname": "/api/chat/stream",
+      "status": 200,
+      "trace": "14853fd6-6176-404d-b04e-46cd3c2721de",
+      "instance": "19740"
+    },
+    {
+      "page": "/",
+      "method": "POST",
+      "pathname": "/api/chat/stream",
+      "status": 200,
+      "trace": "d3ac047e-dce2-49dc-ae17-855677f76385",
+      "instance": "19744"
+    },
+    {
+      "page": "/",
+      "method": "POST",
+      "pathname": "/api/login",
+      "status": 200,
+      "trace": "60cf4a94-70ce-4610-8162-31a3ce055dfd",
+      "instance": "19740"
+    },
+    {
+      "page": "/",
+      "method": "POST",
+      "pathname": "/api/chat/stream",
+      "status": 200,
+      "trace": "ef12f676-cf32-4434-9f39-173246ec1933",
+      "instance": "19744"
+    },
+    {
+      "page": "/",
+      "method": "POST",
+      "pathname": "/api/chat/stream",
+      "status": 200,
+      "trace": "30b08540-9610-440c-89cc-22a06d17b759",
+      "instance": "19744"
+    },
+    {
+      "page": "/",
+      "method": "GET",
+      "pathname": "/api/public/shops/2",
+      "status": 200,
+      "trace": "ce6fc4af-96da-41fa-b484-9e1d61005ab0",
+      "instance": "19740"
+    },
+    {
+      "page": "/",
+      "method": "GET",
+      "pathname": "/api/public/shops/2/calendar",
+      "status": 200,
+      "trace": "2b2f7610-9d85-451f-9421-627bd2c750f3",
+      "instance": "19740"
+    },
+    {
+      "page": "/",
+      "method": "GET",
+      "pathname": "/api/public/campaigns",
+      "status": 200,
+      "trace": "7b9f9526-2553-4cd1-a6bc-ebb7183fd258",
+      "instance": "19744"
+    },
+    {
+      "page": "/",
+      "method": "GET",
+      "pathname": "/api/shops/2/reviews",
+      "status": 200,
+      "trace": "fe738c1a-700d-49c1-ae66-f26ff30c1445",
+      "instance": "19744"
+    },
+    {
+      "page": "/",
+      "method": "POST",
+      "pathname": "/api/logout",
+      "status": 200,
+      "trace": "dcd24fd8-672f-4136-a113-94cd82862a53",
+      "instance": "19744"
+    },
+    {
+      "page": "/",
+      "method": "GET",
+      "pathname": "/api/public/shops",
+      "status": 200,
+      "trace": "629aa4ab-2158-4f03-984c-7673772cf460",
+      "instance": "19740"
+    },
+    {
+      "page": "/",
+      "method": "POST",
+      "pathname": "/api/login",
+      "status": 200,
+      "trace": "bd4743c7-ac79-4695-8ee9-9a662d350b33",
+      "instance": "19744"
+    },
+    {
+      "page": "/",
+      "method": "GET",
+      "pathname": "/api/public/shops/1/calendar",
+      "status": 200,
+      "trace": "ba4989c5-5ce7-4579-92a1-1308aabd88f0",
+      "instance": "19744"
+    },
+    {
+      "page": "/",
+      "method": "GET",
+      "pathname": "/api/public/campaigns",
+      "status": 200,
+      "trace": "1cc58a06-aeef-4a9e-860e-21696d03da9d",
+      "instance": "19740"
+    },
+    {
+      "page": "/",
+      "method": "GET",
+      "pathname": "/api/shops/1/reviews",
+      "status": 200,
+      "trace": "b23ef697-3be2-4634-8306-d55e2ccd1923",
+      "instance": "19740"
+    },
+    {
+      "page": "/",
+      "method": "GET",
+      "pathname": "/api/public/shops/1",
+      "status": 200,
+      "trace": "840e2cd4-6587-4ab5-8c9d-8bda7160b243",
+      "instance": "19744"
+    },
+    {
+      "page": "/",
+      "method": "POST",
+      "pathname": "/api/pay",
+      "status": 200,
+      "trace": "7719abf6-55b1-44a9-ab86-e273656a6d64",
+      "instance": "19740"
+    },
+    {
+      "page": "/",
+      "method": "GET",
+      "pathname": "/api/wallet",
+      "status": 200,
+      "trace": "3d62f3ac-82d0-4029-9f30-2c7df6056255",
+      "instance": "19744"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/merchant/1/members",
+      "status": 200,
+      "trace": "42273dfe-87a9-4687-9df0-63b6ab66afc2",
+      "instance": "19740"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/merchant/1/members",
+      "status": 200,
+      "trace": "a8a574fd-bc29-4a2d-b81c-8eeaa5810f62",
+      "instance": "19744"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/merchant/1/members/2/cards",
+      "status": 200,
+      "trace": "064b1b4a-c5b9-4e67-b8dc-b74aba528ad5",
+      "instance": "19740"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/merchant/1/members/2",
+      "status": 200,
+      "trace": "8834dcff-703c-4109-a90a-4679f0a6a61e",
+      "instance": "19744"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/merchant/1/members/2/visits",
+      "status": 200,
+      "trace": "46e6c9ca-b09a-418a-be16-76204f3c6c04",
+      "instance": "19740"
+    },
+    {
+      "page": "/merchant/",
+      "method": "POST",
+      "pathname": "/api/merchant/1/verify",
+      "status": 200,
+      "trace": "d36a4858-8ece-4105-997d-aaeec3100498",
+      "instance": "19744"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/merchant/1/members/2/cards",
+      "status": 200,
+      "trace": "85368511-ed01-4b2c-bbc6-62a58048f96e",
+      "instance": "19740"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/merchant/1/members/2/visits",
+      "status": 200,
+      "trace": "74d1482d-1bf6-437e-bf36-0f1612808636",
+      "instance": "19744"
+    },
+    {
+      "page": "/",
+      "method": "GET",
+      "pathname": "/api/wallet",
+      "status": 200,
+      "trace": "9738cbfd-dbeb-4c04-ae08-39da21cde02b",
+      "instance": "19740"
+    },
+    {
+      "page": "/",
+      "method": "POST",
+      "pathname": "/api/reviews",
+      "status": 200,
+      "trace": "09b52bc0-f78c-4f75-968b-c6a50e9361cb",
+      "instance": "19744"
+    },
+    {
+      "page": "/",
+      "method": "GET",
+      "pathname": "/api/wallet",
+      "status": 200,
+      "trace": "cff1b58e-1225-47ea-9566-62bcdcfb5e16",
+      "instance": "19740"
+    },
+    {
+      "page": "/platform/",
+      "method": "GET",
+      "pathname": "/api/platform/reviews",
+      "status": 200,
+      "trace": "5026c15d-3350-4bc8-8863-0582219c7800",
+      "instance": "19744"
+    },
+    {
+      "page": "/platform/",
+      "method": "POST",
+      "pathname": "/api/platform/reviews/1",
+      "status": 200,
+      "trace": "05485404-59c9-400d-8fd7-4a9e352331f2",
+      "instance": "19740"
+    },
+    {
+      "page": "/platform/",
+      "method": "GET",
+      "pathname": "/api/platform/reviews",
+      "status": 200,
+      "trace": "a2f0e166-eef2-47f3-aa6f-779bfb6c9311",
+      "instance": "19744"
+    },
+    {
+      "page": "/platform/",
+      "method": "POST",
+      "pathname": "/api/platform/reviews/1",
+      "status": 200,
+      "trace": "8169119a-c876-41c2-bbc3-46f7fe91f115",
+      "instance": "19740"
+    },
+    {
+      "page": "/platform/",
+      "method": "GET",
+      "pathname": "/api/platform/reviews",
+      "status": 200,
+      "trace": "fbe09f5c-b00e-4753-b9f4-feafc2c4a77e",
+      "instance": "19744"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/merchant/1/ledger",
+      "status": 200,
+      "trace": "34e7566d-3397-4bb7-9f07-caa7316ebcac",
+      "instance": "19740"
+    },
+    {
+      "page": "/merchant/",
+      "method": "POST",
+      "pathname": "/api/merchant/1/reverse",
+      "status": 200,
+      "trace": "3f6b914a-c200-4423-910c-ee365a9dad64",
+      "instance": "19744"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/merchant/1/ledger",
+      "status": 200,
+      "trace": "3008ed79-1844-4735-8b64-4c206c39e107",
+      "instance": "19740"
+    },
+    {
+      "page": "/",
+      "method": "GET",
+      "pathname": "/api/wallet",
+      "status": 200,
+      "trace": "27c59edd-f952-4e34-ae98-51e4151b84ca",
+      "instance": "19744"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/merchant/1/members",
+      "status": 200,
+      "trace": "031046d2-463c-437e-b96e-5250c274ff1d",
+      "instance": "19740"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/merchant/2/members",
+      "status": 200,
+      "trace": "d65e060c-63af-486c-98d1-ce1d2a9c6e84",
+      "instance": "19744"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/merchant/2/members",
+      "status": 200,
+      "trace": "414fb8df-84d8-4101-b948-d74a99370cab",
+      "instance": "19740"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/merchant/2/members/2",
+      "status": 200,
+      "trace": "30cfc595-9dbe-4287-9d4b-2c9f29c45bfa",
+      "instance": "19744"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/merchant/2/members/2/visits",
+      "status": 200,
+      "trace": "66894679-f7b2-477e-be4e-6cb8d2a96aca",
+      "instance": "19740"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/merchant/2/members/2/cards",
+      "status": 200,
+      "trace": "30db7953-8881-4853-a4b7-079eb814e548",
+      "instance": "19744"
+    },
+    {
+      "page": "/merchant/",
+      "method": "POST",
+      "pathname": "/api/merchant/2/verify",
+      "status": 200,
+      "trace": "1f3694d7-fb4d-4a03-9cc1-a65e481edf72",
+      "instance": "19740"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/merchant/2/members/2/visits",
+      "status": 200,
+      "trace": "3c11534c-b7f4-4884-8423-cbf6e2da92ab",
+      "instance": "19744"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/merchant/2/members/2/cards",
+      "status": 200,
+      "trace": "83d0ce4c-c799-4f6d-a7f0-f8f528f32735",
+      "instance": "19740"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/merchant/3/members",
+      "status": 200,
+      "trace": "1b742eb4-8637-4512-b3ed-2067edffde09",
+      "instance": "19744"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/merchant/3/members",
+      "status": 200,
+      "trace": "b66ae899-fbce-4257-aadd-ebc1f7c87f6d",
+      "instance": "19740"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/merchant/3/members/2",
+      "status": 200,
+      "trace": "ad06f8ce-d634-40b0-98c9-04c5f22ad0f5",
+      "instance": "19744"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/merchant/3/members/2/visits",
+      "status": 200,
+      "trace": "ba669466-e711-4778-b635-18ade0200d87",
+      "instance": "19744"
+    },
+    {
+      "page": "/merchant/",
+      "method": "GET",
+      "pathname": "/api/merchant/3/members/2/cards",
+      "status": 200,
+      "trace": "6b327304-176d-4514-9c2e-63eb84e7e91c",
+      "instance": "19740"
+    },
+    {
+      "page": "/merchant/",
+      "method": "POST",
+      "pathname": "/api/logout",
+      "status": 200,
+      "trace": "c0506cae-f796-40e9-987a-71d669b9fb02",
+      "instance": "19740"
+    }
+  ],
+  "browser": "Chromium 156.0.8078.79",
+  "clock": "2026-06-10T10:00:00",
+  "mode": "offline",
+  "steps": [
+    "移动端按价格找馆、位置图、墙区与月历",
+    "负责人和店长并行编辑周三，旧表单收到 409，重载后保留输入，核对变更后恢复原计划",
+    "新对话切换全量工具，追加停车场改选乙，再追加一公里要求时先澄清出发点，切回原对话",
+    "真实商家页面变更换线，离线模型 + Java 查询依次返回甲、乙、甲，授权和改期后为乙，可直达详情",
+    "岩友 02 模拟购卡、甲核销、评价治理、销售与到店、原店撤销恢复余额并失去评价资格"
+  ],
+  "screens": [
+    {
+      "name": "explore-desktop",
+      "viewport": {
+        "width": 1366,
+        "height": 860
+      }
+    },
+    {
+      "name": "market-desktop",
+      "viewport": {
+        "width": 1366,
+        "height": 860
+      }
+    },
+    {
+      "name": "assistant-desktop",
+      "viewport": {
+        "width": 1366,
+        "height": 860
+      }
+    },
+    {
+      "name": "explore-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "detail-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "platform",
+      "viewport": {
+        "width": 1366,
+        "height": 860
+      }
+    },
+    {
+      "name": "schedule-conflict",
+      "viewport": {
+        "width": 1366,
+        "height": 860
+      }
+    },
+    {
+      "name": "schedule",
+      "viewport": {
+        "width": 1366,
+        "height": 860
+      }
+    },
+    {
+      "name": "assistant-trace",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "assistant-location",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "assistant",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "wallet",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "merchant",
+      "viewport": {
+        "width": 1366,
+        "height": 860
+      }
+    },
+    {
+      "name": "ledger",
+      "viewport": {
+        "width": 1366,
+        "height": 860
+      }
+    }
+  ],
+  "passed": false
+}

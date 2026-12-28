@@ -117,7 +117,7 @@ class Governance {
         requireActive(in.orgId);
         coordinates(in.lat,in.lng);
         db.sql("INSERT INTO shops(org_id,name,brand,city,address,lat,lng) VALUES(?,?,?,?,?,?,?)")
-            .params(in.orgId,required(in.name,80),optional(in.brand,80),required(in.city,40),required(in.address,160),in.lat,in.lng).update();
+            .params(in.orgId,required(in.name,80),optional(in.brand,80),City.canonical(in.city),required(in.address,160),in.lat,in.lng).update();
         long id=inserted();
         db.sql("INSERT INTO accounts(username,name,role,org_id,shop_id,enabled) VALUES(?,?,'SHOP',?,?,0)")
             .params(username(in.username),in.name,in.orgId,id).update();
@@ -129,7 +129,7 @@ class Governance {
         coordinates(in.lat,in.lng);
         if (db.sql("""
             UPDATE shops SET name=?,brand=?,city=?,address=?,lat=?,lng=?,facilities=?,intro=?,notice=? WHERE id=?
-            """).params(required(in.name,80),optional(in.brand,80),required(in.city,40),required(in.address,160),in.lat,in.lng,
+            """).params(required(in.name,80),optional(in.brand,80),City.canonical(in.city),required(in.address,160),in.lat,in.lng,
                 facilities(in.facilities),optional(in.intro,500),optional(in.notice,500),id).update()!=1) throw new Fault(404,"门店不存在");
         auth.audit("更正门店公开资料","门店 #"+id);
         return Map.of("ok",true);

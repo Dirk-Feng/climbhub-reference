@@ -1,0 +1,24 @@
+Sun Dec 27 11:30:56 UTC 2026
+c77a1b8adab0497465c664ebb7658e2fa11479a9
+CLIMB_INSTANCE=verify111 CLIMB_PORT_BASE=30740 CAPTURE=1 bash ../inside experiments/faults.py
+Traceback (most recent call last):
+  File "/workspace/lab111/review/.run/verify111/experiments/faults.py", line 168, in <module>
+    exercise(lab,cur)
+  File "/workspace/lab111/review/.run/verify111/experiments/faults.py", line 61, in exercise
+    compose('up','-d','--wait','kafka')
+  File "/workspace/lab111/review/.run/verify111/experiments/nodes.py", line 19, in compose
+    return subprocess.run([*demo['COMPOSE'],*args],input=stdin,capture_output=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 550, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1209, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 2116, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1253, in _check_timeout
+    raise TimeoutExpired(
+subprocess.TimeoutExpired: Command '['docker', 'compose', '-f', '/workspace/lab111/review/.run/verify111/compose.yaml', '-p', 'ch11-verify111-3aabf234b659a969', 'up', '-d', '--wait', 'kafka']' timed out after 130 seconds
+Sun Dec 27 11:33:32 UTC 2026
+exit=1

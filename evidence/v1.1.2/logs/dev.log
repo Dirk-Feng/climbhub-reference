@@ -1,0 +1,59 @@
+Sun Dec 27 14:43:09 UTC 2026
+245415b0be8ad733f7dc43e519dea2b0bc4382bd
+ M demo
+ M evidence/verification/observe.py
+ M infra/supervisor.py
+ M src/main/java/hub/CommerceApi.java
+ M src/main/java/hub/CommerceCheckout.java
+ M src/main/java/hub/OrderSubmission.java
+ M tests/market.py
+ M tests/persistence.py
+ M tests/redeem_recovery.py
+ M tests/test_supervisor.py
+ M web/desk.e2e.mjs
+ M web/e2e.mjs
+ M web/events.e2e.mjs
+ M web/product.e2e.mjs
+ M web/revision.e2e.mjs
+ M web/src/hub.ts
+ M web/src/market/Checkout.vue
+ M web/src/market/checkout.ts
+?? infra/acceptance.py
+?? web/browser-lab.mjs
+?? web/src/market/paymentRecovery.ts
+CLIMB_INSTANCE=finish112 CLIMB_PORT_BASE=32740 CAPTURE=0 ./demo dev
+V1.1 {'project': 'ch11-finish112-b59bc876ce1ca9e4', 'port': 32740, 'schema': 'ch11_finish112'} /workspace/climbhub-reference/.run/finish112
++ docker compose -f /workspace/climbhub-reference/.run/finish112/compose.yaml -p ch11-finish112-b59bc876ce1ca9e4 up -d --wait
+ Network ch11-finish112-b59bc876ce1ca9e4_default  Creating
+ Network ch11-finish112-b59bc876ce1ca9e4_default  Created
+ Volume ch11-finish112-b59bc876ce1ca9e4_reference-events  Creating
+ Volume ch11-finish112-b59bc876ce1ca9e4_reference-events  Created
+ Volume ch11-finish112-b59bc876ce1ca9e4_reference-data  Creating
+ Volume ch11-finish112-b59bc876ce1ca9e4_reference-data  Created
+ Container ch11-finish112-b59bc876ce1ca9e4-kafka-1  Creating
+ Container ch11-finish112-b59bc876ce1ca9e4-db-1  Creating
+ Container ch11-finish112-b59bc876ce1ca9e4-redis-1  Creating
+ Container ch11-finish112-b59bc876ce1ca9e4-redis-1  Created
+ Container ch11-finish112-b59bc876ce1ca9e4-kafka-1  Created
+ Container ch11-finish112-b59bc876ce1ca9e4-db-1  Created
+ Container ch11-finish112-b59bc876ce1ca9e4-redis-1  Starting
+ Container ch11-finish112-b59bc876ce1ca9e4-kafka-1  Starting
+ Container ch11-finish112-b59bc876ce1ca9e4-db-1  Starting
+ Container ch11-finish112-b59bc876ce1ca9e4-kafka-1  Started
+ Container ch11-finish112-b59bc876ce1ca9e4-redis-1  Started
+ Container ch11-finish112-b59bc876ce1ca9e4-db-1  Started
+ Container ch11-finish112-b59bc876ce1ca9e4-kafka-1  Waiting
+ Container ch11-finish112-b59bc876ce1ca9e4-db-1  Waiting
+ Container ch11-finish112-b59bc876ce1ca9e4-redis-1  Waiting
+ Container ch11-finish112-b59bc876ce1ca9e4-redis-1  Healthy
+ Container ch11-finish112-b59bc876ce1ca9e4-kafka-1  Healthy
+ Container ch11-finish112-b59bc876ce1ca9e4-db-1  Healthy
+IDEA hub.Reference · Program arguments
+--spring.config.location="file:///workspace/climbhub-reference/.run/finish112/src/main/resources/application.properties" --demo.login=true --climb.guide.port=32741 --climb.lab=false
+db healthy
+redis healthy
+kafka healthy
+轻量模式 dev · MySQL 32743 · Redis 32745 · Kafka 32746
+IDEA 后端未托管，需自行启停 · 32740 未响应
+Sun Dec 27 14:46:30 UTC 2026
+exit=0

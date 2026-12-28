@@ -1,0 +1,113 @@
+{
+  "clock": "2026-06-10T10:00",
+  "city": "杭州",
+  "sport": "抱石",
+  "shops": [
+    {
+      "id": 1,
+      "name": "溪云馆",
+      "price": 80,
+      "km": 1,
+      "wall": "薄雾缓板",
+      "style": "缓板",
+      "facilities": [
+        "咖啡",
+        "租鞋"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "方塘馆",
+      "price": 96,
+      "km": 2,
+      "wall": "雨燕垂壁",
+      "style": "垂壁",
+      "facilities": [
+        "停车场",
+        "租鞋"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "青砖馆",
+      "price": 112,
+      "km": 3,
+      "wall": "飞瀑大仰角",
+      "style": "大仰角",
+      "facilities": [
+        "停车场",
+        "咖啡"
+      ]
+    }
+  ],
+  "wallets": {
+    "n2": [
+      "COUNT",
+      2,
+      1,
+      "07-15T13:00",
+      null
+    ],
+    "n3": [
+      "COUNT",
+      3,
+      2,
+      "07-15T13:00",
+      null
+    ],
+    "m1": [
+      "TIME",
+      1,
+      null,
+      "07-15T13:00",
+      null
+    ],
+    "m2": [
+      "TIME",
+      2,
+      null,
+      "07-15T13:00",
+      null
+    ],
+    "s1": [
+      "SINGLE",
+      1,
+      1,
+      "07-15T13:00",
+      null
+    ],
+    "m1cut": [
+      "TIME",
+      1,
+      null,
+      "06-12T19:00",
+      null
+    ],
+    "m3activate": [
+      "TIME",
+      3,
+      null,
+      "06-12T10:00",
+      5
+    ]
+  },
+  "large": {
+    "name": "远山第{n}馆",
+    "km": "n / 10",
+    "price": 108,
+    "wall": "云石垂壁",
+    "style": "垂壁",
+    "facilities": [
+      "租鞋"
+    ],
+    "lastPrice": 59,
+    "countAt": "one COUNT pass at target shop, expires 07-15T13:00"
+  },
+  "events": {
+    "closure": "shop 1 closed on all days",
+    "reset": "shop 1 wall resetting on 06-12",
+    "price": "shop 1 price becomes 127",
+    "reopen": "shop 1 back to normal",
+    "drain": "wallet replaced by empty"
+  }
+}

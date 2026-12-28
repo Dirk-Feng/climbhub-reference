@@ -1,0 +1,2 @@
+{"level":"info","ts":1798345556.399176,"logger":"http.handlers.reverse_proxy.health_checker.active","msg":"HTTP request failed","host":"127.0.0.1:19744","error":"Get \"http://127.0.0.1:19744/api/health\": net/http: request canceled (Client.Timeout exceeded while awaiting headers)"}
+{"level":"info","ts":1798345557.468645,"logger":"http.handlers.reverse_proxy.health_checker.active","msg":"host is up","host":"127.0.0.1:19744"}

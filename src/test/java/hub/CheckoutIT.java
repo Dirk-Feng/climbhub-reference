@@ -15,36 +15,40 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.*;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.*;
-import org.testcontainers.mysql.MySQLContainer;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 /** 独立 MySQL，测试本身不开事务。先安装第一轮表，再由应用正常升级。 */
 @SpringBootTest(properties={"climb.relay=false","climb.cache.enabled=false",
     "spring.kafka.listener.auto-startup=false","spring.kafka.admin.auto-create=false"})
-@AutoConfigureMockMvc
+@AutoConfigureMockMvc(print=org.springframework.boot.webmvc.test.autoconfigure.MockMvcPrint.NONE)
 class CheckoutIT {
-    static final MySQLContainer MYSQL = new MySQLContainer("mysql:8.4")
-        .withDatabaseName("climbhub_reference_upgrade").withLabel("project","climbhub-reference");
-
     @DynamicPropertySource static void configure(DynamicPropertyRegistry props) {
-        MYSQL.start();
-        String url = MYSQL.getJdbcUrl() + (MYSQL.getJdbcUrl().contains("?") ? "&" : "?")
-                + "allowPublicKeyRetrieval=true&sslMode=DISABLED";
-        var legacy = Flyway.configure().dataSource(url, MYSQL.getUsername(), MYSQL.getPassword())
-                .target("6").load();
+        var db=IntegrationDatabase.CHECKOUT;
+        var legacy=Flyway.configure().dataSource(db.url(),db.username(),db.password()).target("6").load();
         assertEquals(6, legacy.migrate().migrationsExecuted);
-        props.add("spring.datasource.url", () -> url);
-        props.add("spring.datasource.username", MYSQL::getUsername);
-        props.add("spring.datasource.password", MYSQL::getPassword);
+        IntegrationDatabase.CHECKOUT.bind(props);
     }
 
-    @AfterAll static void stop() { MYSQL.stop(); }
     @Autowired MockMvc mvc;
     @MockitoSpyBean Timebox clock;
     @Autowired JdbcClient db;
     @Autowired ConfigurableTransactionManager transactions;
+    @Autowired CommerceCatalog catalog;
+
+    @Test @org.springframework.transaction.annotation.Transactional
+    void experimentalAdmissionOnlySelectsTheMarkedLabCampaign() {
+        assertEquals(CommerceCatalog.Strategy.GUARDED, catalog.strategy(1, true));
+        db.sql("INSERT INTO lab_switches(point) VALUES('PAIR_1')").update();
+        assertEquals(CommerceCatalog.Strategy.PAIRED, catalog.strategy(1, true));
+        assertEquals(CommerceCatalog.Strategy.GUARDED, catalog.strategy(1, false));
+        assertEquals(CommerceCatalog.Strategy.GUARDED, catalog.strategy(2, true));
+        db.sql("UPDATE campaigns SET strategy='DIRECT' WHERE id=1").update();
+        assertEquals(CommerceCatalog.Strategy.DIRECT, catalog.strategy(1, true));
+        assertNull(catalog.strategy(-1, true));
+    }
 
     @Test void upgradeRetainsBalanceAndBackfillsSalesWithoutSendingHistoricalNotices() {
         assertEquals("seed-jiangwan/5/2/1/398/1", db.sql("""
@@ -103,8 +107,22 @@ class CheckoutIT {
         }
         assertTrue(reached.get());
         assertEquals(before, snapshot());
-        mvc.perform(request).andExpect(status().isOk()).andExpect(jsonPath("$.replay").value(false))
-                .andExpect(jsonPath("$.card.remaining").value(1));
+        var lookup = get("/api/orders/request/commit-probe").header("Authorization", "Bearer " + token);
+        mvc.perform(lookup).andExpect(status().isNotFound()).andExpect(jsonPath("$.code").doesNotExist());
+        var confirmed = mvc.perform(request).andExpect(status().isOk()).andExpect(jsonPath("$.replay").value(false))
+                .andExpect(jsonPath("$.card.remaining").value(1)).andReturn().getResponse();
+        var recovered = mvc.perform(lookup).andExpect(status().isOk())
+                .andExpect(jsonPath("$.order.status").value("PAID")).andReturn().getResponse();
+        var mapper = tools.jackson.databind.json.JsonMapper.builder().build();
+        assertEquals(mapper.readTree(confirmed.getContentAsByteArray()).get("card"),
+                     mapper.readTree(recovered.getContentAsByteArray()).get("card"));
+        mvc.perform(get("/api/orders/request/commit-probe").header("Authorization", session(101)))
+                .andExpect(status().isNotFound());
+        mvc.perform(post("/api/pay").header("Authorization", "Bearer " + token)
+                .contentType("application/json").content("""
+                    {"productId":1,"revision":1,"price":88,"requestId":"different-probe"}
+                    """)).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("PURCHASE_REJECTED"))
+                .andExpect(jsonPath("$.message").value("已售罄"));
         assertEquals(written, snapshot());
         long card = db.sql("SELECT c.id FROM cards c JOIN orders o ON o.id=c.order_id WHERE o.consumer_id=102")
                 .query(Long.class).single();
@@ -130,7 +148,7 @@ class CheckoutIT {
     private long purchase(int product, int price) throws Exception {
         String request = Auth.secret(16);
         submit(session(101), "pay", """
-            {"productId":%d,"price":%d,"requestId":"%s"}
+            {"productId":%d,"revision":1,"price":%d,"requestId":"%s"}
             """.formatted(product,price,request), 200);
         return db.sql("SELECT c.id FROM cards c JOIN orders o ON o.id=c.order_id WHERE o.request_id=?")
                 .param(request).query(Long.class).single();
@@ -140,6 +158,31 @@ class CheckoutIT {
         submit(staff, "merchant/" + shop + "/verify", """
             {"cardId":%d,"requestId":"%s"}
             """.formatted(card,Auth.secret(16)), status);
+    }
+
+    @Test void absentRequestCanBeCancelledAndCannotBeRepurposed() throws Exception {
+        long card = purchase(2,368);
+        var owner = session(2);
+        var route = "/api/merchant/1/verify";
+        var request = Auth.secret(16);
+        var body = "{\"cardId\":" + card + ",\"requestId\":\"" + request + "\"}";
+        var lookup = get(route + "/" + request).header("Authorization", owner);
+        mvc.perform(lookup).andExpect(status().isNotFound());
+        for (boolean replay : List.of(false,true)) {
+            mvc.perform(post(route + "/cancel").header("Authorization", owner)
+                    .contentType("application/json").content(body)).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.replay").value(replay)).andExpect(jsonPath("$.status").value("CANCELLED"));
+        }
+        mvc.perform(lookup).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("CANCELLED"));
+        mvc.perform(post(route).header("Authorization", owner).contentType("application/json").content(body))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.status").value("CANCELLED"))
+                .andExpect(jsonPath("$.traceId").isString());
+        // Both unique domains are reserved. Trying a different actor cannot leave a visit behind.
+        submit(session(11), "merchant/1/verify", body, 409);
+        submit(owner, "merchant/2/verify/cancel", body, 409);
+        assertEquals(0,db.sql("SELECT COUNT(*) FROM visits WHERE card_id=?").param(card).query(Integer.class).single());
+        assertEquals(5,db.sql("SELECT remaining FROM cards WHERE id=? AND activated_at IS NULL")
+                .param(card).query(Integer.class).single());
     }
 
     @Test void undoOutOfOrderRecomputesRealActivationInstants() throws Exception {
@@ -185,5 +228,49 @@ class CheckoutIT {
             assertEquals(product==2 ? 3 : null, db.sql("SELECT remaining FROM cards WHERE id=?")
                     .param(card).query(Integer.class).optional().orElse(null));
         }
+    }
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    void compactListDoesNotExpandCrossShopInventory() throws Exception {
+        for (int i=1; i<=25; i++) {
+            db.sql("""
+                INSERT INTO shops(org_id,name,city,address,lat,lng,published)
+                VALUES (1,?,'样本城','测试',30.25,120.16,1)
+                """).param("长名称演示岩馆劳动路分馆"+i).update();
+        }
+        for(int i=0; i<11; i++) {
+            db.sql("""
+                INSERT INTO products(shop_id,name,type,price,uses,days,enabled)
+                SELECT id,'通用票','SINGLE',?,1,30,? FROM shops WHERE city='样本城'
+                """).params(i+60,i!=0).update();
+        }
+        db.sql("""
+            INSERT INTO product_scope(product_id,shop_id)
+            SELECT p.id,s.id FROM products p JOIN shops owner ON owner.id=p.shop_id
+            CROSS JOIN shops s WHERE s.city='样本城' AND owner.city='样本城'
+            """).update();
+        var get = org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .get("/api/public/shops").param("city","样本城").param("size","25");
+        byte[] summary=mvc.perform(get).andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(25))
+                .andExpect(jsonPath("$[0].products").doesNotExist())
+                .andExpect(jsonPath("$[0].minPrice").value(61))
+                .andReturn().getResponse().getContentAsByteArray();
+        byte[] compact=mvc.perform(get.param("compact","true")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(25))
+                .andExpect(jsonPath("$[0].minPrice").value(61))
+                .andReturn().getResponse().getContentAsByteArray();
+        // Materialize the equivalent V2.1 full payload via the detail contract.
+        long full=0;
+        for (long id: db.sql("SELECT id FROM shops WHERE city='样本城'").query(Long.class).list()) {
+            full+=mvc.perform(get("/api/public/shops/"+id)).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.products.length()").value(10))
+                    .andExpect(jsonPath("$.minPrice").value(61))
+                    .andReturn().getResponse().getContentAsByteArray().length;
+        }
+        System.out.printf("shop-list bytes details=%d summary=%d compact=%d%n",full,summary.length,compact.length);
+        assertTrue(full>262144);
+        assertTrue(compact.length<summary.length);
+        assertTrue(compact.length<32768);
     }
 }

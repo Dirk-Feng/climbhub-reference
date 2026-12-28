@@ -1,0 +1,5 @@
+[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 7.832 s <<< FAILURE! -- in hub.GuideBridgeTest
+[ERROR] hub.GuideBridgeTest.incompleteOrStalledBodyReleasesGrantWithoutCommittingConversation -- Time elapsed: 6.319 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <true> but was: <false>
+[ERROR] Tests run: 21, Failures: 1, Errors: 0, Skipped: 0
+exit=1

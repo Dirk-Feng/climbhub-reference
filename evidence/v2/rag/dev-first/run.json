@@ -1,0 +1,107 @@
+{
+  "started_utc": "2026-12-27T02:07:19+00:00",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.14",
+  "packages": {
+    "numpy": "2.4.3",
+    "onnxruntime": "1.24.4",
+    "tokenizers": "0.22.2"
+  },
+  "qrels": {
+    "dev": "1d87a1b34c2792d39c7e449214c4c8cacf96e615794f5a2190556c74a8b262b0"
+  },
+  "builds": [
+    {
+      "chunking": "heading",
+      "docs": 48,
+      "chunks": 204,
+      "duplicates": 0,
+      "upserted": 204,
+      "removed": 0,
+      "encoded": 0,
+      "vectors": 0,
+      "model": null,
+      "bytes": 126976,
+      "build_ms": 316.34,
+      "fingerprint": "b204242426bb00e5c0d5059fb5f716539c6c6837f35b412d9a467ca4083de73e"
+    },
+    {
+      "chunking": "heading",
+      "docs": 48,
+      "chunks": 204,
+      "duplicates": 0,
+      "upserted": 204,
+      "removed": 0,
+      "encoded": 204,
+      "vectors": 204,
+      "model": "Xenova/bge-small-zh-v1.5@75c43b0-int8-cls-l2-v1",
+      "bytes": 864256,
+      "build_ms": 7954.9,
+      "fingerprint": "b204242426bb00e5c0d5059fb5f716539c6c6837f35b412d9a467ca4083de73e",
+      "load_ms": 51.25
+    },
+    {
+      "chunking": "fixed",
+      "docs": 48,
+      "chunks": 181,
+      "duplicates": 0,
+      "upserted": 181,
+      "removed": 0,
+      "encoded": 0,
+      "vectors": 0,
+      "model": null,
+      "bytes": 135168,
+      "build_ms": 20.24,
+      "fingerprint": "e3b21cf1ca41e89605a7aa30ef8e0b7caae75eafef5453c1bb5d39bfd6f1718a"
+    },
+    {
+      "chunking": "fixed",
+      "docs": 48,
+      "chunks": 181,
+      "duplicates": 0,
+      "upserted": 181,
+      "removed": 0,
+      "encoded": 181,
+      "vectors": 181,
+      "model": "Xenova/bge-small-zh-v1.5@75c43b0-int8-cls-l2-v1",
+      "bytes": 770048,
+      "build_ms": 7719.12,
+      "fingerprint": "e3b21cf1ca41e89605a7aa30ef8e0b7caae75eafef5453c1bb5d39bfd6f1718a",
+      "load_ms": 46.1
+    }
+  ],
+  "peak_rss_before_mib": 17.96,
+  "code_sha256": {
+    "__init__.py": "21514d054737d597a72d659c6032be9fb99ba2f7235e9ddb0cc01910ad965330",
+    "__main__.py": "229d5cae107c9eef4c449fff239143352bd5fd233277f57c9e225bc525f12c39",
+    "evaluate.py": "96752e7fa567a5448b8024ab2bc06c5f9da38f431f15d2a25538f09df613988b",
+    "index.py": "2be94aa4b80fcb9e87c5a7ed18882d613d449a3f7ecb7ccc0051d8d5bdaee95d",
+    "neural.py": "bf4ec6b0b549b865fe41dd0de1f70169ab3ea871580b00d6953352f3fd739018",
+    "retrieve.py": "990cf8fc70bc77ee3f012b5d4028d5af89b28e25a861363cd5175209b8d87720",
+    "train.py": "ed9a81d64d3bfaaaa9ebe3c7d87f8d51cad8362cace3dd8dcbd8203be9194344"
+  },
+  "ranker": {
+    "model": "Xenova/bge-small-zh-v1.5@75c43b0-int8-cls-l2-v1",
+    "features": [
+      "cosine",
+      "bm25_log",
+      "title_coverage",
+      "body_coverage",
+      "joint_mean_maxsim",
+      "joint_min_maxsim"
+    ],
+    "coefficients": [
+      18.05856739,
+      0.51160871,
+      3.03516262,
+      1.75050428,
+      14.12393523,
+      -7.01692405
+    ],
+    "pairs": 480,
+    "training_sha256": "f20a82d5ec1d8872b2a9706f7e0bc237895b0886043c7e759fd4f2ee75dd8c83",
+    "corpus_sha256": "b204242426bb00e5c0d5059fb5f716539c6c6837f35b412d9a467ca4083de73e"
+  },
+  "peak_rss_mib": 113.45,
+  "finished_utc": "2026-12-27T02:09:05+00:00"
+}

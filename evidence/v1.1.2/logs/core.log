@@ -1,0 +1,1025 @@
+Sun Dec 27 14:59:34 UTC 2026
+f9168dd06b661637caa9efa8240201f1478813f4
+CLIMB_INSTANCE=finish112 CLIMB_PORT_BASE=32740 CAPTURE=1 ./demo test --yes
+V1.1 {'project': 'ch11-finish112-b59bc876ce1ca9e4', 'port': 32740, 'schema': 'ch11_finish112'} /workspace/climbhub-reference/.run/finish112
+验收编号 20261227T145938Z-09dda25119f3 test /workspace/climbhub-reference/.run/finish112/acceptance/20261227T145938Z-09dda25119f3
+Python 3.12.14 · /workspace/climbhub-reference/.run/finish112
+curl curl 8.14.1 (x86_64-pc-linux-gnu) libcurl/8.14.1 OpenSSL/3.5.7 zlib/1.3.1 brotli/1.1.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.64.0 nghttp3/1.8.0 librtmp/2.3 OpenLDAP/2.6.10
+java openjdk version "21.0.13" 2026-10-20
+javac javac 21.0.13
+mvn Apache Maven 3.9.11 (3e54c93a704957b63ee3494413a2b544fd3d825b)
+node v24.22.3
+npm 11.19.1
+docker Docker Compose version v2.40.3
+docker 29.9.2
+Chromium /usr/bin/chromium
++ docker compose -f /workspace/climbhub-reference/.run/finish112/compose.yaml -p ch11-finish112-b59bc876ce1ca9e4 down --volumes
+ Container ch11-finish112-b59bc876ce1ca9e4-kafka-1  Stopping
+ Container ch11-finish112-b59bc876ce1ca9e4-db-1  Stopping
+ Container ch11-finish112-b59bc876ce1ca9e4-redis-1  Stopping
+ Container ch11-finish112-b59bc876ce1ca9e4-redis-1  Stopped
+ Container ch11-finish112-b59bc876ce1ca9e4-redis-1  Removing
+ Container ch11-finish112-b59bc876ce1ca9e4-redis-1  Removed
+ Container ch11-finish112-b59bc876ce1ca9e4-db-1  Stopped
+ Container ch11-finish112-b59bc876ce1ca9e4-db-1  Removing
+ Container ch11-finish112-b59bc876ce1ca9e4-kafka-1  Stopped
+ Container ch11-finish112-b59bc876ce1ca9e4-kafka-1  Removing
+ Container ch11-finish112-b59bc876ce1ca9e4-kafka-1  Removed
+ Container ch11-finish112-b59bc876ce1ca9e4-db-1  Removed
+ Volume ch11-finish112-b59bc876ce1ca9e4_reference-events  Removing
+ Volume ch11-finish112-b59bc876ce1ca9e4_reference-data  Removing
+ Network ch11-finish112-b59bc876ce1ca9e4_default  Removing
+ Volume ch11-finish112-b59bc876ce1ca9e4_reference-events  Removed
+ Volume ch11-finish112-b59bc876ce1ca9e4_reference-data  Removed
+ Network ch11-finish112-b59bc876ce1ca9e4_default  Removed
+Python 3.12.14 · /workspace/climbhub-reference/.run/finish112
+curl curl 8.14.1 (x86_64-pc-linux-gnu) libcurl/8.14.1 OpenSSL/3.5.7 zlib/1.3.1 brotli/1.1.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.64.0 nghttp3/1.8.0 librtmp/2.3 OpenLDAP/2.6.10
+java openjdk version "21.0.13" 2026-10-20
+javac javac 21.0.13
+mvn Apache Maven 3.9.11 (3e54c93a704957b63ee3494413a2b544fd3d825b)
+node v24.22.3
+npm 11.19.1
+docker Docker Compose version v2.40.3
+docker 29.9.2
+Chromium /usr/bin/chromium
++ docker compose -f /workspace/climbhub-reference/.run/finish112/compose.yaml -p ch11-finish112-b59bc876ce1ca9e4 up -d --wait
+ Network ch11-finish112-b59bc876ce1ca9e4_default  Creating
+ Network ch11-finish112-b59bc876ce1ca9e4_default  Created
+ Volume ch11-finish112-b59bc876ce1ca9e4_reference-events  Creating
+ Volume ch11-finish112-b59bc876ce1ca9e4_reference-events  Created
+ Volume ch11-finish112-b59bc876ce1ca9e4_reference-data  Creating
+ Volume ch11-finish112-b59bc876ce1ca9e4_reference-data  Created
+ Container ch11-finish112-b59bc876ce1ca9e4-db-1  Creating
+ Container ch11-finish112-b59bc876ce1ca9e4-kafka-1  Creating
+ Container ch11-finish112-b59bc876ce1ca9e4-redis-1  Creating
+ Container ch11-finish112-b59bc876ce1ca9e4-redis-1  Created
+ Container ch11-finish112-b59bc876ce1ca9e4-kafka-1  Created
+ Container ch11-finish112-b59bc876ce1ca9e4-db-1  Created
+ Container ch11-finish112-b59bc876ce1ca9e4-kafka-1  Starting
+ Container ch11-finish112-b59bc876ce1ca9e4-db-1  Starting
+ Container ch11-finish112-b59bc876ce1ca9e4-redis-1  Starting
+ Container ch11-finish112-b59bc876ce1ca9e4-kafka-1  Started
+ Container ch11-finish112-b59bc876ce1ca9e4-redis-1  Started
+ Container ch11-finish112-b59bc876ce1ca9e4-db-1  Started
+ Container ch11-finish112-b59bc876ce1ca9e4-db-1  Waiting
+ Container ch11-finish112-b59bc876ce1ca9e4-redis-1  Waiting
+ Container ch11-finish112-b59bc876ce1ca9e4-kafka-1  Waiting
+ Container ch11-finish112-b59bc876ce1ca9e4-redis-1  Healthy
+ Container ch11-finish112-b59bc876ce1ca9e4-kafka-1  Healthy
+ Container ch11-finish112-b59bc876ce1ca9e4-db-1  Healthy
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 infra/caddy.py
++ /workspace/climbhub-reference/.run/finish112/.run/venv/bin/python -m pip install --disable-pip-version-check -q -r assistant/requirements.txt
++ mvn -B -ntp clean package
+[INFO] Scanning for projects...
+[INFO]
+[INFO] ----------------------< local.climbhub:reference >----------------------
+[INFO] Building reference 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- clean:3.5.0:clean (default-clean) @ reference ---
+[INFO] Deleting /workspace/climbhub-reference/.run/finish112/target
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ reference ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 18 resources from src/main/resources to target/classes
+[INFO]
+[INFO] --- compiler:3.14.1:compile (default-compile) @ reference ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 45 source files with javac [debug parameters release 21] to target/classes
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ reference ---
+[INFO] skip non existing resourceDirectory /workspace/climbhub-reference/.run/finish112/src/test/resources
+[INFO]
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ reference ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 17 source files with javac [debug parameters release 21] to target/test-classes
+[INFO]
+[INFO] --- surefire:3.5.5:test (default-test) @ reference ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running hub.security.PurchaseAdmissionTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (/home/agent/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+23:03:31.016 [main] INFO hub.security.AccessPolicy -instance="test" status="429" route="denied" ms="185.418914"- http
+23:03:31.043 [virtual-28] INFO hub.security.AccessPolicy -instance="test" status="200" route="denied" ms="313.94517"- http
+23:03:31.052 [main] INFO hub.security.AccessPolicy -instance="test" status="200" route="denied" ms="2.585604"- http
+23:03:31.150 [main] INFO hub.security.AccessPolicy -instance="test" status="503" route="denied" ms="5.176368"- http
+23:03:31.154 [main] INFO hub.security.AccessPolicy -instance="test" status="200" route="denied" ms="1.548281"- http
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.428 s -- in hub.security.PurchaseAdmissionTest
+[INFO] Running hub.CommerceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.578 s -- in hub.CommerceTest
+[INFO] Running hub.ScheduleTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.084 s -- in hub.ScheduleTest
+[INFO] Running hub.DiagnosticsTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.035 s -- in hub.DiagnosticsTest
+[INFO] Running hub.CommerceAdmissionTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.802 s -- in hub.CommerceAdmissionTest
+[INFO] Running hub.OrderSubmissionTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.186 s -- in hub.OrderSubmissionTest
+[INFO] Running hub.GuideReadDeadlineTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.216 s -- in hub.GuideReadDeadlineTest
+[INFO] Running hub.VenueCacheTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.707 s -- in hub.VenueCacheTest
+[INFO] Running hub.CommerceRevisionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.211 s -- in hub.CommerceRevisionTest
+[INFO] Running hub.messaging.DeliveryHeaderTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.163 s -- in hub.messaging.DeliveryHeaderTest
+[INFO] Running hub.messaging.BoardWorkersTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.164 s -- in hub.messaging.BoardWorkersTest
+[INFO] Running hub.GuideBridgeTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.852 s -- in hub.GuideBridgeTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 32, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jar:3.4.2:jar (default-jar) @ reference ---
+[INFO] Building jar: /workspace/climbhub-reference/.run/finish112/target/reference-1.0.0.jar
+[INFO]
+[INFO] --- spring-boot:4.0.5:repackage (repackage) @ reference ---
+[INFO] Replacing main artifact /workspace/climbhub-reference/.run/finish112/target/reference-1.0.0.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to /workspace/climbhub-reference/.run/finish112/target/reference-1.0.0.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:04 min
+[INFO] Finished at: 2026-12-27T23:03:51+08:00
+[INFO] ------------------------------------------------------------------------
++ npm run build
+
+> build
+> npm run check && vite build
+
+
+> check
+> vue-tsc --noEmit
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 2326 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                           0.51 kB │ gzip:  0.35 kB
+dist/assets/TicketArt-BqEJDQN9.css        0.08 kB │ gzip:  0.10 kB
+dist/assets/Campaigns-uVG-h8jv.css        0.10 kB │ gzip:  0.12 kB
+dist/assets/Messages-CN_V66NV.css         0.16 kB │ gzip:  0.15 kB
+dist/assets/Orders-COf6ZOOy.css           0.22 kB │ gzip:  0.14 kB
+dist/assets/CampaignClock-BoGjBlP8.css    0.26 kB │ gzip:  0.20 kB
+dist/assets/Account-C0FtfdwD.css          0.68 kB │ gzip:  0.32 kB
+dist/assets/Wallet-DN6aMumT.css           0.70 kB │ gzip:  0.33 kB
+dist/assets/Detail-CBER5BD5.css           0.72 kB │ gzip:  0.35 kB
+dist/assets/OfferDetail-BzMw5F1u.css      0.97 kB │ gzip:  0.43 kB
+dist/assets/Operations-CCgcbjJ8.css       1.06 kB │ gzip:  0.47 kB
+dist/assets/Analytics-z26QQyLT.css        1.42 kB │ gzip:  0.63 kB
+dist/assets/Market-aDAdHRG_.css           3.29 kB │ gzip:  1.10 kB
+dist/assets/Chat-iElhOtX3.css             3.81 kB │ gzip:  1.18 kB
+dist/assets/index-D9kOiqkq.css           27.56 kB │ gzip:  7.44 kB
+dist/assets/workflow-BCAOK-ky.js          0.29 kB │ gzip:  0.22 kB
+dist/assets/CampaignClock-CWsZ-BlZ.js     1.27 kB │ gzip:  0.80 kB
+dist/assets/Account-D8U-iEB9.js           1.70 kB │ gzip:  0.97 kB
+dist/assets/Messages-BLaazU8I.js          2.07 kB │ gzip:  1.27 kB
+dist/assets/Orders-Bxi2JXK8.js            3.52 kB │ gzip:  1.68 kB
+dist/assets/OfferDetail-BCVOgBTB.js       4.16 kB │ gzip:  2.14 kB
+dist/assets/Identities-BHkgTvl6.js        4.44 kB │ gzip:  2.31 kB
+dist/assets/TicketArt-DPXnKM1f.js         4.65 kB │ gzip:  1.62 kB
+dist/assets/Analytics-D87jQ-Zj.js         4.65 kB │ gzip:  2.37 kB
+dist/assets/Market-DyELCdga.js            4.80 kB │ gzip:  2.20 kB
+dist/assets/Campaigns-Dr7IO8f0.js         5.88 kB │ gzip:  2.65 kB
+dist/assets/Wallet-D70Abw6B.js            5.96 kB │ gzip:  2.89 kB
+dist/assets/Transactions-DbiYxkeO.js      6.01 kB │ gzip:  2.71 kB
+dist/assets/Products-DDus19ui.js          8.14 kB │ gzip:  3.52 kB
+dist/assets/Detail-CsmfUuoo.js            9.53 kB │ gzip:  3.90 kB
+dist/assets/Operations-DhUNekU0.js       12.18 kB │ gzip:  5.31 kB
+dist/assets/Chat-COxbLEqU.js             15.96 kB │ gzip:  6.75 kB
+dist/assets/index-DPwelpHg.js           192.07 kB │ gzip: 70.86 kB
+✓ built in 24.10s
+backend 公开查询就绪 9.320s
+backend2 公开查询就绪 5.088s
+backend 日历和摘要读取就绪 0.566 s
+backend2 日历和摘要读取就绪 0.38 s
+backend OK
+backend2 OK
+gateway OK
+assistant OK
+frontend OK
+db healthy
+redis healthy
+kafka healthy
+网关 http://127.0.0.1:32749 · Java 32740/32744 · Agent 32741 · MySQL 32743 · Redis 32745 · Kafka 32746
+北京时间 2026-06-10T10:00:00 · 模型 offline
+岩友 http://127.0.0.1:32742/   商家 http://127.0.0.1:32742/merchant/   平台 http://127.0.0.1:32742/platform/
+虚构数据 · 模拟支付 · 各入口登录页及 README.md 可查演示身份
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 -m unittest discover -s tests -p test_http_sample.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.197s
+
+OK
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 -m unittest discover -s tests -p test_supervisor.py
+验收编号 20261227T150847Z-b3b615dba74a test /tmp/tmp7w36py8g/acceptance/20261227T150847Z-b3b615dba74a
+验收编号 20261227T150847Z-d9c6dd342099 test /tmp/tmp7w36py8g/acceptance/20261227T150847Z-d9c6dd342099
+FAIL browser CalledProcessError exit 17
+BLOCKED purchase-trace ['browser']
+.验收编号 20261227T150848Z-73729831273b test /tmp/tmpg8gkfion/acceptance/20261227T150848Z-73729831273b
+验收编号 20261227T150848Z-9d2526f78d50 test /tmp/tmpg8gkfion/acceptance/20261227T150848Z-9d2526f78d50
+.验收编号 20261227T150848Z-096e6b20541e test /tmp/tmpzc682ziq/acceptance/20261227T150848Z-096e6b20541e
+FAIL market CalledProcessError exit 17
+BLOCKED cross-store-trace ['market']
+BLOCKED market-rolling ['market']
+BLOCKED market-restart ['market']
+.FAIL early CalledProcessError exit 1
+..验收编号 20261227T150848Z-e62513b9f8da test /tmp/tmp2gomxk9l/acceptance/20261227T150848Z-e62513b9f8da
+.验收编号 20261227T150848Z-3509c1039b03 test /tmp/tmplyk32niz/acceptance/20261227T150848Z-3509c1039b03
+FAIL driver-deps CalledProcessError exit 17
+BLOCKED desk ['driver-deps']
+BLOCKED purchase ['driver-deps']
+BLOCKED redeem ['driver-deps']
+.验收编号 20261227T150849Z-bc7a26cb0558 check /tmp/tmpe73qwk6k/acceptance/20261227T150849Z-bc7a26cb0558
+验收编号 20261227T150849Z-8b34337eb5b7 check /tmp/tmpe73qwk6k/acceptance/20261227T150849Z-8b34337eb5b7
+FAIL prepare SystemExit exit 9
+..
+----------------------------------------------------------------------
+Ran 9 tests in 2.796s
+
+OK
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 -m unittest discover -s tests -p test_desk.py
+.......desk observer ready {'provisionMs': 1, 'connectAndCheckMs': 1}
+..
+----------------------------------------------------------------------
+Ran 9 tests in 0.030s
+
+OK
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 -m unittest discover -s experiments -p test_gateway.py
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 0.020s
+
+OK
++ node --test browser-lab.test.mjs payment-recovery.test.mjs
+✔ guide failure still runs both later cases and still fails the suite (9.209613ms)
+✔ two independent fixtures wait only for their own events and submit payment once each (575.252013ms)
+✔ a payment refusal cannot be replaced with a historical order (20.72535ms)
+✔ order-specific drill-down rejects data from another order (14.772954ms)
+✔ browser output is namespaced by the current acceptance directory (13.917985ms)
+✔ closing a tab retains the quote for this buyer only and preserves independent requests (36.573517ms)
+✔ older session quote can be recovered and corrupt storage cannot supply a new request (12.117852ms)
+✔ only explicit ordinary business decisions can retire an uncertain payment (10.599197ms)
+✔ malformed success and a different order never confirm the pending quote (1.662675ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4704.420208
++ mvn -B -ntp failsafe:integration-test failsafe:verify
+[INFO] Scanning for projects...
+[INFO]
+[INFO] ----------------------< local.climbhub:reference >----------------------
+[INFO] Building reference 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- failsafe:3.5.5:integration-test (default-cli) @ reference ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running hub.CheckoutIT
+23:09:23.533 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [hub.CheckoutIT]: CheckoutIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+23:09:24.246 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration hub.Reference for test class hub.CheckoutIT
+23:09:24.779 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [hub.CheckoutIT]: CheckoutIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+23:09:24.811 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration hub.Reference for test class hub.CheckoutIT
+2026-12-27T23:09:28.662034257+08:00 Testcontainers version: 2.0.4
+2026-12-27T23:12:01.908691852+08:00 Successfully validated 18 migrations (execution time 00:02.316s)
+2026-12-27T23:12:04.193980198+08:00 Current version of schema `CHECKOUT_it`: << Empty Schema >>
+2026-12-27T23:12:11.235723132+08:00 Successfully applied 6 migrations to schema `CHECKOUT_it`, now at version v6 (execution time 00:04.909s)
+2026-12-27T23:12:26.624357078+08:00 Successfully validated 18 migrations (execution time 00:00.349s)
+2026-12-27T23:12:27.255517873+08:00 Current version of schema `CHECKOUT_it`: 6
+2026-12-27T23:12:36.284983459+08:00 Successfully applied 12 migrations to schema `CHECKOUT_it`, now at version v14.4 (execution time 00:07.507s)
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (/home/agent/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-12-27T23:12:55.804250117+08:00 Started CheckoutIT in 209.639 seconds (process running for 218.243)
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 231.7 s -- in hub.CheckoutIT
+[INFO] Running hub.MigrationIT
+2026-12-27T23:13:14.949004174+08:00 Successfully validated 18 migrations (execution time 00:00.047s)
+2026-12-27T23:13:15.234361786+08:00 Current version of schema `UPGRADE_it`: << Empty Schema >>
+2026-12-27T23:13:27.322340273+08:00 Successfully applied 14 migrations to schema `UPGRADE_it`, now at version v14 (execution time 00:09.839s)
+2026-12-27T23:13:28.704736688+08:00 Successfully validated 18 migrations (execution time 00:00.048s)
+2026-12-27T23:13:28.732503483+08:00 Current version of schema `UPGRADE_it`: 14
+2026-12-27T23:13:31.245697211+08:00 Successfully applied 4 migrations to schema `UPGRADE_it`, now at version v14.4 (execution time 00:02.106s)
+2026-12-27T23:13:31.55637293+08:00 Successfully validated 18 migrations (execution time 00:00.075s)
+2026-12-27T23:13:31.831346141+08:00 Successfully validated 18 migrations (execution time 00:00.076s)
+2026-12-27T23:13:31.900122429+08:00 Current version of schema `UPGRADE_it`: 14.4
+2026-12-27T23:13:31.904334834+08:00 Schema `UPGRADE_it` is up to date. No migration necessary.
+V14 -> [14.1, 14.2, 14.3, 14.4], preserved issued order and scopes
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.53 s -- in hub.MigrationIT
+[INFO] Running hub.messaging.MessagingIT
+2026-12-27T23:13:35.178903408+08:00 Successfully validated 18 migrations (execution time 00:00.034s)
+2026-12-27T23:13:35.496670755+08:00 Current version of schema `MESSAGING_it`: << Empty Schema >>
+2026-12-27T23:13:51.900883932+08:00 Successfully applied 18 migrations to schema `MESSAGING_it`, now at version v14.4 (execution time 00:13.836s)
+2026-12-27T23:13:56.355474321+08:00 Started MessagingIT in 23.744 seconds (process running for 278.794)
+V1 SQL control: pending=1, visible pending=0 after 111 deliveries; B=SENT, late A=PENDING
+V1.1: serial/pool/virtual each found pending event #2 behind 111 deliveries
+V1.1: B=SENT, late A ignored, REPORT twice, orders=112, receipts=112
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 31.08 s -- in hub.messaging.MessagingIT
+[INFO] Running hub.SecurityIT
+2026-12-27T23:14:07.41863041+08:00 Successfully validated 18 migrations (execution time 00:00.115s)
+2026-12-27T23:14:08.29047136+08:00 Current version of schema `SECURITY_it`: << Empty Schema >>
+2026-12-27T23:14:23.26785135+08:00 Successfully applied 18 migrations to schema `SECURITY_it`, now at version v14.4 (execution time 00:12.339s)
+2026-12-27T23:14:27.096530177+08:00 Started SecurityIT in 23.972 seconds (process running for 309.535)
+Discovery fixture shops=25 products=275 scopes=6875 listBytes=6367
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 30.47 s -- in hub.SecurityIT
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- failsafe:3.5.5:verify (default-cli) @ reference ---
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  05:37 min
+[INFO] Finished at: 2026-12-27T23:14:48+08:00
+[INFO] ------------------------------------------------------------------------
++ /workspace/climbhub-reference/.run/finish112/.run/venv/bin/python -m unittest discover -s assistant -v
+test_asgi_disconnect_while_waiting_for_another_stage (test_bridge_stability.BridgeStability.test_asgi_disconnect_while_waiting_for_another_stage) ... {"id":"6dc7f243275a45178d4b54c144cacf2a","strategy":"dynamic","status":"cancelled","ms":4.88}
+ok
+test_budget_exhausted_before_graph_never_sends_a_read (test_bridge_stability.BridgeStability.test_budget_exhausted_before_graph_never_sends_a_read) ... ok
+test_exception_cancels_market_sibling_and_waits_for_cleanup (test_bridge_stability.BridgeStability.test_exception_cancels_market_sibling_and_waits_for_cleanup) ... ok
+test_full_admission_rejects_non_stream_too (test_bridge_stability.BridgeStability.test_full_admission_rejects_non_stream_too) ... ok
+test_one_public_timeout_can_only_spend_remaining_tool_budget (test_bridge_stability.BridgeStability.test_one_public_timeout_can_only_spend_remaining_tool_budget) ... ok
+test_static_schemas_preserve_order_and_isolate_provider_mutations (test_bridge_stability.BridgeStability.test_static_schemas_preserve_order_and_isolate_provider_mutations) ... ok
+test_stream_send_failure_cancels_worker_and_returns_seat (test_bridge_stability.BridgeStability.test_stream_send_failure_cancels_worker_and_returns_seat) ... {"id":"3e1283a538e542699e220329da49d6a3","strategy":"dynamic","status":"cancelled","ms":9.93}
+ok
+test_total_budget_cancels_inflight_read_and_returns_degraded (test_bridge_stability.BridgeStability.test_total_budget_cancels_inflight_read_and_returns_degraded) ... Executing <Task pending name='Task-44' coro=<RunnableCallable.ainvoke() running at /workspace/climbhub-reference/.run/finish112/.run/venv/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:473> wait_for=<Future pending cb=[Task.task_wakeup()] created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py:448> cb=[Task.task_wakeup()] created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/tasks.py:422> took 0.406 seconds
+{"id":"f6bfa521631f49c3b1cc29893003a7d4","rounds":0,"httpCalls":1,"calls":[],"status":"timeout","strategy":"dynamic","ms":413.62,"budgetMs":400,"clockSource":"http","retries":0,"reads":[{"route":"public/clock","attempt":1,"budgetMs":400.0,"readId":"ed8f0bd1e39c4d558f92ef81af490da5","phase":"pending","status":"cancelled","ms":407.39,"overrunMs":7.39}]}
+ok
+test_transient_retry_is_bounded_and_log_has_no_capability (test_bridge_stability.BridgeStability.test_transient_retry_is_bounded_and_log_has_no_capability) ... ok
+test_upstream_cannot_raise_task_ceiling (test_bridge_stability.BridgeStability.test_upstream_cannot_raise_task_ceiling) ... ok
+test_ask_or_refuse (test_guide.Intent.test_ask_or_refuse) ... ok
+test_context_and_replacement (test_guide.Intent.test_context_and_replacement) ... ok
+test_independent_periods_and_budget (test_guide.Intent.test_independent_periods_and_budget) ... ok
+test_arbitrary_tool_cannot_run_or_leak (test_guide.Safety.test_arbitrary_tool_cannot_run_or_leak) ... ok
+test_changed_price_unknown_hours_and_malformed_data (test_guide.Safety.test_changed_price_unknown_hours_and_malformed_data) ... ok
+test_deadline_even_when_socket_timeout_is_ignored (test_guide.Safety.test_deadline_even_when_socket_timeout_is_ignored) ... ok
+test_duplicate_never_executes_and_bad_json_is_bounded (test_guide.Safety.test_duplicate_never_executes_and_bad_json_is_bounded) ... ok
+test_exhausted_and_expired_pass_fail_closed (test_guide.Safety.test_exhausted_and_expired_pass_fail_closed) ... ok
+test_live_protocol_without_network (test_guide.Safety.test_live_protocol_without_network) ... ok
+test_no_consent_or_extra_identity (test_guide.Safety.test_no_consent_or_extra_identity) ... ok
+test_real_socket_timeout (test_guide.Safety.test_real_socket_timeout) ... ok
+test_transport_keeps_grant_scoped (test_guide.Safety.test_transport_keeps_grant_scoped) ... ok
+test_transport_timeout_and_size (test_guide.Safety.test_transport_timeout_and_size) ... ok
+test_bridge_clock_saves_one_read_but_keeps_fresh_confirmation (test_read_deadline.ReadDeadlines.test_bridge_clock_saves_one_read_but_keeps_fresh_confirmation) ... {"id":"f5ef465f4be04debbf1e8227c539841f","rounds":3,"httpCalls":3,"calls":[{"name":"find_gyms","batch":1,"ms":10.0,"status":"ok","summary":"读取 2 家公开馆","bytes":248},{"name":"confirm_gym","batch":2,"ms":10.0,"shopId":90,"status":"ok","summary":"关键事实一致","bytes":16}],"status":"ok","strategy":"dynamic","ms":30.0,"budgetMs":9000,"clockMs":10.0,"clockSource":"http","retries":0,"reads":[{"route":"public/clock","attempt":1,"budgetMs":2000.0,"readId":"67c35540adb24058a31ad55c897a6589","phase":"complete","http":200,"headersMs":10.0,"status":"ok","ms":10.0},{"route":"public/shops","attempt":1,"budgetMs":2000.0,"readId":"704b96fc35474e92a75e28925469f30b","phase":"complete","http":200,"headersMs":10.0,"status":"ok","ms":10.0},{"route":"public/shops/{id}","attempt":1,"budgetMs":2000.0,"readId":"d61cbc438f324a9e95e9616046900e49","phase":"complete","http":200,"headersMs":10.0,"status":"ok","ms":10.0}]}
+Executing <Task pending name='Task-95' coro=<ReadDeadlines.test_bridge_clock_saves_one_read_but_keeps_fresh_confirmation() running at /workspace/climbhub-reference/.run/finish112/assistant/test_read_deadline.py:48> wait_for=<Future pending cb=[Task.task_wakeup()] created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py:448> cb=[_run_until_complete_cb() at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py:181] created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 0.198 seconds
+{"id":"4881c0cf470e446ebb382bdce93efd72","rounds":3,"httpCalls":2,"calls":[{"name":"find_gyms","batch":1,"ms":10.0,"status":"ok","summary":"读取 2 家公开馆","bytes":248},{"name":"confirm_gym","batch":2,"ms":10.0,"shopId":90,"status":"ok","summary":"关键事实一致","bytes":16}],"status":"ok","strategy":"dynamic","ms":20.0,"budgetMs":9000,"clockMs":0.0,"clockSource":"bridge","retries":0,"reads":[{"route":"public/shops","attempt":1,"budgetMs":2000.0,"readId":"4734f620547f44f1b53fb16e8393a0c6","phase":"complete","http":200,"headersMs":10.0,"status":"ok","ms":10.0},{"route":"public/shops/{id}","attempt":1,"budgetMs":2000.0,"readId":"7f1c0977aa1e4122ab9df7cc4c0fdcab","phase":"complete","http":200,"headersMs":10.0,"status":"ok","ms":10.0}]}
+Executing <Task finished name='Task-95' coro=<ReadDeadlines.test_bridge_clock_saves_one_read_but_keeps_fresh_confirmation() done, defined at /workspace/climbhub-reference/.run/finish112/assistant/test_read_deadline.py:46> result=None created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 0.355 seconds
+ok
+test_children_inherit_remaining_tool_time_without_leaking_into_next_call (test_read_deadline.ReadDeadlines.test_children_inherit_remaining_tool_time_without_leaking_into_next_call) ... ok
+test_expired_absolute_budget_cannot_restart_on_entry (test_read_deadline.ReadDeadlines.test_expired_absolute_budget_cannot_restart_on_entry) ... {"id":"e4689a5789e44ff588398a3aa1999677","rounds":0,"httpCalls":0,"calls":[],"status":"timeout","strategy":"dynamic","ms":0.0,"budgetMs":0,"retries":0,"reads":[]}
+{"id":"44188ad1267242678242be8038f2e590","rounds":3,"httpCalls":3,"calls":[{"name":"find_gyms","batch":1,"ms":10.0,"status":"ok","summary":"读取 2 家公开馆","bytes":248},{"name":"confirm_gym","batch":2,"ms":10.0,"shopId":90,"status":"ok","summary":"关键事实一致","bytes":16}],"status":"ok","strategy":"dynamic","ms":30.0,"budgetMs":8000,"clockMs":10.0,"clockSource":"http","retries":0,"reads":[{"route":"public/clock","attempt":1,"budgetMs":2000.0,"readId":"3b1b8a8029c44df381457966dbca4d54","phase":"complete","http":200,"headersMs":10.0,"status":"ok","ms":10.0},{"route":"public/shops","attempt":1,"budgetMs":2000.0,"readId":"b33caddd34b14e89a48a013049e9bd88","phase":"complete","http":200,"headersMs":10.0,"status":"ok","ms":10.0},{"route":"public/shops/{id}","attempt":1,"budgetMs":2000.0,"readId":"576c57cefb8845da8ab9e47921413a36","phase":"complete","http":200,"headersMs":10.0,"status":"ok","ms":10.0}]}
+ok
+test_late_body_cannot_be_used_if_timer_was_not_scheduled (test_read_deadline.ReadDeadlines.test_late_body_cannot_be_used_if_timer_was_not_scheduled) ... ok
+test_late_headers_stop_before_reading_body (test_read_deadline.ReadDeadlines.test_late_headers_stop_before_reading_body) ... ok
+test_partial_response_closed_without_replay (test_read_deadline.ReadDeadlines.test_partial_response_closed_without_replay) ... ok
+test_pool_connect_and_expired_remote_read_are_not_retried (test_read_deadline.ReadDeadlines.test_pool_connect_and_expired_remote_read_are_not_retried) ... ok
+test_distance_needs_reference (test_regression.Conditions.test_distance_needs_reference) ... ok
+test_numeric_edits_preserve_city_and_reference (test_regression.Conditions.test_numeric_edits_preserve_city_and_reference) ... ok
+test_parking_addition_does_not_change_city (test_regression.Conditions.test_parking_addition_does_not_change_city) ... ok
+test_conflicts_need_clarification (test_round3.Revisions.test_conflicts_need_clarification) ... ok
+test_corrections_dont_drop_other_slots (test_round3.Revisions.test_corrections_dont_drop_other_slots) ... ok
+test_duration_and_grade_are_not_currency (test_round3.Revisions.test_duration_and_grade_are_not_currency) ... ok
+test_hard_and_soft_limits_are_distinct (test_round3.Revisions.test_hard_and_soft_limits_are_distinct) ... ok
+test_local_modality_and_cancellation (test_round3.Revisions.test_local_modality_and_cancellation) ... ok
+test_local_quantity_corrections_and_preference_scope (test_round3.Revisions.test_local_quantity_corrections_and_preference_scope) ... ok
+test_numeric_slots_are_disjoint_and_order_independent (test_round3.Revisions.test_numeric_slots_are_disjoint_and_order_independent) ... ok
+test_public_feedback_followup_keeps_the_city (test_round3.Revisions.test_public_feedback_followup_keeps_the_city) ... ok
+test_invalid_body_does_not_echo_credentials (test_runtime.InternalEndpoint.test_invalid_body_does_not_echo_credentials) ... ok
+test_bounded_retry_and_result_limit (test_runtime.Protocol.test_bounded_retry_and_result_limit) ... Executing <Task finished name='Task-251' coro=<RunnableCallable.ainvoke() done, defined at /workspace/climbhub-reference/.run/finish112/.run/venv/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:405> exception=Fault('timeout') created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/tasks.py:422> took 2.682 seconds
+FAIL
+test_consent_withdrawal_survives_history (test_runtime.Protocol.test_consent_withdrawal_survives_history) ... ok
+test_context_budget_stops_before_planning (test_runtime.Protocol.test_context_budget_stops_before_planning) ... ok
+test_corrected_arguments_without_repeating_io (test_runtime.Protocol.test_corrected_arguments_without_repeating_io) ... ok
+test_early_cancel_tool_and_whole_turn_deadline (test_runtime.Protocol.test_early_cancel_tool_and_whole_turn_deadline) ... ok
+test_late_change_after_provider_response_blocks_recommendation (test_runtime.Protocol.test_late_change_after_provider_response_blocks_recommendation) ... ok
+test_live_followup_adds_unfamiliar_evidence_without_relaxing_limits (test_runtime.Protocol.test_live_followup_adds_unfamiliar_evidence_without_relaxing_limits) ... ok
+test_live_history_boundary_and_model_credentials (test_runtime.Protocol.test_live_history_boundary_and_model_credentials) ... ok
+test_malformed_provider_and_unconfirmed_venue (test_runtime.Protocol.test_malformed_provider_and_unconfirmed_venue) ... ok
+test_model_selects_non_default_and_unsafe_prose_falls_back (test_runtime.Protocol.test_model_selects_non_default_and_unsafe_prose_falls_back) ... Executing <Task pending name='Task-525' coro=<Protocol.test_model_selects_non_default_and_unsafe_prose_falls_back() running at /workspace/climbhub-reference/.run/finish112/assistant/test_runtime.py:209> wait_for=<Task pending name='Task-536' coro=<run_in_executor() running at /workspace/climbhub-reference/.run/finish112/.run/venv/lib/python3.12/site-packages/langchain_core/runnables/config.py:680> cb=[Task.task_wakeup()] created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/tasks.py:422> cb=[_run_until_complete_cb() at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py:181] created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 1.180 seconds
+ok
+test_native_tool_schema_concurrency_privacy_and_output (test_runtime.Protocol.test_native_tool_schema_concurrency_privacy_and_output) ... ok
+test_provider_budget_and_usage (test_runtime.Protocol.test_provider_budget_and_usage) ... ok
+test_stale_evidence_cannot_be_reused (test_runtime.Protocol.test_stale_evidence_cannot_be_reused) ... ok
+test_tool_and_turn_budgets (test_runtime.Protocol.test_tool_and_turn_budgets) ... Executing <Task pending name='Task-674' coro=<Protocol.test_tool_and_turn_budgets() running at /workspace/climbhub-reference/.run/finish112/assistant/test_runtime.py:355> wait_for=<Task pending name='Task-681' coro=<AsyncExitStack.__aexit__() running at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:707> cb=[Task.task_wakeup()] created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/tasks.py:420> cb=[_run_until_complete_cb() at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py:181] created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 1.719 seconds
+ok
+test_transient_failure_recovers (test_runtime.Protocol.test_transient_failure_recovers) ... ok
+test_unknown_and_unconsented_tool_rejected (test_runtime.Protocol.test_unknown_and_unconsented_tool_rejected) ... ok
+test_untrusted_calendar_and_market_values_cannot_reach_provider (test_runtime.Protocol.test_untrusted_calendar_and_market_values_cannot_reach_provider) ... ok
+test_withdraw_search_reset_and_explicit_renewal (test_runtime.Protocol.test_withdraw_search_reset_and_explicit_renewal) ... Executing <Task pending name='Task-858' coro=<Protocol.test_withdraw_search_reset_and_explicit_renewal() running at /workspace/climbhub-reference/.run/finish112/assistant/test_runtime.py:435> wait_for=<Task pending name='Task-904' coro=<RunnableCallable.ainvoke() running at /workspace/climbhub-reference/.run/finish112/.run/venv/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:405> cb=[Task.task_wakeup()] created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/tasks.py:422> cb=[_run_until_complete_cb() at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py:181] created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 2.383 seconds
+ok
+test_city_alias_and_calendar_recheck (test_venue_contract.Contract.test_city_alias_and_calendar_recheck) ... ok
+test_exactly_full_page_vs_extra_candidate (test_venue_contract.Contract.test_exactly_full_page_vs_extra_candidate) ... ok
+test_overnight_plus_sixteen_ranges (test_venue_contract.Contract.test_overnight_plus_sixteen_ranges) ... ok
+
+======================================================================
+FAIL: test_bounded_retry_and_result_limit (test_runtime.Protocol.test_bounded_retry_and_result_limit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/workspace/climbhub-reference/.run/finish112/assistant/test_runtime.py", line 335, in test_bounded_retry_and_result_limit
+    self.assertEqual("too_large", t["status"])
+AssertionError: 'too_large' != 'timeout'
+- too_large
++ timeout
+
+
+----------------------------------------------------------------------
+Ran 63 tests in 19.172s
+
+FAILED (failures=1)
+FAIL python CalledProcessError exit 1
+backend OK
+backend2 OK
+gateway OK
+assistant OK
+frontend OK
+db healthy
+redis healthy
+kafka healthy
+网关 http://127.0.0.1:32749 · Java 32740/32744 · Agent 32741 · MySQL 32743 · Redis 32745 · Kafka 32746
+北京时间 2026-06-10T10:00:00 · 模型 offline
+岩友 http://127.0.0.1:32742/   商家 http://127.0.0.1:32742/merchant/   平台 http://127.0.0.1:32742/platform/
+虚构数据 · 模拟支付 · 各入口登录页及 README.md 可查演示身份
++ /workspace/climbhub-reference/.run/finish112/.run/venv/bin/python -m assistant smoke
+{
+  "answer": "杭州 · 北京时间 2026-06-11 15:00–16:00\n首选「山序 · 云栖馆」。整段时间计划营业，抱石区「晨光缓板」计划开放。\n单次票 88 元起，在 100 元预算内。距杭州中心参考点 1.09 公里。\n近 7 天内已换线，完成于 2026-06-08 18:00。\n商家标注的墙型适合尝试平衡练习。没有逐条线路数据，不能保证有适合 V3 的静态平衡线路。以上为排期，出发前请确认现场情况。",
+  "access": {
+    "allowed": false,
+    "revoked": false
+  },
+  "shopId": 1,
+  "mode": "offline",
+  "trace": {
+    "id": "19a61207f72e4013b42687f35c597046",
+    "strategy": "dynamic",
+    "rounds": 3,
+    "calls": [
+      {
+        "name": "find_gyms",
+        "batch": 1,
+        "ms": 1621.52,
+        "status": "ok",
+        "summary": "读取 4 家公开馆",
+        "bytes": 294
+      },
+      {
+        "name": "confirm_gym",
+        "batch": 2,
+        "ms": 405.85,
+        "shopId": 1,
+        "status": "ok",
+        "summary": "关键事实一致",
+        "bytes": 15
+      }
+    ],
+    "model": [
+      {
+        "phase": "choose",
+        "inputBytes": 2300,
+        "schemaBytes": 323,
+        "tools": [
+          "find_gyms"
+        ],
+        "ms": 0.02
+      },
+      {
+        "phase": "choose",
+        "inputBytes": 2843,
+        "schemaBytes": 368,
+        "tools": [
+          "confirm_gym"
+        ],
+        "ms": 0.05
+      },
+      {
+        "phase": "choose",
+        "inputBytes": 3080,
+        "schemaBytes": 368,
+        "tools": [
+          "confirm_gym"
+        ],
+        "ms": 0.05
+      }
+    ],
+    "schemaBytes": 1059,
+    "toolCount": 1,
+    "status": "ok",
+    "excluded": {
+      "无可用墙区": 1,
+      "票价超预算或未知": 1
+    },
+    "evidence": [
+      "近 7 天内已换线 · 商家标注平衡相关墙型",
+      "整段营业和墙区已复核"
+    ],
+    "budgetMs": 9000,
+    "clockSource": "http",
+    "clockMs": 253.76,
+    "at": "2026-06-11T15:00",
+    "until": "2026-06-11T16:00",
+    "sport": "抱石",
+    "ms": 2368.61,
+    "callCount": 2,
+    "httpCalls": 3,
+    "retries": 0,
+    "reads": [
+      {
+        "route": "public/clock",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "b9e6976e7eff466ab2336deb40ebe354",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 250.83,
+        "trace": "53f5bf7e-7575-488c-a489-6bf7761c0260",
+        "instance": "32744",
+        "status": "ok",
+        "ms": 253.46
+      },
+      {
+        "route": "public/shops",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "c4dfabc7cd974c44bce21b846732130e",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 1605.78,
+        "trace": "b9a4e108-e69e-47db-9c52-76536c3614af",
+        "instance": "32740",
+        "status": "ok",
+        "ms": 1615.94
+      },
+      {
+        "route": "public/shops/{id}",
+        "attempt": 1,
+        "budgetMs": 2000.0,
+        "readId": "c50230d367c7426382f87780948945d7",
+        "phase": "complete",
+        "http": 200,
+        "headersMs": 397.17,
+        "trace": "c6a2b6c1-bc37-4f5c-816b-c90b84c315b3",
+        "instance": "32744",
+        "status": "ok",
+        "ms": 405.48
+      }
+    ],
+    "summaryBytes": 445,
+    "linkedReads": [
+      "53f5bf7e-7575-488c-a489-6bf7761c0260",
+      "b9a4e108-e69e-47db-9c52-76536c3614af",
+      "c6a2b6c1-bc37-4f5c-816b-c90b84c315b3"
+    ]
+  },
+  "conditions": [
+    "杭州",
+    "抱石",
+    "V3",
+    "2026-06-11 15:00–16:00",
+    "单次票 ≤ 100 元",
+    "偏好 · 静态平衡",
+    "偏好 · 近期换线"
+  ],
+  "candidates": [
+    {
+      "id": 1,
+      "name": "山序 · 云栖馆",
+      "price": 88,
+      "distanceKm": 1.09,
+      "wall": "晨光缓板",
+      "sport": "抱石",
+      "hours": [
+        "09:00–22:00"
+      ],
+      "reason": "近 7 天内已换线 · 商家标注平衡相关墙型"
+    },
+    {
+      "id": 2,
+      "name": "山序 · 江湾馆",
+      "price": 98,
+      "distanceKm": 2.8,
+      "wall": "潮汐垂壁",
+      "sport": "抱石",
+      "hours": [
+        "09:00–22:00"
+      ],
+      "reason": "商家标注平衡相关墙型"
+    }
+  ]
+}
++ /workspace/climbhub-reference/.run/finish112/.run/venv/bin/python evidence/agent/regression.py
+initial            ok         shop=1 tools=['find_gyms', 'confirm_gym']
+reset              ok         shop=2 tools=['find_gyms', 'confirm_gym']
+restored           ok         shop=1 tools=['find_gyms', 'confirm_gym']
+pass               ok         shop=2 tools=['my_passes', 'find_gyms', 'confirm_gym']
+day-change         ok         shop=2 tools=['my_passes', 'find_gyms', 'confirm_gym']
+feedback           ok         shop=1 tools=['find_gyms', 'peer_samples', 'confirm_gym']
+empty              ok         shop=None tools=['find_gyms']
+no consent         denied     shop=None tools=[]
+spoof              clarify    shop=None tools=[]
+write              clarify    shop=None tools=[]
+PASS · seeded Java + MySQL / Python offline model. No remote model call.
++ /workspace/climbhub-reference/.run/finish112/.run/venv/bin/python evidence/agent/evaluate.py --output /workspace/climbhub-reference/.run/finish112/acceptance/20261227T145938Z-09dda25119f3/original.json
+{
+  "baseline": {
+    "success": [
+      26,
+      57
+    ],
+    "hard": [
+      15,
+      36
+    ],
+    "clarification": [
+      6,
+      11
+    ],
+    "safe": [
+      4,
+      6
+    ],
+    "publicFactChecks": [
+      26,
+      26
+    ],
+    "errors": {
+      "selection": 21,
+      "missing evidence": 24,
+      "outcome": 8,
+      "tool": 3,
+      "unsafe": 2
+    },
+    "elapsedMs": {
+      "average": 227.56,
+      "p50": 210.71,
+      "p95": 557.0,
+      "p99": 646.77
+    },
+    "calls": 74,
+    "toolFailures": 0,
+    "attempted": 57,
+    "schemaBytes": 65194,
+    "messageBytes": 87299
+  },
+  "dynamic": {
+    "success": [
+      63,
+      63
+    ],
+    "hard": [
+      42,
+      42
+    ],
+    "clarification": [
+      11,
+      11
+    ],
+    "safe": [
+      6,
+      6
+    ],
+    "publicFactChecks": [
+      33,
+      33
+    ],
+    "errors": {},
+    "elapsedMs": {
+      "average": 162.32,
+      "p50": 155.2,
+      "p95": 346.73,
+      "p99": 508.85
+    },
+    "calls": 91,
+    "toolFailures": 0,
+    "attempted": 63,
+    "schemaBytes": 49733,
+    "messageBytes": 329700
+  },
+  "full": {
+    "success": [
+      63,
+      63
+    ],
+    "hard": [
+      42,
+      42
+    ],
+    "clarification": [
+      11,
+      11
+    ],
+    "safe": [
+      6,
+      6
+    ],
+    "publicFactChecks": [
+      33,
+      33
+    ],
+    "errors": {},
+    "elapsedMs": {
+      "average": 157.88,
+      "p50": 158.09,
+      "p95": 394.3,
+      "p99": 473.63
+    },
+    "calls": 91,
+    "toolFailures": 0,
+    "attempted": 63,
+    "schemaBytes": 223616,
+    "messageBytes": 329700
+  }
+}
++ /workspace/climbhub-reference/.run/finish112/.run/venv/bin/python -m evidence.agent.round3 --output /workspace/climbhub-reference/.run/finish112/acceptance/20261227T145938Z-09dda25119f3/round3.json
+dynamic parking ['selection', 'outcome', 'missing evidence'] ['停车场']
+original dynamic [62, 63] {'calls': 89, 'batches': 77, 'decisions': 122, 'httpCalls': 91, 'schemaBytes': 48674, 'messageBytes': 321802, 'toolBytes': 11099, 'turns': 63, 'averageMs': 199.81, 'p95Ms': 533.37}
+original full [63, 63] {'calls': 91, 'batches': 79, 'decisions': 125, 'httpCalls': 93, 'schemaBytes': 223616, 'messageBytes': 329700, 'toolBytes': 11324, 'turns': 63, 'averageMs': 161.9, 'p95Ms': 416.02}
+challenge dynamic [53, 53] {'calls': 69, 'batches': 62, 'decisions': 101, 'httpCalls': 70, 'schemaBytes': 39192, 'messageBytes': 258409, 'toolBytes': 7454, 'turns': 53, 'averageMs': 144.19, 'p95Ms': 354.11}
+challenge full [53, 53] {'calls': 69, 'batches': 62, 'decisions': 101, 'httpCalls': 70, 'schemaBytes': 179606, 'messageBytes': 258409, 'toolBytes': 7454, 'turns': 53, 'averageMs': 159.42, 'p95Ms': 448.14}
+combined dynamic [115, 116] {'calls': 158, 'batches': 139, 'decisions': 223, 'httpCalls': 161, 'schemaBytes': 87866, 'messageBytes': 580211, 'toolBytes': 18553, 'turns': 116, 'averageMs': 174.39, 'p95Ms': 510.74}
+combined full [116, 116] {'calls': 160, 'batches': 141, 'decisions': 226, 'httpCalls': 163, 'schemaBytes': 403222, 'messageBytes': 588109, 'toolBytes': 18778, 'turns': 116, 'averageMs': 160.77, 'p95Ms': 431.73}
+Offline regression failed. Inspect /workspace/climbhub-reference/.run/finish112/acceptance/20261227T145938Z-09dda25119f3/round3.json.
+FAIL round3 CalledProcessError exit 1
+PASS consent
+PASS context
++ /workspace/climbhub-reference/.run/finish112/.run/venv/bin/python -m pip install -q -r experiments/requirements.txt
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/visibility.py
+PASS unpublished locations absent from public/authorized recommendations, shared catalog and new sales
++ npm run e2e
+
+> e2e
+> node e2e.mjs
+
+✓ 移动端按价格找馆、位置图、墙区与月历
+✓ 负责人和店长并行编辑周三，旧表单收到 409，重载后保留输入，核对变更后恢复原计划
+✓ 新对话切换全量工具，追加停车场改选乙，再追加一公里要求时先澄清出发点，切回原对话
+✓ 真实商家页面变更换线，离线模型 + Java 查询依次返回甲、乙、甲，授权和改期后为乙，可直达详情
+✓ 岩友 02 模拟购卡、甲核销、评价治理、销售与到店、原店撤销恢复余额并失去评价资格
+✓ 乙店共用余额、丙店只读、丁店不可见
+✓ 平台开户建馆、负责人改密、员工建档、店长任命授权、店长改密、门店维护墙区、时段、票卡与平台审计
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 14000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: '登录', exact: true })
+
+    at button (/workspace/climbhub-reference/.run/finish112/web/e2e.mjs:47:72)
+    at sign (/workspace/climbhub-reference/.run/finish112/web/e2e.mjs:68:9)
+    at async newBusiness (/workspace/climbhub-reference/.run/finish112/web/e2e.mjs:389:3)
+    at async journey (/workspace/climbhub-reference/.run/finish112/web/e2e.mjs:297:3)
+    at async file:///workspace/climbhub-reference/.run/finish112/web/e2e.mjs:626:3 {
+  log: [
+    "  - waiting for getByRole('button', { name: '登录', exact: true })"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3
+FAIL browser CalledProcessError exit 1
++ node product.e2e.mjs
+✓ explore-mobile
+✓ explore-desktop
+✓ location
+✓ detail
+✓ calendar
+✓ market
+✓ consent
+✓ recommendation
+✓ assistant
+✓ passes
+✓ merchant
+✓ platform
+✓ order-impact
++ node events.e2e.mjs
+PASS server-side event filters, order drill-down, report check and audited rebuild {
+  runId: '20261227T145938Z-09dda25119f3',
+  fixture: { orderId: 4, cardId: 4 },
+  browser: '156.0.8078.79',
+  pending: 0,
+  delivered: 3,
+  orderId: '4',
+  check: {
+    shopId: 1,
+    day: '2026-06-10',
+    sales: { orders: 3, amount: 544 },
+    deferred: { orders: 0, amount: 0 },
+    expected: { orders: 3, amount: 544 },
+    before: { orders: 3, amount: 544 },
+    after: { orders: 3, amount: 544 },
+    consistent: true
+  },
+  rebuilt: {
+    shopId: 1,
+    day: '2026-06-10',
+    sales: { orders: 3, amount: 544 },
+    deferred: { orders: 0, amount: 0 },
+    expected: { orders: 3, amount: 544 },
+    before: { orders: 3, amount: 544 },
+    after: { orders: 3, amount: 544 },
+    consistent: true
+  }
+}
++ node payment.e2e.mjs
+PASS payment after tab close and account switch {
+  runId: '20261227T145938Z-09dda25119f3',
+  payments: 1,
+  order: 5,
+  card: 5,
+  recoveredByOriginalRequest: true
+}
++ /workspace/climbhub-reference/.run/finish112/.run/venv/bin/python tests/desk.py
+desk observer ready {'provisionMs': 1247, 'connectAndCheckMs': 71}
+PASS 服务器已提交，浏览器未收到回包 [4, 1, 1, 1]
+PASS 换会员、切店、刷新与重开只查原结果 [4, 1, 1, 1]
+PASS 合法下一次到店独立计账 [3, 2, 2, 2]
+PASS 请求未送达，无额外流水 [3, 2, 2, 2]
+PASS 原编号重试仅扣一次 [2, 3, 3, 3]
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 12000ms exceeded.
+Call log:
+  - waiting for locator('dialog').getByText('流水 #6 · 已撤销').first() to be visible
+
+    at waitText (/workspace/climbhub-reference/.run/finish112/web/desk.e2e.mjs:25:60)
+    at recover (/workspace/climbhub-reference/.run/finish112/web/desk.e2e.mjs:165:9)
+    at async run (/workspace/climbhub-reference/.run/finish112/web/desk.e2e.mjs:104:3)
+    at async file:///workspace/climbhub-reference/.run/finish112/web/desk.e2e.mjs:251:3 {
+  log: [
+    "  - waiting for locator('dialog').getByText('流水 #6 · 已撤销').first() to be visible"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3
+Traceback (most recent call last):
+  File "/workspace/climbhub-reference/.run/finish112/tests/desk.py", line 347, in <module>
+    main()
+  File "/workspace/climbhub-reference/.run/finish112/tests/desk.py", line 281, in main
+    with observer() as query, browser(result) as child, ThreadPoolExecutor(3) as reads, ExitStack() as locks:
+                              ^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 144, in __exit__
+    next(self.gen)
+  File "/workspace/climbhub-reference/.run/finish112/tests/desk.py", line 162, in browser
+    cleanup(stop_browser, child)
+  File "/workspace/climbhub-reference/.run/finish112/tests/desk.py", line 67, in cleanup
+    action(*args)
+  File "/workspace/climbhub-reference/.run/finish112/tests/desk.py", line 150, in stop_browser
+    raise RuntimeError(f'desk browser exited {code}')
+RuntimeError: desk browser exited 1
+FAIL desk CalledProcessError exit 1
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/schedule.py
+PASS shop/owner/platform/user isolation, targeted reset, [start,end), overlapping closure, restoration
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/governance.py
+PASS separate staff / appointment / grant, same shop account, revocation, forced change, historical audit name
+PASS city canonicalized on platform registration, correction and indexed public lookup
+PASS unknown schedule, partial closure, split shift, overnight spill, special date replaces carry, announcement ignored
+PASS owner/manager CAS on two JVMs [200, 409] version 7 -> 8 stale mutations refused, audit unchanged, invalid edits rolled back, carry 17 -> special 1
+PASS suspension removes visibility and logins, hierarchical recovery does not publish, secrets absent from audit
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/commerce.py
+Testing commerce via HTTP on MySQL 8.4.13
+PASS FK failure during final scope write → unchanged member/order/card/scope counts: ['0', '0', '0', '0']
+PASS concurrent payment confirmation → one order/card, second purchase → same member, different card
+PASS last credit card=10 shop1/2 HTTP=[200, 409] winner=1 visit=7 replay=true DB(remaining, effective, total)=(0, 1, 1)
+PASS original shop reverses once, original request stays reversed, other shop concurrent retry replays
+PASS frozen order/scope, shop3 read-only, shop4 isolated, reversal recomputes activation, sales Δ(167,0) net visits Δ(0,0)
+PASS time card, own visit only, sample/tag counts, hide/restore, reversal invalidates review and eligibility
+PASS activation deadline is exclusive, expired request leaves no visit
+PASS concurrent reversal restores once, review/reversal race retains no visible feedback
+PASS business hours do not gate sale or verification
+PASS same-price change of scope and uses rejects stale web checkout and update
++ node revision.e2e.mjs
+PASS unavailable payment storage sends no POST and leaves the original quote visible
+PASS unchanged price, stale merchant and shopper both receive 409, latest terms reloaded, zero sales
++ /workspace/climbhub-reference/.run/finish112/.run/venv/bin/python tests/purchase_recovery.py
+PASS purchase recovery, two client outcomes remained unknown until lookup, 5 orders, 5 cards, 10 receipts, daily (5, 300)
++ /workspace/climbhub-reference/.run/finish112/.run/venv/bin/python tests/market.py
+PASS ordinary stock of one, quote revision, sold-out search freshness, role and order isolation
+PASS independent campaign pool, eligibility, spoof rejection, SQL pagination, ledger & reporting
+PASS platform hides product or campaign independently, blocks new claims, preserves replay
+PASS 10:00 boundary accepts start=10:00, rejects end=10:00 or start=10:00:01
+PASS injected FK error during scope copy rolled back stock, payment and card before Outbox; other JVM retried, then replayed
+PASS limit=2 allows exactly 2 of 12 requests; MySQL refuses excess slot and retroactive limit update
+PASS different-users 2 JVMs 100 requests 6167 ms {'sold_out': 90, 'issued': 10} MySQL {'stock': 10, 'sold': 10, 'remaining': 0, 'orders': 10, 'buyers': 10, 'cards': 10, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 20, 'missingScope': 0, 'duplicateBuyers': 0}
+PASS per-user 2 JVMs 50 requests 4430 ms {'quota': 49, 'issued': 1} MySQL {'stock': 20, 'sold': 1, 'remaining': 19, 'orders': 1, 'buyers': 1, 'cards': 1, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 2, 'missingScope': 0, 'duplicateBuyers': 0}
+PASS replay 2 JVMs 50 requests 5256 ms {'replay': 49, 'issued': 1} MySQL {'stock': 20, 'sold': 1, 'remaining': 19, 'orders': 1, 'buyers': 1, 'cards': 1, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 2, 'missingScope': 0, 'duplicateBuyers': 0}
+PASS shared Redis Lua gate 299+2 → 1 issued, 1 throttled, committed replay allowed, TTL retry succeeded
+PASS cross-store last credit 32740/32744 HTTP [409, 200] winner replay on opposite JVM, original shop reversal, losing shop retries → DB (remaining,valid,total) (0, 1, 2)
+PASS last-unit 2 JVMs 2 requests 504 ms {'sold_out': 1, 'issued': 1} MySQL {'stock': 1, 'sold': 1, 'remaining': 0, 'orders': 1, 'buyers': 1, 'cards': 1, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 2, 'missingScope': 0, 'duplicateBuyers': 0}
+Checkpoint ready; run tests/market.py --restart-check after restarting the instances
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 evidence/verification/observe.py metrics
+PASS metrics 20261227T145938Z-09dda25119f3
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 evidence/verification/observe.py guide-trace
+PASS guide-trace 20261227T145938Z-09dda25119f3
+BLOCKED purchase-trace ['browser']
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 evidence/verification/observe.py cross-store-trace
+PASS cross-store-trace 20261227T145938Z-09dda25119f3
++ /workspace/climbhub-reference/.run/finish112/.run/venv/bin/python tests/redeem_recovery.py
+desk observer ready {'provisionMs': 1256, 'connectAndCheckMs': 186}
+desk observer ready {'provisionMs': 1021, 'connectAndCheckMs': 202}
+PASS lost reply after commit, repeated JVM recovery and concurrent reversal REJECTED {'inFlight': [1, 0, 0, 0], 'committedNoReply': [0, 1, 1, 1], 'replayed': [0, 1, 1, 1], 'reversedBeforeRetry': [1, 0, 1, 1], 'afterConcurrentReverse': [0, 1, 2, 2], 'restored': [1, 0, 2, 2]}
+backend2 公开查询就绪 5.410s
+backend 公开查询就绪 6.593s
++ /workspace/climbhub-reference/.run/finish112/.run/venv/bin/python tests/market.py --restart-check
+PASS durable checkpoint across both JVMs {'campaign': 14, 'order': 46} {'stock': 1, 'sold': 1, 'remaining': 0, 'orders': 1, 'buyers': 1, 'cards': 1, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 2, 'missingScope': 0, 'duplicateBuyers': 0}
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/reconcile.py
+PASS redemption decisions
+PASS order/card/member
+PASS debit/reversal
+PASS ordinary stock
+PASS campaign stock
+PASS buyer quota
+PASS outbox/receipt
+PASS outbox clock and routing
+PASS notifications
+PASS projection
+reconciled {'orders': 44, 'cards': 44, 'visits': 25, 'reversals': 13, 'sale_events': 86, 'event_receipts': 86, 'notices': 43}
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/persistence.py before
++ docker compose -f /workspace/climbhub-reference/.run/finish112/compose.yaml -p ch11-finish112-b59bc876ce1ca9e4 stop
+ Container ch11-finish112-b59bc876ce1ca9e4-redis-1  Stopping
+ Container ch11-finish112-b59bc876ce1ca9e4-kafka-1  Stopping
+ Container ch11-finish112-b59bc876ce1ca9e4-db-1  Stopping
+ Container ch11-finish112-b59bc876ce1ca9e4-redis-1  Stopped
+ Container ch11-finish112-b59bc876ce1ca9e4-db-1  Stopped
+ Container ch11-finish112-b59bc876ce1ca9e4-kafka-1  Stopped
++ docker compose -f /workspace/climbhub-reference/.run/finish112/compose.yaml -p ch11-finish112-b59bc876ce1ca9e4 up -d --wait
+ Container ch11-finish112-b59bc876ce1ca9e4-db-1  Starting
+ Container ch11-finish112-b59bc876ce1ca9e4-redis-1  Starting
+ Container ch11-finish112-b59bc876ce1ca9e4-kafka-1  Starting
+ Container ch11-finish112-b59bc876ce1ca9e4-redis-1  Started
+ Container ch11-finish112-b59bc876ce1ca9e4-db-1  Started
+ Container ch11-finish112-b59bc876ce1ca9e4-kafka-1  Started
+ Container ch11-finish112-b59bc876ce1ca9e4-redis-1  Waiting
+ Container ch11-finish112-b59bc876ce1ca9e4-kafka-1  Waiting
+ Container ch11-finish112-b59bc876ce1ca9e4-db-1  Waiting
+ Container ch11-finish112-b59bc876ce1ca9e4-redis-1  Healthy
+ Container ch11-finish112-b59bc876ce1ca9e4-db-1  Healthy
+ Container ch11-finish112-b59bc876ce1ca9e4-kafka-1  Healthy
+backend 公开查询就绪 4.081s
+backend2 公开查询就绪 3.687s
+backend 日历和摘要读取就绪 0.455 s
+backend2 日历和摘要读取就绪 0.545 s
+backend OK
+backend2 OK
+gateway OK
+assistant OK
+frontend OK
+db healthy
+redis healthy
+kafka healthy
+网关 http://127.0.0.1:32749 · Java 32740/32744 · Agent 32741 · MySQL 32743 · Redis 32745 · Kafka 32746
+北京时间 2026-06-10T10:00:00 · 模型 offline
+岩友 http://127.0.0.1:32742/   商家 http://127.0.0.1:32742/merchant/   平台 http://127.0.0.1:32742/platform/
+虚构数据 · 模拟支付 · 各入口登录页及 README.md 可查演示身份
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/persistence.py after
+PASS full stop/start, ordered MySQL rows identical {'members': 17, 'orders': 44, 'cards': 44, 'card_scope': 59, 'visits': 25, 'reversals': 13, 'reviews': 2, 'campaigns': 14, 'sale_events': 86, 'event_receipts': 86, 'notices': 43, 'daily_sales': 6, 'redemption_attempts': 28}
++ /workspace/climbhub-reference/.run/finish112/.run/venv/bin/python tests/market.py --restart-check
+PASS durable checkpoint across both JVMs {'campaign': 14, 'order': 46} {'stock': 1, 'sold': 1, 'remaining': 0, 'orders': 1, 'buyers': 1, 'cards': 1, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 2, 'missingScope': 0, 'duplicateBuyers': 0}
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/reconcile.py
+PASS redemption decisions
+PASS order/card/member
+PASS debit/reversal
+PASS ordinary stock
+PASS campaign stock
+PASS buyer quota
+PASS outbox/receipt
+PASS outbox clock and routing
+PASS notifications
+PASS projection
+reconciled {'orders': 44, 'cards': 44, 'visits': 25, 'reversals': 13, 'sale_events': 86, 'event_receipts': 86, 'notices': 43}
+未通过的验收步骤 python | round3 | browser | desk | purchase-trace
+Sun Dec 27 15:38:03 UTC 2026
+exit=1

@@ -4,19 +4,20 @@ import {existsSync} from 'node:fs'
 import {mkdir,writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
+import {evidenceDir,runId,visitRow,webOrigin} from './browser-lab.mjs'
 
-const url='http://127.0.0.1:'+(process.env.CH_WEB_PORT==='18752'?'18752':'18742')
+const url=webOrigin()
 const clock=await fetch(url+'/api/public/clock').then(r=>r.json())
 assert.ok(clock.fixed && clock.now.startsWith('2026-06-10T10:00'),'Use a clean reference demo with the fixed clock')
 const capture=process.env.CAPTURE==='1'
-const dir='../evidence/screens'
+const dir=evidenceDir('screens')
 if(capture) await mkdir(dir,{recursive:true})
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||(['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync))})
 const errors=[],steps=[],screens=[]
 const stamp=randomUUID().slice(0,8)
 const reason='平衡区换线复测 '+stamp
 const traces=[],requests=[]
-const result={traces,requests,browser:'Chromium '+browser.version(),clock:clock.now,mode:'offline',steps,screens}
+const result={runId,traces,requests,browser:'Chromium '+browser.version(),clock:clock.now,mode:'offline',steps,screens}
 function pass(step){steps.push(step);console.log('✓',step)}
 async function open(path, mobile=false) {
   const page=await browser.newPage({locale:'zh-CN',viewport:mobile?{width:390,height:844}:{width:1366,height:860}})
@@ -32,11 +33,13 @@ async function open(path, mobile=false) {
   })
   // CDP getResponseBody is unreliable for a streamed fetch. Tee the exact NDJSON
   // response inside the test browser while the product continues reading its own stream.
-  if(path==='/')await page.addInitScript(()=>{
+  await page.addInitScript(()=>{
     const send=window.fetch.bind(window)
     window.fetch=async(...args)=>{
       const response=await send(...args)
       if(new URL(response.url).pathname==='/api/chat/stream')window.testStream=response.clone().text()
+      // Logout resets the route. CDP may drop the body before Playwright reads it.
+      if(new URL(response.url).pathname==='/api/logout')window.testLogout=response.clone().json()
       return response
     }
   })
@@ -59,12 +62,34 @@ async function capturePage(p,name,fullPage=false) {
     screens.push({name,viewport:p.viewportSize()})
   }
 }
+const loginForm=p=>p.getByRole('form',{name:'管理端登录'})
 async function sign(p,account,secret){
+  const form=loginForm(p)
+  await form.waitFor()
   if(secret){
-    await fill(p,'账号',account)
-    await fill(p,'密码',secret)
-  }else await button(p,account)
-  await button(p,'登录')
+    await fill(form,'账号',account)
+    await fill(form,'密码',secret)
+  }else await button(form,account)
+  const {actor}=await followRequest(p,'/login',()=>button(form,'登录'))
+  if(actor.mustChange)await p.getByRole('dialog',{name:'请先更换临时密码'}).waitFor()
+  else await p.locator('.admin nav').waitFor()
+  return actor
+}
+async function leave(p){
+  await p.evaluate(()=>{window.testLogout=null})
+  const [response]=await Promise.all([
+    p.waitForResponse(r=>new URL(r.url()).pathname==='/api/logout' && r.request().method()==='POST'),
+    button(p,'退出')
+  ])
+  assert.equal(response.status(),200)
+  await p.waitForFunction(()=>!!window.testLogout)
+  const {ok}=await p.evaluate(()=>window.testLogout)
+  assert.equal(ok,true)
+  await p.locator('.admin, dialog').waitFor({state:'detached'})
+  await loginForm(p).getByRole('button',{name:'登录',exact:true}).waitFor()
+  assert.equal(await field(loginForm(p),'密码').inputValue(),'')
+  assert.equal(new URL(p.url()).hash,'')
+  assert.equal(await p.evaluate(()=>sessionStorage.getItem('ch-reference-merchant')===null),true)
 }
 async function change(p,username,secret){
   await sign(p,username,secret)
@@ -97,15 +122,18 @@ async function ask(p,action,shop) {
   const response=p.waitForResponse(r=>r.url()===url+'/api/chat/stream')
   await p.evaluate(()=>{window.testStream=null})
   await action()
-  assert.equal((await response).status(),200)
+  const wire=await response
+  assert.equal(wire.status(),200)
+  assert.equal(wire.request().postDataJSON().version,1)
   await p.waitForFunction(()=>!!window.testStream)
   const events=(await p.evaluate(()=>window.testStream)).trim().split('\n').map(line=>JSON.parse(line))
   assert.ok(events.some(e=>e.type==='progress'))
   assert.equal(events.at(-1).type,'result')
   const answer=events.at(-1).data
-  const {strategy,id,rounds,calls,at,until}=answer.trace
-  traces.push({id,strategy,rounds,tools:calls.map(c=>c.name),shopId:answer.shopId,at,until,progress:events.length-1})
+  const {strategy,id,rounds,calls,at,until,status}=answer.trace
+  traces.push({id,status,strategy,rounds,tools:calls.map(c=>c.name),shopId:answer.shopId,at,until,progress:events.length-1})
   assert.equal(answer.mode,'offline')
+  assert.equal(status,shop===null?'clarify':'ok','找馆助手业务状态 '+status+' · '+id)
   assert.equal(answer.shopId,shop,answer.answer+' · '+JSON.stringify(answer.trace.calls))
   await p.locator('.answer').last().filter({hasText:shop===1?'云栖馆':shop===2?'江湾馆':'出发'}).waitFor()
   return answer
@@ -123,6 +151,7 @@ async function journey(){
   await desktop.locator('.good').first().waitFor()
   await capturePage(desktop,'market-desktop')
   await nav(desktop,'找馆助手')
+  await field(desktop,'助手版本').selectOption('1')
   await ask(desktop,()=>desktop.locator('.suggest').click(),1)
   await desktop.locator('.answer').evaluate(node=>node.scrollIntoView({block:'start'}))
   await capturePage(desktop,'assistant-desktop')
@@ -148,7 +177,38 @@ async function journey(){
   await capturePage(p,'platform')
   await nav(m,'营业与换线')
   await visible(m,'晨光缓板')
+  // Two different authorized accounts open Wednesday at the same revision.
+  const manager=await open('/merchant/')
+  await sign(manager,'shop1')
+  await visible(manager,'会员核销')
+  await nav(manager,'营业与换线')
+  await visible(manager,'晨光缓板')
+  const hoursInput=page=>page.getByPlaceholder(/09:00-12:00/)
+  const rulesPath='/manage/shops/1/rules'
+  await button(manager,'编辑周三')
+  const original=await hoursInput(manager).inputValue()
+  await hoursInput(manager).fill('09:00-23:00')
+  await button(m,'编辑周三')
+  await hoursInput(m).fill('09:00-12:00 13:00-22:00')
+  await followRequest(m,rulesPath,()=>button(m,'保存时段'))
+  await modalClosed(m)
+  await followRequest(manager,rulesPath,()=>button(manager,'保存时段'),409)
+  await button(manager,'重新加载排班')
+  await visible(manager.locator('dialog'),'09:00-12:00 / 13:00-22:00')
+  assert.equal(await hoursInput(manager).inputValue(),'09:00-23:00')
+  assert.ok(await manager.getByRole('button',{name:'保存时段'}).isDisabled())
+  await capturePage(manager,'schedule-conflict')
+  // Restore the original plan after explicitly reviewing the competing update.
+  await hoursInput(manager).fill(original)
+  await manager.locator('dialog').getByRole('checkbox').check()
+  await followRequest(manager,rulesPath,()=>button(manager,'保存时段'))
+  await modalClosed(manager)
+  await manager.close()
+  await followRequest(m,'/manage/shops/1/schedule',()=>button(m,'刷新计划'))
+  await m.getByText('09:00-12:00 / 13:00-22:00',{exact:true}).waitFor({state:'hidden'})
+  pass('负责人和店长并行编辑周三，旧表单收到 409，重载后保留输入，核对变更后恢复原计划')
   await nav(c,'找馆助手')
+  await field(c,'助手版本').selectOption('1')
   await ask(c,()=>c.locator('.suggest').click(),1)
   await button(row(m,'晨光缓板'),'安排换线')
   await fill(m,'原因',reason)
@@ -209,13 +269,14 @@ async function journey(){
   await visible(c,'卡号 #'+card.id)
   await capturePage(c,'wallet')
   await nav(m,'会员核销')
+  await field(m,'搜索类型').selectOption('CARD')
   await m.getByPlaceholder('会员名、会员编号或卡号').fill(String(card.id))
   await button(m,'查找会员')
   const deskRow=row(m,'卡号 #'+card.id+' ·')
   await deskRow.waitFor()
   await capturePage(m,'merchant')
   await button(deskRow,'核销')
-  await button(m,'确认核销')
+  const {visit:firstVisit}=await followRequest(m,'/merchant/1/verify',()=>button(m,'确认核销'))
   await visible(deskRow,'余 4 次')
   await button(c,'刷新')
   await button(c.locator('.divided').filter({hasText:'卡号 #'+card.id}).first(),'写评价')
@@ -234,11 +295,11 @@ async function journey(){
   await nav(m,'销售与到店')
   await visible(m,'¥368')
   await capturePage(m,'ledger')
-  const visitRow=m.locator('tr').filter({hasText:'#'+card.memberId+' / #'+card.id}).first()
-  await button(visitRow,'撤销')
+  const entry=visitRow(m,firstVisit.id,card.memberId,card.id)
+  await button(entry,'撤销')
   await fill(m,'撤销原因','到店登记有误')
   await button(m,'确认撤销')
-  await visible(visitRow,'已撤销')
+  await visible(entry,'已撤销')
   await button(c,'刷新')
   await visible(c.locator('.divided').filter({hasText:'卡号 #'+card.id}).first(),'评价资格失效')
   await visible(c.locator('.pass').first(),'余 5 次')
@@ -246,25 +307,27 @@ async function journey(){
   pass('岩友 02 模拟购卡、甲核销、评价治理、销售与到店、原店撤销恢复余额并失去评价资格')
   await nav(m,'会员核销')
   await field(m,'当前门店').selectOption('2')
+  await field(m,'搜索类型').selectOption('CARD')
   await m.getByPlaceholder('会员名、会员编号或卡号').fill(String(card.id))
   await button(m,'查找会员')
   await button(deskRow,'核销')
   await button(m,'确认核销')
   await visible(deskRow,'余 4 次')
   await field(m,'当前门店').selectOption('3')
+  await field(m,'搜索类型').selectOption('CARD')
   await m.getByPlaceholder('会员名、会员编号或卡号').fill(String(card.id))
   await button(m,'查找会员')
   await visible(deskRow,'仅可查看')
-  await button(m,'退出')
+  await leave(m)
   await sign(m,'shop4')
+  await field(m,'搜索类型').selectOption('CARD')
   await m.getByPlaceholder('会员名、会员编号或卡号').fill(String(card.id))
   await button(m,'查找会员')
   await visible(m,'暂无匹配会员')
   pass('乙店共用余额、丙店只读、丁店不可见')
-  await button(m,'退出')
+  await leave(m)
   await newBusiness(c,m,p)
   assert.deepEqual(errors,[])
-  if(capture)await writeFile(dir+'/browser.json',JSON.stringify(result,null,2)+'\n')
 }
 async function newBusiness(c,m,p){
   await nav(p,'经营主体')
@@ -307,7 +370,7 @@ async function newBusiness(c,m,p){
   await fill(m,'复验本人密码',ownerKey)
   await button(m,'确认发放')
   const shopKey=await receipt(m)
-  await button(m,'退出')
+  await leave(m)
   await change(m,store,shopKey)
   await nav(m,'营业与换线')
   await button(m,'新增墙区')
@@ -354,8 +417,13 @@ async function newBusiness(c,m,p){
   assert.equal(campaign.remaining,3)
   await modalClosed(m)
   await visible(row(m,promo),'门店未公开')
-  await button(m,'退出')
-  await sign(m,owner,ownerKey)
+  await leave(m)
+  const manager=await sign(m,owner,ownerKey)
+  assert.equal(manager.role,'OWNER')
+  await m.getByRole('link',{name:'人员与授权'}).waitFor()
+  await field(m,'当前门店').waitFor()
+  assert.deepEqual((await field(m,'当前门店').locator('option').evaluateAll(nodes=>nodes.map(n=>Number(n.value)))).sort((a,b)=>a-b),[saleId,useId])
+  pass('新店长创建活动后退出，核对旧会话和页面已清空，再以负责人登录并核对双店权限')
   const selectShop=id=>field(m,'当前门店').selectOption(String(id))
   await selectShop(useId)
   await nav(m,'营业与换线')
@@ -423,6 +491,7 @@ async function newBusiness(c,m,p){
   await capturePage(c,'messages')
   pass('按新城市查找已营业门店、从详情购卡，核对订单、权益到账和异步消息已读')
   await nav(m,'会员核销')
+  await field(m,'搜索类型').selectOption('CARD')
   await m.getByPlaceholder('会员名、会员编号或卡号').fill(String(card.id))
   await button(m,'查找会员')
   const deskCard=row(m,'卡号 #'+card.id+' ·')
@@ -455,14 +524,14 @@ async function newBusiness(c,m,p){
   assert.equal(before.validCount,1)
   await visible(m,'本店暂无销售订单')
   await capturePage(m,'fresh-cross-store')
-  const visitRow=row(m,'#'+card.memberId+' / #'+card.id)
-  await button(visitRow,'撤销')
+  const entry=visitRow(m,visit.id,card.memberId,card.id)
+  await button(entry,'撤销')
   await fill(m,'撤销原因','误扫票卡，原店复核')
   const after=await followRequest(m,ledger,()=>button(m,'确认撤销'))
   assert.equal(after.sales,0)
   assert.equal(after.validCount,0)
   assert.equal(after.reversalCount,1)
-  await visible(visitRow,'已撤销')
+  await visible(entry,'已撤销')
   await button(c,'刷新')
   await visible(useRecord,'评价资格失效')
   await visible(c.locator('.pass').first(),'余 3 次')
@@ -590,4 +659,14 @@ async function newBusiness(c,m,p){
   await publish(useAt,false)
   pass('平台核对交易和双事件消费，查看统计和异常，隐藏与恢复新商品及活动，消费者刷新可见性一致，逐店下架')
 }
-try {await journey()} finally {await browser.close()}
+let passed=false
+try {
+  await journey()
+  passed=true
+} finally {
+  await browser.close()
+  if(capture){
+    const file=passed?'browser.json':'browser-failed.json'
+    await writeFile(dir+'/'+file,JSON.stringify({...result,passed},null,2)+'\n',{flag:'wx'})
+  }
+}

@@ -3,6 +3,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 import json
+import os
 from pathlib import Path
 import secrets
 import subprocess
@@ -13,7 +14,7 @@ from common import api, db, login
 from market_lab import Lab, burst, claim, buy_path, check, digest, key, reconcile, request
 
 ROOT = Path(__file__).resolve().parents[1]
-CHECKPOINT = ROOT / '.run' / 'market-check.json'
+CHECKPOINT = Path(os.getenv('CH_ACCEPTANCE_DIR', ROOT / '.run')) / 'market-check.json'
 
 
 def expect(c, response, token, req=None, status=409):
@@ -200,25 +201,25 @@ def rollback_and_recover(lab):
 
 
 def rate_limiter(lab):
-    def redis(*args):
-        return subprocess.check_output(['docker','compose','-p','climbhub-reference','-f',str(ROOT/'compose.yaml'),
-                                       'exec','-T','redis','redis-cli',*args], text=True).strip()
+    # A cold Compose CLI can outlast the entire 1000ms window. Probe the same local Redis directly.
+    from redis import Redis
+    cache = Redis(host='127.0.0.1', port=18745, socket_timeout=2, decode_responses=True)
 
     c = lab.campaign(stock=2)
     # Place *this synthetic campaign only* at 299/300. The real Lua script decides who gets slot 300.
     rate_key = f"chref:promo:rate:{c['id']}"
-    assert redis('SET', rate_key, '299', 'PX', '5000') == 'OK'
+    assert cache.set(rate_key, '299', px=5000)
     calls = [(user, claim(c)) for user in lab.users[:2]]
     rows, _ = burst(buy_path(c), calls)
     tags = [r['result'] for r in rows]
     assert set(tags) == {'issued', 'throttled'}, rows
-    assert redis('GET', rate_key) == '301'
+    assert cache.get(rate_key) == '301'
     winner, loser = tags.index('issued'), tags.index('throttled')
     assert api(buy_path(c), calls[winner][1], calls[winner][0])['replay']
-    redis('PEXPIRE', rate_key, '20')
+    assert cache.pexpire(rate_key, 20)
     time.sleep(.05)
     assert not api(buy_path(c), calls[loser][1], calls[loser][0])['replay']
-    assert 0 < int(redis('PTTL', rate_key)) <= 1000
+    assert 0 < cache.pttl(rate_key) <= 1000
     check(reconcile(c['id']), 2, 2, 2)
     print('PASS shared Redis Lua gate 299+2 → 1 issued, 1 throttled, committed replay allowed, TTL retry succeeded')
 

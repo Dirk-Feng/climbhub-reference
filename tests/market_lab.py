@@ -5,11 +5,11 @@ The fixture's synthetic accounts have no login password. Only digests of the
 ephemeral session tokens reach MySQL; evidence never contains credentials.
 """
 import hashlib
-import json
 import secrets
 import time
 from concurrent.futures import ThreadPoolExecutor
-from http.client import HTTPConnection
+from http.client import HTTPException
+from http_sample import outcome, request
 from threading import Barrier
 from uuid import uuid4
 
@@ -24,33 +24,7 @@ def digest(token):
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-def request(port, path, token, body=None):
-    assert port in (18740, 18744, 18749)
-    headers = {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token}
-    data = json.dumps(body).encode() if body is not None else None
-    conn = HTTPConnection('127.0.0.1', port, timeout=30)
-    try:
-        conn.request('POST' if data else 'GET', '/api' + path, body=data, headers=headers)
-        response = conn.getresponse()
-        result = json.loads(response.read())
-        return int(response.headers['X-Instance']), response.status, result
-    finally:
-        conn.close()
-
-
-def outcome(code, result):
-    if code == 200:
-        return 'replay' if result['replay'] else 'issued'
-    if code == 409 and result.get('message') == '已售罄':
-        return 'sold_out'
-    if code == 409 and '限购' in result.get('message', ''):
-        return 'quota'
-    if code == 429:
-        return 'throttled'
-    return 'system_error' if code >= 500 else 'other_rejection'
-
-
-def burst(path, calls, via_proxy=False):
+def burst(path, calls, via_proxy=False, *, phase="burst"):
     """Release N independent connections together; no retries, dry runs or sleeps in the measured interval."""
     n = len(calls)
     assert 1 <= n <= 250
@@ -60,15 +34,13 @@ def burst(path, calls, via_proxy=False):
         token, body = calls[i]
         port = 18749 if via_proxy else (18740, 18744)[i % 2]
         gate.wait()
-        start = time.perf_counter()
+        row = {}
         try:
-            instance, status, result = request(port, path, token, body)
-            tag = outcome(status, result)
-        except (KeyError, OSError, ValueError) as error:
-            instance, status, result, tag = 0, 0, {}, 'client_' + type(error).__name__
-        elapsed = round((time.perf_counter() - start) * 1000, 3)
-        return {'instance': instance, 'http': status, 'result': tag, 'ms': elapsed,
-                'orderId': result.get('card', {}).get('orderId')}
+            _, _, result = request(port, path, token, body, record=row, kind='flash', phase=phase, workers=n)
+            row['orderId'] = result.get('card', {}).get('orderId') if isinstance(result,dict) else None
+        except (KeyError, OSError, ValueError, HTTPException, TypeError):
+            row['orderId'] = None
+        return row
 
     with ThreadPoolExecutor(max_workers=n) as pool:
         tasks = [pool.submit(submit, i) for i in range(n)]
@@ -83,10 +55,10 @@ def burst(path, calls, via_proxy=False):
     return rows, elapsed
 
 
-def reconcile(id_):
+def reconcile(id_, *, cursor=None):
     """Only committed transactions exist. The outbox may still be dispatching after this check."""
     assert type(id_) is int
-    row = db(f"""
+    sql = f"""
         SELECT c.stock,c.sold,c.stock-c.sold,COUNT(o.id),COUNT(DISTINCT o.consumer_id),COUNT(k.id),
                COUNT(o.id)-COUNT(k.id),COALESCE(SUM(o.quota_no>c.per_user),0),
                COALESCE(SUM(o.price<>c.price),0),
@@ -100,10 +72,15 @@ def reconcile(id_):
                 ) excessive)
         FROM campaigns c LEFT JOIN orders o ON o.campaign_id=c.id LEFT JOIN cards k ON k.order_id=o.id
         WHERE c.id={id_} GROUP BY c.id
-    """)
+    """
+    if cursor is None:
+        row = db(sql).split()
+    else:
+        cursor.execute(sql)
+        row = cursor.fetchone()
     names = ('stock sold remaining orders buyers cards incomplete overLimitSlots priceMismatch '
              'outbox missingScope duplicateBuyers').split()
-    return dict(zip(names, map(int, row.split()), strict=True))
+    return dict(zip(names, map(int, row), strict=True))
 
 
 def check(state, stock, orders, buyers):

@@ -1,0 +1,25 @@
+{
+  "variant": "before",
+  "instance": "20740",
+  "trace": "c22c03c4-5c04-478a-8719-1a4f60612e34",
+  "shops": 25,
+  "products": 275,
+  "scopes": 6875,
+  "listBytes": 343364,
+  "guideLimitBytes": 262144,
+  "exceedsLimit": true,
+  "droppedFields": [],
+  "hasMoreHeader": null,
+  "minPrice": 51,
+  "detailProducts": 11,
+  "scopePerProduct": 25,
+  "schedule": {
+    "readVersion": null,
+    "ownerStatus": 200,
+    "managerStatus": 200,
+    "storedHours": "09:00-23:00",
+    "finalVersion": 3,
+    "audits": 2
+  },
+  "fixtureActive": false
+}

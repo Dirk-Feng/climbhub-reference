@@ -1,0 +1,23 @@
+{
+  "runId": "20261227T163345Z-5b28327a63b7",
+  "command": "journey",
+  "capture": true,
+  "steps": {
+    "prepare": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 0.741
+    },
+    "browser": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 57.925
+    },
+    "purchase-trace": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 1.656
+    }
+  },
+  "state": "passed"
+}

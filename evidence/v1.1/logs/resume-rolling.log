@@ -1,0 +1,78 @@
+Sun Dec 27 05:19:10 UTC 2026
+8b05f7175a2065953b12b6007544f8801c406068
+CLIMB_INSTANCE=final11 CLIMB_PORT_BASE=21740 CAPTURE=1 python3 /workspace/scratch/startup-resume.py
+2026-12-27T13:18:47.681665054+08:00 Application run failed
+Caused by: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'flywayInitializer' defined in class path resource [org/springframework/boot/flywa
+Caused by: org.flywaydb.core.internal.exception.sqlExceptions.FlywaySqlUnableToConnectToDbException: Unable to obtain connection from database: Communications link failure
+Caused by: com.mysql.cj.jdbc.exceptions.CommunicationsException: Communications link failure
+Caused by: com.mysql.cj.exceptions.CJCommunicationsException: Communications link failure
+Caused by: java.net.SocketException: Connection attempt exceeded defined timeout.
+Continuing rolling restart on original data
+backend 公开查询就绪 5.205s
+backend OK
+backend2 OK
+gateway OK
+assistant OK
+frontend OK
+db healthy
+redis healthy
+kafka healthy
+网关 http://127.0.0.1:21749 · Java 21740/21744 · Agent 21741 · MySQL 21743 · Redis 21745 · Kafka 21746
+北京时间 2026-06-10T10:00:00 · 模型 offline
+岩友 http://127.0.0.1:21742/   商家 http://127.0.0.1:21742/merchant/   平台 http://127.0.0.1:21742/platform/
+虚构数据 · 模拟支付 · 各入口登录页及 README.md 可查演示身份
++ /workspace/scratch/final11/.run/final11/.run/venv/bin/python tests/market.py --restart-check
+PASS durable checkpoint across both JVMs {'campaign': 14, 'order': 42} {'stock': 1, 'sold': 1, 'remaining': 0, 'orders': 1, 'buyers': 1, 'cards': 1, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 2, 'missingScope': 0, 'duplicateBuyers': 0}
++ python3 tests/reconcile.py
+PASS redemption decisions
+PASS order/card/member
+PASS debit/reversal
+PASS ordinary stock
+PASS campaign stock
+PASS buyer quota
+PASS outbox/receipt
+PASS outbox clock and routing
+PASS notifications
+PASS projection
+reconciled {'orders': 40, 'cards': 40, 'visits': 28, 'reversals': 14, 'sale_events': 78, 'event_receipts': 78, 'notices': 39}
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/persistence.py before
++ docker compose -f /workspace/scratch/final11/.run/final11/compose.yaml -p ch11-final11-20c9fbe8ef41a6ce stop
+ Container ch11-final11-20c9fbe8ef41a6ce-kafka-1  Stopping
+ Container ch11-final11-20c9fbe8ef41a6ce-db-1  Stopping
+ Container ch11-final11-20c9fbe8ef41a6ce-redis-1  Stopping
+ Container ch11-final11-20c9fbe8ef41a6ce-redis-1  Stopped
+ Container ch11-final11-20c9fbe8ef41a6ce-db-1  Stopped
+ Container ch11-final11-20c9fbe8ef41a6ce-kafka-1  Stopped
++ docker compose -f /workspace/scratch/final11/.run/final11/compose.yaml -p ch11-final11-20c9fbe8ef41a6ce up -d --wait
+ Container ch11-final11-20c9fbe8ef41a6ce-redis-1  Starting
+ Container ch11-final11-20c9fbe8ef41a6ce-kafka-1  Starting
+ Container ch11-final11-20c9fbe8ef41a6ce-db-1  Starting
+ Container ch11-final11-20c9fbe8ef41a6ce-redis-1  Started
+ Container ch11-final11-20c9fbe8ef41a6ce-kafka-1  Started
+ Container ch11-final11-20c9fbe8ef41a6ce-db-1  Started
+ Container ch11-final11-20c9fbe8ef41a6ce-kafka-1  Waiting
+ Container ch11-final11-20c9fbe8ef41a6ce-db-1  Waiting
+ Container ch11-final11-20c9fbe8ef41a6ce-redis-1  Waiting
+ Container ch11-final11-20c9fbe8ef41a6ce-redis-1  Healthy
+ Container ch11-final11-20c9fbe8ef41a6ce-db-1  Healthy
+ Container ch11-final11-20c9fbe8ef41a6ce-kafka-1  Healthy
+backend 公开查询就绪 2.558s
+backend2 公开查询就绪 3.355s
+backend OK
+backend2 OK
+gateway OK
+assistant OK
+frontend OK
+db healthy
+redis healthy
+kafka healthy
+网关 http://127.0.0.1:21749 · Java 21740/21744 · Agent 21741 · MySQL 21743 · Redis 21745 · Kafka 21746
+北京时间 2026-06-10T10:00:00 · 模型 offline
+岩友 http://127.0.0.1:21742/   商家 http://127.0.0.1:21742/merchant/   平台 http://127.0.0.1:21742/platform/
+虚构数据 · 模拟支付 · 各入口登录页及 README.md 可查演示身份
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/persistence.py after
+PASS full stop/start, ordered MySQL rows identical {'members': 16, 'orders': 40, 'cards': 40, 'card_scope': 57, 'visits': 28, 'reversals': 14, 'reviews': 4, 'campaigns': 14, 'sale_events': 78, 'event_receipts': 78, 'notices': 39, 'daily_sales': 5, 'redemption_attempts': 32}
++ /workspace/scratch/final11/.run/final11/.run/venv/bin/python tests/market.py --restart-check
+PASS durable checkpoint across both JVMs {'campaign': 14, 'order': 42} {'stock': 1, 'sold': 1, 'remaining': 0, 'orders': 1, 'buyers': 1, 'cards': 1, 'incomplete': 0, 'overLimitSlots': 0, 'priceMismatch': 0, 'outbox': 2, 'missingScope': 0, 'duplicateBuyers': 0}
+Sun Dec 27 05:24:48 UTC 2026
+exit=0

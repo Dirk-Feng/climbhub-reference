@@ -1,0 +1,48 @@
+{"id": "r-d01", "query": "抱石没有绳子，那起步就直接往上爬吗？", "relevance": {"boulder": 2, "route": 2, "landing": 1}}
+{"id": "r-d02", "query": "顶绳和先锋的绳子从哪边来，两种体验有何差别？", "relevance": {"rope": 2, "gear": 1}}
+{"id": "r-d03", "query": "室内的 V4 换算成美国难度攀的 5. 几比较准确？", "relevance": {"grades": 2, "rope": 1}}
+{"id": "r-d04", "query": "墙顶比墙脚更远离我，为什么这类墙反而要专注脚下？", "relevance": {"slab": 2, "weight": 1}}
+{"id": "r-d05", "query": "垂直墙上总拿胳膊撑住整个身体，能怎么借腿发力？", "relevance": {"vertical": 2, "straight": 2, "hip": 1}}
+{"id": "r-d06", "query": "爬反斜的墙脚一下就掉了，如何维持身体张力？", "relevance": {"overhang": 2, "toe": 1}}
+{"id": "r-d07", "query": "移动一只手之前怎么确认剩下三个支点稳不稳？", "relevance": {"balance": 2, "weight": 1}}
+{"id": "r-d08", "query": "每次抬左脚，右腿似乎都还没踩实，怎样先把重心移过去？", "relevance": {"weight": 2, "balance": 1}}
+{"id": "r-d09", "query": "看着很窄的脚点不敢给重量，如何准确踩中？", "relevance": {"tiny": 2, "edge": 1, "silent": 1}}
+{"id": "r-d10", "query": "练脚法听到岩鞋不断敲墙，能用声音做个练习吗？", "relevance": {"silent": 2, "tiny": 1}}
+{"id": "r-d11", "query": "没有明显台阶的一块斜面到底靠什么站稳？", "relevance": {"smear": 2, "slab": 1, "volume": 1}}
+{"id": "r-d12", "query": "脚尖踩一条窄边，怎样判断该用鞋的内侧还是外侧？", "relevance": {"edge": 2, "tiny": 1}}
+{"id": "r-d13", "query": "同一颗小点要从左脚交给右脚，怎样不慌乱？", "relevance": {"swap": 2, "tiny": 1}}
+{"id": "r-d14", "query": "另一只脚没有地方踩，伸出去当配重是否有用？", "relevance": {"flag": 2, "barn": 1}}
+{"id": "r-d15", "query": "够不到侧上方的手点，身体是不是需要侧过来？", "relevance": {"hip": 2, "straight": 1}}
+{"id": "r-d16", "query": "爬几步小臂就涨，因为一直屈着手肘吗？", "relevance": {"straight": 2, "rest": 1}}
+{"id": "r-d17", "query": "高处的脚点能踩上，可是起不了身，有什么方法？", "relevance": {"high": 2, "weight": 1}}
+{"id": "r-d18", "query": "什么时候适合把脚后跟架在岩点上？", "relevance": {"heel": 2, "overhang": 1}}
+{"id": "r-d19", "query": "屋檐上如何用脚背把自己留在墙上？", "relevance": {"toe": 2, "overhang": 1}}
+{"id": "r-d20", "query": "只剩右手和右脚时身子像门一样绕出去，该怎么解？", "relevance": {"barn": 2, "flag": 2, "balance": 1}}
+{"id": "r-d21", "query": "在垫子上看一条没爬过的线应该先观察什么？", "relevance": {"read": 2, "route": 1}}
+{"id": "r-d22", "query": "抱石稳定 V3，冲 V4 总在同一段掉下来，怎么拆开练？", "relevance": {"project": 2, "read": 1, "log": 1}}
+{"id": "r-d23", "query": "到个不错的大手点还要继续硬拉吗，怎么轮换甩手？", "relevance": {"rest": 2, "pacing": 1, "straight": 1}}
+{"id": "r-d24", "query": "冬天刚进馆直接上极限线合适吗？怎样逐步热起来？", "relevance": {"warm": 2, "crimp": 1}}
+{"id": "r-d25", "query": "昨天刚冲了一整晚难线，今天再练怎么安排恢复？", "relevance": {"recovery": 2, "drill": 1}}
+{"id": "r-d26", "query": "第一次去室内岩馆，需要自己买哪些基础装备？", "relevance": {"gear": 2, "visit": 1, "shoe": 1}}
+{"id": "r-d27", "query": "专门为了小脚点买小两码的攀岩鞋好吗？", "relevance": {"shoe": 2, "tiny": 1}}
+{"id": "r-d28", "query": "容易手汗，镁粉有没有越多越好的说法？", "relevance": {"chalk": 2, "sloper": 1}}
+{"id": "r-d29", "query": "一群人排队试同一条线的时候该怎么轮流？", "relevance": {"manners": 2, "landing": 1}}
+{"id": "r-d30", "query": "已经爬到最高处，怎样回到软垫更稳妥？", "relevance": {"landing": 2, "fear": 1}}
+{"id": "r-d31", "query": "离地高一点就会紧张，不敢继续试，怎么循序适应？", "relevance": {"fear": 2, "breath": 1, "landing": 1}}
+{"id": "r-d32", "query": "刚学抱石总是急着拉下一把，哪些新手习惯容易费劲？", "relevance": {"begin": 2, "straight": 1}}
+{"id": "r-d33", "query": "墙上拧着一个很大的木头多面体，该怎么利用它？", "relevance": {"volume": 2, "smear": 1}}
+{"id": "r-d34", "query": "圆滚滚的手点扣不住，手掌怎么贴更合适？", "relevance": {"sloper": 2, "weight": 1}}
+{"id": "r-d35", "query": "遇到一块需要拇指参与的凸点，用力方向怎么找？", "relevance": {"pinch": 2, "sloper": 1}}
+{"id": "r-d36", "query": "窄小的手点需要一直锁紧指节吗？手指负荷怎么控制？", "relevance": {"crimp": 2, "warm": 1, "recovery": 1}}
+{"id": "r-d37", "query": "动态够点的时候，死点和直接跳过去有什么不同？", "relevance": {"dyno": 2, "read": 1}}
+{"id": "r-d38", "query": "抱石起点有两条标记，结束点摸一下就算完成吗？", "relevance": {"route": 2, "boulder": 1}}
+{"id": "r-d39", "query": "想把一次到馆拆成几个阶段练技术，该怎么组织？", "relevance": {"drill": 2, "warm": 1, "recovery": 1}}
+{"id": "r-d40", "query": "想知道过去一个月到底有没有进步，每次攀爬应该写下什么？", "relevance": {"log": 2, "film": 1, "project": 1}}
+{"id": "r-d41", "query": "演示平台的次卡和月卡按什么规则过期？", "relevance": {"passes": 2}}
+{"id": "r-d42", "query": "日历显示一面墙换线，是整个场馆都不能进吗？", "relevance": {"reset": 2, "visit": 1}}
+{"id": "r-d43", "query": "第一次到馆，从前台到上墙前有哪些步骤？", "relevance": {"visit": 2, "gear": 1, "manners": 1}}
+{"id": "r-d44", "query": "要练平衡，挑馆时看便宜还是先看有没有合适的墙？", "relevance": {"compare": 2, "slab": 1, "vertical": 1}}
+{"id": "r-d45", "query": "长线路到后半程体力不够，如何分配节奏？", "relevance": {"pacing": 2, "rest": 1, "breath": 1}}
+{"id": "r-d46", "query": "稍微遇到难点我就会憋气，怎么提醒自己？", "relevance": {"breath": 2, "fear": 1, "pacing": 1}}
+{"id": "r-d47", "query": "用手机拍了一段自己的尝试，回放时看哪里更有用？", "relevance": {"film": 2, "log": 1}}
+{"id": "r-d48", "query": "不想爬得太高，能不能贴着低处横着走来练脚法？", "relevance": {"traverse": 2, "silent": 1, "weight": 1}}

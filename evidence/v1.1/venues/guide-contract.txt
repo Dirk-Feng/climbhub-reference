@@ -1,0 +1,38 @@
+python3 -m unittest assistant.test_venue_contract -v
+Python 3.12，Pydantic 2.13，离线 Java 响应替身。前三段省略重复异常及堆栈。
+
+V1 757559f，17 段输入
+test_exactly_full_page_vs_extra_candidate (assistant.test_venue_contract.Contract.test_exactly_full_page_vs_extra_candidate) ... ERROR
+test_overnight_plus_sixteen_ranges (assistant.test_venue_contract.Contract.test_overnight_plus_sixteen_ranges) ... ERROR
+ERROR: test_exactly_full_page_vs_extra_candidate (assistant.test_venue_contract.Contract.test_exactly_full_page_vs_extra_candidate)
+List should have at most 16 items after validation, not 17 [type=too_long, input_value=['00:00–00:30', '01:00...15:30', '16:00–16:30'], input_type=list]
+ERROR: test_overnight_plus_sixteen_ranges (assistant.test_venue_contract.Contract.test_overnight_plus_sixteen_ranges)
+Ran 2 tests in 0.100s
+FAILED (errors=2)
+
+仅放宽展示区间上限到 17，恰好 25 家候选
+test_exactly_full_page_vs_extra_candidate (assistant.test_venue_contract.Contract.test_exactly_full_page_vs_extra_candidate) ... FAIL
+test_overnight_plus_sixteen_ranges (assistant.test_venue_contract.Contract.test_overnight_plus_sixteen_ranges) ... ok
+FAIL: test_exactly_full_page_vs_extra_candidate (assistant.test_venue_contract.Contract.test_exactly_full_page_vs_extra_candidate)
+AssertionError: False != True
+Ran 2 tests in 0.012s
+FAILED (failures=1)
+
+c61ceb2，计划城市为杭州市，Java 返回杭州
+test_city_alias_and_calendar_recheck (assistant.test_venue_contract.Contract.test_city_alias_and_calendar_recheck) ... ERROR
+test_exactly_full_page_vs_extra_candidate (assistant.test_venue_contract.Contract.test_exactly_full_page_vs_extra_candidate) ... ok
+test_overnight_plus_sixteen_ranges (assistant.test_venue_contract.Contract.test_overnight_plus_sixteen_ranges) ... ok
+ERROR: test_city_alias_and_calendar_recheck (assistant.test_venue_contract.Contract.test_city_alias_and_calendar_recheck)
+assistant.runtime.schema.Fault: conflict
+Ran 3 tests in 0.149s
+FAILED (errors=1)
+
+V1.1，含城市别名兼容
+test_city_alias_and_calendar_recheck (assistant.test_venue_contract.Contract.test_city_alias_and_calendar_recheck) ... ok
+test_exactly_full_page_vs_extra_candidate (assistant.test_venue_contract.Contract.test_exactly_full_page_vs_extra_candidate) ... ok
+test_overnight_plus_sixteen_ranges (assistant.test_venue_contract.Contract.test_overnight_plus_sixteen_ranges) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.144s
+
+OK

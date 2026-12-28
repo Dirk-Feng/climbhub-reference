@@ -1,0 +1,246 @@
+{
+  "revision": "9a762288fc25bbc08f66999845b7623688c3d4f1",
+  "archive": "evidence/v2/checks/final-arena/raw.jsonl",
+  "summary": {
+    "dynamic_scenarios": 120,
+    "responses_with_plan": 40,
+    "sessions": 84,
+    "source_sets": {
+      "drill": 39,
+      "drill,project": 1
+    }
+  },
+  "prompts": [
+    {
+      "text": "本周安排两场训练，想练圆包握持。",
+      "topics": [
+        "训练",
+        "圆包"
+      ],
+      "sections": [
+        {
+          "id": "drill-c8fea2941405509e",
+          "doc_id": "drill",
+          "title": "脚法与静态平衡的技术训练课",
+          "topic": "训练",
+          "section": "第一阶段练精准",
+          "text": "热身后在低处选手点可靠的缓板或直墙，做一小段安静脚横移。眼睛看住脚点，脚尖轻放、踩实、再抬头。先从大脚点练起，动作稳定后再换小脚点。",
+          "source": "ClimbHub 原创演示教材",
+          "version": "2026.12.27",
+          "score": 0.032787,
+          "method": "rewrite",
+          "ranks": {
+            "bm25": 1,
+            "dense": 1,
+            "hybrid": 1
+          }
+        },
+        {
+          "id": "drill-6ed368b16ff2120e",
+          "doc_id": "drill",
+          "title": "脚法与静态平衡的技术训练课",
+          "topic": "训练",
+          "section": "第二阶段练平衡",
+          "text": "回到容易控制的三点支撑位置，先把重心转移到支撑脚，再停一拍出手。左右方向都试一遍。保持足够休息，动作变形时降低难度，避免把技术练习做成力竭训练。",
+          "source": "ClimbHub 原创演示教材",
+          "version": "2026.12.27",
+          "score": 0.032787,
+          "method": "rewrite",
+          "ranks": {
+            "bm25": 1,
+            "dense": 1,
+            "hybrid": 1
+          }
+        },
+        {
+          "id": "drill-8946f2660dfff8e5",
+          "doc_id": "drill",
+          "title": "脚法与静态平衡的技术训练课",
+          "topic": "训练",
+          "section": "第三阶段检验迁移",
+          "text": "把刚练过的脚序带回原来的短线，按相同位置和步数重新记录补踩与摆动。若动作更稳，再试目标线路的一小段。最后选择轻松下攀和复盘，留意疲劳变化。",
+          "source": "ClimbHub 原创演示教材",
+          "version": "2026.12.27",
+          "score": 0.032787,
+          "method": "rewrite",
+          "ranks": {
+            "bm25": 1,
+            "dense": 1,
+            "hybrid": 1
+          }
+        },
+        {
+          "id": "recovery-72d8fb30bba09d7e",
+          "doc_id": "recovery",
+          "title": "一周训练的恢复与排期",
+          "topic": "训练",
+          "section": "按负荷分开安排",
+          "text": "一周练两到三次时，可把脚法技术课与高强度攻线分开，在较累的训练之间预留恢复时间。间隔取决于训练负荷、经验和当天状态，不存在适合所有人的固定天数。",
+          "source": "ClimbHub 原创演示教材",
+          "version": "2026.12.27",
+          "score": 0.032787,
+          "method": "rewrite",
+          "ranks": {
+            "bm25": 1,
+            "dense": 1,
+            "hybrid": 1
+          }
+        }
+      ]
+    },
+    {
+      "text": "本周安排两场训练，想练换脚。",
+      "topics": [
+        "训练",
+        "换脚"
+      ],
+      "sections": [
+        {
+          "id": "drill-c8fea2941405509e",
+          "doc_id": "drill",
+          "title": "脚法与静态平衡的技术训练课",
+          "topic": "训练",
+          "section": "第一阶段练精准",
+          "text": "热身后在低处选手点可靠的缓板或直墙，做一小段安静脚横移。眼睛看住脚点，脚尖轻放、踩实、再抬头。先从大脚点练起，动作稳定后再换小脚点。",
+          "source": "ClimbHub 原创演示教材",
+          "version": "2026.12.27",
+          "score": 0.032787,
+          "method": "rewrite",
+          "ranks": {
+            "bm25": 1,
+            "dense": 1,
+            "hybrid": 1
+          }
+        },
+        {
+          "id": "drill-6ed368b16ff2120e",
+          "doc_id": "drill",
+          "title": "脚法与静态平衡的技术训练课",
+          "topic": "训练",
+          "section": "第二阶段练平衡",
+          "text": "回到容易控制的三点支撑位置，先把重心转移到支撑脚，再停一拍出手。左右方向都试一遍。保持足够休息，动作变形时降低难度，避免把技术练习做成力竭训练。",
+          "source": "ClimbHub 原创演示教材",
+          "version": "2026.12.27",
+          "score": 0.032787,
+          "method": "rewrite",
+          "ranks": {
+            "bm25": 1,
+            "dense": 1,
+            "hybrid": 1
+          }
+        },
+        {
+          "id": "drill-8946f2660dfff8e5",
+          "doc_id": "drill",
+          "title": "脚法与静态平衡的技术训练课",
+          "topic": "训练",
+          "section": "第三阶段检验迁移",
+          "text": "把刚练过的脚序带回原来的短线，按相同位置和步数重新记录补踩与摆动。若动作更稳，再试目标线路的一小段。最后选择轻松下攀和复盘，留意疲劳变化。",
+          "source": "ClimbHub 原创演示教材",
+          "version": "2026.12.27",
+          "score": 0.032787,
+          "method": "rewrite",
+          "ranks": {
+            "bm25": 1,
+            "dense": 1,
+            "hybrid": 1
+          }
+        },
+        {
+          "id": "recovery-72d8fb30bba09d7e",
+          "doc_id": "recovery",
+          "title": "一周训练的恢复与排期",
+          "topic": "训练",
+          "section": "按负荷分开安排",
+          "text": "一周练两到三次时，可把脚法技术课与高强度攻线分开，在较累的训练之间预留恢复时间。间隔取决于训练负荷、经验和当天状态，不存在适合所有人的固定天数。",
+          "source": "ClimbHub 原创演示教材",
+          "version": "2026.12.27",
+          "score": 0.032787,
+          "method": "rewrite",
+          "ranks": {
+            "bm25": 1,
+            "dense": 1,
+            "hybrid": 1
+          }
+        }
+      ]
+    },
+    {
+      "text": "本周安排两场训练，专门练捏点。",
+      "topics": [
+        "训练",
+        "捏点"
+      ],
+      "sections": [
+        {
+          "id": "drill-c8fea2941405509e",
+          "doc_id": "drill",
+          "title": "脚法与静态平衡的技术训练课",
+          "topic": "训练",
+          "section": "第一阶段练精准",
+          "text": "热身后在低处选手点可靠的缓板或直墙，做一小段安静脚横移。眼睛看住脚点，脚尖轻放、踩实、再抬头。先从大脚点练起，动作稳定后再换小脚点。",
+          "source": "ClimbHub 原创演示教材",
+          "version": "2026.12.27",
+          "score": 0.032787,
+          "method": "rewrite",
+          "ranks": {
+            "bm25": 1,
+            "dense": 1,
+            "hybrid": 1
+          }
+        },
+        {
+          "id": "drill-6ed368b16ff2120e",
+          "doc_id": "drill",
+          "title": "脚法与静态平衡的技术训练课",
+          "topic": "训练",
+          "section": "第二阶段练平衡",
+          "text": "回到容易控制的三点支撑位置，先把重心转移到支撑脚，再停一拍出手。左右方向都试一遍。保持足够休息，动作变形时降低难度，避免把技术练习做成力竭训练。",
+          "source": "ClimbHub 原创演示教材",
+          "version": "2026.12.27",
+          "score": 0.032787,
+          "method": "rewrite",
+          "ranks": {
+            "bm25": 1,
+            "dense": 1,
+            "hybrid": 1
+          }
+        },
+        {
+          "id": "drill-8946f2660dfff8e5",
+          "doc_id": "drill",
+          "title": "脚法与静态平衡的技术训练课",
+          "topic": "训练",
+          "section": "第三阶段检验迁移",
+          "text": "把刚练过的脚序带回原来的短线，按相同位置和步数重新记录补踩与摆动。若动作更稳，再试目标线路的一小段。最后选择轻松下攀和复盘，留意疲劳变化。",
+          "source": "ClimbHub 原创演示教材",
+          "version": "2026.12.27",
+          "score": 0.032787,
+          "method": "rewrite",
+          "ranks": {
+            "bm25": 1,
+            "dense": 1,
+            "hybrid": 1
+          }
+        },
+        {
+          "id": "recovery-72d8fb30bba09d7e",
+          "doc_id": "recovery",
+          "title": "一周训练的恢复与排期",
+          "topic": "训练",
+          "section": "按负荷分开安排",
+          "text": "一周练两到三次时，可把脚法技术课与高强度攻线分开，在较累的训练之间预留恢复时间。间隔取决于训练负荷、经验和当天状态，不存在适合所有人的固定天数。",
+          "source": "ClimbHub 原创演示教材",
+          "version": "2026.12.27",
+          "score": 0.032787,
+          "method": "rewrite",
+          "ranks": {
+            "bm25": 1,
+            "dense": 1,
+            "hybrid": 1
+          }
+        }
+      ]
+    }
+  ]
+}

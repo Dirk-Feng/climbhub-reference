@@ -11,7 +11,8 @@ def verify(lab):
     base=f'/manage/shops/{lab.shop}'
     detail=f'/public/shops/{lab.shop}'
     def change(path,body):
-        return fetch(base+path,lab.shopper,body,port=18740)
+        version=fetch(base+'/schedule',lab.shopper,port=18744)['version']
+        return fetch(base+path+f'?expectedVersion={version}',lab.shopper,body,port=18740)
     def read(_=None):
         return fetch(detail,port=18744)
     for i in range(8):

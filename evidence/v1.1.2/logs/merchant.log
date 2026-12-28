@@ -1,0 +1,18 @@
+Sun Dec 27 15:38:11 UTC 2026
+f9168dd06b661637caa9efa8240201f1478813f4
+ M PERFORMANCE_ENGINEERING.md
+ M STABILITY_REPORT.md
+ M evidence/v1.1.2/inspect_runs.py
+?? evidence/v1.1.2/README.md
+?? evidence/v1.1.2/core/
+?? evidence/v1.1.2/host-full.jsonl
+?? evidence/v1.1.2/logs/core.log
+CLIMB_INSTANCE=finish112 CLIMB_PORT_BASE=32740 CAPTURE=0 node .run/work112/merchant.cjs
+/api/login 200 32740 5cecf33b-f29f-487a-a65f-a016c5aa8298
+/api/logout 200 32744 7c067b18-f5b0-4d71-aa24-91f465b7b0a2
+login click ms 719
+/api/login 200 32740 32bbbf3a-3123-4045-84c4-123caa10469e
+/api/logout 200 32744 e47c0218-c15f-4f15-8869-1ce6e8f6d9f1
+PASS campaign view sign-out and manual sign-in with seeded store and owner accounts only
+Sun Dec 27 15:38:27 UTC 2026
+exit=0

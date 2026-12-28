@@ -1,0 +1,29 @@
+{
+  "runId": "20261227T161351Z-aef9a74c6942",
+  "command": "linkage",
+  "capture": false,
+  "steps": {
+    "prepare": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 0.239
+    },
+    "outage": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 1.388
+    },
+    "resume": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 2.107
+    },
+    "exercise": {
+      "state": "failed",
+      "exit": 1,
+      "error": "CalledProcessError",
+      "seconds": 1.332
+    }
+  },
+  "state": "failed"
+}

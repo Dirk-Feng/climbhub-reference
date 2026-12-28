@@ -1,0 +1,88 @@
+Sun Dec 27 14:48:57 UTC 2026
+14039cf9b4d7a8f450d0e8d9a47c3c23e2349635
+ M .github/workflows/backend-v11.yml
+ M ASSISTANT_STABILITY.md
+ M Jenkinsfile
+ M assistant/runtime/api.py
+ M assistant/runtime/harness.py
+ M assistant/runtime/io.py
+ M demo
+ M evidence/verification/observe.py
+ M infra/supervisor.py
+ M src/main/java/hub/Explore.java
+ M src/main/java/hub/GuideAccess.java
+ M src/main/java/hub/GuideBridge.java
+ M src/main/java/hub/security/AccessPolicy.java
+ M src/test/java/hub/GuideBridgeTest.java
+ M src/test/java/hub/SecurityIT.java
+ M tests/common.py
+ M tests/desk.py
+ M tests/market.py
+ M tests/persistence.py
+ M tests/redeem_recovery.py
+ M tests/test_supervisor.py
+ M web/desk.e2e.mjs
+ M web/e2e.mjs
+ M web/events.e2e.mjs
+ M web/product.e2e.mjs
+ M web/revision.e2e.mjs
+?? assistant/test_read_deadline.py
+?? infra/acceptance.py
+?? src/main/java/hub/GuideReadDeadline.java
+?? src/test/java/hub/GuideReadDeadlineTest.java
+?? tests/test_desk.py
+?? web/browser-lab.mjs
+?? web/browser-lab.test.mjs
+?? web/payment.e2e.mjs
+CLIMB_INSTANCE=finish112 CLIMB_PORT_BASE=32740 CAPTURE=0 bash .run/work112/fast
+.......desk observer ready {'provisionMs': 0, 'connectAndCheckMs': 0}
+......验收编号 20261227T144900Z-55da86d10629 test /tmp/tmpiqxoz6xs/acceptance/20261227T144900Z-55da86d10629
+验收编号 20261227T144900Z-8d41637ebdb3 test /tmp/tmpiqxoz6xs/acceptance/20261227T144900Z-8d41637ebdb3
+FAIL browser CalledProcessError exit 17
+BLOCKED purchase-trace ['browser']
+.验收编号 20261227T144900Z-54b5b66dad05 test /tmp/tmpiut74i13/acceptance/20261227T144900Z-54b5b66dad05
+验收编号 20261227T144901Z-3416266e2f04 test /tmp/tmpiut74i13/acceptance/20261227T144901Z-3416266e2f04
+.验收编号 20261227T144901Z-0b19968f1b20 test /tmp/tmpxks76qlt/acceptance/20261227T144901Z-0b19968f1b20
+FAIL market CalledProcessError exit 17
+BLOCKED cross-store-trace ['market']
+BLOCKED market-rolling ['market']
+BLOCKED market-restart ['market']
+.FAIL early CalledProcessError exit 1
+..验收编号 20261227T144902Z-0466e3dec717 test /tmp/tmpdisfg668/acceptance/20261227T144902Z-0466e3dec717
+.验收编号 20261227T144902Z-abc9e9dcf145 test /tmp/tmp9mp4iat4/acceptance/20261227T144902Z-abc9e9dcf145
+FAIL driver-deps CalledProcessError exit 17
+BLOCKED desk ['driver-deps']
+BLOCKED purchase ['driver-deps']
+BLOCKED redeem ['driver-deps']
+.验收编号 20261227T144903Z-9f4da9cd0fca check /tmp/tmp8l_9mjex/acceptance/20261227T144903Z-9f4da9cd0fca
+验收编号 20261227T144903Z-2ceaeb593f4a check /tmp/tmp8l_9mjex/acceptance/20261227T144903Z-2ceaeb593f4a
+FAIL prepare SystemExit exit 9
+..
+----------------------------------------------------------------------
+Ran 22 tests in 3.451s
+
+OK
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 0.004s
+
+OK
+✔ guide failure still runs both later cases and still fails the suite (18.323714ms)
+✔ two independent fixtures wait only for their own events and submit payment once each (556.884085ms)
+✔ a payment refusal cannot be replaced with a historical order (12.931497ms)
+✔ order-specific drill-down rejects data from another order (8.400574ms)
+✔ browser output is namespaced by the current acceptance directory (1.051962ms)
+✔ closing a tab retains the quote for this buyer only and preserves independent requests (6.158219ms)
+✔ older session quote can be recovered and corrupt storage cannot supply a new request (1.315495ms)
+✔ only explicit ordinary business decisions can retire an uncertain payment (0.553808ms)
+✔ malformed success and a different order never confirm the pending quote (1.711747ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2614.293282
+Sun Dec 27 14:49:10 UTC 2026
+exit=0

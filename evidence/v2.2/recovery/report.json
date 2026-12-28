@@ -1,0 +1,23 @@
+{
+  "runId": "20261227T161812Z-f32c22282fe1",
+  "command": "recovery",
+  "capture": false,
+  "steps": {
+    "prepare": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 0.226
+    },
+    "timeout": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 2.924
+    },
+    "resume": {
+      "state": "passed",
+      "exit": 0,
+      "seconds": 1.508
+    }
+  },
+  "state": "passed"
+}

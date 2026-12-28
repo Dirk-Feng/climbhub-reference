@@ -1,0 +1,234 @@
+Sun Dec 27 09:14:58 UTC 2026
+c77a1b8adab0497465c664ebb7658e2fa11479a9
+CLIMB_INSTANCE=verify111 CLIMB_PORT_BASE=30740 CAPTURE=1 ./demo soak --yes
+V1.1 {'project': 'ch11-verify111-3aabf234b659a969', 'port': 30740, 'schema': 'ch11_verify111'} /workspace/lab111/review/.run/verify111
+Python 3.12.14 · /workspace/lab111/review/.run/verify111
+curl curl 8.14.1 (x86_64-pc-linux-gnu) libcurl/8.14.1 OpenSSL/3.5.7 zlib/1.3.1 brotli/1.1.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.64.0 nghttp3/1.8.0 librtmp/2.3 OpenLDAP/2.6.10
+java openjdk version "21.0.13" 2026-10-20
+javac javac 21.0.13
+mvn Apache Maven 3.9.11 (3e54c93a704957b63ee3494413a2b544fd3d825b)
+node v24.22.3
+npm 11.19.1
+docker Docker Compose version v2.40.3
+docker 29.9.2
+Chromium /usr/bin/chromium
++ docker compose -f /workspace/lab111/review/.run/verify111/compose.yaml -p ch11-verify111-3aabf234b659a969 down --volumes
+Python 3.12.14 · /workspace/lab111/review/.run/verify111
+curl curl 8.14.1 (x86_64-pc-linux-gnu) libcurl/8.14.1 OpenSSL/3.5.7 zlib/1.3.1 brotli/1.1.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.64.0 nghttp3/1.8.0 librtmp/2.3 OpenLDAP/2.6.10
+java openjdk version "21.0.13" 2026-10-20
+javac javac 21.0.13
+mvn Apache Maven 3.9.11 (3e54c93a704957b63ee3494413a2b544fd3d825b)
+node v24.22.3
+npm 11.19.1
+docker Docker Compose version v2.40.3
+docker 29.9.2
+Chromium /usr/bin/chromium
++ docker compose -f /workspace/lab111/review/.run/verify111/compose.yaml -p ch11-verify111-3aabf234b659a969 up -d --wait
+ Network ch11-verify111-3aabf234b659a969_default  Creating
+ Network ch11-verify111-3aabf234b659a969_default  Created
+ Volume ch11-verify111-3aabf234b659a969_reference-events  Creating
+ Volume ch11-verify111-3aabf234b659a969_reference-events  Created
+ Volume ch11-verify111-3aabf234b659a969_reference-data  Creating
+ Volume ch11-verify111-3aabf234b659a969_reference-data  Created
+ Container ch11-verify111-3aabf234b659a969-redis-1  Creating
+ Container ch11-verify111-3aabf234b659a969-kafka-1  Creating
+ Container ch11-verify111-3aabf234b659a969-db-1  Creating
+ Container ch11-verify111-3aabf234b659a969-redis-1  Created
+ Container ch11-verify111-3aabf234b659a969-kafka-1  Created
+ Container ch11-verify111-3aabf234b659a969-db-1  Created
+ Container ch11-verify111-3aabf234b659a969-db-1  Starting
+ Container ch11-verify111-3aabf234b659a969-redis-1  Starting
+ Container ch11-verify111-3aabf234b659a969-kafka-1  Starting
+ Container ch11-verify111-3aabf234b659a969-db-1  Started
+ Container ch11-verify111-3aabf234b659a969-redis-1  Started
+ Container ch11-verify111-3aabf234b659a969-kafka-1  Started
+ Container ch11-verify111-3aabf234b659a969-db-1  Waiting
+ Container ch11-verify111-3aabf234b659a969-redis-1  Waiting
+ Container ch11-verify111-3aabf234b659a969-kafka-1  Waiting
+ Container ch11-verify111-3aabf234b659a969-redis-1  Healthy
+ Container ch11-verify111-3aabf234b659a969-kafka-1  Healthy
+ Container ch11-verify111-3aabf234b659a969-db-1  Healthy
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 infra/caddy.py
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 -m venv /workspace/lab111/review/.run/verify111/.run/venv
++ /workspace/lab111/review/.run/verify111/.run/venv/bin/python -m pip install --disable-pip-version-check -q -r assistant/requirements.txt
++ mvn -B -ntp clean package
+[INFO] Scanning for projects...
+[INFO]
+[INFO] ----------------------< local.climbhub:reference >----------------------
+[INFO] Building reference 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- clean:3.5.0:clean (default-clean) @ reference ---
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ reference ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 18 resources from src/main/resources to target/classes
+[INFO]
+[INFO] --- compiler:3.14.1:compile (default-compile) @ reference ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 44 source files with javac [debug parameters release 21] to target/classes
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ reference ---
+[INFO] skip non existing resourceDirectory /workspace/lab111/review/.run/verify111/src/test/resources
+[INFO]
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ reference ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 16 source files with javac [debug parameters release 21] to target/test-classes
+[INFO]
+[INFO] --- surefire:3.5.5:test (default-test) @ reference ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running hub.security.PurchaseAdmissionTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (/home/agent/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+17:22:31.367 [main] INFO hub.security.AccessPolicy -instance="test" status="429" route="denied" ms="132.108549"- http
+17:22:31.419 [virtual-28] INFO hub.security.AccessPolicy -instance="test" status="200" route="denied" ms="287.340539"- http
+17:22:31.435 [main] INFO hub.security.AccessPolicy -instance="test" status="200" route="denied" ms="3.579888"- http
+17:22:31.677 [main] INFO hub.security.AccessPolicy -instance="test" status="503" route="denied" ms="7.870883"- http
+17:22:31.688 [main] INFO hub.security.AccessPolicy -instance="test" status="200" route="denied" ms="4.52002"- http
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.813 s -- in hub.security.PurchaseAdmissionTest
+[INFO] Running hub.CommerceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.615 s -- in hub.CommerceTest
+[INFO] Running hub.ScheduleTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.148 s -- in hub.ScheduleTest
+[INFO] Running hub.DiagnosticsTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.030 s -- in hub.DiagnosticsTest
+[INFO] Running hub.CommerceAdmissionTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.403 s -- in hub.CommerceAdmissionTest
+[INFO] Running hub.OrderSubmissionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.084 s -- in hub.OrderSubmissionTest
+[INFO] Running hub.VenueCacheTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.846 s -- in hub.VenueCacheTest
+[INFO] Running hub.CommerceRevisionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.102 s -- in hub.CommerceRevisionTest
+[INFO] Running hub.messaging.DeliveryHeaderTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.383 s -- in hub.messaging.DeliveryHeaderTest
+[INFO] Running hub.messaging.BoardWorkersTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.477 s -- in hub.messaging.BoardWorkersTest
+[INFO] Running hub.GuideBridgeTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.046 s -- in hub.GuideBridgeTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 28, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jar:3.4.2:jar (default-jar) @ reference ---
+[INFO] Building jar: /workspace/lab111/review/.run/verify111/target/reference-1.0.0.jar
+[INFO]
+[INFO] --- spring-boot:4.0.5:repackage (repackage) @ reference ---
+[INFO] Replacing main artifact /workspace/lab111/review/.run/verify111/target/reference-1.0.0.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to /workspace/lab111/review/.run/verify111/target/reference-1.0.0.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  55.749 s
+[INFO] Finished at: 2026-12-27T17:22:56+08:00
+[INFO] ------------------------------------------------------------------------
++ npm ci --no-audit --no-fund
+
+added 52 packages in 47s
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
++ npm run build
+
+> build
+> npm run check && vite build
+
+
+> check
+> vue-tsc --noEmit
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 2325 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                           0.51 kB │ gzip:  0.35 kB
+dist/assets/TicketArt-BqEJDQN9.css        0.08 kB │ gzip:  0.10 kB
+dist/assets/Campaigns-uVG-h8jv.css        0.10 kB │ gzip:  0.12 kB
+dist/assets/Messages-CN_V66NV.css         0.16 kB │ gzip:  0.15 kB
+dist/assets/Orders-COf6ZOOy.css           0.22 kB │ gzip:  0.14 kB
+dist/assets/CampaignClock-BoGjBlP8.css    0.26 kB │ gzip:  0.20 kB
+dist/assets/Account-C0FtfdwD.css          0.68 kB │ gzip:  0.32 kB
+dist/assets/Wallet-DN6aMumT.css           0.70 kB │ gzip:  0.33 kB
+dist/assets/Detail-CBER5BD5.css           0.72 kB │ gzip:  0.35 kB
+dist/assets/OfferDetail-BzMw5F1u.css      0.97 kB │ gzip:  0.43 kB
+dist/assets/Operations-CCgcbjJ8.css       1.06 kB │ gzip:  0.47 kB
+dist/assets/Analytics-z26QQyLT.css        1.42 kB │ gzip:  0.63 kB
+dist/assets/Market-aDAdHRG_.css           3.29 kB │ gzip:  1.10 kB
+dist/assets/Chat-iElhOtX3.css             3.81 kB │ gzip:  1.18 kB
+dist/assets/index-DUaQ_Zbi.css           27.56 kB │ gzip:  7.44 kB
+dist/assets/workflow-DPWRMwe6.js          0.29 kB │ gzip:  0.22 kB
+dist/assets/CampaignClock-BddkDXu_.js     1.27 kB │ gzip:  0.80 kB
+dist/assets/Account-D3VSyjhY.js           1.70 kB │ gzip:  0.97 kB
+dist/assets/Messages-DIJe8-KS.js          2.07 kB │ gzip:  1.27 kB
+dist/assets/Orders-VnasPewO.js            3.52 kB │ gzip:  1.68 kB
+dist/assets/OfferDetail-DFPGO-yY.js       4.16 kB │ gzip:  2.14 kB
+dist/assets/Identities--9zM9uOw.js        4.44 kB │ gzip:  2.31 kB
+dist/assets/TicketArt-UDE6nXVr.js         4.65 kB │ gzip:  1.62 kB
+dist/assets/Analytics-DwXOHtzi.js         4.65 kB │ gzip:  2.37 kB
+dist/assets/Market-DyxfONG-.js            4.80 kB │ gzip:  2.20 kB
+dist/assets/Campaigns-DXkmj-tQ.js         5.88 kB │ gzip:  2.65 kB
+dist/assets/Wallet-CdRL7vTY.js            5.96 kB │ gzip:  2.89 kB
+dist/assets/Transactions-Bs27lunS.js      6.01 kB │ gzip:  2.71 kB
+dist/assets/Products-C1uirvNH.js          8.14 kB │ gzip:  3.52 kB
+dist/assets/Detail-D2TRGcP-.js            9.53 kB │ gzip:  3.90 kB
+dist/assets/Operations-nvuGiE2j.js       12.18 kB │ gzip:  5.31 kB
+dist/assets/Chat-DKjeTENZ.js             15.96 kB │ gzip:  6.75 kB
+dist/assets/index-C03j-DES.js           190.31 kB │ gzip: 70.29 kB
+✓ built in 22.61s
+backend 公开查询就绪 5.595s
+backend2 公开查询就绪 3.525s
+backend 日历和摘要读取就绪 2.612 s
+backend2 日历和摘要读取就绪 0.611 s
+backend OK
+backend2 OK
+gateway OK
+assistant OK
+frontend OK
+db healthy
+redis healthy
+kafka healthy
+网关 http://127.0.0.1:30749 · Java 30740/30744 · Agent 30741 · MySQL 30743 · Redis 30745 · Kafka 30746
+北京时间 2026-06-10T10:00:00 · 模型 offline
+岩友 http://127.0.0.1:30742/   商家 http://127.0.0.1:30742/merchant/   平台 http://127.0.0.1:30742/platform/
+虚构数据 · 模拟支付 · 各入口登录页及 README.md 可查演示身份
++ /workspace/lab111/review/.run/verify111/.run/venv/bin/python -m pip install -q -r experiments/requirements.txt
++ /workspace/lab111/review/.run/verify111/.run/venv/bin/python experiments/soak.py
+{'phase': 'warm', 'workers': 1, 'startUs': 1798363753550631, 'endUs': 1798363798817604, 'seconds': 45.267, 'requests': 77, 'httpPerSecond': 1.7, 'okPerSecond': 1.7, 'orderTps': 0.088, 'outcomes': Counter({'detail-200': 29, 'list-200': 28, 'pay-200': 4, 'verify-200': 4, 'members-200': 4, 'board-200': 4, 'assistant-200': 4}), 'wire': Counter({'200': 77}), 'count': 77, 'maximum': 2400.051, 'p50': 199.192, 'p95': 938.975, 'p99': 2400.051, 'aboveMs': {'2000': 2, '5000': 0, '10000': 0, '20000': 0}}
+{'phase': 'ramp', 'workers': 4, 'startUs': 1798363798830804, 'endUs': 1798363889380894, 'seconds': 90.55, 'requests': 296, 'httpPerSecond': 3.27, 'okPerSecond': 3.24, 'orderTps': 0.166, 'outcomes': Counter({'detail-200': 120, 'list-200': 107, 'pay-200': 15, 'board-200': 14, 'verify-200': 13, 'members-200': 13, 'assistant-200': 11, 'assistant-assistant_timeout': 3}), 'wire': Counter({'200': 296}), 'count': 296, 'maximum': 15316.884, 'p50': 323.729, 'p95': 5421.577, 'p99': 11328.131, 'aboveMs': {'2000': 24, '5000': 15, '10000': 5, '20000': 0}}
+{'phase': 'steady', 'workers': 8, 'startUs': 1798363889608544, 'endUs': 1798364611864750, 'seconds': 722.081, 'requests': 5467, 'httpPerSecond': 7.57, 'okPerSecond': 7.52, 'orderTps': 0.37, 'outcomes': Counter({'detail-200': 2178, 'list-200': 1917, 'board-200': 273, 'members-200': 272, 'pay-200': 267, 'verify-200': 267, 'assistant-200': 259, 'assistant-assistant_timeout': 11, 'list-unavailable': 6, 'detail-client_error': 4, 'detail-unavailable': 3, 'pay-unavailable': 2, 'list-client_error': 2, 'pay-client_error': 2, 'assistant-client_error': 2, 'detail-system_error': 1, 'assistant-unavailable': 1}), 'wire': Counter({'200': 5444, '503': 12, '0': 10, '502': 1}), 'count': 5467, 'maximum': 35476.581, 'p50': 256.68, 'p95': 2686.916, 'p99': 14063.776, 'aboveMs': {'2000': 357, '5000': 154, '10000': 83, '20000': 25}}
+{'phase': 'recovery', 'workers': 2, 'startUs': 1798364618121251, 'endUs': 1798364681941161, 'seconds': 63.82, 'requests': 44, 'httpPerSecond': 0.69, 'okPerSecond': 0.69, 'orderTps': 0.047, 'outcomes': Counter({'detail-200': 16, 'list-200': 14, 'board-200': 3, 'pay-200': 3, 'verify-200': 3, 'assistant-200': 3, 'members-200': 2}), 'wire': Counter({'200': 44}), 'count': 44, 'maximum': 13151.281, 'p50': 790.812, 'p95': 7210.899, 'p99': 13151.281, 'aboveMs': {'2000': 9, '5000': 6, '10000': 2, '20000': 0}}
+Traceback (most recent call last):
+  File "/workspace/lab111/review/.run/verify111/experiments/soak.py", line 149, in <module>
+    main()
+  File "/workspace/lab111/review/.run/verify111/experiments/soak.py", line 140, in main
+    assert total==sum(p['outcomes']['pay-200'] for p in data['phases'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/reconcile.py
+PASS redemption decisions
+PASS order/card/member
+PASS debit/reversal
+PASS ordinary stock
+PASS campaign stock
+PASS buyer quota
+PASS outbox/receipt
+PASS outbox clock and routing
+PASS notifications
+PASS projection
+reconciled {'orders': 291, 'cards': 291, 'visits': 287, 'reversals': 0, 'sale_events': 580, 'event_receipts': 580, 'notices': 290}
+/workspace/lab111/review/.run/verify111/.run/venv/bin/python 失败，退出码 1。请检查上方输出和 ./demo doctor
+Sun Dec 27 09:46:08 UTC 2026
+exit=1

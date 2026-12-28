@@ -1,0 +1,30 @@
+6be750549269c7dec0b2a134adba77547a399bca
+CAPTURE=1 ./demo v2-test --yes
+以下摘录命令的测试、构建和验收输出，省略依赖下载与服务日志。
+
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.954 s -- in hub.VenueCacheTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.630 s -- in hub.CommerceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.044 s -- in hub.ScheduleTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+✓ 2349 modules transformed.
+✓ built in 5.78s
+backend 公开查询就绪 3.046s
+backend2 公开查询就绪 1.398s
+gateway OK
+assistant OK
+frontend OK
+db healthy
+redis healthy
+kafka healthy
+北京时间 2026-06-10T10:00:00 · 模型 offline
+Ran 75 tests in 3.713s
+OK (skipped=1)
+✓ 专业练习、引用原文、按需发现、联合找馆及停车条件修改
+✓ 共享余次、跨页保留、指定场次改期、调整总预算、重新取证及无解提示
+✓ 保存前无写入，跨对话偏好、编辑、暂停、删除后回读
+✓ 评测入口与返回助手
+PASS V2 preferences, grant scope, wall reset, shared balance, total cap and time-card boundary
+backend 公开查询就绪 1.410s
+backend2 公开查询就绪 2.475s
+PASS V2 profile and balance survived restart, deletion verified

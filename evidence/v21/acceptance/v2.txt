@@ -1,0 +1,28 @@
++ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 infra/caddy.py
++ mvn -B -ntp clean package
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.544 s -- in hub.VenueCacheTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.435 s -- in hub.CommerceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.047 s -- in hub.ScheduleTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
++ npm ci --no-audit --no-fund
++ npm run build
+✓ 2370 modules transformed.
+✓ built in 21.27s
+backend 公开查询就绪 3.047s
+backend2 公开查询就绪 2.493s
++ ./.run/venv/bin/python -m unittest discover -s assistant -v
+test_semantic_index_and_cold_rebuild_are_equivalent (rag.test_retrieval.LocalIndex.test_semantic_index_and_cold_rebuild_are_equivalent) ... skipped 'run python -m assistant.rag models after installing neural extras'
+Ran 107 tests in 7.247s
+OK (skipped=1)
++ npm run e2e:v2
+✓ 专业练习、引用原文、按需发现、联合找馆及停车条件修改
+✓ 共享余次、跨页保留、指定场次改期、调整总预算、重新取证及无解提示
+✓ 保存前无写入，跨对话偏好、编辑、暂停、删除后回读
+✓ 评测入口与返回助手
++ ./.run/venv/bin/python tests/copilot.py before
+PASS V2 preferences, grant scope, wall reset, shared balance, total cap and time-card boundary
+backend 公开查询就绪 4.579s
+backend2 公开查询就绪 2.207s
++ ./.run/venv/bin/python tests/copilot.py after
+PASS V2 profile and balance survived restart, deletion verified

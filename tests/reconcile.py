@@ -8,6 +8,10 @@ while db("SELECT COUNT(*) FROM sale_events WHERE status<>'DONE'")!='0':
     time.sleep(.5)
 
 checks={
+    'redemption decisions':"""SELECT COUNT(*) FROM visits v JOIN cards c ON c.id=v.card_id
+        JOIN orders o ON o.id=c.order_id LEFT JOIN redemption_attempts a ON a.visit_id=v.id
+        WHERE a.visit_id IS NULL OR a.cancelled OR a.rejection IS NOT NULL OR a.request_id<>v.request_id
+           OR a.operator_id<>v.operator_id OR a.card_id<>v.card_id OR a.shop_id<>v.shop_id OR v.member_id<>o.member_id""",
     'order/card/member':"""SELECT COUNT(*) FROM orders o LEFT JOIN cards c ON o.id=c.order_id
         JOIN shops s ON s.id=o.shop_id JOIN members m ON m.id=o.member_id
         WHERE c.id IS NULL OR s.org_id<>m.org_id OR NOT EXISTS(SELECT 1 FROM card_scope WHERE card_id=c.id)""",

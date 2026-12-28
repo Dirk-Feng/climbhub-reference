@@ -9,6 +9,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Service;
 import hub.CommerceCheckout.*;
+import hub.CommerceCatalog.Strategy;
 
 /** The local queue and shared rate counter are outside the transaction. Neither holds nor grants stock. */
 @Service
@@ -21,6 +22,10 @@ class CommerceAdmission {
         return visits
         """, Long.class);
     private final Semaphore slots = new Semaphore(4, true);
+    // Fixed memory even if the experiment creates thousands of campaigns. A hash collision
+    // can only reduce concurrency. These permits are local and never authorize a purchase.
+    private final Semaphore[] lanes = new Semaphore[64];
+    private final boolean lab;
     private final CommerceCheckout checkout;
     private final CommerceCatalog catalog;
     private final MeterRegistry metrics;
@@ -28,7 +33,10 @@ class CommerceAdmission {
     private final int limit;
 
     CommerceAdmission(CommerceCheckout checkout, CommerceCatalog catalog, MeterRegistry metrics,
-                      StringRedisTemplate redis, @Value("${demo.flash.limit:300}") int limit) {
+                      StringRedisTemplate redis, @Value("${demo.flash.limit:300}") int limit,
+                      @Value("${climb.lab:false}") boolean lab) {
+        this.lab = lab;
+        if (lab) Arrays.setAll(lanes, i -> new Semaphore(2, true));
         this.checkout = checkout;
         this.catalog = catalog;
         this.metrics = metrics;
@@ -37,7 +45,7 @@ class CommerceAdmission {
     }
 
     private boolean throttled(long id) {
-        try {
+        try (var ignored = Diagnostics.stage("redis")) {
             var count = redis.execute(COUNTER, List.of("chref:promo:rate:" + id));
             return count != null && count > limit;
         } catch (DataAccessException failure) {
@@ -46,18 +54,35 @@ class CommerceAdmission {
         }
     }
 
-    private Result guarded(long id, Claim requested) {
+    private static void acquire(Semaphore permits, long deadline) throws InterruptedException {
+        if (!permits.tryAcquire(deadline - System.nanoTime(), TimeUnit.NANOSECONDS))
+            throw new Fault(429, "抢购繁忙，请保留编号重试");
+    }
+
+    private Result guarded(long id, Claim requested, Strategy strategy) {
         boolean slowDown = throttled(id);
+        Semaphore lane = lab && strategy == Strategy.PAIRED ? lanes[Math.floorMod(id, lanes.length)] : null;
+        boolean enteredLane = false, enteredPool = false;
         try {
-            if (!slots.tryAcquire(8, TimeUnit.SECONDS)) throw new Fault(429, "抢购繁忙，请保留编号重试");
+            // Queue for this campaign before taking a global slot. Both waits share one budget.
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(8);
+            try (var ignored = Diagnostics.stage("admission")) {
+                if (lane != null) {
+                    try (var waiting = Diagnostics.stage("lane")) {
+                        acquire(lane, deadline);
+                        enteredLane = true;
+                    }
+                }
+                acquire(slots, deadline);
+                enteredPool = true;
+            }
+            return checkout.campaign(id, requested, true, slowDown);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new Fault(503, "处理被中断，请查询订单后重试");
-        }
-        try {
-            return checkout.campaign(id, requested, true, slowDown);
         } finally {
-            slots.release();
+            if (enteredPool) slots.release();
+            if (enteredLane) lane.release();
         }
     }
 
@@ -65,9 +90,13 @@ class CommerceAdmission {
         String outcome = "failure";
         try {
             CommerceCheckout.checkRequest(requested.requestId());
-            Boolean baseline = catalog.baseline(id);
-            if (baseline == null) throw new Fault(404, "活动不可用");
-            Result result = baseline ? checkout.campaign(id, requested, false, false) : guarded(id, requested);
+            Strategy strategy;
+            try (var ignored = Diagnostics.stage("strategy")) {
+                strategy = catalog.strategy(id, lab);
+            }
+            if (strategy == null) throw new Fault(404, "活动不可用");
+            Result result = strategy == Strategy.DIRECT
+                    ? checkout.campaign(id, requested, false, false) : guarded(id, requested, strategy);
             outcome = result.replay() ? "replay" : "success";
             return result;
         } catch (Fault e) {

@@ -1,6 +1,8 @@
 package hub;
 
+import io.micrometer.core.instrument.MeterRegistry;
 import java.util.List;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import hub.Commerce.*;
 import hub.CommerceReports.TicketOrder;
@@ -11,19 +13,21 @@ import hub.CommerceManagement.*;
 class CommerceApi {
     private final Commerce catalog;
     private final CommerceManagement management;
-    private final CommerceCheckout checkout;
+    private final OrderSubmission checkout;
     private final CommerceAdmission admission;
     private final CommerceAnalytics analytics;
     private final CommerceRedeem redeem;
+    private final MeterRegistry metrics;
 
-    CommerceApi(Commerce catalog, CommerceManagement management, CommerceCheckout checkout,
-                CommerceAdmission admission, CommerceAnalytics analytics, CommerceRedeem redeem) {
+    CommerceApi(Commerce catalog, CommerceManagement management, OrderSubmission checkout,
+                CommerceAdmission admission, CommerceAnalytics analytics, CommerceRedeem redeem, MeterRegistry metrics) {
         this.catalog = catalog;
         this.management = management;
         this.checkout = checkout;
         this.admission = admission;
         this.analytics = analytics;
         this.redeem = redeem;
+        this.metrics = metrics;
     }
 
     @GetMapping("/shops/{shop}/products")
@@ -49,6 +53,14 @@ class CommerceApi {
 
     @GetMapping("/campaigns/{id}/eligibility")
     Eligibility eligibility(@PathVariable long id) { return catalog.eligibility(id); }
+
+    record PaymentRejection(String code, String message, String traceId) {}
+
+    @ExceptionHandler(CommerceCheckout.Rejected.class)
+    ResponseEntity<PaymentRejection> rejected(CommerceCheckout.Rejected e) {
+        return ResponseEntity.status(e.status).body(new PaymentRejection(
+                "PURCHASE_REJECTED", e.getMessage(), org.slf4j.MDC.get("traceId")));
+    }
 
     @PostMapping("/pay")
     CommerceCheckout.Result pay(@RequestBody CommerceCheckout.Payment in) { return checkout.ordinary(in); }
@@ -77,21 +89,28 @@ class CommerceApi {
         return catalog.wallet(new Window(page, size));
     }
 
-    @GetMapping("/merchant/{shop}/members")
-    List<Customer> members(@PathVariable long shop, @RequestParam(defaultValue="") String q,
-                           @RequestParam(defaultValue="ANY") SearchBy by,
-                           @RequestParam(defaultValue="1") int page, @RequestParam(defaultValue="50") int size) {
-        return catalog.members(shop, q, by, new Window(page, size));
-    }
-
     @GetMapping("/merchant/{shop}/verify/{request}")
     CommerceRedeem.ReceiptView receipt(@PathVariable long shop, @PathVariable String request) {
         return redeem.result(shop, request);
     }
 
     @PostMapping("/merchant/{shop}/verify")
-    CommerceRedeem.ReceiptView verify(@PathVariable long shop, @RequestBody CommerceRedeem.Redemption in) {
-        return redeem.verify(shop, in);
+    ResponseEntity<CommerceRedeem.ReceiptView> verify(@PathVariable long shop, @RequestBody CommerceRedeem.Redemption in) {
+        var receipt = redeem.verify(shop, in);
+        count(receipt.replay() ? "replay" : receipt.retry() ? "retry" : "verify", receipt);
+        return ResponseEntity.status(receipt.visit() == null ? 409 : 200).body(receipt);
+    }
+
+    @PostMapping("/merchant/{shop}/verify/cancel")
+    CommerceRedeem.ReceiptView cancel(@PathVariable long shop, @RequestBody CommerceRedeem.Redemption in) {
+        var receipt = redeem.cancel(shop, in);
+        count("cancel", receipt);
+        return receipt;
+    }
+
+    private void count(String operation, CommerceRedeem.ReceiptView receipt) {
+        metrics.counter("climbhub.redemption.requests", "operation", operation,
+                        "result", receipt.status().name()).increment();
     }
 
     @PostMapping("/merchant/{shop}/reverse")

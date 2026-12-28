@@ -1,0 +1,38 @@
+[
+  {
+    "method": "v2_course",
+    "n": 24,
+    "direct": 9,
+    "partial": 7,
+    "insufficient": 8,
+    "mean_ms": 18.299,
+    "p95_ms": 31.002
+  },
+  {
+    "method": "standard",
+    "n": 24,
+    "direct": 9,
+    "partial": 7,
+    "insufficient": 8,
+    "mean_ms": 16.09,
+    "p95_ms": 20.426
+  },
+  {
+    "method": "local",
+    "n": 24,
+    "direct": 9,
+    "partial": 5,
+    "insufficient": 10,
+    "mean_ms": 17927.618,
+    "p95_ms": 43122.387
+  },
+  {
+    "method": "adaptive",
+    "n": 24,
+    "direct": 23,
+    "partial": 1,
+    "insufficient": 0,
+    "mean_ms": 107.064,
+    "p95_ms": 62.207
+  }
+]

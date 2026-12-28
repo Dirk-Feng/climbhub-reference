@@ -38,6 +38,7 @@
 .when.plain svg { width:16px; height:16px; }
 .chips { overflow:auto; scrollbar-width:none; margin-bottom:5px; }
 .chips button {flex:none;}
+.explore .compare-button {min-height:36px;gap:5px;color:var(--teal);flex:none;}
 .venues { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:21px; margin-top:10px; }
 .venue {
   display:block; overflow:hidden; padding:0; text-align:left; border-radius:19px; color:var(--ink); border:1px solid var(--line);

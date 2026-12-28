@@ -1,0 +1,22 @@
+{
+  "model": "Xenova/bge-small-zh-v1.5@75c43b0-int8-cls-l2-v1",
+  "features": [
+    "cosine",
+    "bm25_log",
+    "title_coverage",
+    "body_coverage",
+    "joint_mean_maxsim",
+    "joint_min_maxsim"
+  ],
+  "coefficients": [
+    18.14308844,
+    0.71601374,
+    1.92526997,
+    0.06678642,
+    16.11669403,
+    -6.18247562
+  ],
+  "pairs": 480,
+  "training_sha256": "f20a82d5ec1d8872b2a9706f7e0bc237895b0886043c7e759fd4f2ee75dd8c83",
+  "corpus_sha256": "b204242426bb00e5c0d5059fb5f716539c6c6837f35b412d9a467ca4083de73e"
+}

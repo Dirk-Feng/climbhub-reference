@@ -12,6 +12,7 @@ import './public.css'
 
 const Detail=defineAsyncComponent(()=>import('./Detail.vue'))
 const WalletView=defineAsyncComponent(()=>import('./Wallet.vue'))
+const Arena=defineAsyncComponent(()=>import('./agent/Arena.vue'))
 const Chat=defineAsyncComponent(()=>import('./Chat.vue'))
 const Market=defineAsyncComponent(()=>import('./market/Market.vue'))
 const OfferDetail=defineAsyncComponent(()=>import('./market/OfferDetail.vue'))
@@ -25,6 +26,7 @@ const tabs=[
 const active=computed(()=>{
   const name=route.value.name
   if(name==='shop')return ''
+  if(name==='arena')return 'chat'
   if(name==='visits')return 'wallet'
   if(name==='campaign'||name==='product')return 'market'
   return ['order','orders','messages'].includes(name)?'account':name
@@ -67,7 +69,8 @@ const loginAs=(username:string)=>submit(()=>login({username}))
         <Chat v-else-if="route.name==='chat'" @visit="visit"/>
         <Market v-else-if="route.name==='market'"/>
       </KeepAlive>
-      <Detail v-if="route.name==='shop'" :key="page" :id="route.id" :from="from" :timing="timing"/>
+      <Arena v-if="route.name==='arena'"/>
+      <Detail v-else-if="route.name==='shop'" :key="page" :id="route.id" :from="from" :timing="timing"/>
       <OfferDetail v-else-if="route.name==='product'||route.name==='campaign'" :key="page" :id="route.id" :promo="route.name==='campaign'"/>
       <WalletView v-else-if="route.name==='wallet'||route.name==='visits'" :key="page" :visits-only="route.name==='visits'"/>
       <template v-else-if="['messages','account','orders','order'].includes(route.name)">

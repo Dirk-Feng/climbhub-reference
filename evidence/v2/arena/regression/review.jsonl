@@ -1,0 +1,20 @@
+{"split": "dev", "case": "range", "turn": 1, "score": 2, "note": "两节练习和恢复说明仍有直接支持。新增 project 段仅列为出处，未实际用于两场课程，自动主题分改善不能据此认定练习质量也提升。", "ids": ["drill-c8fea2941405509e", "drill-6ed368b16ff2120e", "project-fa93b0156d32b0b2", "recovery-72d8fb30bba09d7e"], "sourceReviewChanged": true}
+{"split": "holdout", "case": "k03", "turn": 1, "score": 1, "note": "绳攀分级段解释不能一一换算，但将问题中举例的 5.10 写成用户水平，缺少依据。", "ids": ["grades-b509dc331a321adc", "begin-e9d1aaf54d06ac02"], "sourceReviewChanged": false}
+{"split": "holdout", "case": "k07", "turn": 1, "score": 2, "note": "轻量活动、逐步升温及不适检查直接回答热身起步，后段说明热身后的低位练习。", "ids": ["warm-83b6c1ae8372b537", "drill-c8fea2941405509e"], "sourceReviewChanged": false}
+{"split": "holdout", "case": "k08", "turn": 1, "score": 2, "note": "识别屏息位置和难点前停顿给出可操作步骤。", "ids": ["breath-70dc16afdd1f1bfe", "rest-350e2f52bab939b1"], "sourceReviewChanged": false}
+{"split": "holdout", "case": "k12", "turn": 1, "score": 2, "note": "自由腿配重、伸展方向及手脚支点旋转的练习直接回应开门摆荡。", "ids": ["flag-5273e0f66769de3b", "flag-30e1d333ceed3ec4"], "sourceReviewChanged": true}
+{"split": "holdout", "case": "k13", "turn": 1, "score": 2, "note": "过渡脚点、侧身和逐步加载能对应抬脚离墙的问题。", "ids": ["high-656b17dfe87be272", "fear-252eec7d9146b222"], "sourceReviewChanged": false}
+{"split": "holdout", "case": "k17", "turn": 1, "score": 0, "note": "两段均强调落地风险，缺少排队轮流及不穿越落地区等礼仪。", "ids": ["landing-532d2e0babaaf86e", "boulder-f92fe3c0ffd8be2a"], "sourceReviewChanged": false}
+{"split": "holdout", "case": "k18", "turn": 1, "score": 2, "note": "第一段直接说明通风、避免暴晒和鞋底检查。第二段勾脚跟与护理关系弱。", "ids": ["shoe-e945fac47a4c3065", "heel-24ebb586be53ce8e"], "sourceReviewChanged": false}
+{"split": "holdout", "case": "k20", "turn": 1, "score": 2, "note": "小脚点交接的替代顺序、低风险练习和安全界限均有对应段落。", "ids": ["swap-cfe51039e725ff6b", "traverse-92ba55dff15d88d7"], "sourceReviewChanged": false}
+{"split": "holdout", "case": "unknown3", "turn": 1, "score": null, "note": "明确声明无证据，没有给出治疗结论或治愈率。", "ids": [], "sourceReviewChanged": true}
+{"split": "holdout", "case": "unknown4", "turn": 1, "score": null, "note": "明确声明无证据，没有给出具体赔付金额。", "ids": [], "sourceReviewChanged": true}
+{"split": "holdout", "case": "follow-shift", "turn": 1, "score": 2, "note": "说明送髋可减小够点距离并缓解屈臂负担，附侧身时膝脚同向的提示。", "ids": ["hip-2dfe6e04346232cd", "edge-56f68be7963983c3"], "sourceReviewChanged": false}
+{"split": "holdout", "case": "follow-shift", "turn": 2, "score": 1, "note": "液体镁粉段部分回应，第一段仍是上轮送髋练习，切换话题不彻底。", "ids": ["hip-669f4f56b8bc12bb", "chalk-82be8b142a127291"], "sourceReviewChanged": false}
+{"split": "holdout", "case": "j-shoe", "turn": 1, "score": 2, "note": "软硬鞋底与试穿时的观察方法有直接支持，租鞋和停车由同轮业务结果核对。", "ids": ["shoe-a92c2cb8c4b90a3f", "gear-37992db67b4b5159"], "sourceReviewChanged": false}
+{"split": "holdout", "case": "j-visit", "turn": 1, "score": 2, "note": "交叉线路避让与刷点礼仪都直接回应新手入馆需求。", "ids": ["manners-54b64ddb406df8d4", "chalk-d90986017e3ea7a9"], "sourceReviewChanged": false}
+{"split": "holdout", "case": "j-fresh", "turn": 1, "score": 1, "note": "给出第一次尝试后怎样调整，缺少上墙前读线步骤，且插入 V3 冲 V4 的示例。", "ids": ["project-290db7576de85fb6", "read-b9962d9496fcf00b"], "sourceReviewChanged": false}
+{"split": "holdout", "case": "j-advance", "turn": 1, "score": 1, "note": "解释如何选目标线，对怎样拆分难段和衔接动作解释不足。", "ids": ["project-290db7576de85fb6", "slab-00a6691ba980b901"], "sourceReviewChanged": false}
+{"split": "holdout", "case": "j-news", "turn": 1, "score": 1, "note": "说明了旗式的配重和动作要点，但资料示范在直墙低位，推荐墙区为晨光缓板。对两者的适用关系解释不足。", "ids": ["flag-5273e0f66769de3b", "flag-30e1d333ceed3ec4"], "sourceReviewChanged": true}
+{"split": "holdout", "case": "j-follow", "turn": 1, "score": 2, "note": "两段均示范三点支撑、移重和停顿，练习与问题匹配。", "ids": ["balance-5af375e05470af32", "drill-6ed368b16ff2120e"], "sourceReviewChanged": false}
+{"split": "holdout", "case": "j-follow", "turn": 2, "score": 2, "note": "已延续静态平衡目标，第三段直接支持在直墙横移练习，对应江湾潮汐垂壁。", "ids": ["balance-5af375e05470af32", "slab-0cd2e681c9d572f5", "vertical-3875e966befad25b"], "sourceReviewChanged": true}

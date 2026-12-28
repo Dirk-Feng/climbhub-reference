@@ -1,0 +1,30 @@
+Sun Dec 27 04:26:48 UTC 2026
+3aa7867e5814b8cb7d3ac08aec89adffa7ea97b4
+CLIMB_INSTANCE=check11 CLIMB_PORT_BASE=19740 CAPTURE=1 bash /workspace/scratch/remaining.sh
+backend 公开查询就绪 2.685s
+backend2 公开查询就绪 1.956s
+Sun Dec 27 04:28:37 UTC 2026
++ database
+member-history [23.666, 27.607, 28.39, 2.626, 0.877, 1.877]
+deep-shop-page [18.45, 30.057, 36.707, 3.15, 3.106, 8.382]
+card-scope [148.017, 135.891, 202.202, 182.086, 197.129, 126.168]
+event-priority [382.334, 334.033, 322.25, 7.074, 3.907, 4.528]
+events-50 [235.403, 253.942, 309.448, 30.891, 39.24, 53.003]
+distance-page [6.399, 7.046, 13.697, 6.971, 3.536, 6.153]
+sales-total [778.915, 956.591, 820.91, 33.126, 34.688, 47.625]
+sales-range [2.225, 1.636, 3.067, 1.901, 1.262, 2.191]
+user-page [2.907, 1.984, 1.41, 2.837, 1.931, 1.84]
+Sun Dec 27 04:31:39 UTC 2026
++ flash
+{"mode": "DIRECT", "warmup": true, "repeat": 0, "concurrency": 30, "campaignId": 4, "elapsedSeconds": 9.588981, "requestsPerSec": 3.13, "ordersPerSec": 1.04, "orderSuccessRate": 0.3333333333333333, "results": {"sold_out": 20, "issued": 10}, "mysql": {"stock": 10, "sold": 10, "remaining": 0, "orders": 10, "buyers": 10, "cards": 10, "incomplete": 0, "overLimitSlots": 0, "priceMismatch": 0, "outbox": 20, "missingScope": 0, "duplicateBuyers": 0}, "instances": {"19740": 15, "19744": 15}, "latencyMs": {"p50": 9069.018, "p95": 9523.442, "p99": 9582.281}, "unconsumedAfterDrain": 0}
+{"mode": "GUARDED", "warmup": true, "repeat": 0, "concurrency": 30, "campaignId": 5, "elapsedSeconds": 4.71511, "requestsPerSec": 6.36, "ordersPerSec": 2.12, "orderSuccessRate": 0.3333333333333333, "results": {"issued": 10, "sold_out": 20}, "mysql": {"stock": 10, "sold": 10, "remaining": 0, "orders": 10, "buyers": 10, "cards": 10, "incomplete": 0, "overLimitSlots": 0, "priceMismatch": 0, "outbox": 20, "missingScope": 0, "duplicateBuyers": 0}, "instances": {"19740": 15, "19744": 15}, "latencyMs": {"p50": 4511.253, "p95": 4689.083, "p99": 4702.748}, "unconsumedAfterDrain": 0}
+{"mode": "DIRECT", "warmup": false, "repeat": 1, "concurrency": 100, "campaignId": 6, "elapsedSeconds": 6.866869, "requestsPerSec": 14.56, "ordersPerSec": 1.46, "orderSuccessRate": 0.1, "results": {"sold_out": 45, "system_error": 45, "issued": 10}, "mysql": {"stock": 10, "sold": 10, "remaining": 0, "orders": 10, "buyers": 10, "cards": 10, "incomplete": 0, "overLimitSlots": 0, "priceMismatch": 0, "outbox": 20, "missingScope": 0, "duplicateBuyers": 0}, "instances": {"19744": 50, "19740": 50}, "latencyMs": {"p50": 5356.614, "p95": 6740.524, "p99": 6844.807}, "unconsumedAfterDrain": 0}
+Traceback (most recent call last):
+  File "/workspace/scratch/accept/.run/check11/tests/flash_benchmark.py", line 151, in <module>
+    experiment(parser.parse_args())
+  File "/workspace/scratch/accept/.run/check11/tests/flash_benchmark.py", line 141, in experiment
+    assert run['results'] == {'issued': 10, 'sold_out': n-10}, run['results']
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Counter({'sold_out': 45, 'system_error': 45, 'issued': 10})
+Sun Dec 27 04:32:24 UTC 2026
+exit=1

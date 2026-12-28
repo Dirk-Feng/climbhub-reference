@@ -1,0 +1,23 @@
+Sun Dec 27 12:23:35 UTC 2026
+c77a1b8adab0497465c664ebb7658e2fa11479a9
+CLIMB_INSTANCE=verify111 CLIMB_PORT_BASE=30740 CAPTURE=1 bash ../inside /workspace/lab111/gc_trial.py serial
+backend2 -XX:+UseSerialGC -XX:ActiveProcessorCount=2 -Xms256m -Xmx512m -XX:TieredStopAtLevel=1 -Xlog:gc,safepoint:file=.run/backend2-gc.log:utctime,uptimemillis:filecount=3,filesize=4M
+backend2 公开查询就绪 4.587s
+backend -XX:+UseSerialGC -XX:ActiveProcessorCount=2 -Xms256m -Xmx512m -XX:TieredStopAtLevel=1 -Xlog:gc,safepoint:file=.run/backend-gc.log:utctime,uptimemillis:filecount=3,filesize=4M
+backend 公开查询就绪 9.346s
+backend 日历和摘要读取就绪 0.763 s
+backend2 日历和摘要读取就绪 1.75 s
+CLIMB_SOAK_SECONDS 300
+{'phase': 'warm', 'workers': 1, 'startUs': 1798374373612897, 'endUs': 1798374388721677, 'seconds': 15.109, 'requests': 26, 'httpPerSecond': 1.72, 'okPerSecond': 1.72, 'orderTps': 0.132, 'outcomes': Counter({'list-200': 8, 'detail-200': 8, 'pay-200': 2, 'verify-200': 2, 'members-200': 2, 'board-200': 2, 'assistant-200': 2}), 'wire': Counter({'200': 26}), 'count': 26, 'maximum': 1379.013, 'p50': 224.351, 'p95': 1229.307, 'p99': 1379.013, 'aboveMs': {'2000': 0, '5000': 0, '10000': 0, '20000': 0}}
+{'phase': 'ramp', 'workers': 4, 'startUs': 1798374388757821, 'endUs': 1798374418919148, 'seconds': 30.161, 'requests': 194, 'httpPerSecond': 6.43, 'okPerSecond': 6.43, 'orderTps': 0.298, 'outcomes': Counter({'list-200': 78, 'detail-200': 69, 'board-200': 10, 'assistant-200': 10, 'pay-200': 9, 'verify-200': 9, 'members-200': 9}), 'wire': Counter({'200': 194}), 'count': 194, 'maximum': 4735.897, 'p50': 215.243, 'p95': 1242.72, 'p99': 3447.115, 'aboveMs': {'2000': 6, '5000': 0, '10000': 0, '20000': 0}}
+{'phase': 'steady', 'workers': 8, 'startUs': 1798374419052714, 'endUs': 1798374659498504, 'seconds': 240.438, 'requests': 2251, 'httpPerSecond': 9.36, 'okPerSecond': 9.33, 'orderTps': 0.462, 'outcomes': Counter({'detail-200': 902, 'list-200': 791, 'board-200': 112, 'members-200': 111, 'pay-200': 111, 'verify-200': 109, 'assistant-200': 108, 'assistant-assistant_timeout': 2, 'list-client_error': 2, 'assistant-unavailable': 1, 'assistant-client_error': 1, 'verify-client_error': 1}), 'wire': Counter({'200': 2246, '0': 4, '503': 1}), 'count': 2251, 'maximum': 30247.791, 'p50': 256.578, 'p95': 1827.945, 'p99': 7164.033, 'aboveMs': {'2000': 102, '5000': 35, '10000': 15, '20000': 8}}
+{'phase': 'recovery', 'workers': 2, 'startUs': 1798374660144337, 'endUs': 1798374676079506, 'seconds': 15.932, 'requests': 46, 'httpPerSecond': 2.89, 'okPerSecond': 2.89, 'orderTps': 0.188, 'outcomes': Counter({'detail-200': 16, 'list-200': 15, 'board-200': 3, 'pay-200': 3, 'verify-200': 3, 'assistant-200': 3, 'members-200': 3}), 'wire': Counter({'200': 46}), 'count': 46, 'maximum': 6138.753, 'p50': 161.809, 'p95': 988.225, 'p99': 6138.753, 'aboveMs': {'2000': 2, '5000': 2, '10000': 0, '20000': 0}}
+Traceback (most recent call last):
+  File "/workspace/lab111/review/.run/verify111/experiments/soak.py", line 149, in <module>
+    main()
+  File "/workspace/lab111/review/.run/verify111/experiments/soak.py", line 143, in main
+    assert data['visits']==[sum(p['outcomes']['verify-200'] for p in data['phases'])]*3
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Sun Dec 27 12:32:22 UTC 2026
+exit=1

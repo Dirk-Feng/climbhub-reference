@@ -11,8 +11,15 @@ interface CommerceStore {
     @Select("SELECT LAST_INSERT_ID()")
     long insertedId();
 
-    @Select("SELECT org_id FROM shops WHERE id=#{shopId}")
-    Long shopOrg(long shopId);
+    // MyBatis fills one fresh holder from the JDBC insert result. Never reuse an earlier key.
+    final class GeneratedId {
+        private long id;
+        public void setId(long value) { id=value; }
+        long require() {
+            if (id<=0) throw new IllegalStateException("missing generated id");
+            return id;
+        }
+    }
 
     @Select("SELECT revision FROM products WHERE id=#{id} AND shop_id=#{shopId} FOR UPDATE")
     Long lockOfferForEdit(long id, long shopId);
@@ -47,10 +54,10 @@ interface CommerceStore {
     Purchase purchase(long buyer, String requestId);
 
     @Insert("""
-        INSERT INTO members(org_id,consumer_id,joined_at) VALUES(#{org},#{buyer},#{now})
+        INSERT INTO members(org_id,consumer_id,joined_at) VALUES((SELECT org_id FROM shops WHERE id=#{shopId}),#{buyer},#{now})
         ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)
         """)
-    void ensureMember(long org, long buyer, LocalDateTime now);
+    void ensureMember(long shopId, long buyer, LocalDateTime now);
 
     @Insert("""
         INSERT INTO orders(member_id,consumer_id,request_id,product_id,shop_id,name,type,price,uses,days,purchased_at,
@@ -58,11 +65,13 @@ interface CommerceStore {
         VALUES(#{member},#{buyer},#{requestId},#{p.id},#{p.shopId},#{p.name},#{p.type},#{price},#{p.uses},
                #{p.days},#{now},#{campaignId},#{title},#{slot},#{quota})
         """)
-    void issueOrder(long member, long buyer, String requestId, CommerceCatalog.Product p, int price, LocalDateTime now,
+    @Options(useGeneratedKeys=true,keyProperty="key.id")
+    void issueOrder(GeneratedId key, long member, long buyer, String requestId, CommerceCatalog.Product p, int price, LocalDateTime now,
                     Long campaignId, String title, Integer slot, Integer quota);
 
     @Insert("INSERT INTO cards(order_id,remaining,activate_by) VALUES(#{orderId},#{uses},#{activateBy})")
-    void issueCard(long orderId, Integer uses, LocalDateTime activateBy);
+    @Options(useGeneratedKeys=true,keyProperty="key.id")
+    void issueCard(GeneratedId key, long orderId, Integer uses, LocalDateTime activateBy);
 
     @Insert("""
         INSERT INTO card_scope(card_id,shop_id)
@@ -97,11 +106,24 @@ interface CommerceStore {
     @Select(BALANCES + " WHERE o.consumer_id=#{buyer} AND o.type='COUNT' AND c.remaining>0 ORDER BY o.id DESC")
     List<Balance> passes(long buyer);
 
+    @Select(BALANCES + """
+        WHERE o.consumer_id=#{buyer} AND (c.remaining>0 OR c.remaining IS NULL)
+          AND COALESCE(DATE_ADD(c.activated_at,INTERVAL o.days DAY),c.activate_by)>#{now}
+        ORDER BY o.id LIMIT 257
+        """)
+    List<Balance> benefits(long buyer, LocalDateTime now);
+
     @Select(BALANCES + " WHERE o.id=#{orderId}")
     Balance issued(long orderId);
 
-    @Select("<script>" + BALANCES + " WHERE o.member_id IN " + CommerceCatalog.BATCH + " ORDER BY o.id DESC</script>")
-    List<Balance> memberCards(List<Long> ids);
+    @Select("<script>" + BALANCES + """
+        WHERE o.member_id=#{member}
+        <if test="cardId != null">AND c.id=#{cardId}</if>
+        <if test="before != null">AND o.id &lt; #{before}</if>
+        ORDER BY o.id DESC LIMIT #{size}
+        </script>
+        """)
+    List<Balance> memberCards(long member, Long cardId, Long before, int size);
 
     // An operator can inspect a same-organization card without necessarily being able to redeem it.
     @Select(BALANCES + """
@@ -119,40 +141,49 @@ interface CommerceStore {
         """)
     int activateAndDebit(long id, LocalDateTime now);
 
-    record Member(long id, String name) {}
+    record Member(long id, String name, LocalDateTime joinedAt) {}
+    record MemberName(long id, String name) {}
+
+    @Select("""
+        SELECT m.id,a.name,m.joined_at FROM members m JOIN accounts a ON a.id=m.consumer_id
+        WHERE m.org_id=#{org} AND m.id=#{member}
+        """)
+    Member member(long org, long member);
+
+    @Select("""
+        SELECT m.id FROM cards c JOIN orders o ON o.id=c.order_id JOIN members m ON m.id=o.member_id
+        WHERE c.id=#{id} AND m.org_id=#{org}
+        """)
+    Long cardOwner(long org, long id);
 
     @Select("""
         <script>
         SELECT m.id,a.name FROM members m JOIN accounts a ON a.id=m.consumer_id
         WHERE m.org_id=#{org}
         <choose>
-          <when test="memberNumber != null or cardNumber != null">
-            <trim prefix="AND (" suffix=")" prefixOverrides="OR ">
-              <if test="memberNumber != null">OR m.id=#{memberNumber}</if>
-              <if test="cardNumber != null">OR m.id=(
-                SELECT o.member_id FROM cards c JOIN orders o ON o.id=c.order_id WHERE c.id=#{cardNumber})
-              </if>
-            </trim>
+          <when test="memberNumber != null or cardOwner != null">
+            AND (m.id=#{memberNumber} OR m.id=#{cardOwner})
           </when>
           <when test="q.length() > 0">AND LOCATE(#{q},a.name)>0</when>
         </choose>
         ORDER BY m.id DESC LIMIT #{size} OFFSET #{offset}
         </script>
         """)
-    List<Member> members(long org, String q, Long memberNumber, Long cardNumber, int size, long offset);
+    List<MemberName> members(long org, String q, Long memberNumber, Long cardOwner, int size, long offset);
 
     record Visit(long id, long shopId, String shopName, long cardId, long memberId, String name,
                  LocalDateTime usedAt, boolean reversed, LocalDateTime reversedAt, String reason, boolean reviewed) {}
 
-    String VISITS = """
-        SELECT v.id,v.shop_id,s.name shop_name,v.card_id,o.member_id,o.name,v.used_at,
+    String VISIT_COLUMNS = """
+        v.id,v.shop_id,s.name shop_name,v.card_id,o.member_id,o.name,v.used_at,
                r.visit_id IS NOT NULL reversed,r.reversed_at,r.reason,w.visit_id IS NOT NULL reviewed
-        FROM visits v JOIN cards c ON c.id=v.card_id JOIN orders o ON o.id=c.order_id JOIN shops s ON s.id=v.shop_id
+        """;
+    String VISIT_JOINS = """
+        JOIN cards c ON c.id=v.card_id JOIN orders o ON o.id=c.order_id JOIN shops s ON s.id=v.shop_id
         LEFT JOIN reversals r ON r.visit_id=v.id LEFT JOIN reviews w ON w.visit_id=v.id
         """;
 
-    @Select(VISITS + " WHERE v.shop_id=#{shop} AND v.operator_id=#{actor} AND v.request_id=#{request}")
-    Visit submitted(long shop, long actor, String request);
+    String VISITS = "SELECT " + VISIT_COLUMNS + " FROM visits v " + VISIT_JOINS;
 
     @Select("SELECT remaining FROM cards WHERE id=#{card}")
     Integer remaining(long card);
@@ -169,25 +200,54 @@ interface CommerceStore {
         """)
     long visitCount(long buyer);
 
-    @Select("<script>" + VISITS + " WHERE o.member_id IN " + CommerceCatalog.BATCH + " ORDER BY v.id DESC</script>")
-    List<Visit> memberVisits(List<Long> ids);
+    // Page ids before fetching display rows. A hot member can own almost all visits
+    // immediately after an import. Do not let a global reversals scan drive this page.
+    @Select("<script>SELECT STRAIGHT_JOIN " + VISIT_COLUMNS + """
+        FROM (
+            SELECT x.id FROM visits x FORCE INDEX (ix_member_visit)
+            <if test="reversedOnly">STRAIGHT_JOIN reversals rx ON rx.visit_id=x.id</if>
+            WHERE x.member_id=#{member}
+            <if test="before != null">AND x.id &lt; #{before}</if>
+            ORDER BY x.id DESC LIMIT #{size}
+        ) page_ids JOIN visits v ON v.id=page_ids.id
+        """ + VISIT_JOINS + """
+        WHERE o.member_id=v.member_id ORDER BY v.id DESC
+        </script>
+        """)
+    List<Visit> memberVisits(long member, boolean reversedOnly, Long before, int size);
 
     @Select(VISITS + " WHERE v.shop_id=#{shop} ORDER BY v.id DESC LIMIT #{size} OFFSET #{offset}")
     List<Visit> shopVisits(long shop, int size, long offset);
 
-    record Receipt(long id, long cardId, long shopId, long operatorId) {}
+    record Attempt(long cardId, long shopId, long memberId, long orderId, Integer remaining,
+                   Long visitId, String rejection, boolean cancelled) {}
 
     @Select("""
-        SELECT id,card_id,shop_id,operator_id FROM visits
-        WHERE (card_id=#{card} OR operator_id=#{actor}) AND request_id=#{request}
+        SELECT a.card_id,a.shop_id,o.member_id,c.order_id,c.remaining,a.visit_id,a.rejection,a.cancelled
+        FROM redemption_attempts a JOIN cards c ON c.id=a.card_id JOIN orders o ON o.id=c.order_id
+        WHERE a.operator_id=#{actor} AND a.request_id=#{request}
         """)
-    List<Receipt> receipts(long card, long actor, String request);
+    Attempt attempt(long actor, String request);
 
     @Insert("""
-        INSERT INTO visits(card_id,shop_id,operator_id,request_id,used_at)
-        VALUES(#{card},#{shop},#{actor},#{request},#{now})
+        INSERT INTO redemption_attempts(operator_id,request_id,card_id,shop_id,visit_id,rejection,cancelled,decided_at)
+        VALUES(#{actor},#{request},#{a.cardId},#{a.shopId},#{a.visitId},#{a.rejection},#{a.cancelled},#{now})
         """)
-    void use(long card, long shop, long actor, String request, LocalDateTime now);
+    void decide(long actor, String request, Attempt a, LocalDateTime now);
+
+    @Update("""
+        UPDATE redemption_attempts SET visit_id=#{a.visitId},rejection=#{a.rejection},
+            cancelled=#{a.cancelled},decided_at=#{now}
+        WHERE operator_id=#{actor} AND request_id=#{request} AND card_id=#{a.cardId}
+          AND shop_id=#{a.shopId} AND rejection IS NOT NULL
+        """)
+    int retry(long actor, String request, Attempt a, LocalDateTime now);
+
+    @Insert("""
+        INSERT INTO visits(card_id,shop_id,operator_id,request_id,used_at,member_id)
+        VALUES(#{card},#{shop},#{actor},#{request},#{now},#{member})
+        """)
+    void use(long card, long shop, long actor, String request, LocalDateTime now, long member);
 
     @Select("SELECT card_id FROM visits WHERE id=#{id} AND shop_id=#{shop}")
     Long originalCard(long id, long shop);

@@ -1,0 +1,54 @@
+{
+  "members": {
+    "count": 16,
+    "sha256": "b5b0ae0f2f8bd912b6dff0b3a33032df7d20ec034d03c8828175316e5bf43eee"
+  },
+  "orders": {
+    "count": 46,
+    "sha256": "e2cdac44dd91697670efe561a01decc553f069a148f35e1f57720919015ada6c"
+  },
+  "cards": {
+    "count": 46,
+    "sha256": "92c2392b9913c23c8d62de0a09d97811514ddc49a3f8f03c3f7a3723e2826cd4"
+  },
+  "card_scope": {
+    "count": 63,
+    "sha256": "c336ed85354979c7525a612eb1f605367a405b97caaabe26bd644bc48167490e"
+  },
+  "visits": {
+    "count": 29,
+    "sha256": "3109229429db64d1938aacab6de98793e8614fcba491621bcaf647ce7fc72339"
+  },
+  "reversals": {
+    "count": 15,
+    "sha256": "f370d56d5b13a6c6f9663adfa7707c8e79dfa403323d6a5c19f65081e5e224fb"
+  },
+  "reviews": {
+    "count": 3,
+    "sha256": "496887ab8b46f3cca577acd04b8fd15b88b45973d996d869003d153e01c70f97"
+  },
+  "campaigns": {
+    "count": 13,
+    "sha256": "15bb17301b9d13c21860de70f4a931704a384ffb372cb2361c64ef8c149b878a"
+  },
+  "sale_events": {
+    "count": 90,
+    "sha256": "7f1d3bad3a8390a94b0d2599536d4234ab9769204197ab1a0feb1f61986a432f"
+  },
+  "event_receipts": {
+    "count": 90,
+    "sha256": "fbb9142abf9fe0fa4548ccd5e64ba49abb95ea9c14583cd8f1ce47840112bfd1"
+  },
+  "notices": {
+    "count": 45,
+    "sha256": "1c388d9e11d8075218d07145d30db3285da35095fea100815c4435be27e24e1a"
+  },
+  "daily_sales": {
+    "count": 6,
+    "sha256": "7a66a9cd5cb1c967c759b8882e294705eaa99feb9ec4f3fae444c62c2154b314"
+  },
+  "redemption_attempts": {
+    "count": 34,
+    "sha256": "71a9c9e91de8e8c606868d5417615f5ff66a34a478340a0252b1073459735b9c"
+  }
+}

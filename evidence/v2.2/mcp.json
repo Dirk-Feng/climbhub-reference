@@ -1,0 +1,42 @@
+{
+  "protocol": "2025-11-25",
+  "startupMs": 1278.01,
+  "tools": {
+    "knowledge": {
+      "properties": [
+        "query",
+        "k",
+        "previous"
+      ],
+      "equal": true,
+      "invalidRejected": true,
+      "directMs": 106.08,
+      "stdioMs": 100.26
+    },
+    "gyms": {
+      "properties": [
+        "city",
+        "at",
+        "minutes",
+        "page",
+        "size",
+        "km"
+      ],
+      "equal": true,
+      "invalidRejected": true,
+      "directMs": 213.22,
+      "stdioMs": 1301.22
+    },
+    "calendar": {
+      "properties": [
+        "shop",
+        "month"
+      ],
+      "equal": true,
+      "invalidRejected": true,
+      "directMs": 735.42,
+      "stdioMs": 245.91
+    }
+  },
+  "privateRejected": true
+}

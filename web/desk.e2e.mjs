@@ -3,15 +3,16 @@ import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
 import {createInterface} from 'node:readline'
 import {chromium} from 'playwright'
+import {evidenceDir,visitRow,webOrigin} from './browser-lab.mjs'
 
-const {card,member,otherCard,otherMember,baseline}=JSON.parse(process.argv[2])
+const {card,member,otherCard,otherMember,baseline,extraCard}=JSON.parse(process.argv[2])
 const replies=createInterface({input:process.stdin})[Symbol.asyncIterator]()
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||
   ['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync)})
 const page=await browser.newPage({locale:'zh-CN',viewport:{width:1366,height:860}})
 page.setDefaultTimeout(12000)
 const issues=[], posts=[]
-const url='http://127.0.0.1:'+(process.env.CH_WEB_PORT==='18752'?'18752':'18742')
+const url=webOrigin()
 const verify='**/api/merchant/1/verify'
 page.on('pageerror',error=>issues.push(error.message))
 page.on('request',r=>{if(r.url().endsWith('/verify')&&r.method()==='POST')posts.push(r.postDataJSON())})
@@ -23,7 +24,8 @@ const modal=page.locator('dialog')
 const closed=()=>modal.waitFor({state:'detached'})
 const waitText=(scope,text)=>scope.getByText(text).first().waitFor()
 async function checkpoint(step,expected,missing=false,phase) {
-  console.log(JSON.stringify({step,expected,missing,phase,request:posts.at(-1).requestId}))
+  const request=posts.at(-1).requestId
+  console.log(JSON.stringify({step,expected,missing,phase,request,lost:lostByRequest.get(request)}))
   assert.equal((await replies.next()).value,'ok')
 }
 async function search(by='ANY',id=card){
@@ -36,7 +38,9 @@ async function search(by='ANY',id=card){
   assert.equal(response.status(),200)
   await response.finished()
   await page.locator('.progress').waitFor({state:'hidden'})
+  if(by==='CARD')await row(id).waitFor()
 }
+const lostByRequest=new Map()
 let lostVisit,inFlight
 async function loseResponse(commit=true){
   await page.route(verify,async route=>{
@@ -48,6 +52,11 @@ async function loseResponse(commit=true){
       const response=await route.fetch()
       assert.equal(response.status(),200)
       lostVisit=(await response.json()).visit
+      if(!baseline){
+        const instance=Number(response.headers()['x-instance'])
+        assert.ok([18740,18744].includes(instance))
+        lostByRequest.set(route.request().postDataJSON().requestId,{instance,visit:lostVisit.id})
+      }
     }
     await route.abort('failed')
   },{times:1})
@@ -59,7 +68,7 @@ async function loseResponse(commit=true){
 async function capture(name){
   if(process.env.CAPTURE!=='1')return
   await page.locator('.toast').evaluateAll(nodes=>nodes.forEach(node=>node.click()))
-  await page.screenshot({path:'../evidence/round3/desk/'+name+'.png',animations:'disabled'})
+  await page.screenshot({path:evidenceDir('round3','desk',name+'.png'),animations:'disabled'})
 }
 async function run(){
   await page.goto(url+'/merchant/')
@@ -146,9 +155,9 @@ async function recover(){
   await checkpoint('原编号重试仅扣一次',[2,3,3,3])
   await loseResponse()
   await button('刷新记录')
-  const latest=page.locator('tbody tr').filter({hasText:'#'+member+' / #'+card}).first()
-  await waitText(latest,'#'+lostVisit.id)
-  await click(latest,'撤销')
+  const target=visitRow(page,lostVisit.id,member,card)
+  await click(target,'撤销')
+  await waitText(modal,'的流水 #'+lostVisit.id+' 后')
   await modal.getByLabel('撤销原因').fill('补查前已撤销')
   await button('确认撤销')
   await closed()
@@ -181,6 +190,13 @@ async function recover(){
   await checkpoint('最后一次已扣完，刷新后仍能核对',[0,5,6,6])
   await search('CARD')
   await waitText(row(card),'已用完')
+  await page.getByLabel('到店记录类型').selectOption('reversals')
+  await waitText(page,'补查前已撤销')
+  await button('查看全部票卡')
+  await row(extraCard).waitFor()
+  await button('只看匹配票卡')
+  await waitText(row(card),'已用完')
+  assert.equal(await row(extraCard).count(),0)
   assert.equal(await row(card).getByRole('button').count(),0)
   await checkpoint('已用完的卡片不能发起新核销',[0,5,6,6])
   await search('MEMBER')
@@ -196,6 +212,40 @@ async function recover(){
   await waitText(modal,'无法保存核销编号')
   assert.equal(posts.length,8)
   await checkpoint('浏览器存储不可写，未发送核销',[0,5,6,6])
+
+  // Store 2 consumes the only credit while store 1 still sees the stale card. Discard the 409.
+  await page.reload()
+  await search('CARD',extraCard)
+  await page.route(verify,async route=>{
+    const command=route.request().postDataJSON()
+    const winner=await route.fetch({
+      url:route.request().url().replace('/1/verify','/2/verify'),
+      postData:{...command,requestId:'other-'+command.requestId}
+    })
+    assert.equal(winner.status(),200)
+    const refused=await route.fetch()
+    assert.equal(refused.status(),409)
+    assert.equal((await refused.json()).status,'REJECTED')
+    await route.abort('failed')
+  },{times:1})
+  await click(row(extraCard),'核销')
+  await button('确认核销')
+  await modal.getByRole('alert').waitFor()
+  await page.reload()
+  await button('查询原结果')
+  await waitText(modal,'上次核销已拒绝')
+  await button('用原编号重试')
+  await waitText(modal,'上次核销已拒绝')
+  assert.deepEqual(posts.at(-1),posts.at(-2))
+  await capture('rejected')
+  await checkpoint('跨店余次被用尽，拒绝响应丢失后查回并原号重试',[0,5,6,6],false,'rejected')
+  await button('结束本次核销')
+  await waitText(modal,'本次核销已取消')
+  await capture('cancelled')
+  await checkpoint('主动取消后同号不能再核销，即使另一家店撤销恢复余额',[0,5,6,6],false,'cancelled')
+  await button('已核对')
+  await closed()
+  assert.equal(await page.locator('.recovery').count(),0)
 }
 try{
   await run()

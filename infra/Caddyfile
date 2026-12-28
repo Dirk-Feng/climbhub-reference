@@ -9,13 +9,18 @@ http://127.0.0.1:18749 {
 	}
 	reverse_proxy 127.0.0.1:18740 127.0.0.1:18744 {
 		lb_policy round_robin
-		health_uri /api/health
+		# Liveness uses the servlet worker, independent of the shared database pool.
+		health_uri /api/live
+		health_fails 3
+		health_passes 1
 		health_interval 2s
 		health_timeout 1s
 		fail_duration 3s
 		lb_try_duration 2s
 		lb_try_interval 100ms
-		flush_interval -1
+		# Keep cancellation propagation on disconnect. NDJSON still flushes in small batches.
+		flush_interval 20ms
+		header_down X-Upstream-Ms {http.reverse_proxy.upstream.latency_ms}
 		transport http {
 			dial_timeout 500ms
 			response_header_timeout 42s

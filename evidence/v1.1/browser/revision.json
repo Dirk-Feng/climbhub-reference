@@ -1,0 +1,35 @@
+{
+  "steps": [
+    {
+      "path": "/api/merchant/1/products",
+      "status": 200,
+      "instance": "19744",
+      "trace": "778a80b5-de2a-4891-94f3-03711b08dd09"
+    },
+    {
+      "path": "/api/merchant/1/products",
+      "status": 200,
+      "instance": "19740",
+      "trace": "a79d10c5-a498-4806-93f4-44f28c4333d9"
+    },
+    {
+      "path": "/api/merchant/1/products",
+      "status": 409,
+      "instance": "19744",
+      "trace": "e9931686-a89b-453f-ab72-1ef30974e934"
+    },
+    {
+      "path": "/api/pay",
+      "status": 409,
+      "instance": "19744",
+      "trace": "d4ee7ed1-b105-40bf-acb1-1b512ea380af"
+    },
+    {
+      "path": "/api/merchant/1/products",
+      "status": 200,
+      "instance": "19740",
+      "trace": "9248cf02-bd83-437c-b4f4-35cf74bdd438"
+    }
+  ],
+  "sold": 0
+}

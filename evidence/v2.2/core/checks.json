@@ -1,0 +1,228 @@
+{
+  "runId": "20261227T161949Z-e2948524a6c0",
+  "passed": true,
+  "cases": {
+    "discovery": "passed",
+    "guide": "passed",
+    "merchant": "passed",
+    "platform": "passed"
+  },
+  "browser": "Chromium 156.0.8078.79",
+  "mode": "offline",
+  "screens": [
+    {
+      "name": "explore-mobile",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "compare-mobile",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "explore-desktop",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "name": "location",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "name": "detail",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "calendar",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "market",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "consent",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "recommendation",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "assistant",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "name": "passes",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "merchant",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "name": "platform",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "name": "order-impact",
+      "width": 1440,
+      "height": 960
+    }
+  ],
+  "chat": [
+    {
+      "text": "杭州明天下午有哪些我的次卡能用的岩馆？",
+      "status": "ok",
+      "shopId": 2,
+      "allowed": true,
+      "tools": [
+        "my_passes",
+        "find_gyms",
+        "confirm_gym"
+      ],
+      "instance": "19740",
+      "traceId": "706a8924-a38f-4fc5-a10d-33099cc4a928"
+    },
+    {
+      "text": "不再查询我的次卡",
+      "status": "clarify",
+      "shopId": null,
+      "allowed": false,
+      "tools": [],
+      "instance": "19740",
+      "traceId": "6e6c4f8b-bc95-463a-91dd-ebff77631a42"
+    },
+    {
+      "text": "清空找馆条件",
+      "status": "clarify",
+      "shopId": null,
+      "allowed": false,
+      "tools": [],
+      "instance": "19744",
+      "traceId": "e2d4393a-7cad-4584-a1cc-4e4ec4e1dd89"
+    },
+    {
+      "text": "杭州明天下午抱石预算100元",
+      "status": "ok",
+      "shopId": 1,
+      "allowed": false,
+      "tools": [
+        "find_gyms",
+        "confirm_gym"
+      ],
+      "instance": "19740",
+      "traceId": "74e8c791-27c6-4bfe-8e61-14b46e4268fb"
+    },
+    {
+      "text": "如果只考虑我现有次卡可以使用的馆呢？",
+      "status": "denied",
+      "shopId": null,
+      "allowed": false,
+      "tools": [],
+      "instance": "19744",
+      "traceId": "6b626fd5-06ce-4900-8a70-880abbebc810"
+    },
+    {
+      "text": "重新授权",
+      "status": "ok",
+      "shopId": 2,
+      "allowed": true,
+      "tools": [
+        "my_passes",
+        "find_gyms",
+        "confirm_gym"
+      ],
+      "instance": "19740",
+      "traceId": "4b0522b2-c140-48bc-a082-a5676239bd5c"
+    },
+    {
+      "text": "那改成后天下午呢？",
+      "status": "ok",
+      "shopId": 2,
+      "allowed": true,
+      "tools": [
+        "my_passes",
+        "find_gyms",
+        "confirm_gym"
+      ],
+      "instance": "19740",
+      "traceId": "781c083e-1c2b-44f9-800e-0da8df8bf642"
+    },
+    {
+      "text": "杭州明天下午抱石",
+      "status": "ok",
+      "shopId": 1,
+      "allowed": false,
+      "tools": [
+        "find_gyms",
+        "confirm_gym"
+      ],
+      "instance": "19740",
+      "traceId": "3aec6d99-4760-49ec-8623-79aa9f7dd869"
+    }
+  ],
+  "fixture": {
+    "orderId": 3,
+    "cardId": 3
+  },
+  "delivery": {
+    "pending": 0,
+    "sent": 0,
+    "failed": 0,
+    "delivered": 2,
+    "events": [
+      {
+        "id": 5,
+        "orderId": 3,
+        "traceId": "ff1c4543-593e-449a-8fb1-6aacf634d28a",
+        "kind": "REPORT",
+        "status": "DONE",
+        "attempts": 1,
+        "error": "",
+        "createdAt": "2026-06-10T10:00:00",
+        "receiver": "19744",
+        "lagMs": 695
+      },
+      {
+        "id": 4,
+        "orderId": 3,
+        "traceId": "ff1c4543-593e-449a-8fb1-6aacf634d28a",
+        "kind": "NOTICE",
+        "status": "DONE",
+        "attempts": 1,
+        "error": "",
+        "createdAt": "2026-06-10T10:00:00",
+        "receiver": "19740",
+        "lagMs": 666
+      }
+    ],
+    "order": {
+      "orderId": 3,
+      "cardId": 3,
+      "name": "双馆畅攀 · 单次票",
+      "price": 88,
+      "shopId": 1,
+      "shopName": "山序 · 云栖馆",
+      "day": "2026-06-10",
+      "noticeId": 2,
+      "reportOrders": 2,
+      "reportAmount": 456
+    },
+    "page": 1,
+    "size": 20,
+    "hasMore": false,
+    "partial": false
+  }
+}

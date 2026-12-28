@@ -23,7 +23,7 @@ def parallel(*requests):
 
 
 def pay(product=1, price=88, request=None, status=200):
-    return api('/pay', dict(productId=product, price=price, requestId=request or key()), user, status)
+    return api('/pay', dict(productId=product, price=price, revision=1, requestId=request or key()), user, status)
 
 
 def wallet_card(card):
@@ -157,9 +157,23 @@ def scope_and_ledger():
     assert card['shopIds'] == [1, 2] and card['price'] == 167 and card['days'] == 60 and card['uses'] == 2
     cid = card['id']
     members_c = merchant(3, f'members?q={cid}')
-    assert any(card in m['cards'] for m in members_c)
+    mid = card['memberId']
+    assert all('cards' not in m and 'visits' not in m for m in members_c)
+    assert any(m['id'] == mid and m['matchedCardId'] == cid and m['match'] in ('BOTH','CARD') for m in members_c)
+    detail = f'members/{mid}'
+    assert merchant(3, detail)['id'] == mid
+    assert merchant(3, detail + f'/cards?cardId={cid}') == {'items':[card], 'next':None}
+    page = merchant(3, detail + '/cards?size=1')
+    assert page['items'] == [card] and page['next'] == card['orderId']
+    older = merchant(3, detail + f"/cards?size=1&before={page['next']}")
+    assert len(older['items']) == 1 and older['items'][0]['orderId'] < page['next']
     verify(3, cid, status=403)
-    assert not any(c['id'] == cid for m in merchant(4, f'members?q={cid}') for c in m['cards'])
+    assert not any(m['matchedCardId'] == cid for m in merchant(4, f'members?q={cid}'))
+    for suffix in ('','/cards','/visits','/reversals'):
+        merchant(4, detail + suffix, status=404)
+    for suffix in ('/cards','/visits','/reversals'):
+        merchant(3, detail + suffix + '?size=101', status=400)
+        merchant(3, detail + suffix + '?before=0', status=400)
     verify(4, cid, status=404)
     api('/merchant/3/members', token=shops[4], status=403)
     api('/wallet', token=platform, status=403)
@@ -176,6 +190,12 @@ def scope_and_ledger():
     reverse(2, b['id'])
     assert wallet_card(cid) == card
     assert db_balance(cid) == (2, 0, 2)
+    for kind in ('visits', 'reversals'):
+        first = merchant(3, detail + f'/{kind}?size=1')
+        assert first['next'] == first['items'][0]['id'] == b['id']
+        following = merchant(3, detail + f"/{kind}?size=1&before={first['next']}")
+        assert following['items'][0]['id'] == a['id']
+        assert first['items'][0]['reversed'] and following['items'][0]['reversed']
     after_a, after_b = merchant(1, 'ledger'), merchant(2, 'ledger')
     for before, after, visit, amount in [(before_a, after_a, a, 167), (before_b, after_b, b, 0)]:
         assert after['sales'] == before['sales'] + amount
@@ -243,11 +263,21 @@ def change_at_checkout():
         merchant(2, 'products', offer | dict(shopIds=bad, price=120), 403)
         original = next(p for p in merchant(2, 'products') if p['id'] == offer['id'])
         assert original == offer, (bad, original)
-    changed = merchant(2, 'products', offer | dict(shopIds=[2], uses=3))
+    merchant(2, 'products', {k:v for k,v in offer.items() if k != 'revision'}, 400)
+    confirmed = dict(productId=offer['id'], price=offer['price'], requestId=key(), revision=offer['revision'])
+    original = api('/pay', confirmed, user)
+    changed = merchant(2, 'products', offer | dict(shopIds=[2], uses=3, days=6))
     assert changed['revision'] == offer['revision'] + 1
     merchant(2, 'products', offer, 409)
     attempt = dict(productId=offer['id'], price=offer['price'], requestId=key(), revision=offer['revision'])
     api('/pay', attempt, user, 409)
+    api('/pay', {k:v for k,v in attempt.items() if k != 'revision'}, user, 400)
+    for replay in (confirmed, {k:v for k,v in confirmed.items() if k != 'revision'}):
+        fetched = api('/pay', replay, user)
+        assert fetched['replay'] and fetched['card'] == original['card']
+        assert fetched['card']['shopIds'] == [1,2] and fetched['card']['days'] == 8 and fetched['card']['uses'] == 4
+    for _ in range(4):
+        verify(2, original['card']['id'])
     assert db("SELECT COUNT(*) FROM orders WHERE request_id='%s'" % attempt['requestId']) == '0'
     merchant(2, 'products', changed | dict(enabled=False))
     print('PASS same-price change of scope and uses rejects stale web checkout and update')
@@ -272,7 +302,9 @@ def concurrent_reversal():
 
 def closed_site():
     path = '/manage/shops/1/events'
-    event = api(path,dict(start='2026-06-10T09:00',end='2026-06-10T11:00',reason='演示临时闭馆'),shops[1])
+    def expected():
+        return '?expectedVersion='+str(api('/manage/shops/1/schedule',token=shops[1])['version'])
+    event = api(path+expected(),dict(start='2026-06-10T09:00',end='2026-06-10T11:00',reason='演示临时闭馆'),shops[1])
     try:
         assert api('/public/shops/1')['status'] == 'CLOSED'
         card = pay()['card']
@@ -280,7 +312,7 @@ def closed_site():
         reverse(1,visit['id'])
         assert wallet_card(card['id']) == card
     finally:
-        api(path+f"/{event['id']}/remove",{},shops[1])
+        api(path+f"/{event['id']}/remove"+expected(),{},shops[1])
     print('PASS business hours do not gate sale or verification')
 
 

@@ -1,0 +1,5 @@
+Sun Dec 27 05:24:48 UTC 2026
+8b05f7175a2065953b12b6007544f8801c406068
+CLIMB_INSTANCE=final11 CLIMB_PORT_BASE=21740 CAPTURE=1 .run/venv/bin/python tests/member_capacity.py --variant after --output .run/member-final.json
+Sun Dec 27 05:25:29 UTC 2026
+exit=0
